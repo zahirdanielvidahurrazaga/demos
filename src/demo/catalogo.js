@@ -59,6 +59,13 @@ export const SECTORES = [
         nota: 'negocio de ejemplo',
       },
       {
+        tipo: 'cafeteria',
+        clave: 'barista',
+        nombre: 'Barista Coffee Club',
+        detalle: 'Club con café gratis, POS, barra y app · 4 sucursales',
+        nota: 'propuesta para Barista',
+      },
+      {
         tipo: 'comida',
         clave: 'buenbocado',
         nombre: 'el buen bocado',
@@ -215,5 +222,6 @@ export function destinoDe(demo) {
   if (demo.tipo === 'clinica') return `/clinica/${demo.clave}`;
   if (demo.tipo === 'realestate') return `/realestate/${demo.clave}`;
   if (demo.tipo === 'comida') return `/comida/${demo.clave}`;
+  if (demo.tipo === 'cafeteria') return `/cafeteria/${demo.clave}`;
   return `/demo/${demo.clave}`;
 }
