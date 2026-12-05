@@ -1,0 +1,137 @@
+/* Estadio Cuauhtémoc (concepto KaiZen). Prefijo es-. Colores de La Franja: marino, azul y blanco; amarillo = tu lugar. */
+.es-raiz { --marino: #0a1633; --azul: #2f6bff; --texto: #f4f7ff; --suave: rgba(226, 233, 250, .64); --linea: rgba(255, 255, 255, .12);
+  --vidrio: rgba(9, 18, 42, .72); --amarillo: #ffd23f;
+  position: fixed; inset: 0; overflow: hidden; background: #0d1a3a; color: var(--texto);
+  font: 15px/1.45 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.es-raiz *, .es-raiz *::before, .es-raiz *::after { box-sizing: border-box; }
+.es-raiz button { font: inherit; color: inherit; }
+.es-raiz h1, .es-raiz h3 { color: inherit; letter-spacing: normal; }
+.es-lienzo { position: absolute; inset: 0; }
+.es-lienzo canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.es-lienzo canvas:active { cursor: grabbing; }
+.es-carga { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 30%, #1d3a86, #0a1633 70%); }
+.es-carga span { font: 600 22px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .8; animation: es-latir 1.4s ease-in-out infinite; }
+@keyframes es-latir { 50% { opacity: .35; } }
+
+/* Etiqueta que sigue al cursor (la crea escena.js) */
+.es-tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .15s;
+  padding: 8px 12px 9px; border-radius: 12px; background: rgba(9, 18, 42, .86); border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); white-space: nowrap; }
+.es-tip.on { opacity: 1; }
+.es-tip b { display: block; font: 700 18px/1.05 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+.es-tip span { display: block; margin-top: 2px; font-size: 12px; color: var(--suave); }
+
+/* Cabeza */
+.es-cabeza { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 16px; right: 64px; pointer-events: none;
+  color: #fff; text-shadow: 0 2px 20px rgba(5, 12, 30, .6); }
+.es-cabeza::before { content: ''; position: absolute; z-index: -1; inset: -60px -120px -50px -60px; background: radial-gradient(closest-side, rgba(6, 13, 34, .5), transparent); }
+.es-pill { display: inline-block; font: 600 10.5px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 7px 11px; border-radius: 999px;
+  background: rgba(9, 18, 42, .55); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-shadow: none; }
+.es-sobre { display: block; margin: 12px 0 0; font: 600 12px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.es-cabeza h1 { margin: 6px 0 0; font: 700 clamp(32px, 5.4vw, 60px)/.9 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .005em; color: #fff; }
+.es-pasos { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.es-pasos li { font: 600 11.5px/1 Inter, sans-serif; padding: 7px 11px; border-radius: 999px; background: rgba(9, 18, 42, .5); color: rgba(255, 255, 255, .62);
+  text-shadow: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .3s, color .3s; }
+.es-pasos li.hecho { color: #fff; }
+.es-pasos li.on { background: #fff; color: var(--marino); }
+
+/* Controles de cámara */
+.es-ctl { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; display: flex; flex-direction: column; gap: 6px; }
+.es-ctl button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .18); background: var(--vidrio);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font: 500 22px/1 Inter, sans-serif; cursor: pointer; transition: background .15s; }
+.es-ctl button:hover { background: rgba(31, 52, 110, .85); }
+.es-ctl .es-ctl-txt { font: 600 10px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Panel de vidrio: hoja abajo en celular, tarjeta a la derecha en compu */
+.es-panel { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-height: 44vh; overflow: auto;
+  padding: 16px 16px 10px; border-radius: 22px; background: var(--vidrio); border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 30px 80px rgba(2, 6, 20, .5), inset 0 1px 0 rgba(255, 255, 255, .08); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+.es-paso-vista .es-panel { max-height: 38vh; }
+@media (min-width: 900px) {
+  .es-cabeza { left: 32px; top: 28px; right: 460px; }
+  .es-ctl { top: auto; right: auto; left: 32px; bottom: 28px; flex-direction: row; }
+  .es-ctl .es-ctl-txt { width: auto; padding: 0 14px; font-size: 11px; }
+  .es-panel, .es-paso-vista .es-panel { left: auto; right: 24px; top: auto; bottom: 24px; width: 380px; max-height: calc(100vh - 48px); padding: 22px 22px 14px; }
+}
+.es-nota { margin: 0 0 12px; color: var(--suave); font-size: 13.5px; }
+
+/* Lista de zonas */
+.es-grupo h3 { margin: 14px 0 6px; font: 600 11px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+.es-grupo:first-of-type h3 { margin-top: 4px; }
+.es-zona { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 9px 12px; margin: 0 0 5px;
+  border: 1px solid var(--linea); border-radius: 14px; background: rgba(255, 255, 255, .04); cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s; }
+.es-zona:hover, .es-zona:focus-visible { border-color: rgba(158, 226, 255, .7); background: rgba(120, 190, 255, .12); outline: none; }
+.es-zona:active { transform: scale(.985); }
+.es-zona i { flex: none; width: 10px; height: 30px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.es-zona span { flex: 1; min-width: 0; }
+.es-zona b { display: block; font: 600 19px/1.05 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .015em; }
+.es-zona small { display: block; color: var(--suave); font-size: 11.5px; margin-top: 2px; }
+.es-zona em { font-style: normal; font: 700 17px/1 'Barlow Condensed', sans-serif; white-space: nowrap; color: var(--amarillo); }
+
+/* Boleto: la franja diagonal de la camiseta y muescas de boleto */
+.es-boleto { position: relative; margin: 0 0 12px; border-radius: 16px; color: var(--marino); overflow: hidden;
+  background: linear-gradient(118deg, transparent 0 62%, rgba(47, 107, 255, .16) 62% 78%, transparent 78%), #fff;
+  -webkit-mask: radial-gradient(circle 9px at 0 62%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 62%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 62%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 62%, transparent 98%, #000) right / 51% 100% no-repeat;
+  animation: es-entra .35s ease-out; }
+@keyframes es-entra { from { opacity: 0; transform: translateY(6px); } }
+.es-boleto-arriba { padding: 14px 16px 12px; }
+.es-boleto-arriba small { display: block; font: 600 10.5px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #2f5fd6; }
+.es-boleto-arriba b { display: block; margin-top: 5px; font: 700 30px/.95 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+.es-boleto-datos { display: grid; grid-template-columns: 1fr 1fr 1.25fr; border-top: 2px dashed #d7ddea; }
+.es-boleto-datos > div { padding: 10px 16px 12px; }
+.es-boleto-datos > div + div { border-left: 1px solid #e6eaf2; }
+.es-boleto-datos small { display: block; font: 600 10px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #6b7389; }
+.es-boleto-datos b { display: block; margin-top: 4px; font: 700 30px/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
+.es-boleto-datos > div:last-child b { color: #2f5fd6; }
+.es-boleto-mini { -webkit-mask: none; mask: none; }
+.es-boleto-mini .es-boleto-datos { grid-template-columns: 1.7fr 1fr 1fr; border-top: 0; }
+.es-boleto-mini .es-boleto-datos b { font-size: 22px; line-height: 1.05; }
+.es-boleto-mini .es-boleto-datos > div:first-child b { font-size: 18px; text-transform: uppercase; }
+.es-boleto-mini .es-boleto-datos > div:last-child b { color: var(--marino); }
+
+/* Fila y asiento */
+.es-contador { display: grid; grid-template-columns: 62px 40px 1fr 40px; align-items: center; gap: 8px; margin-bottom: 8px; }
+.es-contador span { font: 600 11px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+.es-contador button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--linea); background: rgba(255, 255, 255, .06); font: 500 20px/1 Inter, sans-serif; cursor: pointer; }
+.es-contador button:hover { background: rgba(255, 255, 255, .12); }
+.es-contador input { width: 100%; height: 28px; margin: 0; accent-color: var(--amarillo); cursor: pointer; }
+
+/* Mapita + botones */
+.es-pie { display: grid; grid-template-columns: 118px 1fr; gap: 12px; align-items: end; margin-top: 12px; }
+.es-mapa { width: 100%; height: auto; display: block; }
+.es-mapa .m-piel { fill: rgba(80, 160, 230, .35); }
+.es-mapa .m-baja { fill: rgba(255, 255, 255, .14); }
+.es-mapa .m-alta { fill: rgba(255, 255, 255, .24); }
+.es-mapa .m-cancha { fill: #3f8a3e; }
+.es-mapa .m-linea { stroke: rgba(255, 255, 255, .55); stroke-width: 1.2; fill: none; }
+.es-mapa .m-zona { fill: rgba(158, 226, 255, .55); }
+.es-mapa .m-punto { fill: var(--amarillo); stroke: var(--marino); stroke-width: 2; }
+.es-mapa .m-pulso { fill: none; stroke: var(--amarillo); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: es-pulso 1.6s ease-out infinite; }
+@keyframes es-pulso { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.es-btns { display: grid; gap: 8px; }
+.es-primario, .es-secundario { width: 100%; min-height: 50px; border-radius: 14px; font: 700 18px/1 'Barlow Condensed', sans-serif !important; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; transition: transform .12s, filter .15s, background .15s; }
+.es-primario { border: 0; background: var(--amarillo); color: var(--marino) !important; box-shadow: 0 8px 24px rgba(255, 210, 63, .25); }
+.es-primario:hover { filter: brightness(1.06); }
+.es-primario:active, .es-secundario:active { transform: translateY(1px); }
+.es-secundario { min-height: 44px; border: 1px solid var(--linea); background: rgba(255, 255, 255, .06); font-size: 16px !important; }
+.es-secundario:hover { background: rgba(255, 255, 255, .12); }
+
+.es-firma { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--linea); color: var(--suave); font-size: 11px; text-align: center; }
+.es-firma a { color: #fff; font-weight: 600; text-decoration: none; letter-spacing: .14em; }
+
+.es-aviso { position: absolute; z-index: 4; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18px); transform: translateX(-50%); max-width: calc(100% - 32px);
+  background: var(--amarillo); color: var(--marino); font-weight: 600; font-size: 14px; padding: 12px 16px; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+  animation: es-entra .25s ease-out; }
+
+/* Celular: en la vista del asiento se esconde el título para ver más estadio */
+@media (max-width: 899px) {
+  .es-paso-vista .es-cabeza h1, .es-paso-vista .es-sobre, .es-paso-lugar .es-sobre { display: none; }
+  .es-cabeza h1 { font-size: clamp(28px, 8vw, 40px); }
+  .es-pie { grid-template-columns: 92px 1fr; }
+  .es-boleto-arriba b { font-size: 26px; }
+  .es-boleto-datos b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .es-raiz * { animation: none !important; transition: none !important; } }

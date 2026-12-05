@@ -35,6 +35,7 @@ const ClinicaDemo = lazy(() => import('./demo/clinica/ClinicaDemo'));
 const RealEstateDemo = lazy(() => import('./demo/realestate/RealEstateDemo'));
 const BuenBocadoDemo = lazy(() => import('./demo/bocado/BuenBocadoDemo'));
 const BaristaDemo = lazy(() => import('./demo/cafeteria/BaristaDemo'));
+const EstadioDemo = lazy(() => import('./demo/estadio/EstadioDemo'));
 
 // Regreso de la pasarela de prueba (src/demo/PasarelaPrueba.jsx): el pago se
 // "cobra" dentro de la maqueta de la que salió la compra.
@@ -91,6 +92,8 @@ export default function AppDemos() {
                 <Route path="/comida/:negocio" element={<BuenBocadoDemo />} />
                 {/* Barista Coffee Club (prospecto real): club con café gratis, POS, barra y app, sin base de datos. */}
                 <Route path="/cafeteria/:negocio" element={<BaristaDemo />} />
+                {/* Estadio Cuauhtémoc (concepto para el reel "Calificando webs"): elegir zona → asiento → vista 3D, sin base de datos. */}
+                <Route path="/estadio/:negocio" element={<EstadioDemo />} />
                 {/* Cualquier otra dirección regresa al índice: si una prospecta borra
                     el path del link, aterriza en algo tuyo y no en otra marca. */}
                 <Route path="*" element={<Navigate to="/" replace />} />
