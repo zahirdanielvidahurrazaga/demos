@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex">
+<script>try{if(!localStorage.getItem('kaizen_acceso')&&top===self)location.replace('/safari/africam')}catch(e){}</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Africam Safari — La ruta (demo de propuesta)</title>
+<meta name="theme-color" content="#1d1a16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,600..900&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--night:#1d1a16;--night2:#2b2620;--sand:#efe4cc;--sand2:#cdbf9f;--rust:#c2441c;--orange:#ee7a4a;--line:#ffffff26}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--night);color:var(--sand);font:15px/1.55 Inter,system-ui,sans-serif}
+body.locked{overflow:hidden}
+h1,h2,h3{font-family:Anybody,Inter,sans-serif;font-stretch:78%;font-weight:800;line-height:.98;margin:0;letter-spacing:-.005em}
+button{font:inherit;color:inherit;cursor:pointer}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#track{height:1100vh}
+.hud{position:fixed;z-index:5;pointer-events:none}
+.hud>*{pointer-events:auto}
+
+/* barra superior */
+#top{top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px}
+.brand{font:800 20px/1 Anybody,sans-serif;font-stretch:120%;letter-spacing:.06em;text-shadow:0 1px 10px #0006}
+.brand small{display:block;font:500 11px/1.4 Inter,sans-serif;letter-spacing:.14em;opacity:.8;margin-top:3px}
+.pill{background:#1d1a16b3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--sand)}
+.pill:hover{background:#1d1a16e6}
+#topR{display:flex;gap:8px}
+
+/* minimapa */
+#mapa{right:18px;top:70px;width:118px;padding:10px;border-radius:14px;background:#1d1a1699;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);font-size:11px;color:var(--sand2)}
+#mapa svg{width:100%;height:auto;display:block;margin-bottom:6px}
+#mapa b{color:var(--sand);font-size:13px}
+@media(max-width:760px){#mapa{display:none}}
+
+/* tarjetas de parada */
+.card{position:fixed;z-index:4;left:max(18px,4vw);top:50%;width:min(420px,40vw);transform:translate(-14px,-50%);opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s;background:#1d1a16d9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px}
+.card.on{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .5s,transform .5s}
+.card .k{color:var(--orange);font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.card h2{font-size:clamp(30px,3.4vw,46px);margin-bottom:10px}
+.card p{margin:0 0 10px;color:#e3d7bd}
+.card .facts{font-size:13px;color:var(--sand2);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.exp{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffff0f;border:1px solid var(--line);border-radius:12px;padding:12px}
+.exp b{display:block;font-size:15px}.exp span{font-size:12.5px;color:var(--sand2)}
+.exp .pr{font:800 24px/1 Anybody,sans-serif;font-stretch:90%;color:var(--sand)}
+.add{background:var(--orange);color:#1d1a16;border:0;border-radius:10px;padding:10px 14px;font-weight:600;white-space:nowrap}
+.add.done{background:#ffffff1f;color:var(--sand)}
+.sec{background:none;border:0;padding:6px 0 0;color:var(--orange);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  .card{left:10px;right:10px;width:auto;top:auto;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateY(14px);padding:16px}
+  .card.on{transform:none}
+  .card h2{font-size:25px;margin-bottom:6px}.card p{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
+  .card .facts{font-size:12px}.exp{margin-top:8px;padding:9px 10px}.exp .pr{font-size:20px}
+  .brand{font-size:15px}.brand small{font-size:10px}
+  .pill{padding:7px 11px;font-size:12px;white-space:nowrap}
+  #top{padding:10px 12px}
+}
+
+/* tablero */
+#tablero{left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,140%);transition:transform .7s cubic-bezier(.2,.8,.2,1);display:flex;align-items:stretch;gap:2px;background:#15120fe6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 20px 50px #0008;max-width:calc(100vw - 20px)}
+#tablero.on{transform:translate(-50%,0)}
+.cel{padding:8px 14px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+.cel label,.cel .t{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sand2)}
+.cel select{background:none;border:0;color:var(--sand);font:600 14px Inter,sans-serif;padding:2px 0;appearance:none;-webkit-appearance:none}
+.cel select option{color:#111}
+.cnt{display:flex;align-items:center;gap:10px;font-weight:600}
+.cnt button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;padding:0;line-height:1}
+.odo{font:800 22px/1 Anybody,sans-serif;font-stretch:90%;font-variant-numeric:tabular-nums}
+#go{background:var(--orange);color:#1d1a16;border:0;border-radius:13px;padding:0 20px;font-weight:600;margin-left:6px;white-space:nowrap}
+@media(max-width:760px){.cel.hm{display:none}.cel{padding:6px 10px}.odo{font-size:19px}#go{padding:0 14px}}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden}
+.gate{position:absolute;top:0;bottom:0;width:50.5%;background:#1d1a16;transition:transform 1.6s cubic-bezier(.7,0,.2,1)}
+.gate.l{left:0;border-right:1px solid #3a332b}.gate.r{right:0;border-left:1px solid #3a332b}
+.gate::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff05 0 2px,transparent 2px 46px)}
+#intro.open .gate.l{transform:translateX(-101%)}#intro.open .gate.r{transform:translateX(101%)}
+.ititle{position:relative;z-index:2;text-align:center;padding:20px;transition:opacity .6s}
+#intro.open .ititle{opacity:0}
+.big{font:900 clamp(64px,15vw,210px)/.85 Anybody,sans-serif;font-stretch:130%;letter-spacing:.01em;display:flex;justify-content:center;overflow:hidden}
+.big span{display:inline-block;transform:translateY(105%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{transform:none}}
+.sub{font:600 13px Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--sand2);margin-top:18px;opacity:0;animation:fade .8s 1.1s forwards}
+.road{width:min(360px,70vw);height:2px;margin:34px auto 0;background:repeating-linear-gradient(90deg,#ffffff22 0 14px,transparent 14px 24px);position:relative;opacity:0;animation:fade .6s 1.3s forwards}
+.road i{position:absolute;left:0;top:-1px;height:4px;width:0;background:var(--orange);transition:width .3s}
+#start{margin-top:26px;background:var(--orange);color:#1d1a16;border:0;border-radius:999px;padding:14px 26px;font-weight:600;font-size:15px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;pointer-events:none}
+#start.ready{opacity:1;transform:none;pointer-events:auto}
+.loadtxt{font-size:12px;color:var(--sand2);margin-top:10px;min-height:18px;opacity:0;animation:fade .6s 1.3s forwards}
+@keyframes fade{to{opacity:1}}
+
+/* pista de scroll */
+#hint{left:50%;bottom:110px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand);text-shadow:0 1px 8px #000a;opacity:0;transition:opacity .6s}
+#hint.on{opacity:.9;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+
+/* compra */
+#buy{position:fixed;inset:0;z-index:30;display:none}
+#buy.on{display:block}
+#buy .bg{position:absolute;inset:0;background:#0008}
+#buy .panel{position:absolute;top:0;right:0;bottom:0;width:min(560px,100vw);background:#f4ecdb;color:#221c16;display:flex;flex-direction:column;animation:slide .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(100%)}}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #ddd0b8}
+.ph h3{font-size:26px}
+.x{background:none;border:1px solid #cdbf9f;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+.pb{flex:1;overflow:auto;padding:4px 20px 30px}
+.st{padding:18px 0;border-bottom:1px solid #ddd0b8}
+.st h4{margin:0 0 4px;font:800 21px/1.1 Anybody,sans-serif;font-stretch:85%;display:flex;gap:10px;align-items:baseline}
+.st h4 i{font-style:normal;color:var(--rust)}
+.st .d{font-size:13px;color:#6e6253;margin:0 0 12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}
+.cal .wd{color:#8a7d6a;font-weight:600;padding:2px 0}
+.cal button{border:1px solid #ddd0b8;background:#fffaf0;border-radius:8px;padding:7px 0 5px;line-height:1.1}
+.cal button small{display:block;height:5px;width:5px;border-radius:50%;margin:3px auto 0}
+.cal button.sel{background:#221c16;color:#f4ecdb;border-color:#221c16}
+.cal button:disabled{opacity:.3;cursor:default}
+.leg{display:flex;gap:14px;font-size:12px;color:#6e6253;margin-top:8px}
+.leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #e6dbc6}
+.row:first-of-type{border-top:0}
+.row b{display:block;font-size:14.5px}.row span{font-size:12.5px;color:#6e6253}
+.qty{display:flex;align-items:center;gap:10px;font-weight:600}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid #cdbf9f;background:#fffaf0;padding:0}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid #ddd0b8;background:#fffaf0;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.opt.sel{border-color:#221c16;box-shadow:inset 0 0 0 1px #221c16}
+.opt:disabled,.opt.off{opacity:.45;cursor:default}
+.opt{cursor:pointer}
+.opt b{display:flex;justify-content:space-between;font-size:15px}
+.opt span{font-size:12.5px;color:#6e6253}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slots button{border:1px solid #cdbf9f;background:#fffaf0;border-radius:8px;padding:5px 9px;font-size:12.5px}
+.slots button.sel{background:#221c16;color:#f4ecdb}
+.sug{background:#efe0bf;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:8px}
+.pf{border-top:1px solid #ddd0b8;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:#efe4cc}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.tot b{font:800 30px/1 Anybody,sans-serif;font-stretch:90%}
+.tot span{font-size:12.5px;color:#6e6253}
+.pay{width:100%;background:var(--rust);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:600;font-size:15px}
+.pay:disabled{opacity:.4;cursor:default}
+.lines{font-size:13px;color:#4a4035;margin:0 0 10px;padding:0;list-style:none}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.ticket{text-align:center;padding:26px 6px}
+.ticket svg{width:180px;height:180px;margin:14px auto;display:block}
+.demo{font-size:11.5px;color:#8a7d6a;margin-top:8px}
+
+/* créditos */
+#cred{position:fixed;z-index:30;inset:auto 18px 18px auto;max-width:360px;background:#1d1a16f2;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:12.5px;display:none}
+#cred.on{display:block}
+#cred a{color:var(--orange)}
+.firma{font-size:11px;color:var(--sand2);margin-top:10px}
+@media (prefers-reduced-motion:reduce){.big span{animation-duration:.01s}.gate{transition-duration:.01s}}
+</style>
+</head>
+<body class="locked">
+<canvas id="scene" aria-label="Recorrido 3D del safari"></canvas>
+<div id="track"></div>
+
+<!-- intro -->
+<div id="intro" role="dialog" aria-label="Bienvenida">
+  <div class="gate l"></div><div class="gate r"></div>
+  <div class="ititle">
+    <h1 class="big" aria-label="Africam"><span>A</span><span>F</span><span>R</span><span>I</span><span>C</span><span>A</span><span>M</span></h1>
+    <div class="sub">Safari · Puebla · desde 1972</div>
+    <div class="road"><i id="bar"></i></div>
+    <div class="loadtxt" id="loadtxt">Llenando el tanque…</div>
+    <button id="start">Arrancar el recorrido</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div class="hud" id="top">
+  <div class="brand">AFRICAM SAFARI<small>La ruta · demo</small></div>
+  <div id="topR">
+    <button class="pill" id="credBtn">Créditos</button>
+    <button class="pill" id="fs">Pantalla completa</button>
+  </div>
+</div>
+<div class="hud" id="mapa" aria-hidden="true"><svg id="mini" viewBox="0 0 100 130"></svg><b id="paradaTxt">Kilómetro 0</b><br>del recorrido</div>
+<div class="hud" id="hint">Desliza para avanzar</div>
+
+<div id="cards"></div>
+
+<div class="hud" id="tablero">
+  <div class="cel"><label for="fecha">Fecha</label><select id="fecha"></select></div>
+  <div class="cel"><span class="t">Personas</span><div class="cnt"><button id="pm" aria-label="Quitar persona">−</button><span id="pn">2</span><button id="pp" aria-label="Agregar persona">+</button></div></div>
+  <div class="cel hm"><span class="t">Recorrido</span><span class="odo" id="odo">0%</span></div>
+  <div class="cel"><span class="t">Total</span><span class="odo" id="tt">$916</span></div>
+  <button id="go">Comprar</button>
+</div>
+
+<!-- compra -->
+<div id="buy" aria-modal="true" role="dialog" aria-label="Compra de boletos">
+  <div class="bg" id="buyBg"></div>
+  <div class="panel">
+    <div class="ph"><h3>Arma tu visita</h3><button class="x" id="close">Cerrar</button></div>
+    <div class="pb" id="pb"></div>
+    <div class="pf" id="pf"></div>
+  </div>
+</div>
+
+<div id="cred">
+  <b>Modelos 3D</b> (CC BY 4.0, vía Sketchfab): <a href="https://sketchfab.com/3d-models/b8a7cf34d2614b8c93e76d5300f9aaaa" target="_blank" rel="noopener">jirafa</a>, <a href="https://sketchfab.com/3d-models/436483857ce84c77bd0f6c76fb3d4d2d" target="_blank" rel="noopener">elefante</a> y <a href="https://sketchfab.com/3d-models/2c724cd1629641389f58eaffce7e8a37" target="_blank" rel="noopener">león</a> de Animal Animator; <a href="https://sketchfab.com/3d-models/2345603eec5e4e54a293c39833684525" target="_blank" rel="noopener">rinoceronte</a> de LasquetiSpice; <a href="https://sketchfab.com/3d-models/f3b84051e0824892ad5d551aa7040cdb" target="_blank" rel="noopener">hipopótamo</a> de Andrey; <a href="https://sketchfab.com/3d-models/1c4b3793358b49ab902ddcba584976ea" target="_blank" rel="noopener">flamenco</a> de victorberdugo1; <a href="https://sketchfab.com/3d-models/bb14c2bb679b4d0bb1c578a27e2ddabf" target="_blank" rel="noopener">acacia</a> de evolveduk; <a href="https://sketchfab.com/3d-models/fe67c886eebf4bcb988d7c45e69995ad" target="_blank" rel="noopener">árboles</a> de Jungle Jim. Cebra (CC BY 3.0) de <a href="https://poly.pizza/u/Poly%20by%20Google" target="_blank" rel="noopener">Poly by Google</a>. Texturas y cielo: Poly Haven (CC0).<br><br>
+  Demo de propuesta: no es el sitio oficial de Africam Safari. Precios tomados del sitio público en diciembre de 2026; horarios, cupos y afluencia son de ejemplo. No se cobra nada.
+  <div class="firma">Developed by <a href="https://kaizenstudiomx.com" target="_blank" rel="noopener">ΚΛΙΖΣΝ</a></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+/* ---------- datos ---------- */
+const P={adulto:458,nino:454,inapam:229,passport:1150,panorama:980,openair:3500,vaso:199};
+const STOPS=[
+ {id:'entrada',t:.035,k:'Kilómetro 0',h:'Aquí entras en tu propio auto',p:'Abierto los 365 días. El safari dura cerca de hora y media, con dos descansos, y al final sigue la Zona de Aventuras a pie.',f:'Adulto $458 · Niño (3 a 11) $454 · INAPAM $229 · Menores de 3 gratis. Sin descapotables ni techos de lona; las mascotas se quedan en el resguardo.'},
+ {id:'jirafas',t:.17,k:'Parada 1 · Sabana',h:'A la altura de una jirafa',p:'Dales de comer de cerca con un cuidador que te cuenta su historia. Una parte de lo que pagas va a la conservación de jirafas en Kenia.',exp:{id:'jirafas',n:'Experiencia Jirafas',pr:1950}},
+ {id:'cebras',t:.30,k:'Parada 2 · Desde arriba',h:'¿No quieres manejar? Súbete al Panorama',p:'El camión de dos pisos con el de arriba descubierto: vas con guía, sin manejar y con la mejor vista. La entrada ya va incluida.',exp:{id:'panorama',n:'Panorama Safari',pr:980,incl:true}},
+ {id:'elefantes',t:.43,k:'Parada 3 · La manada',h:'Los gigantes que llegan a saludar',p:'Conócelos con sus cuidadores: cómo comen, cómo se bañan y la historia de rescate de cada uno. Una parte apoya a los elefantes en África.',exp:{id:'elefantes',n:'Experiencia Elefantes',pr:1950}},
+ {id:'rino',t:.56,k:'Parada 4 · En peligro crítico',h:'Quedan muy pocos como él',p:'Del rinoceronte negro quedan muy pocos en libertad. Conócelo de cerca o adóptalo un año con Guardianes Salvajes.',exp:{id:'rino',n:'Experiencia Rinoceronte negro',pr:1950},extra:'Adoptar con Guardianes Salvajes'},
+ {id:'leones',t:.69,k:'Parada 5 · Territorio león',h:'Los leones, sin vidrio de por medio',p:'Súbete al remolque de Africam Extremo y recorre su territorio junto a un cuidador.',exp:{id:'leones',n:'Africam Extremo Leones',pr:2300}},
+ {id:'lago',t:.82,k:'Parada 6 · El lago',h:'Hipopótamos y flamencos',p:'Con la experiencia de flamencos, una parte va a su conservación en Ría Lagartos, Yucatán.',exp:{id:'flamencos',n:'Experiencia Flamencos',pr:1950}},
+ {id:'fin',t:.948,k:'Fin del camino',h:'Estaciona. Sigue a pie',p:'La Zona de Aventuras: pláticas con cuidadores, los restaurantes Plato Hondo y Fuego de Leña, y la tienda.',cta:true}
+];
+const EXPS=[
+ {id:'jirafas',n:'Jirafas',pr:1950,slots:['10:30','12:30','15:00']},
+ {id:'elefantes',n:'Elefantes',pr:1950,slots:['11:00','13:30']},
+ {id:'rino',n:'Rinoceronte negro',pr:1950,slots:['12:00','14:00']},
+ {id:'leones',n:'Africam Extremo Leones',pr:2300,slots:['11:30','14:30']},
+ {id:'flamencos',n:'Flamencos',pr:1950,slots:['10:00','16:00']},
+ {id:'umbral',n:'Umbral (bici eléctrica, VR y 360°)',pr:1950,slots:['10:00','12:00','14:00','16:00']},
+ {id:'picnic',n:'Picnic in the Wild',pr:1800,slots:['13:00'],min:3,desde:true}
+];
+const S={date:null,ad:2,ni:0,in:0,bb:0,modo:'auto',exp:{},vaso:0,pass:0};
+const mxn=n=>'$'+n.toLocaleString('es-MX');
+
+/* ---------- three ---------- */
+const canvas=document.getElementById('scene');
+const mobile=matchMedia('(max-width:760px)').matches;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:1.75));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const FOG=new THREE.Color('#d7ddd8');
+scene.fog=new THREE.Fog(FOG,120,700);
+const cam=new THREE.PerspectiveCamera(mobile?62:50,innerWidth/innerHeight,.1,1500);
+
+const RND=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const ss=(a,b,x)=>{const t=Math.min(Math.max((x-a)/(b-a),0),1);return t*t*(3-2*t)};
+
+function texCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+// cielo real (HDRI de Poly Haven, CC0): fondo y reflejos
+scene.background=new THREE.Color('#a9c4dd');
+new RGBELoader().load('texturas/cielo.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;scene.background=t;scene.backgroundIntensity=.85;const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;scene.environmentIntensity=.55});
+const TL=new THREE.TextureLoader();
+function photo(n,rep){const t=TL.load('texturas/'+n+'_diff.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(rep)t.repeat.set(rep,rep);return t}
+const txGrass=photo('sparse_grass'),txGrass2=photo('aerial_grass_rock'),txMud=photo('brown_mud_dry'),txRoad=photo('gravelly_sand'),txRock=photo('rocky_trail');
+// luz de mediodía
+const sunDir=new THREE.Vector3(.5,.78,.38).normalize();
+scene.add(new THREE.HemisphereLight('#d9e8ff','#8a7651',.55));
+const sun=new THREE.DirectionalLight('#fff2de',2.9);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:400});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
+scene.add(sun,sun.target);
+
+// ruta
+const RP=[[0,60],[0,10],[-18,-40],[-6,-92],[34,-128],[70,-172],[56,-226],[8,-258],[-38,-296],[-26,-346],[16,-384],[30,-420]].map(([x,z])=>new THREE.Vector3(x,0,z));
+const curve=new THREE.CatmullRomCurve3(RP,false,'centripetal');
+const SAMP=curve.getSpacedPoints(500);
+function distRoad(x,z){let m=1e9;for(let i=0;i<SAMP.length;i+=2){const p=SAMP[i];const d=(p.x-x)**2+(p.z-z)**2;if(d<m)m=d}return Math.sqrt(m)}
+const noise=(x,z)=>Math.sin(x*.021)*Math.cos(z*.017)*1.0+Math.sin(x*.053+z*.041)*.45+Math.sin(z*.09-x*.03)*.18;
+const noise2=(x,z)=>Math.sin(x*.07+Math.sin(z*.05)*2)*Math.cos(z*.06-x*.02)+Math.sin(x*.19+z*.13)*.3;
+const ponds=[];
+function groundH(x,z){const dR=distRoad(x,z);let h=noise(x,z)*9*ss(16,90,dR);h+=Math.max(0,noise(x*.4+90,z*.4))*28*ss(140,260,Math.hypot(x-10,z+180))*ss(14,70,dR);for(const p of ponds){const d=Math.hypot(x-p.x,z-p.z);h=h*ss(p.r,p.r+10,d)-1.4*(1-ss(p.r-3,p.r+1,d))}return h}
+function onRoad(t,side,dist){const p=curve.getPointAt(t),tg=curve.getTangentAt(t);const n=new THREE.Vector3(-tg.z,0,tg.x);return p.clone().addScaledVector(n,side*dist)}
+const lagoC=onRoad(.82,-1,25);ponds.push({x:lagoC.x,z:lagoC.z,r:15});
+const kopje=onRoad(.69,1,25);
+
+// terreno: mezcla de pasto ralo, pasto con roca y tierra seca (fotos CC0)
+function buildGround(){
+ const seg=mobile?130:220;const g=new THREE.PlaneGeometry(1000,1000,seg,seg);g.rotateX(-Math.PI/2);g.translate(10,0,-180);
+ const pos=g.attributes.position,wt=new Float32Array(pos.count*3);
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),y=groundH(x,z);pos.setY(i,y);const d=distRoad(x,z);
+  let A=ss(-.5,.6,noise2(x,z)),B=1-A,C=0;if(y>3){A+=ss(3,14,y)*.8}
+  C=(1-ss(5,13,d+noise2(x*3,z*3)*2.5))*2.2+Math.max(0,noise2(x*1.7+40,z*1.7))*.35;
+  const dp=Math.hypot(x-lagoC.x,z-lagoC.z);if(dp<24)C+=(1-ss(15,24,dp))*2;
+  wt.set([A,B,C],i*3)}
+ g.setAttribute('wts',new THREE.BufferAttribute(wt,3));g.computeVertexNormals();
+ const mat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1});
+ mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{tA:{value:txGrass},tB:{value:txGrass2},tC:{value:txMud}});
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 wts;varying vec3 vW;varying vec2 vXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=wts;vXZ=(modelMatrix*vec4(position,1.)).xz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tA,tB,tC;varying vec3 vW;varying vec2 vXZ;').replace('#include <map_fragment>',`vec2 q=vXZ/7.;vec3 a=mix(texture2D(tA,q).rgb,texture2D(tA,q*.137+.2).rgb,.45);vec3 b=mix(texture2D(tB,q*.5).rgb,texture2D(tB,q*.09).rgb,.4);vec3 c=mix(texture2D(tC,q*.8).rgb,texture2D(tC,q*.11).rgb,.35);vec3 w=max(vW,0.);vec3 col=(a*w.x+b*w.y+c*w.z)/max(w.x+w.y+w.z,.001);diffuseColor.rgb*=col*1.25;`)};
+ const m=new THREE.Mesh(g,mat);m.receiveShadow=true;scene.add(m);
+}
+buildGround();
+// camino de tierra apisonada (como en el parque), con orillas que se funden con el pasto
+const edgeA=texCanvas(64,4,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#000');g.addColorStop(.18,'#fff');g.addColorStop(.82,'#fff');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h)});edgeA.colorSpace=THREE.NoColorSpace;
+const tracks=texCanvas(64,4,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='rgba(150,135,115,.35)';x.fillRect(15,0,6,h);x.fillRect(43,0,6,h)});
+function ribbon(half,y,mat,vs){const N=900,pts=curve.getSpacedPoints(N),L=curve.getLength(),v=[],uv=[],idx=[];
+ pts.forEach((p,i)=>{const tg=curve.getTangentAt(i/N);const n=new THREE.Vector3(-tg.z,0,tg.x);for(const s of[-1,1]){const q=p.clone().addScaledVector(n,s*half);v.push(q.x,y,q.z);uv.push(s<0?0:1,(i/N)*L/vs)}
+  if(i){const a=(i-1)*2,b=i*2;idx.push(a,b,a+1,a+1,b,b+1)}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,mat);m.receiveShadow=true;scene.add(m);return m}
+{const rm=new THREE.MeshStandardMaterial({map:txRoad,color:'#cfc3ad',roughness:1,alphaMap:edgeA,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+ rm.onBeforeCompile=sh=>{sh.uniforms.tTr={value:tracks};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tTr;').replace('#include <map_fragment>','vec2 rq=vec2(vMapUv.x*1.6,vMapUv.y*.4);diffuseColor*=texture2D(map,rq);diffuseColor.rgb*=texture2D(tTr,vec2(vMapUv.x,.5)).rgb;')};
+ ribbon(5.2,.06,rm,4)}
+// agua
+const water=new THREE.Mesh(new THREE.CircleGeometry(16.5,64),new THREE.MeshStandardMaterial({color:'#4d5a48',roughness:.12,metalness:.1,transparent:true,opacity:.94,envMapIntensity:.7}));
+water.rotation.x=-Math.PI/2;water.position.set(lagoC.x,-.3,lagoC.z);scene.add(water);
+// cerros lejanos
+{const r=RND(21),hm=new THREE.MeshStandardMaterial({color:new THREE.Color('#5d7046').lerp(FOG,.3),roughness:1,fog:false,envMapIntensity:.25});
+ for(let i=0;i<30;i++){const a=i/30*Math.PI*2+r()*.2,d=470+r()*120;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,4),hm);m.scale.set(90+r()*90,28+r()*45,90+r()*90);m.position.set(10+Math.cos(a)*d,-8,-180+Math.sin(a)*d);scene.add(m)}}
+
+// letreros (portal de entrada y final)
+function signTex(txt,sub){return texCanvas(1024,126,(x)=>{x.fillStyle='#2e2219';x.fillRect(0,0,1024,126);x.fillStyle='#efe4cc';x.textAlign='center';let fs=74;x.font=`800 ${fs}px Anybody, Inter, sans-serif`;const w=x.measureText(txt).width;if(w>900){fs=Math.floor(fs*900/w);x.font=`800 ${fs}px Anybody, Inter, sans-serif`}x.fillText(txt,512,80);if(sub){x.font='600 20px Inter, sans-serif';x.fillStyle='#ee7a4a';x.fillText(sub,512,112)}})}
+function portal(t,txt,sub){const p=curve.getPointAt(t),tg=curve.getTangentAt(t);const g=new THREE.Group();const wood=new THREE.MeshStandardMaterial({color:'#5b3d27',roughness:.9,flatShading:true});
+ for(const s of[-1,1]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,8.5,7),wood);col.position.set(s*6.6,4.25,0);col.castShadow=true;g.add(col)}
+ const sm=new THREE.MeshStandardMaterial({map:signTex(txt,sub),roughness:.8});
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(15.5,1.9,.5),[wood,wood,wood,wood,sm,sm]);beam.position.y=7.4;beam.castShadow=true;g.add(beam);
+ const roof=new THREE.Mesh(new THREE.CylinderGeometry(.01,9.5,2.2,4,1),new THREE.MeshStandardMaterial({color:'#a8864f',flatShading:true,roughness:1}));roof.scale.z=.22;roof.rotation.y=Math.PI/4;roof.position.y=9.4;roof.castShadow=true;g.add(roof);
+ g.position.copy(p);g.rotation.y=Math.atan2(tg.x,tg.z);scene.add(g)}
+document.fonts.load('800 74px Anybody').finally(()=>{portal(.055,'AFRICAM SAFARI','DESDE 1972');portal(.992,'ZONA DE AVENTURAS','A PIE DESDE AQUÍ')});
+
+// rocas, troncos y arbustos
+const rockM=new THREE.MeshStandardMaterial({map:txRock,color:'#c9bfae',roughness:.95});
+function rockGeo(seed){const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position,r=RND(seed);const k=[r()*9,r()*9,r()*9];for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);const n=1+.22*Math.sin(v.x*2.1+k[0])*Math.cos(v.z*1.7+k[1])+.12*Math.sin(v.y*3.3+k[2])+.06*Math.sin(v.x*7+v.z*5);v.multiplyScalar(n);if(v.y<-.2)v.y=-.2+(v.y+.2)*.3;p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}
+const ROCKG=[1,2,3,4].map(rockGeo);
+function rocks(c,n,R,sc){for(let i=0;i<n;i++){const a=i*2.4,r=R*Math.sqrt((i+.5)/n);const s=sc*(1-.5*i/n)*(0.7+((i*37)%10)/20);const m=new THREE.Mesh(ROCKG[i%4],rockM);m.scale.setScalar(s);m.position.set(c.x+Math.cos(a)*r,s*.25+groundH(c.x,c.z),c.z+Math.sin(a)*r);m.rotation.set(0,i*2,0);m.scale.y*=.7;m.castShadow=m.receiveShadow=true;scene.add(m)}}
+rocks(kopje,9,7,3.4);
+const KEEP=[];// zonas libres para animales
+function free(p,r){return KEEP.every(k=>Math.hypot(p.x-k.x,p.z-k.z)>k.r+r)&&Math.hypot(p.x-lagoC.x,p.z-lagoC.z)>22+r&&Math.hypot(p.x-kopje.x,p.z-kopje.z)>11+r}
+function scatter(n,dmin,dmax,seed,fn){const r=RND(seed);let k=0;for(let i=0;i<n*3&&k<n;i++){const t=Math.min(r(),.999),side=r()<.5?-1:1,d=dmin+r()*(dmax-dmin);const p=onRoad(t,side,d);if(!free(p,2))continue;p.y=groundH(p.x,p.z);fn(p,r,k++)}}
+function instanced(geo,mat,n,seed,dmin,dmax,set){const im=new THREE.InstancedMesh(geo,mat,n);const o=new THREE.Object3D();const c=new THREE.Color();let k=0;
+ scatter(n,dmin,dmax,seed,(p,r,i)=>{set(o,p,r,c);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(im.instanceColor!==undefined||true)im.setColorAt(i,c);k=i+1});im.count=k;im.castShadow=im.receiveShadow=true;scene.add(im);return im}
+
+// pasto denso: hojas finas pintadas (secas y verdes) en planos cruzados, movidas por el viento
+const windU={value:0};
+const bladeT=texCanvas(256,256,(x,w,h)=>{const r=RND(41);for(let i=0;i<190;i++){const bx=6+r()*244,ht=h*(.35+r()*.62),lean=(r()-.5)*70,dry=r();
+ const g=x.createLinearGradient(0,h,0,h-ht);const base=dry<.55?[168,150,92]:[128,140,74],tip=dry<.55?[236,220,160]:[190,196,112];
+ g.addColorStop(0,`rgb(${base})`);g.addColorStop(1,`rgb(${tip})`);x.fillStyle=g;const bw=1.2+r()*2.6;
+ x.beginPath();x.moveTo(bx-bw,h);x.quadraticCurveTo(bx+lean*.35,h-ht*.6,bx+lean,h-ht);x.quadraticCurveTo(bx+lean*.35+bw*.4,h-ht*.6,bx+bw,h);x.fill()}});
+function grassTufts(n,near){const p1=new THREE.PlaneGeometry(1.5,.75);p1.translate(0,.37,0);const geo=mergeGeometries([p1,p1.clone().rotateY(Math.PI/3),p1.clone().rotateY(-Math.PI/3)]);
+ const mat=new THREE.MeshStandardMaterial({map:bladeT,alphaTest:.4,side:THREE.DoubleSide,roughness:1,envMapIntensity:.6});
+ mat.onBeforeCompile=sh=>{sh.uniforms.uT=windU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>',`#include <begin_vertex>
+  vec4 ip=instanceMatrix[3];float hh=max(position.y,0.);float wv=sin(uT*1.6+ip.x*.25+ip.z*.18)+.5*sin(uT*3.1+ip.x*.7);transformed.x+=wv*.09*hh*hh*4.;transformed.z+=cos(uT*1.2+ip.z*.3)*.05*hh*hh*4.;`);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')};
+ // la normal hacia arriba evita que el pasto se vea negro por un lado
+ geo.attributes.normal.array.fill(0);for(let i=1;i<geo.attributes.normal.array.length;i+=3)geo.attributes.normal.array[i]=1;
+ const im=instanced(geo,mat,n,near?53:57,near?5.8:20,near?28:110,(o,p,r,c)=>{const s=.7+r()*.9;o.position.set(p.x,p.y-.04,p.z);o.scale.set(s,s*(.7+r()*.8),s);o.rotation.set(0,r()*6,0);c.setHSL(.12+r()*.05,.2+r()*.12,.78+r()*.15)});im.castShadow=false;return im}
+// árboles redondos tipo encino (lo que más hay en el parque) + algunas acacias
+const trunkM=new THREE.MeshStandardMaterial({color:'#5e4a36',roughness:1,flatShading:true});
+const leafM=['#506d35','#5e7c3c','#435f2e','#6a8240'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}));
+const canopies=[1,2,3,4,5].map(seed=>{const r=RND(seed*13);const gs=[];const n=4+(r()*3|0);for(let i=0;i<n;i++){const g=new THREE.IcosahedronGeometry(1.5+r()*1.3,1);g.scale(1,.72,1);g.translate((r()-.5)*3.2,r()*1.5,(r()-.5)*3.2);gs.push(g)}return mergeGeometries(gs)});
+const trunkG=new THREE.CylinderGeometry(.22,.38,4.2,6);trunkG.translate(0,2.1,0);
+function encino(p,s,r){const g=new THREE.Group();const t=new THREE.Mesh(trunkG,trunkM);t.castShadow=true;g.add(t);const c=new THREE.Mesh(canopies[(r()*5)|0],leafM[(r()*4)|0]);c.position.y=4.3;c.castShadow=true;c.receiveShadow=true;g.add(c);g.position.copy(p);g.scale.setScalar(s);g.rotation.y=r()*6.28;scene.add(g)}
+
+// autos de visitantes
+function car(color){const g=new THREE.Group();const paint=new THREE.MeshStandardMaterial({color,roughness:.3,metalness:.45});const glass=new THREE.MeshStandardMaterial({color:'#1f262c',roughness:.1,metalness:.6});const tire=new THREE.MeshStandardMaterial({color:'#1b1b1b',roughness:.9});
+ const b=new THREE.Mesh(new THREE.BoxGeometry(1.8,.72,4.4),paint);b.position.y=.68;const cab=new THREE.Mesh(new THREE.BoxGeometry(1.62,.62,2.5),glass);cab.position.set(0,1.32,-.15);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.64,.08,2.3),paint);roof.position.set(0,1.66,-.15);
+ g.add(b,cab,roof);for(const x of[-.86,.86])for(const z of[-1.4,1.45]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.28,14),tire);w.rotation.z=Math.PI/2;w.position.set(x,.36,z);g.add(w)}
+ g.traverse(m=>{if(m.isMesh){m.castShadow=true}});return g}
+function parkCar(t,lane,color){const c=car(color);const p=onRoad(t,1,lane),tg=curve.getTangentAt(t);c.position.set(p.x,.08,p.z);c.rotation.y=Math.atan2(tg.x,tg.z);scene.add(c)}
+
+// camión Panorama Safari (dos pisos, el de arriba descubierto, color óxido con patrón)
+function busSide(windows){return texCanvas(1024,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8a4f27');g.addColorStop(1,'#5a311a');x.fillStyle=g;x.fillRect(0,0,w,h);
+ const r=RND(windows?31:32);for(let i=0;i<46;i++){x.strokeStyle=r()<.7?'rgba(30,16,8,.85)':'rgba(214,150,84,.7)';x.lineWidth=3+r()*9;x.beginPath();let px=r()*w,py=r()*h;x.moveTo(px,py);for(let k=0;k<5;k++){const nx=px+(r()-.3)*90,ny=py+(r()-.5)*70;x.quadraticCurveTo(px+(r()-.5)*80,py+(r()-.5)*80,nx,ny);px=nx;py=ny}x.stroke()}
+ if(windows){x.fillStyle='#1d2328';for(let i=0;i<7;i++){x.fillRect(250+i*108,30,92,110)}x.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<7;i++)x.fillRect(254+i*108,34,30,102)}
+ x.font='italic 800 54px Anybody, Inter, sans-serif';x.lineWidth=8;x.strokeStyle='#b8321a';x.fillStyle='#f4e8cc';const ty=windows?118:150;x.strokeText('Africam',30,ty-34);x.fillText('Africam',30,ty-34);x.font='italic 700 34px Inter, sans-serif';x.strokeText('safari',70,ty+4);x.fillText('safari',70,ty+4)})}
+function buildBus(){const g=new THREE.Group();const rust=new THREE.MeshStandardMaterial({color:'#6a3a1d',roughness:.6,metalness:.2});
+ const low=new THREE.MeshStandardMaterial({map:busSide(true),roughness:.55,metalness:.15}),up=new THREE.MeshStandardMaterial({map:busSide(false),roughness:.55,metalness:.15});
+ const glass=new THREE.MeshStandardMaterial({color:'#20282e',roughness:.05,metalness:.7});
+ const L=11,W=2.55;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(W,2.5,L),[low,low,rust,rust,rust,rust]);body.position.y=1.85;g.add(body);
+ const front=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),glass);front.position.set(0,2.25,L/2+.01);g.add(front);
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(W,.12,L),rust);floor.position.y=3.16;g.add(floor);
+ for(const s of[-1,1]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.08,1.05,L),[up,up,rust,rust,up,up]);wall.position.set(s*(W/2-.04),3.72,0);g.add(wall)}
+ for(const z of[-1,1]){const e=new THREE.Mesh(new THREE.BoxGeometry(W,1.05,.08),rust);e.position.set(0,3.72,z*(L/2-.04));g.add(e)}
+ const postM=new THREE.MeshStandardMaterial({color:'#2d2017',roughness:.5,metalness:.5});
+ for(const s of[-1,1]){for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.1,6),postM);p.position.set(s*(W/2-.05),4.75,-L/2+.4+i*(L-.8)/6);g.add(p)}const rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,L),postM);rail.position.set(s*(W/2-.05),5.3,0);g.add(rail)}
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(W+.1,.1,2.6),rust);roof.position.set(0,5.32,L/2-1.3);g.add(roof);
+ const skin=['#8d5a3b','#c48b63','#e0b08a','#5b3a26'],shirt=['#e8e2d4','#2f5d8a','#b8321a','#3e6b45','#f0c419','#222'];const r=RND(8);
+ for(let i=0;i<12;i++){const x=(i%2?1:-1)*(.55+r()*.3),z=-L/2+1.2+Math.floor(i/2)*1.55;const b=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.35,3,8),new THREE.MeshStandardMaterial({color:shirt[(r()*6)|0],roughness:.9}));b.position.set(x,3.75,z);const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshStandardMaterial({color:skin[(r()*4)|0],roughness:.8}));hd.position.set(x,4.27,z);g.add(b,hd)}
+ const tire=new THREE.MeshStandardMaterial({color:'#161616',roughness:.9});for(const x of[-1.1,1.1])for(const z of[-3.4,3.6]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.4,16),tire);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);g.add(w)}
+ g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});scene.add(g);return g}
+const bus=buildBus();const BUS_T=.30;
+function placeBus(t){const p=curve.getPointAt(t),tg=curve.getTangentAt(t);bus.position.set(p.x,.08,p.z);bus.rotation.y=Math.atan2(tg.x,tg.z)}
+placeBus(BUS_T);
+
+// polvo flotando
+const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:600},()=>(Math.random()-.5)*70),3)),new THREE.PointsMaterial({color:'#fffaf0',size:.07,transparent:true,opacity:.35,depthWrite:false}));
+scene.add(dust);
+
+/* ---------- modelos ---------- */
+// alturas reales en metros (a la cruz o total); los animales de Sketchfab traen animaciones
+const MODELS={leon:1.15,rinoceronte:1.7,elefante:3.4,jirafa:5.2,cebra:1.45,hipopotamo:1.5,flamenco:1.35,acacia:8,arboles:1};
+const ANIM={leon:['Idle_Breathe'],jirafa:['01_Idle_Ruminating','04_Eat_Browsing'],elefante:['01_Idle','04_Eating'],rinoceronte:['idle'],hipopotamo:['Play_anim_Hippo']};
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),proto={},clips={},TREES=[];
+const bar=document.getElementById('bar'),loadtxt=document.getElementById('loadtxt');
+let loaded=0;const names=Object.keys(MODELS);
+function prep(name,gl){const o=gl.scene;clips[name]=gl.animations;
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.isSkinnedMesh)m.frustumCulled=false;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(mt=>{if(mt.map)mt.map.anisotropy=8;mt.envMapIntensity=.8;if(name==='hipopotamo')mt.color.set('#b9a49c').multiplyScalar(2.4);if(name==='leon'&&/body|head|mesh/.test(m.name))mt.color.set('#d6ae78');if(name!=='arboles'&&name!=='acacia'&&mt.metalness>.3){mt.metalness=0;mt.metalnessMap=null;mt.roughness=Math.max(mt.roughness,.6);mt.needsUpdate=true}if(mt.transparent&&name!=='leon'){mt.transparent=false;mt.alphaTest=.5;mt.depthWrite=true;mt.side=THREE.DoubleSide}})}});
+ if(name==='arboles'){splitTrees(o);return}
+ o.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(o,true);const sz=b.getSize(new THREE.Vector3());
+ const wrap=new THREE.Group();const inner=new THREE.Group();inner.add(o);wrap.add(inner);
+ if(sz.x>sz.z&&name!=='acacia')inner.rotation.y=Math.PI/2;
+ inner.scale.setScalar(MODELS[name]/sz.y);inner.updateMatrixWorld(true);
+ b=new THREE.Box3().setFromObject(inner,true);const c=b.getCenter(new THREE.Vector3());inner.position.set(-c.x,-b.min.y,-c.z);
+ proto[name]=wrap}
+// la colección trae 7 árboles en fila: se separan y se usan como instancias
+function splitTrees(o){o.updateMatrixWorld(true);const by={};o.traverse(m=>{if(m.isMesh){const k=m.name.replace(/_(branches|leaves).*$/,'').replace(/\.\d+$/,'')||m.parent.name;(by[k]=by[k]||[]).push(m)}});
+ for(const k in by){const ms=by[k];const b=new THREE.Box3();ms.forEach(m=>b.expandByObject(m));const c=b.getCenter(new THREE.Vector3()),h=b.max.y-b.min.y;
+  TREES.push({h,parts:ms.map(m=>{const g=deq(m.geometry.clone()).applyMatrix4(m.matrixWorld);g.translate(-c.x,-b.min.y,-c.z);g.scale(1/h,1/h,1/h);return{g,mat:m.material}})})}}
+const GET=['getX','getY','getZ','getW'];function deq(g){for(const k in g.attributes){const a=g.attributes[k];if(a.normalized||!(a.array instanceof Float32Array)){const f=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let j=0;j<a.itemSize;j++)f[i*a.itemSize+j]=a[GET[j]](i);g.setAttribute(k,new THREE.BufferAttribute(f,a.itemSize))}}return g}
+function plantTrees(list){// list: [{p,h,rot}] repartidos entre los tipos de árbol
+ if(!TREES.length)return;const per=TREES.map(()=>[]);list.forEach((t,i)=>per[i%TREES.length].push(t));const o=new THREE.Object3D();
+ TREES.forEach((T,i)=>{const L=per[i];if(!L.length)return;T.parts.forEach(pt=>{const im=new THREE.InstancedMesh(pt.g,pt.mat,L.length);L.forEach((t,j)=>{o.position.copy(t.p);o.position.y-=.15;o.rotation.set(0,t.rot,0);o.scale.setScalar(t.h);o.updateMatrix();im.setMatrixAt(j,o.matrix)});im.castShadow=!mobile;im.receiveShadow=true;scene.add(im)})})}
+const ready=Promise.all(names.map(n=>new Promise(res=>loader.load(`modelos/${n}.glb`,g=>{prep(n,g);loaded++;bar.style.width=(loaded/names.length*100)+'%';res()},undefined,e=>{console.warn(n,e);loaded++;res()}))));
+const mixers=[];
+const herd=[];
+function place(name,pos,rotY,scale=1,opt={}){if(!proto[name])return;const m=SkeletonUtils.clone(proto[name]);
+ if(ANIM[name]&&clips[name].length){const mx=new THREE.AnimationMixer(m);const want=ANIM[name][(Math.random()*ANIM[name].length)|0];const cl=clips[name].find(c=>c.name===want)||clips[name][0];const ac=mx.clipAction(cl);ac.play();ac.time=Math.random()*cl.duration;ac.timeScale=.85+Math.random()*.3;mixers.push(mx);opt={...opt,sway:0}}
+ m.position.set(pos.x,(opt.y??groundH(pos.x,pos.z)),pos.z);m.rotation.y=rotY;m.scale.setScalar(scale);scene.add(m);if(name!=='acacia')herd.push({m,ph:Math.random()*6.28,y:m.position.y,r:rotY,sway:opt.sway??1});return m}
+const GROUPS=[// nombre, t, lado, distancia, cuántos, dispersión, giro
+ ['jirafa',.17,1,13,3,6,Math.PI/2],['cebra',.295,1,9,4,5,Math.PI/2],['cebra',.315,-1,10,3,4,-Math.PI/2],['elefante',.43,1,17,3,6,Math.PI/2],['rinoceronte',.56,-1,11,2,3.5,-Math.PI/2],['leon',.69,1,12,3,4,Math.PI/2,{sway:.4}],['hipopotamo',.82,-1,25,3,6,-Math.PI/2,{y:-.45,sway:.6}]];
+GROUPS.forEach(([n,t,s,d,c,sp])=>{const p=onRoad(t,s,d);KEEP.push({x:p.x,z:p.z,r:sp+5})});
+function group(name,stopT,side,dist,n,spread,face=0,opt={}){const c=onRoad(stopT,side,dist),tg=curve.getTangentAt(stopT);const base=Math.atan2(tg.x,tg.z);
+ for(let i=0;i<n;i++){const a=i*2.39996,r=spread*Math.sqrt((i+.5)/n);const p=new THREE.Vector3(c.x+Math.cos(a)*r,0,c.z+Math.sin(a)*r);place(name,p,base+face+((i*53)%7-3)*.12,(opt.sc||1)*(0.92+((i*29)%9)/60),opt)}return c}
+const focus={};
+ready.then(()=>{
+ grassTufts(mobile?3500:11000,true);grassTufts(mobile?2500:9000,false);
+ {const L=[];scatter(mobile?70:150,13,150,7,(p,r)=>L.push({p,h:6+r()*7,rot:r()*6.28}));plantTrees(L)}
+ scatter(mobile?14:26,16,140,17,(p,r)=>place('acacia',p,r()*6.28,.7+r()*.5));
+ instanced(rockGeo(9),new THREE.MeshStandardMaterial({map:txGrass2,roughness:1,envMapIntensity:.6}),mobile?200:420,23,7,120,(o,p,r,c)=>{const s=.5+r()*1.2;o.position.set(p.x,p.y+s*.3,p.z);o.scale.set(s*(1+r()*.5),s*.7,s);o.rotation.y=r()*6;c.set(['#9fb36a','#b3bd72','#8ea65c','#c2c07a'][(r()*4)|0])});
+ instanced(ROCKG[2],rockM,mobile?90:170,29,7,90,(o,p,r,c)=>{const s=.4+r()*r()*2.4;o.position.set(p.x,p.y+s*.25,p.z);o.scale.set(s,s*.65,s*(.8+r()*.4));o.rotation.set(r()*3,r()*3,r()*3);c.set('#ffffff').multiplyScalar(.85+r()*.2)});
+ instanced(new THREE.CylinderGeometry(.22,.28,1,7),new THREE.MeshStandardMaterial({color:'#8a7a66',roughness:1,flatShading:true}),24,31,8,40,(o,p,r,c)=>{const l=3+r()*4;o.position.set(p.x,p.y+.2,p.z);o.scale.set(1,l,1);o.rotation.set(Math.PI/2,0,r()*6);c.set('#ffffff')});
+ const [j,c1,c2,e,rn,l,h]=GROUPS.map(a=>group(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]||{}));
+ focus.jirafas=j;focus.elefantes=e;focus.rino=rn;focus.leones=l;focus.lago=h;
+ // flamencos en la orilla del lado del camino
+ const toRoad=curve.getPointAt(.82).sub(lagoC).setY(0).normalize();const ba=Math.atan2(toRoad.z,toRoad.x);
+ for(let i=0;i<11;i++){const a=ba-1.1+i*.22,rr=12.5+(i%3)*1.3;const p=new THREE.Vector3(lagoC.x+Math.cos(a)*rr,0,lagoC.z+Math.sin(a)*rr);place('flamenco',p,i*.9,1.1,{y:-.2,sway:.5})}
+ focus.lago=lagoC.clone().addScaledVector(toRoad,6);
+ parkCar(.135,-2,'#e9e9e6');parkCar(.42,2,'#a9adb2');parkCar(.545,-2,'#4a5a6e');parkCar(.68,2,'#f3f3f0');parkCar(.805,2,'#7d1f1f');
+ focus.entrada=curve.getPointAt(.07);focus.fin=curve.getPointAt(.992);
+ for(const k in focus)focus[k]=focus[k].clone().setY(k==='leones'?1.1:k==='jirafas'?3.2:k==='lago'?.6:1.4);
+ loadtxt.textContent='Listo. Tanque lleno.';document.getElementById('start').classList.add('ready');
+});
+
+/* ---------- cámara y scroll ---------- */
+let started=false,prog=0,sm=0,introT=0,introStart=0;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const camPos=new THREE.Vector3(60,140,170),camLook=new THREE.Vector3(10,0,-120),tmpP=new THREE.Vector3(),tmpL=new THREE.Vector3(),tmpD=new THREE.Vector3();
+cam.position.copy(camPos);cam.lookAt(camLook);
+const U0=.012,U1=.962;
+function targetFor(u){
+ const p=curve.getPointAt(u);
+ tmpP.set(p.x,2.3+Math.sin(u*400)*.04,p.z);
+ const ahead=curve.getPointAt(Math.min(u+.03,1));tmpL.set(ahead.x,1.9,ahead.z);
+ let best=0,bf=null;for(const s of STOPS){const f=focus[s.id];if(!f)continue;const w=Math.exp(-(((u-s.t)/.042)**2));if(w>best){best=w;bf=f}}
+ if(bf)tmpL.lerp(bf,best*.9);
+ tmpP.y+=best*.5;
+ // vista de dron: la cámara se aleja y apunta a donde iba, ahí va el Panorama
+ const dw=Math.exp(-(((u-BUS_T)/.055)**2));
+ if(dw>.001){const tg=curve.getTangentAt(BUS_T),n=new THREE.Vector3(-tg.z,0,tg.x);const a=(u-BUS_T)*7;
+  const off=tg.clone().multiplyScalar(-20*Math.cos(a)).addScaledVector(n,-13+ -20*Math.sin(a));
+  tmpD.copy(bus.position).add(off).setY(19);tmpP.lerp(tmpD,dw);
+  tmpD.copy(bus.position).setY(2.5);tmpL.lerp(tmpD,dw)}
+ return Math.max(best,dw)}
+function scrollProg(){const max=document.documentElement.scrollHeight-innerHeight;return max>0?scrollY/max:0}
+
+/* ---------- tarjetas ---------- */
+const cardsEl=document.getElementById('cards');
+STOPS.forEach(s=>{const d=document.createElement('article');d.className='card';d.id='c-'+s.id;
+ d.innerHTML=`<div class="k">${s.k}</div><h2>${s.h}</h2><p>${s.p}</p>${s.f?`<div class="facts">${s.f}</div>`:''}${s.exp?`<div class="exp"><div><b>${s.exp.n}</b><span>${s.exp.incl?'Por persona · incluye la entrada':'Por persona · no incluye la entrada'}</span></div><div style="text-align:right"><div class="pr">${mxn(s.exp.pr)}</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px">${s.extra?`<button class="sec" data-adopt>${s.extra}</button>`:'<span></span>'}<button class="add" data-exp="${s.exp.id}">Agregar al tablero</button></div>`:''}${s.cta?'<div style="margin-top:14px"><button class="add" data-open>Arma tu visita</button></div>':''}`;
+ cardsEl.appendChild(d)});
+cardsEl.addEventListener('click',e=>{const b=e.target.closest('[data-exp]');if(b){const id=b.dataset.exp;
+  if(id==='panorama'){S.modo=S.modo==='panorama'?'auto':'panorama'}else{if(S.exp[id])delete S.exp[id];else S.exp[id]={slot:null}}
+  syncCards();upd()}
+ if(e.target.closest('[data-open]'))openBuy();
+ if(e.target.closest('[data-adopt]'))e.target.closest('[data-adopt]').textContent='Guardianes Salvajes: próximamente en la demo'});
+function syncCards(){document.querySelectorAll('[data-exp]').forEach(b=>{const id=b.dataset.exp;const on=id==='panorama'?S.modo==='panorama':!!S.exp[id];b.classList.toggle('done',on);b.textContent=on?'En tu tablero · quitar':'Agregar al tablero'})}
+
+/* ---------- minimapa ---------- */
+(function(){const pts=curve.getSpacedPoints(120);const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);const mnx=Math.min(...xs),mxx=Math.max(...xs),mnz=Math.min(...zs),mxz=Math.max(...zs);
+ const sc=Math.min(84/(mxx-mnx),114/(mxz-mnz));const f=p=>[(8+(p.x-mnx)*sc).toFixed(1),(122-(p.z-mnz)*sc).toFixed(1)];
+ const d='M'+pts.map(p=>f(p).join(' ')).join(' L');
+ let h=`<path d="${d}" fill="none" stroke="#ffffff30" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#efe4cc" stroke-width="1" stroke-dasharray="2 2"/>`;
+ STOPS.forEach(s=>{const[x,y]=f(curve.getPointAt(s.t));h+=`<circle cx="${x}" cy="${y}" r="2.2" fill="#cdbf9f"/>`});
+ h+='<circle id="me" r="4" fill="#ee7a4a" stroke="#1d1a16" stroke-width="1.5"/>';
+ document.getElementById('mini').innerHTML=h;window._mini=f})();
+
+/* ---------- tablero ---------- */
+const fechaSel=document.getElementById('fecha');
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'],MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const today=new Date();today.setHours(0,0,0,0);
+const dayList=[...Array(35)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
+const fmt=d=>`${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`;
+fechaSel.innerHTML=dayList.map((d,i)=>`<option value="${i}">${i===0?'Hoy':i===1?'Mañana':fmt(d)}</option>`).join('');
+fechaSel.value='1';S.date=1;
+fechaSel.onchange=()=>{S.date=+fechaSel.value;upd()};
+const pn=document.getElementById('pn');
+document.getElementById('pm').onclick=()=>{if(S.ad+S.ni+S.in>1){if(S.ni)S.ni--;else if(S.in)S.in--;else S.ad--}upd()};
+document.getElementById('pp').onclick=()=>{if(people()<12)S.ad++;upd()};
+const people=()=>S.ad+S.ni+S.in;
+function totals(){const n=people(),L=[];
+ if(S.modo==='panorama'){L.push([`Panorama Safari × ${n} (incluye entrada)`,P.panorama*n])}
+ else{if(S.ad)L.push([`Adulto × ${S.ad}`,P.adulto*S.ad]);if(S.ni)L.push([`Niño × ${S.ni}`,P.nino*S.ni]);if(S.in)L.push([`INAPAM × ${S.in}`,P.inapam*S.in]);
+  if(S.modo==='openair')L.push(['Open Air Safari 4x4 (vehículo)',P.openair])}
+ if(S.bb)L.push([`Menores de 3 × ${S.bb}`,0]);
+ for(const id in S.exp){const e=EXPS.find(x=>x.id===id);if(e)L.push([`${e.n} × ${n}`,e.pr*n])}
+ if(S.vaso)L.push([`Vaso Totem Safari × ${S.vaso}`,P.vaso*S.vaso]);
+ if(S.pass)L.push([`Explorer Passport × ${S.pass}`,P.passport*S.pass]);
+ return {L,t:L.reduce((a,b)=>a+b[1],0)}}
+function upd(){pn.textContent=people();fechaSel.value=S.date;document.getElementById('tt').textContent=mxn(totals().t);if(document.getElementById('buy').classList.contains('on'))renderBuy()}
+upd();
+
+/* ---------- compra ---------- */
+const buy=document.getElementById('buy'),pb=document.getElementById('pb'),pf=document.getElementById('pf');
+let paid=false;
+function openBuy(){paid=false;buy.classList.add('on');document.body.style.overflow='hidden';renderBuy()}
+function closeBuy(){buy.classList.remove('on');document.body.style.overflow=started?'':'hidden'}
+document.getElementById('go').onclick=openBuy;document.getElementById('close').onclick=closeBuy;document.getElementById('buyBg').onclick=closeBuy;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&buy.classList.contains('on'))closeBuy()});
+function afl(d){const m=d.getMonth(),day=d.getDate(),w=d.getDay();if((m===11&&day>=20)||(m===0&&day<=6))return 2;if(w===0||w===6)return 2;if(w===5)return 1;return 0}
+const AFC=['#5b8c51','#d69a2d','#c2441c'],AFN=['Tranquilo','Medio','Lleno'];
+function renderBuy(){
+ if(paid)return renderTicket();
+ const d=dayList[S.date],dw=d.getDay(),dd=S.date;
+ const off=dayList[0].getDay();
+ let cal='<div class="cal">'+DIAS.map(x=>`<div class="wd">${x}</div>`).join('')+'<div></div>'.repeat(off)+dayList.map((x,i)=>`<button data-day="${i}" class="${i===S.date?'sel':''}">${x.getDate()}<small style="background:${AFC[afl(x)]}"></small></button>`).join('')+'</div>';
+ const oaOK=dw>=1&&dw<=5&&dd>=5;
+ if(S.modo==='openair'&&!oaOK)S.modo='auto';
+ const q=(k,lbl,sub,pr)=>`<div class="row"><div><b>${lbl}</b><span>${sub}</span></div><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Quitar">−</button><span>${S[k]}</span><button data-q="${k}" data-d="1" aria-label="Agregar">+</button></div></div>`;
+ const n=people();
+ const expHtml=EXPS.map(e=>{const on=!!S.exp[e.id];const okDate=!e.min||dd>=e.min;const cupo=((e.id.length*7+dd*3)%9)+2;
+  return `<div class="opt ${on?'sel':''} ${okDate?'':'off'}" data-ex="${e.id}" role="button" tabindex="0"><b><span>${e.n}</span><span>${e.desde?'desde ':''}${mxn(e.pr)}</span></b><span>${okDate?`Por persona · quedan ${cupo} lugares ese día`:`Se reserva con ${e.min} días de anticipación`}</span>${on?`<div class="slots">${e.slots.map(s=>`<button data-slot="${e.id}|${s}" class="${S.exp[e.id].slot===s?'sel':''}">${s}</button>`).join('')}</div>`:''}</div>`}).join('');
+ const visitasPass=Math.ceil(P.passport/P.adulto);
+ pb.innerHTML=`
+ <div class="st"><h4><i>1</i>¿Cuándo vienes?</h4><p class="d">${fmt(d)} · afluencia ${AFN[afl(d)].toLowerCase()}. Abierto los 365 días.</p>${cal}<div class="leg">${AFN.map((x,i)=>`<span><i style="background:${AFC[i]}"></i>${x}</span>`).join('')}</div><p class="demo">Afluencia de ejemplo para la demo.</p></div>
+ <div class="st"><h4><i>2</i>¿Quiénes vienen?</h4><p class="d">Desde 12 años paga adulto. INAPAM con credencial vigente en taquilla.</p>
+  ${q('ad','Adultos','12 años o más · '+mxn(P.adulto))}${q('ni','Niños','3 a 11 años · '+mxn(P.nino))}${q('in','INAPAM','Con credencial · '+mxn(P.inapam))}${q('bb','Menores de 3','Gratis')}</div>
+ <div class="st"><h4><i>3</i>¿Cómo recorres el safari?</h4>
+  <button class="opt ${S.modo==='auto'?'sel':''}" data-modo="auto"><b><span>En tu auto</span><span>incluido</span></b><span>Unos 90 minutos con dos descansos. Sin descapotables ni techos de lona, sin nada en la batea y con combustible suficiente.</span></button>
+  <button class="opt ${S.modo==='panorama'?'sel':''}" data-modo="panorama"><b><span>Panorama Safari</span><span>${mxn(P.panorama)} c/u</span></b><span>Autobús panorámico con guía. Incluye la entrada: reemplaza los boletos de arriba.</span></button>
+  <button class="opt ${S.modo==='openair'?'sel':''}" data-modo="openair" ${oaOK?'':'disabled'}><b><span>Open Air Safari 4x4</span><span>${mxn(P.openair)} por vehículo</span></b><span>${oaOK?'Hasta 6 personas, de lunes a viernes. No incluye la entrada.':'Solo de lunes a viernes y con 5 días de anticipación: elige otra fecha.'}</span></button></div>
+ <div class="st"><h4><i>4</i>Súmale una experiencia</h4><p class="d">Para ${n} ${n===1?'persona':'personas'}. Elige horario al agregarla.</p>${expHtml}</div>
+ <div class="st"><h4><i>5</i>Extras</h4>
+  ${q('vaso','Vaso Totem Safari','Para rellenar en el parque · '+mxn(P.vaso))}
+  ${q('pass','Explorer Passport','Un año de entradas ilimitadas y descuentos · '+mxn(P.passport))}
+  <div class="sug">¿Vienes ${visitasPass} veces o más al año? El Explorer Passport te sale más barato que pagar cada entrada, y además te da 20% en restaurantes y 10% en experiencias.</div></div>
+ <div class="st"><h4><i>6</i>Paga y entra</h4><p class="d">Hasta 9 meses sin intereses. Tu boleto llega con QR para la taquilla y un recordatorio un día antes con la ruta para llegar.</p></div>`;
+ const {L,t}=totals();const missing=Object.entries(S.exp).filter(([k,v])=>!v.slot).map(([k])=>EXPS.find(e=>e.id===k)?.n);
+ pf.innerHTML=`<ul class="lines">${L.map(([a,b])=>`<li><span>${a}</span><span>${b?mxn(b):'gratis'}</span></li>`).join('')}</ul><div class="tot"><span>${fmt(d)} · ${n} ${n===1?'persona':'personas'}</span><b>${mxn(t)}</b></div><button class="pay" id="pay" ${missing.length?'disabled':''}>${missing.length?'Elige horario para: '+missing.join(', '):'Pagar (demostración)'}</button><div class="demo">Demo: no se cobra nada ni se piden datos de tarjeta.</div>`;
+ document.getElementById('pay').onclick=()=>{paid=true;renderBuy()};
+}
+pb.addEventListener('click',e=>{const t=e.target;
+ const sl=t.closest('[data-slot]');if(sl){e.stopPropagation();const[id,s]=sl.dataset.slot.split('|');S.exp[id].slot=s;return upd()}
+ const dy=t.closest('[data-day]');if(dy){S.date=+dy.dataset.day;return upd()}
+ const qq=t.closest('[data-q]');if(qq){const k=qq.dataset.q,dl=+qq.dataset.d;S[k]=Math.max(0,S[k]+dl);if(people()<1)S.ad=1;if(S.modo==='openair'&&people()>6)S[k]-=dl;return upd()}
+ const md=t.closest('[data-modo]');if(md){S.modo=md.dataset.modo;if(S.modo==='openair'&&people()>6){S.ad=Math.max(1,6-S.ni-S.in)}syncCards();return upd()}
+ const ex=t.closest('[data-ex]');if(ex&&!ex.classList.contains('off')){const id=ex.dataset.ex;if(S.exp[id])delete S.exp[id];else S.exp[id]={slot:null};syncCards();return upd()}
+});
+function renderTicket(){const d=dayList[S.date];let cells='';const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(S.date*97+people()*13+1);
+ for(let y=0;y<25;y++)for(let x=0;x<25;x++){const fin=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);const on=fin?((x%6===0||y%6===0||x>17&&(x-18)%6===0||y>17&&(y-18)%6===0)||((x%18>=2&&x%18<=4)&&(y%18>=2&&y%18<=4))):rnd()<.5;if(on)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ pb.innerHTML=`<div class="ticket"><h4 style="font:800 30px/1 Anybody,sans-serif;font-stretch:85%;margin:0">¡Nos vemos en el safari!</h4><p class="d" style="margin-top:8px">${fmt(d)} · ${people()} ${people()===1?'persona':'personas'}${S.modo==='panorama'?' · Panorama Safari':S.modo==='openair'?' · Open Air 4x4':' · en tu auto'}</p><svg viewBox="-2 -2 29 29" fill="#221c16"><rect x="-2" y="-2" width="29" height="29" fill="#fffaf0"/>${cells}</svg><p class="demo">QR de ejemplo, no es válido.</p><p style="font-size:13.5px;color:#4a4035;max-width:38ch;margin:12px auto 0">Te mandamos el boleto por correo y a tu Wallet. Llega con el auto cerrado, combustible suficiente y sin mascotas (hay resguardo).</p></div>`;
+ pf.innerHTML=`<button class="pay" id="again">Volver al recorrido</button>`;document.getElementById('again').onclick=closeBuy}
+
+/* ---------- pantalla completa ---------- */
+const fsBtn=document.getElementById('fs');const de=document.documentElement;
+const canFS=de.requestFullscreen||de.webkitRequestFullscreen;
+if(!canFS)fsBtn.style.display='none';
+const isFS=()=>document.fullscreenElement||document.webkitFullscreenElement;
+fsBtn.onclick=()=>{if(isFS())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (de.requestFullscreen||de.webkitRequestFullscreen).call(de)};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>fsBtn.textContent=isFS()?'Salir de pantalla completa':'Pantalla completa'));
+const credEl=document.getElementById('cred');document.getElementById('credBtn').onclick=()=>credEl.classList.toggle('on');
+
+/* ---------- intro ---------- */
+const intro=document.getElementById('intro');
+[...document.querySelectorAll('.big span')].forEach((s,i)=>s.style.animationDelay=(.15+i*.07)+'s');
+document.getElementById('start').onclick=()=>{fromP.copy(cam.position);intro.classList.add('open');introStart=performance.now();
+ setTimeout(()=>{intro.style.display='none'},1700);
+ setTimeout(()=>{started=true;document.body.classList.remove('locked');document.getElementById('tablero').classList.add('on');document.getElementById('hint').classList.add('on')},reduce?0:2600)};
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();let lastCard=null,vOff=0;
+const fromP=camPos.clone(),fromL=camLook.clone();
+function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05),el=clock.elapsedTime;
+ let w=0;
+ if(!introStart){ // vuelo lento sobre la sabana antes de arrancar
+  cam.position.set(60+Math.sin(el*.08)*20,140,170+Math.cos(el*.08)*10);cam.lookAt(camLook);
+ }else if(!started||introT<1){
+  introT=Math.min(1,(performance.now()-introStart)/(reduce?1:2800));const k=ease(introT);
+  w=targetFor(U0);cam.position.lerpVectors(fromP,tmpP,k);const L=fromL.clone().lerp(tmpL,k);cam.lookAt(L);sm=0;
+ }else{
+  prog=scrollProg();sm+=(prog-sm)*Math.min(1,dt*3.2);
+  const u=U0+(U1-U0)*sm;placeBus(BUS_T-.006+Math.min(Math.max(u-.23,0),.14)*.09);w=targetFor(u);
+  cam.position.lerp(tmpP,Math.min(1,dt*6));
+  const cur=new THREE.Vector3();cam.getWorldDirection(cur);cur.multiplyScalar(20).add(cam.position);cur.lerp(tmpL,Math.min(1,dt*3.5));cam.lookAt(cur);
+  // tarjeta activa
+  let act=null;for(const s of STOPS){if(Math.abs(u-s.t)<.038)act=s.id}
+  if(act!==lastCard){document.querySelectorAll('.card.on').forEach(c=>c.classList.remove('on'));if(act)document.getElementById('c-'+act).classList.add('on');lastCard=act;
+   if(act){const i=STOPS.findIndex(s=>s.id===act);document.getElementById('paradaTxt').textContent=STOPS[i].k}}
+  document.getElementById('odo').textContent=Math.round(sm*100)+'%';
+  const[mx,my]=window._mini(curve.getPointAt(u));const me=document.getElementById('me');if(me){me.setAttribute('cx',mx);me.setAttribute('cy',my)}
+  if(prog>.02)document.getElementById('hint').classList.remove('on');
+  // en compu la tarjeta va a la izquierda: corre la escena a la derecha para no tapar a los animales
+  if(innerWidth>760){const want=lastCard&&lastCard!=='fin'?.16:0;vOff+=(want-vOff)*Math.min(1,dt*3);cam.setViewOffset(innerWidth,innerHeight,-innerWidth*vOff,0,innerWidth,innerHeight)}
+ }
+ for(const mx of mixers)mx.update(dt);windU.value=el;
+ // animales: respiración y vaivén
+ for(const h of herd){if(!h.sway)continue;h.m.position.y=h.y+Math.sin(el*1.6+h.ph)*.03*h.sway;h.m.rotation.y=h.r+Math.sin(el*.35+h.ph)*.06*h.sway}
+ dust.position.copy(cam.position);dust.rotation.y=el*.02;
+ sun.position.copy(cam.position).addScaledVector(sunDir,120);sun.target.position.copy(cam.position);
+ water.material.opacity=.88+Math.sin(el)*.04;
+ renderer.render(scene,cam);requestAnimationFrame(frame)}
+frame();
+function fit(){cam.aspect=innerWidth/innerHeight;const m=innerWidth<=760;cam.fov=m?62:50;if(m)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.2,innerWidth,innerHeight);else cam.clearViewOffset();cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>

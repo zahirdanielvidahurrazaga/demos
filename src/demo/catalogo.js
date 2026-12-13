@@ -117,6 +117,13 @@ export const SECTORES = [
         detalle: 'Autocinema y fuente de sodas · San Andrés Cholula',
         nota: 'propuesta de modernización',
       },
+      {
+        tipo: 'safari',
+        clave: 'africam',
+        nombre: 'Africam Safari · La ruta',
+        detalle: 'Recorrido 3D con scroll y compra de boletos · Puebla',
+        nota: 'propuesta de sitio inmersivo',
+      },
     ],
   },
 
@@ -223,5 +230,6 @@ export function destinoDe(demo) {
   if (demo.tipo === 'realestate') return `/realestate/${demo.clave}`;
   if (demo.tipo === 'comida') return `/comida/${demo.clave}`;
   if (demo.tipo === 'cafeteria') return `/cafeteria/${demo.clave}`;
+  if (demo.tipo === 'safari') return `/safari/${demo.clave}`;
   return `/demo/${demo.clave}`;
 }
