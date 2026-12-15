@@ -9,7 +9,7 @@ import { useSyncExternalStore } from 'react';
 // exacto por mes, horarios, menú con precios) es INVENTADO y editable.
 //
 // Igual que Florería, POS y Clínica: SIN base de datos. Todo vive en
-// localStorage (`demo_barista_v1`), las pestañas se sincronizan con el evento
+// localStorage (`demo_barista_v4`), las pestañas se sincronizan con el evento
 // `storage` y solo la pestaña líder simula a los demás clientes. Se vuelve a
 // sembrar cada día.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -67,7 +67,7 @@ export const SUCURSALES = [
 export const PROXIMA = { id: 'centro', nombre: 'Centro Histórico', zona: 'Muy pronto · 2026', lat: 19.0433, lng: -98.1982 };
 // Modelos 3D del sitio (Historia3D.jsx), de Sketchfab con licencia CC BY 4.0: el sitio los acredita (botón "Créditos 3D" en el pie).
 export const CREDITOS_3D = [
-  { que: 'Cafetera Sanremo Opera', autor: 'MozzarellaARC', url: 'https://sketchfab.com/3d-models/sanremo-opera-coffee-machines-3e4d9ec6f9a946eab6870c1f1e15094f' },
+  { que: 'Cafetera Sanremo F18 (Coffee Machine)', autor: 'hakangztk', url: 'https://sketchfab.com/3d-models/coffee-machine-03a9521a07184167bb4dbc9c4cf8fbb1' },
   { que: 'Vaso reusable (Coffee Shop Cup)', autor: 'DavidZerba', url: 'https://sketchfab.com/3d-models/coffee-shop-cup-37e6805f2b7a4158a1d61fe75f8e2a33' },
   { que: 'Termo de acero (Cream Travel Tumbler)', autor: 'Jerovdl', url: 'https://sketchfab.com/3d-models/cream-travel-tumbler-crafted-by-jerovdl-d7e0dec9ba384e6181dbbdc6cca74e8e' },
   { que: 'Termo 40 oz con asa (Tumbler 40 oz)', autor: 'JHON_22', url: 'https://sketchfab.com/3d-models/stanley-tumbler-travel-cup-40-oz-735b3bf2277a4c11b2e09272f158cb77' },
@@ -89,10 +89,6 @@ export const INSUMOS = {
   fruta: { nombre: 'Bases de fruta', u: 'ml', costo: 0.16, paquete: 2000, uso: 1300 },
   vasoCal: { nombre: 'Vasos calientes', u: 'pz', costo: 2.6, paquete: 500, uso: 95 },
   vasoFrio: { nombre: 'Vasos fríos', u: 'pz', costo: 3.1, paquete: 500, uso: 70 },
-  strudel: { nombre: 'Strudel', u: 'pz', costo: 17, paquete: 12, uso: 9 },
-  croissant: { nombre: 'Croissant', u: 'pz', costo: 14, paquete: 12, uso: 11 },
-  muffin: { nombre: 'Muffin', u: 'pz', costo: 11, paquete: 12, uso: 8 },
-  rol: { nombre: 'Rol de canela', u: 'pz', costo: 15, paquete: 12, uso: 7 },
 };
 
 // Vasos: `v` describe el dibujo (Vaso en marca.jsx): tipo + capas de abajo arriba.
@@ -101,7 +97,6 @@ export const CATEGORIAS = [
   { id: 'frio', nombre: 'Fríos' },
   { id: 'especial', nombre: 'Especiales' },
   { id: 'refresher', nombre: 'Refreshers' },
-  { id: 'pan', nombre: 'Pan' },
 ];
 
 export const MENU = [
@@ -121,10 +116,6 @@ export const MENU = [
   { id: 'tonic', nombre: 'Espresso naranja', cat: 'especial', precio: 64, texto: 'Espresso, agua tónica y naranja. Vitamina C.', v: { tipo: 'frio', capas: ['#F4B25B', '#3A2213'], hielo: true }, receta: { cafe: 18, fruta: 60, vasoFrio: 1 } },
   { id: 'mango', nombre: 'Mango & Passionfruit', cat: 'refresher', precio: 62, texto: 'Refresher de mango y maracuyá con perlas.', v: { tipo: 'frio', capas: ['#F6C431', '#F4D84E'], hielo: true, perlas: '#E58A1F' }, receta: { fruta: 120, vasoFrio: 1 } },
   { id: 'hibisco', nombre: 'Fresa & hibisco', cat: 'refresher', precio: 62, texto: 'Fresa, jamaica y limón. Rojo intenso.', v: { tipo: 'frio', capas: ['#C8213F', '#E2405A'], hielo: true }, receta: { fruta: 120, vasoFrio: 1 } },
-  { id: 'strudel', nombre: 'Strudel de manzana', cat: 'pan', precio: 48, texto: 'Hojaldre, manzana y canela.', v: { tipo: 'pan', forma: 'strudel' }, receta: { strudel: 1 } },
-  { id: 'croissant', nombre: 'Croissant', cat: 'pan', precio: 44, texto: 'De mantequilla, horneado cada mañana.', v: { tipo: 'pan', forma: 'croissant' }, receta: { croissant: 1 } },
-  { id: 'muffin', nombre: 'Muffin de plátano', cat: 'pan', precio: 40, texto: 'Con nuez y crumble.', v: { tipo: 'pan', forma: 'muffin' }, receta: { muffin: 1 } },
-  { id: 'rol', nombre: 'Rol de canela', cat: 'pan', precio: 46, texto: 'Con glaseado de queso crema.', v: { tipo: 'pan', forma: 'rol' }, receta: { rol: 1 } },
 ];
 export const itemDe = (id) => MENU.find((m) => m.id === id);
 export const BEBIDAS = MENU.filter((m) => m.cat !== 'pan');
@@ -158,9 +149,26 @@ export const empleadoDe = (id) => EQUIPO.find((p) => p.id === id);
 export const empleadoPorGafete = (g) => EQUIPO.find((p) => p.gafete.toUpperCase() === String(g || '').trim().toUpperCase());
 export const encargadoDe = (suc) => EQUIPO.find((p) => p.suc === suc && p.turno === 'e');
 
+// ── EL PASE SE SELLA (propuesta 15-dic-2026) ────────────────────────────────
+// Cada mañana que el socio pasa por su americano, su pase lleva un sello (lo
+// pone la barra al leer el termo). Los sellos se cuentan por MES y en el camino
+// hay 3 premios; el último es el «Larry del mes»: un pin de Larry que cambia
+// cada mes (diciembre = con bufanda) para coleccionar los 12. Pensado para que
+// el socio venga más días (lo que el café gratis no garantiza) sin regalar dinero.
+export const SELLOS = {
+  meta: 20,
+  premios: [
+    { n: 5, corto: 'Shot extra', premio: 'Shot extra o leche vegetal sin costo, una vez' },
+    { n: 12, corto: 'Especial', premio: 'Una bebida de especialidad en lugar del americano' },
+    { n: 20, corto: 'Larry del mes', premio: 'El pin de Larry de este mes (colecciona los 12)' },
+  ],
+  larryDelMes: { mes: 'diciembre', bufanda: '#C8342B', texto: 'Larry de invierno, con su bufanda' },
+};
+export const sellosDe = (s) => Math.min(SELLOS.meta, s?.usos30 || 0);
+
 // ── retos ("bebidas desbloqueadas") ─────────────────────────────────────────
 export const RETOS = [
-  { id: 'racha', titulo: '10 mañanas seguidas', premio: 'Un pan gratis', meta: 10 },
+  { id: 'racha', titulo: '10 mañanas seguidas', premio: 'Una semana en tamaño grande', meta: 10 },
   { id: 'probar', titulo: 'Desbloquea 12 bebidas', premio: 'Termo edición Larry', meta: 12 },
   { id: 'especiales', titulo: 'Prueba los 3 especiales del mes', premio: 'Grande sin costo una semana', meta: 3 },
   { id: 'temprano', titulo: '5 cafés antes de las 8:00', premio: 'Shot extra gratis', meta: 5 },
@@ -244,7 +252,7 @@ function sembrar() {
       socios.push({
         id: `s${folio}`, nombre, tel: `222 ${100 + Math.floor(r() * 899)} ${1000 + Math.floor(r() * 8999)}`,
         codigo: `BC-${String(folio).padStart(4, '0')}`, termo: elegir(r, TERMOS).id, suc: s.id,
-        alta, vence, usos30, ultima, gasto30: Math.round(usos30 * (20 + r() * 60) + r() * 180), hoy: 0,
+        alta, vence, usos30, ultima, gasto30: Math.round(usos30 * (20 + r() * 60) + r() * 180), hoy: 0, auto: vence >= hoy && r() < 0.55,
         probadas: 2 + Math.floor(r() * 9), temprano: Math.floor(r() * 6), invito: r() < 0.18,
       });
     }
@@ -254,12 +262,12 @@ function sembrar() {
   const andrea = {
     id: 'andrea', nombre: 'Andrea Ruiz', tel: '222 318 4420', correo: 'andrea@demo.mx', codigo: 'BC-0142', termo: 'mostaza', suc: 'upaep',
     alta: hoy - 118 * DIA, vence: hoy + 9 * DIA, usos30: 19, ultima: hoy - DIA + 8.2 * 3600000, gasto30: 640, hoy: 0,
-    probadas: ['americano', 'latte', 'icedlatte', 'taro', 'coldbrew', 'mango', 'capuchino'], temprano: 3, invito: false, racha: 6, cuenta: true,
+    probadas: ['americano', 'latte', 'icedlatte', 'taro', 'coldbrew', 'mango', 'capuchino'], temprano: 3, invito: false, racha: 6, cuenta: true, auto: true,
   };
   const diego = {
     id: 'diego', nombre: 'Diego Hernández', tel: '222 455 0912', correo: 'diego@demo.mx', codigo: 'BC-0388', termo: 'negro', suc: 'medicina',
     alta: hoy - 63 * DIA, vence: hoy - 3 * DIA, usos30: 11, ultima: hoy - 4 * DIA + 9 * 3600000, gasto30: 210, hoy: 0,
-    probadas: ['americano', 'espresso', 'coldbrew'], temprano: 1, invito: false, racha: 0, cuenta: true,
+    probadas: ['americano', 'espresso', 'coldbrew'], temprano: 1, invito: false, racha: 0, cuenta: true, auto: false,
   };
   socios.unshift(andrea, diego);
 
@@ -272,7 +280,7 @@ function sembrar() {
     const t = dia + (7.4 + r() * 2.4) * 3600000;
     historial.push({ id: nuevoId(), t, tipo: 'gratis', suc: r() < 0.8 ? 'upaep' : 'bravo', texto: 'Americano en tu termo', total: 0 });
     if (r() < 0.32) {
-      const it = elegir(r, ['strudel', 'croissant', 'taro', 'icedlatte', 'mango', 'muffin']);
+      const it = elegir(r, ['latte', 'capuchino', 'taro', 'icedlatte', 'mango', 'coldbrew']);
       historial.push({ id: nuevoId(), t: t + 60000, tipo: 'compra', suc: 'upaep', texto: itemDe(it).nombre, total: Math.round(itemDe(it).precio * 0.85) });
     }
   }
@@ -306,7 +314,7 @@ function sembrar() {
   });
   insumos.upaep.matcha = 120; // alcanza para menos de un día
   insumos.huexo.vasoFrio = 38;
-  insumos.bravo.croissant = 3;
+  insumos.bravo.vasoCal = 30;
   insumos.medicina.leche = 9000;
 
   // asistencia de 14 días (con un par de retardos, una falta y una salida olvidada)
@@ -330,7 +338,7 @@ function sembrar() {
     const tu = TURNOS[p.turno];
     const ya = (ahora - hoy) / 3600000 > tu.entra && (ahora - hoy) / 3600000 < tu.sale + 0.5;
     if (!ya) return;
-    if (p.suc === 'upaep' && p.turno === turnoCaja) return;
+    if (p.id === (turnoCaja === 'm' ? 'e2' : 'e3')) return; // el de la caja 1: lo checa quien usa la demo
     if (p.id === 'e13') return;
     const tarde = p.id === 'e6' ? 17 : -6 + r() * 9;
     asistencia.push({ id: nuevoId(), emp: p.id, dia: hoy, entrada: hoy + tu.entra * 3600000 + tarde * MIN, salida: null });
@@ -351,7 +359,15 @@ function sembrar() {
     { id: nuevoId(), t: hoy - DIA + 14.8 * 3600000, suc: 'upaep', tipo: 'corte', texto: 'Corte de Luis Mora: cuadró exacto', monto: 0, quien: 'e2' },
     { id: nuevoId(), t: hoy - DIA + 11.3 * 3600000, suc: 'bravo', tipo: 'cancelacion', texto: 'Cancelación de $124 (bebida equivocada) autorizada por Mariana Téllez', monto: 124, quien: 'e8' },
     { id: nuevoId(), t: hoy - 2 * DIA + 19 * 3600000, suc: 'huexo', tipo: 'merma', texto: 'Merma: 2 L de leche (se cortó)', quien: 'e11' },
-  ];
+    // UPAEP (la sucursal de la demo) con una semana de historia, para que la bitácora no se vea vacía
+    { id: nuevoId(), t: hoy - DIA + 10.4 * 3600000, suc: 'upaep', tipo: 'merma', texto: 'Merma: 1 L de leche (se cortó en el refri)', quien: 'e1' },
+    { id: nuevoId(), t: hoy - DIA + 7.1 * 3600000, suc: 'upaep', tipo: 'fondo', texto: 'Fondo de Ana Paula Cruz no cuadró: faltaron $20.00. Motivo: un billete de $20 se quedó en el cajón de ayer', monto: -20, quien: 'e4' },
+    { id: nuevoId(), t: hoy - 2 * DIA + 21.2 * 3600000, suc: 'upaep', tipo: 'corte', texto: 'Corte de Karla Méndez: sobraron $10.00 en efectivo · 96 tickets, $5,870', monto: 10, quien: 'e3' },
+    { id: nuevoId(), t: hoy - 2 * DIA + 12.6 * 3600000, suc: 'upaep', tipo: 'cancelacion', texto: 'Cancelación del folio U-0412 ($58): el socio ya tenía su americano del día. Autorizó Fernanda Ríos', monto: 58, quien: 'e1' },
+    { id: nuevoId(), t: hoy - 3 * DIA + 7.05 * 3600000, suc: 'upaep', tipo: 'retardo', texto: 'Ana Paula Cruz checó con 19 min de retardo', quien: 'e4' },
+    { id: nuevoId(), t: hoy - 4 * DIA + 16.3 * 3600000, suc: 'upaep', tipo: 'merma', texto: 'Merma: 1 L de leche de avena (caducó)', quien: 'e1' },
+    { id: nuevoId(), t: hoy - 5 * DIA + 9 * 3600000, suc: null, tipo: 'precio', texto: 'Precio de Matcha latte: ahora $68' },
+  ].sort((a, b) => b.t - a.t);
 
   // cajas: todas abiertas menos la caja 1 de UPAEP (la de la demo)
   const cajas = {};
@@ -371,7 +387,7 @@ function sembrar() {
 }
 
 // ── almacén ─────────────────────────────────────────────────────────────────
-const LLAVE = 'demo_barista_v1';
+const LLAVE = 'demo_barista_v4'; // v4 (15-dic-2026): membresía con cobro automático (auto), Wallet y sin panes
 let estadoActual = null;
 const oyentes = new Set();
 function leerFresco() {
@@ -427,8 +443,8 @@ export function estadoCafe(e, s) {
   if (s.hoy) return { ok: false, usado: true, corto: `Ya lo tomó a las ${horaDe(s.hoy)}`, motivo: `Tu café de hoy ya lo tomaste a las ${horaDe(s.hoy)}; mañana desde las ${e.club.desde}:00 te espera otro.` };
   const h = horaDecimal(e);
   if (h < e.club.desde) return { ok: false, corto: `Desde las ${e.club.desde}:00`, motivo: `Tu café gratis está disponible de ${e.club.desde}:00 a ${e.club.hasta}:00.` };
-  if (h >= e.club.hasta) return { ok: false, tarde: true, corto: `Mañana desde las ${e.club.desde}:00`, motivo: `El café gratis es de ${e.club.desde}:00 a ${e.club.hasta}:00. Mañana te espera otro.` };
-  return { ok: true, corto: `Disponible hasta las ${e.club.hasta}:00`, motivo: 'Acerca tu termo a la barra y listo.' };
+  if (h >= e.club.hasta) return { ok: false, tarde: true, corto: 'Mañana te espera otro', motivo: 'El café gratis es por la mañana. Mañana te espera otro.' };
+  return { ok: true, corto: 'Uno por mañana, en tu termo', motivo: 'Acerca tu termo a la barra y listo.' };
 }
 
 export function totalesHoy(e, suc = null) {
@@ -501,6 +517,16 @@ export function economiaClub(e) {
   return { activos: activos.length, cafes30, ingreso, costoCafes, gastoExtra, margenExtra, neto: ingreso - costoCafes + margenExtra, porSocio, usoPromedio };
 }
 
+// renovaciones del club (membresía tipo pilates): quién se cobra solo y quién vence
+export function renovacionesClub(e) {
+  const hoy = inicioDia(0);
+  const activos = e.socios.filter((s) => s.vence >= hoy);
+  const auto = activos.filter((s) => s.auto);
+  const en7 = (s) => s.vence <= hoy + 7 * DIA;
+  const cobros = auto.filter(en7);
+  return { activos: activos.length, auto: auto.length, pct: activos.length ? Math.round((auto.length / activos.length) * 100) : 0, cobros7: cobros.length * e.club.precio, n7: cobros.length, manual7: activos.filter((s) => !s.auto && en7(s)).length };
+}
+
 export function sociosEnRiesgo(e) {
   const hoy = inicioDia(0);
   const porVencer = e.socios.filter((s) => s.vence >= hoy && s.vence <= hoy + 3 * DIA).sort((a, b) => a.vence - b.vence);
@@ -513,7 +539,7 @@ export function sociosEnRiesgo(e) {
 export const asistenciaHoy = (e, emp) => e.asistencia.filter((a) => a.emp === emp && a.dia === inicioDia(0)).sort((a, b) => b.entrada - a.entrada)[0];
 export function retardoMin(a) {
   const p = empleadoDe(a.emp);
-  const prog = a.dia + TURNOS[p.turno].entra * 3600000;
+  const prog = a.prog ?? a.dia + TURNOS[p.turno].entra * 3600000;
   return Math.round((a.entrada - prog) / MIN);
 }
 
@@ -526,13 +552,13 @@ function avisarSocio(e, socio, texto, tipo = 'info') {
   e.avisos = e.avisos.slice(0, 30);
 }
 
-export function hacerseSocio({ nombre, tel, correo, termo, suc }) {
+export function hacerseSocio({ nombre, tel, correo, termo, suc, auto = true }) {
   return cambiar((e) => {
     e.folio += 1;
     const hoy = inicioDia(0);
     const s = {
       id: `n${nuevoId()}`, nombre: nombre.trim(), tel: tel || '', correo: correo || '', codigo: `BC-${String(900 + e.socios.length).padStart(4, '0')}`,
-      termo, suc, alta: hoy, vence: hoy + e.club.dias * DIA, usos30: 0, ultima: 0, gasto30: 0, hoy: 0, probadas: [], temprano: 0, invito: false, racha: 0, cuenta: true, nuevo: true,
+      termo, suc, alta: hoy, vence: hoy + e.club.dias * DIA, usos30: 0, ultima: 0, gasto30: 0, hoy: 0, probadas: [], temprano: 0, invito: false, racha: 0, cuenta: true, nuevo: true, auto: !!auto,
     };
     e.socios.unshift(s);
     e.sesion = s.id;
@@ -556,6 +582,28 @@ export function renovar(id, origen = 'app') {
     return s;
   });
 }
+
+// ── membresía tipo pilates: empieza un día, dura `club.dias` y vence o se cobra sola ──
+// periodo actual: del inicio (vence − días) al vencimiento
+export const periodoDe = (e, s) => ({ inicio: s.vence - e.club.dias * DIA, vence: s.vence });
+export const cobroAuto = (s) => !!s?.auto;
+// pagos del club: uno por periodo desde el alta (el último es el que corre)
+export function pagosDe(e, s) {
+  const lista = [];
+  for (let v = s.vence; v - e.club.dias * DIA >= s.alta - DIA && lista.length < 12; v -= e.club.dias * DIA) {
+    const t = v - e.club.dias * DIA;
+    lista.push({ t, hasta: v, total: e.club.precio, forma: s.auto && lista.length < 3 ? 'Cobro automático' : 'Pago en la app' });
+  }
+  return lista;
+}
+export function ponerCobroAuto(id, si) {
+  return cambiar((e) => {
+    const s = socioDe(e, id); if (!s) return;
+    s.auto = !!si;
+    avisarSocio(e, s.id, si ? `Listo: tu club se renueva solo el ${fechaCorta(s.vence)}.` : `Cobro automático apagado. Tu club vence el ${fechaCorta(s.vence)}; te avisamos antes.`, 'club');
+  });
+}
+export function marcarWallet(id) { cambiar((e) => { const s = socioDe(e, id); if (s) s.wallet = true; }); }
 
 // café gratis (en la barra con el lector, o desde la caja)
 export function canjearCafe(id, suc, quien = null) {
@@ -669,7 +717,12 @@ export function checarEntrada(emp, suc) {
     if (p.suc !== suc) return { ok: false, motivo: `${p.nombre} es de ${sucursalDe(p.suc).nombre}: aquí no tiene turno.` };
     const t = ahoraDe(e);
     let a = asistenciaHoy(e, emp);
-    if (!a || a.salida) { a = { id: nuevoId(), emp, dia: inicioDia(0), entrada: t, salida: null, segundo: !!a }; e.asistencia.push(a); }
+    if (!a || a.salida) {
+      a = { id: nuevoId(), emp, dia: inicioDia(0), entrada: t, salida: null, segundo: !!a };
+      // DEMO: el turno de la caja 1 empieza cuando alguien abre la demo (si no, a las 9 am salía "151 min tarde")
+      if (!a.segundo && emp === (t - inicioDia(0) < 14 * 3600000 ? 'e2' : 'e3') && suc === 'upaep') a.prog = t - 3 * MIN;
+      e.asistencia.push(a);
+    }
     e.turno = { emp, suc, entrada: a.entrada, fase: e.cajas[suc].abierta && e.cajas[suc].emp === emp ? 'vender' : 'abrir' };
     const rm = retardoMin(a);
     if (rm > 10) e.bitacora.unshift({ id: nuevoId(), t, suc, tipo: 'retardo', texto: `${p.nombre} checó con ${rm} min de retardo`, quien: emp });
@@ -798,7 +851,7 @@ export function simular() {
       if (r() < ritmo * 0.6) {
         const it = elegir(r, MENU);
         const lineas = [{ id: it.id, mods: {}, cant: 1 }];
-        if (r() < 0.3) lineas.push({ id: elegir(r, MENU.filter((m) => m.cat === 'pan')).id, mods: {}, cant: 1 });
+        if (r() < 0.15) lineas.push({ id: elegir(r, MENU).id, mods: {}, cant: 1 });
         const socio = r() < 0.42;
         const total = lineas.reduce((n, l) => n + (socio ? precioSocioDe(e, l.id) : precioDe(e, l.id)), 0);
         sumarHora(e, s.id, total, socio);

@@ -7,6 +7,7 @@ import {
   estadoCafe, fechaCorta, hacerCorte, hacerseSocio, horaDe, iniciales, itemDe, movimientoCaja, nombreCorto, precioDe, precioLinea, precioSocioDe,
   renovar, resumenCaja, retardoMin, salirTurno, socioPorCodigo, sucursalDe, textoMods, ticketClub, useBarista, iniciarSesion, cerrarSesion,
 } from './datos';
+import LarryP from './LarryP';
 import { TermoPlano, Vaso, Wordmark } from './marca';
 import { Ventana, avisar, useLector } from './comun';
 import { CabStaff, Contador, PedirPin, sumaCuenta } from './Staff';
@@ -72,7 +73,7 @@ function ChecarEntrada({ e }) {
   return (
     <div className="bs-centro">
       <Pasos n={0} />
-      <div className="bs-gafete"><ScanLine size={40} /></div>
+      <div className="bs-larry-asoma"><LarryP id="caja-checar" pose="asoma" ojos="medio" inclina={-5} /></div>
       <h1>Checa tu entrada</h1>
       <p>Pasa tu gafete por el lector. Sin checar no se abre la caja.</p>
       <form className="bs-lector" onSubmit={(ev) => { ev.preventDefault(); if (codigo.trim()) leer(codigo); setCodigo(''); }}>
@@ -223,7 +224,7 @@ function Vender({ e }) {
               </AnimatePresence>
             </div>
             <div className="bs-totales">
-              {ahorro > 0 && <p><span>Ahorro de socio (15%)</span><b>−{dinero(ahorro)}</b></p>}
+              {ahorro > 0 && <p><span>Ahorro de socio</span><b>−{dinero(ahorro)}</b></p>}
               <p className="total"><span>Total</span><motion.b key={total} initial={{ scale: 1.08 }} animate={{ scale: 1 }}>{dinero(total)}</motion.b></p>
             </div>
             <div className="bs-ticket-acciones">
@@ -376,7 +377,7 @@ function TicketImpreso({ e, tk }) {
       <p className="fila total"><span>TOTAL</span><span>{dinero(tk.total)}</span></p>
       {tk.total > 0 && <p className="fila"><span>{tk.pago}</span><span>{tk.pago === 'efectivo' ? dinero2(tk.recibido) : ''}</span></p>}
       {tk.pago === 'efectivo' && tk.recibido > tk.total && <p className="fila"><span>Cambio</span><span>{dinero2(tk.recibido - tk.total)}</span></p>}
-      {s && <p className="club">Socio {s.codigo} · club hasta el {fechaCorta(s.vence)}</p>}
+      {s && <p className="club">Socio {s.codigo} · club hasta el {fechaCorta(s.vence)}{s.auto ? " · se renueva solo" : ""}</p>}
       {tk.cancelado && <p className="cancelado">CANCELADO · {tk.cancelado.motivo}</p>}
       <p className="gracias">¡Gracias! Café gratis todas las mañanas · @{NEGOCIO.ig}</p>
     </div>
@@ -414,7 +415,7 @@ function Membresia({ e, inicial, alCerrar, alListo }) {
       <Ventana titulo={modo === 'nueva' ? '¡Bienvenido al club!' : 'Club renovado'} alCerrar={() => alListo(hecho)} ancho={440}>
         <div className="bs-centro chico">
           <motion.div initial={{ rotate: -12, scale: 0.6, opacity: 0 }} animate={{ rotate: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }}>
-            <TermoPlano color={hecho.termo} nombre={modo === 'nueva' ? nombreCorto(hecho.nombre) : ''} size={96} />
+            <TermoPlano color={hecho.termo} size={96} />
           </motion.div>
           <h2>{hecho.nombre}</h2>
           <p>Termo <b>{hecho.codigo}</b> · club hasta el <b>{fechaCorta(hecho.vence)}</b>.</p>
@@ -441,9 +442,9 @@ function Membresia({ e, inicial, alCerrar, alListo }) {
       {modo === 'nueva' ? (
         <div className="bs-forma">
           <div className="bs-alta">
-            <TermoPlano color={termo} nombre={nombreCorto(nombre)} size={80} />
+            <TermoPlano color={termo} size={80} />
             <div className="bs-forma">
-              <label className="bs-campo">Nombre (va grabado en el termo)<input value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder="Nombre y apellido" autoFocus /></label>
+              <label className="bs-campo">Nombre del socio<input value={nombre} onChange={(ev) => setNombre(ev.target.value)} placeholder="Nombre y apellido" autoFocus /></label>
               <label className="bs-campo">WhatsApp<input value={tel} onChange={(ev) => setTel(ev.target.value.replace(/[^\d ]/g, ''))} placeholder="222 000 0000" inputMode="tel" /></label>
             </div>
           </div>
@@ -573,7 +574,7 @@ function TurnoCerrado({ e }) {
   return (
     <div className="bs-centro">
       <Pasos n={4} />
-      <motion.div className="bs-gafete ok" initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14 }}><Check size={40} /></motion.div>
+      <motion.div className="bs-larry-echado" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}><LarryP id="caja-cerrado" pose="acostado" ojos="dormido" vaso={false} /></motion.div>
       <h1>Turno cerrado</h1>
       <p>{p.nombre}: {r.tickets} tickets, {dinero(r.total)} vendidos. Salida registrada a las {a?.salida ? horaDe(a.salida) : '—'}.</p>
       <p className="bs-nota">Si el corte cuadró o no, lo ven tu encargada y el dueño en la bitácora (pestañas Encargado y Dueño).</p>

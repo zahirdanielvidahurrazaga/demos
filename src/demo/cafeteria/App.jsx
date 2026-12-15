@@ -6,11 +6,12 @@ import {
 import {
   CATEGORIAS, ESPECIALES_MES, MENU, MODS, SUCURSALES, TERMOS,
   activo, agregarCarrito, cerrarSesion, diasRestantes, dinero, estadoCafe, fechaCorta, filaDe, hacerseSocio, horaDe,
-  iniciarSesion, invitarAmigo, itemDe, marcarAvisosLeidos, nombreCorto, pedirDesdeApp, precioDe, precioLinea, precioSocioDe,
-  quitarCarrito, renovar, retosDe, socioPorCodigo, sucursalDe, termoDe, textoMods, useBarista, yo, ahoraDe, horaDecimal,
+  iniciarSesion, invitarAmigo, marcarWallet, pagosDe, periodoDe, ponerCobroAuto, itemDe, marcarAvisosLeidos, nombreCorto, pedirDesdeApp, precioDe, precioLinea, precioSocioDe,
+  quitarCarrito, renovar, retosDe, socioPorCodigo, sucursalDe, termoDe, textoMods, useBarista, yo, ahoraDe, horaDecimal, SELLOS, sellosDe,
 } from './datos';
-import { CodigoPase, Isotipo, Larry, TermoPlano, Vaso, Wordmark } from './marca';
+import { CodigoPase, Isotipo, TermoPlano, Vaso, Wordmark } from './marca';
 import { useLector } from './comun';
+import LarryP from './LarryP';
 import './app.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -42,7 +43,7 @@ export default function App({ marco = false, incrustada = false, inicio = 'inici
   const [banner, setBanner] = useState(null);
   const vistos = useRef(new Set(e.avisos.map((a) => a.id)));
 
-  useEffect(() => { const t = setTimeout(() => setSplash(false), 1500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => setSplash(false), 2300); return () => clearTimeout(t); }, []);
   useEffect(() => { if (socio) setSuc((s) => s || socio.suc); }, [socio?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // avisos nuevos → bajan como notificación
@@ -86,6 +87,7 @@ export default function App({ marco = false, incrustada = false, inicio = 'inici
               {p.id === 'seguimiento' && <Seguimiento e={e} nav={nav} {...p.props} />}
               {p.id === 'avisos' && <AvisosPantalla e={e} socio={socio} nav={nav} />}
               {p.id === 'historial' && <Historial e={e} nav={nav} />}
+              {p.id === 'pagos' && <Pagos e={e} socio={socio} nav={nav} />}
             </motion.div>
           ))}
         </AnimatePresence>
@@ -107,6 +109,7 @@ export default function App({ marco = false, incrustada = false, inicio = 'inici
             {hoja.id === 'producto' && <ProductoHoja e={e} socio={socio} id={hoja.props.id} gratis={hoja.props.gratis} nav={nav} />}
             {hoja.id === 'renovar' && <PagoHoja titulo="Renovar tu club" detalle={`${e.club.dias} días más · café gratis cada mañana`} total={e.club.precio} alPagar={() => { renovar(socio.id); setHoja(null); }} />}
             {hoja.id === 'invitar' && <InvitarHoja socio={socio} alCerrar={() => setHoja(null)} />}
+            {hoja.id === 'wallet' && <WalletHoja socio={socio} />}
           </Hoja>
         )}
       </AnimatePresence>
@@ -156,13 +159,22 @@ function Hoja({ children, alCerrar }) {
   );
 }
 
+// abre como el sitio: Larry dormido, abre un ojo, despierta con su vaso
 function Splash() {
+  const [ojos, setOjos] = useState('dormido');
+  useEffect(() => {
+    const a = setTimeout(() => setOjos('medio'), 650);
+    const b = setTimeout(() => { setOjos('abiertos'); vibrar(12); }, 1250);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  const despierto = ojos === 'abiertos';
   return (
     <div className="bca-splash">
-      <motion.div initial={{ opacity: 0, scale: 0.55, rotate: -24 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 14 }}>
-        <Isotipo size={112} color="#151413" />
+      <motion.span className="bca-splash-hora" key={despierto ? 'si' : 'no'} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{despierto ? '7:00' : '6:59'}</motion.span>
+      <motion.div className={`bca-splash-larry ${despierto ? 'alarma' : ''}`} initial={{ y: 90 }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 15 }}>
+        <LarryP id="splash" ojos={ojos} vaso={despierto} />
       </motion.div>
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}><Wordmark alto={26} color="#151413" /></motion.div>
+      <motion.div className="bca-splash-marca" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}><Wordmark alto={24} color="#151413" /></motion.div>
     </div>
   );
 }
@@ -175,6 +187,7 @@ function Bienvenida({ e }) {
   const [nombre, setNombre] = useState('');
   const [termo, setTermo] = useState('jarra-negro');
   const [suc, setSuc] = useState('upaep');
+  const [auto, setAuto] = useState(true);
   const entrar = (v) => {
     const s = socioPorCodigo(e, v) || e.socios.find((x) => x.correo && x.correo.toLowerCase() === String(v).trim().toLowerCase());
     if (!s) { setError('No encontramos ese termo.'); vibrar(30); return; }
@@ -186,10 +199,10 @@ function Bienvenida({ e }) {
       <AnimatePresence mode="wait">
         {paso === 'inicio' && (
           <motion.div key="i" className="bca-bv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -30 }}>
-            <div className="bca-bv-arte"><Larry size={150} pose="vaso" /></div>
-            <Wordmark alto={30} color="#151413" />
-            <h1>Café gratis<br />todas las mañanas.</h1>
-            <p>Tu termo, tu café de cada día y precio de socio en todo el menú.</p>
+            <div className="bca-bv-arte"><LarryP id="bv" /></div>
+            <Wordmark alto={26} color="#151413" />
+            <h1>Café gratis<br />todas las mañanas</h1>
+            <p>Tu termo, tu americano de cada mañana y precio de socio en todo el menú.</p>
             <button type="button" className="bca-boton" onClick={() => setPaso('entrar')}>Ya soy socio</button>
             <button type="button" className="bca-boton claro" onClick={() => setPaso('unirse')}>Hazte socio · {dinero(e.club.precio)}</button>
           </motion.div>
@@ -197,7 +210,7 @@ function Bienvenida({ e }) {
         {paso === 'entrar' && (
           <motion.div key="e" className="bca-bv" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
             <button type="button" className="bca-atras flotante" onClick={() => setPaso('inicio')}><ChevronLeft size={24} /></button>
-            <TermoPlano color="vaso-blanco" size={78} />
+            <div className="bca-bv-asoma"><LarryP id="bv-entrar" pose="asoma" inclina={-6} /></div>
             <h2>Acerca tu termo</h2>
             <p>O escribe el código que trae abajo.</p>
             <form onSubmit={(ev) => { ev.preventDefault(); entrar(codigo); }} className="bca-forma">
@@ -215,12 +228,13 @@ function Bienvenida({ e }) {
           <motion.div key="u" className="bca-bv" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
             <button type="button" className="bca-atras flotante" onClick={() => setPaso('inicio')}><ChevronLeft size={24} /></button>
             <motion.div key={termo} initial={{ rotate: -10, scale: 0.9 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12 }}>
-              <TermoPlano color={termo} nombre={nombre} size={92} />
+              <TermoPlano color={termo} size={92} />
             </motion.div>
             <div className="bca-colores">{TERMOS.map((t) => <button key={t.id} type="button" className={termo === t.id ? 'activo' : ''} onClick={() => { vibrar(); setTermo(t.id); }} aria-label={t.nombre} title={t.nombre}><TermoPlano color={t.id} size={22} /></button>)}</div>
             <div className="bca-forma">
-              <input value={nombre} onChange={(ev) => setNombre(ev.target.value.slice(0, 14))} placeholder="Tu nombre (va grabado)" />
+              <input value={nombre} onChange={(ev) => setNombre(ev.target.value.slice(0, 14))} placeholder="Tu nombre" />
               <div className="bca-chips">{SUCURSALES.map((s) => <button key={s.id} type="button" className={suc === s.id ? 'activo' : ''} onClick={() => setSuc(s.id)}>{s.nombre}</button>)}</div>
+              <Interruptor si={auto} alCambiar={setAuto} titulo="Que se renueve solo cada mes" detalle={auto ? 'Se cobra cada 30 días; lo apagas cuando quieras.' : 'Vence a los 30 días y te avisamos para renovar.'} />
               <button type="button" className="bca-boton" disabled={nombre.trim().length < 2} onClick={() => setPaso('pagar')}>Seguir · {dinero(e.club.precio)}</button>
             </div>
           </motion.div>
@@ -228,8 +242,8 @@ function Bienvenida({ e }) {
         {paso === 'pagar' && (
           <motion.div key="p" className="bca-bv" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
             <button type="button" className="bca-atras flotante" onClick={() => setPaso('unirse')}><ChevronLeft size={24} /></button>
-            <PagoHoja titulo="Únete al club" detalle={`Termo ${TERMOS.find((t) => t.id === termo).nombre.toLowerCase()} con “${nombre.trim()}” · ${sucursalDe(suc).nombre}`} total={e.club.precio}
-              alPagar={() => hacerseSocio({ nombre, termo, suc })} />
+            <PagoHoja titulo="Únete al club" detalle={`Termo ${TERMOS.find((t) => t.id === termo).nombre.toLowerCase()} · ${sucursalDe(suc).nombre} · ${auto ? 'se renueva solo cada mes' : 'empieza hoy y dura 30 días'}`} total={e.club.precio}
+              alPagar={() => hacerseSocio({ nombre, termo, suc, auto })} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -262,8 +276,8 @@ function Inicio({ e, socio, nav }) {
           <p>{st.corto}</p>
           <span className="bca-cafe-cta">{st.ok ? 'Mostrar mi pase' : vigente ? 'Ver mi pase' : 'Renovar'} <ChevronRight size={16} /></span>
         </div>
-        <motion.div className="bca-cafe-termo" animate={st.ok ? { rotate: [0, -3, 3, 0] } : {}} transition={{ repeat: Infinity, duration: 3.2, repeatDelay: 1.4 }}>
-          <TermoPlano color={socio.termo} nombre={nombreCorto(socio.nombre)} size={74} />
+        <motion.div className="bca-cafe-larry" initial={{ y: 40 }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 0.15 }}>
+          <LarryP id="inicio-cafe" pose="asoma" ojos={st.ok ? 'abiertos' : st.usado ? 'medio' : 'dormido'} inclina={st.ok ? -8 : 4} />
         </motion.div>
       </motion.button>
 
@@ -276,7 +290,7 @@ function Inicio({ e, socio, nav }) {
       <div className="bca-fila-2">
         <button type="button" className="bca-mini club" onClick={() => nav.irTab('yo')}>
           <div className="bca-anillo" style={{ '--p': vigente ? Math.max(0.05, dias / e.club.dias) : 0 }}><b>{vigente ? dias : 0}</b></div>
-          <span><b>{vigente ? 'días de club' : 'Club vencido'}</b><em>{vigente ? `vence ${fechaCorta(socio.vence)}` : 'renueva en un toque'}</em></span>
+          <span><b>{vigente ? 'días de club' : 'Club vencido'}</b><em>{vigente ? `${socio.auto ? 'se renueva' : 'vence'} ${fechaCorta(socio.vence)}` : 'renueva en un toque'}</em></span>
         </button>
         {reto && (
           <button type="button" className="bca-mini reto" onClick={() => nav.irTab('club')}>
@@ -475,7 +489,7 @@ function Seguimiento({ e, nav, id, nuevas = [] }) {
     <Pantalla nav={nav} titulo="" atras fondo={estado === 'listo' || estado === 'entregado' ? '#EDB23B' : undefined}>
       <div className="bca-seg">
         <motion.div key={estado} className="bca-seg-arte" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }}>
-          {estado === 'listo' || estado === 'entregado' ? <Larry size={130} pose="vaso" guino /> : <div className="bca-seg-vaso"><Vaso v={itemDe(p?.items?.[0]?.id || 'latte').v} size={90} /><i className="bca-vapor" /></div>}
+          {estado === 'listo' || estado === 'entregado' ? <LarryP id="seg" className="bca-seg-larry" /> : <div className="bca-seg-vaso"><Vaso v={itemDe(p?.items?.[0]?.id || 'latte').v} size={90} /><i className="bca-vapor" /></div>}
         </motion.div>
         <h1>{estado === 'nuevo' ? 'Recibimos tu pedido' : estado === 'preparando' ? 'Lo están preparando' : estado === 'listo' ? '¡Está listo!' : 'Entregado'}</h1>
         <p>{p ? `${sucursalDe(p.suc).nombre} · ${estado === 'listo' ? 'pasa a la barra y di tu nombre' : `para las ${horaDe(p.recoger || p.t)}`}` : 'Gracias por tu pedido.'}</p>
@@ -503,6 +517,7 @@ function Pase({ e, socio, nav }) {
   return (
     <Pantalla nav={nav} titulo="Tu pase" atras>
       <div className="bca-pase">
+        <div className="bca-pase-asoma"><LarryP id="pase" pose="asoma" ojos={st.ok ? 'abiertos' : 'medio'} /></div>
         <div className="bca-pase-tarjeta" style={{ background: termoDe(socio.termo).cuerpo }}>
           <Wordmark alto={20} color={termoDe(socio.termo).claro ? '#151413' : '#F7F2E8'} />
           <div className="bca-pase-codigo"><CodigoPase codigo={socio.codigo} size={168} /></div>
@@ -511,6 +526,7 @@ function Pase({ e, socio, nav }) {
         </div>
         <p className={`bca-pase-estado ${st.ok ? 'ok' : ''}`}>{st.ok ? <Check size={16} /> : <Clock size={16} />} {st.motivo}</p>
         <p className="bca-pase-ayuda">En la barra leen tu termo (o este código) con el lector y te sirven. No necesitas pasar a caja.</p>
+        <button type="button" className="bca-wallet" onClick={() => nav.setHoja({ id: 'wallet' })}><span className="bca-wallet-ico" />{socio.wallet ? 'Ya está en tu Wallet' : 'Agregar a Apple Wallet'}</button>
       </div>
     </Pantalla>
   );
@@ -527,6 +543,18 @@ function Club({ e, socio, nav }) {
       <div className="bca-racha">
         <div><b>{socio.racha || 0}</b><span>mañanas seguidas</span></div>
         <div className="bca-racha-dias">{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, k) => <i key={k} className={semana[k] ? 'si' : ''}>{d}</i>)}</div>
+      </div>
+      <div className="bca-sellos">
+        <div className="bca-sellos-larry"><LarryP id="club-sellos" pose="asoma" bufanda={SELLOS.larryDelMes.bufanda} inclina={7} /></div>
+        <div className="bca-sellos-cab"><b>Tu pase de {SELLOS.larryDelMes.mes}</b><span>{sellosDe(socio)}/{SELLOS.meta} sellos</span></div>
+        <div className="bca-sellos-fila">
+          {Array.from({ length: SELLOS.meta }, (_, i) => {
+            const premio = SELLOS.premios.find((x) => x.n === i + 1);
+            return <i key={i} className={`${i < sellosDe(socio) ? 'si' : ''} ${premio ? 'premio' : ''}`}>{premio ? premio.n : ''}</i>;
+          })}
+        </div>
+        <p className="bca-sellos-globo">{sellosDe(socio) >= SELLOS.meta ? '¡Ya tienes mi pin de este mes!' : `Te ${SELLOS.meta - sellosDe(socio) === 1 ? 'falta 1' : `faltan ${SELLOS.meta - sellosDe(socio)}`} para mi pin`}</p>
+        <ul>{SELLOS.premios.map((x) => <li key={x.n} className={sellosDe(socio) >= x.n ? 'si' : ''}><b>{x.n}</b>{x.premio}</li>)}</ul>
       </div>
       <div className="bca-seccion">
         <h3>Bebidas desbloqueadas · {probadas.length}/12</h3>
@@ -556,7 +584,7 @@ function Club({ e, socio, nav }) {
         </div>
       </div>
       <motion.button type="button" whileTap={{ scale: 0.98 }} className="bca-invitar" onClick={() => nav.setHoja({ id: 'invitar' })}>
-        <Larry size={58} /><span><b>Invítale un café a alguien</b><em>Si se une al club, tú ganas una semana más.</em></span><ChevronRight size={18} />
+        <LarryP id="invitar" className="bca-invitar-larry" pose="asoma" /><span><b>Invítale un café a alguien</b><em>Si se une al club, tú ganas una semana más.</em></span><ChevronRight size={18} />
       </motion.button>
     </Pantalla>
   );
@@ -568,7 +596,7 @@ function InvitarHoja({ socio, alCerrar }) {
   const texto = `¡${nombre || 'Hola'}! Te invito un café en Barista Coffee Club ☕🦙 Enseña este código en cualquier sucursal: ${codigo}. Si te unes al club, el café es diario.`;
   return (
     <div className="bca-ficha">
-      <Larry size={84} pose="vaso" />
+      <LarryP id="invitar-hoja" className="bca-hoja-larry" />
       <h2>Invita un café</h2>
       {!codigo ? (
         <>
@@ -596,22 +624,16 @@ function Yo({ e, socio, nav }) {
   return (
     <Pantalla nav={nav} titulo="Yo">
       <div className="bca-perfil">
-        <TermoPlano color={socio.termo} nombre={nombreCorto(socio.nombre)} size={58} />
+        <TermoPlano color={socio.termo} size={58} />
         <div><b>{socio.nombre}</b><em>{socio.codigo} · {sucursalDe(socio.suc).nombre}</em></div>
       </div>
-      <div className={`bca-membresia ${vigente ? '' : 'vencida'}`}>
-        <div className="bca-anillo grande" style={{ '--p': vigente ? Math.max(0.05, dias / e.club.dias) : 0 }}><b>{vigente ? dias : 0}</b><span>días</span></div>
-        <div>
-          <b>{vigente ? 'Club activo' : 'Club vencido'}</b>
-          <em>{vigente ? `Vence el ${fechaCorta(socio.vence)}` : `Venció el ${fechaCorta(socio.vence)}`}</em>
-          <button type="button" className="bca-boton chico" onClick={() => nav.setHoja({ id: 'renovar' })}>Renovar · {dinero(e.club.precio)}</button>
-        </div>
-      </div>
+      <Membresia e={e} socio={socio} nav={nav} vigente={vigente} dias={dias} />
       {ahorro > 0 && (
         <div className="bca-ahorro"><Sparkles size={18} /><span>En los últimos 30 días te ahorraste <b>{dinero(ahorro)}</b> con el club ({gratis30} cafés gratis).</span></div>
       )}
       <div className="bca-lista">
-        <button type="button" className="bca-renglon" onClick={() => nav.push('historial')}><Receipt size={19} /><span><b>Historial</b><em>Cafés, compras y renovaciones</em></span><ChevronRight size={18} /></button>
+        <button type="button" className="bca-renglon" onClick={() => nav.push('pagos')}><Receipt size={19} /><span><b>Pagos del club</b><em>Cada mes que pagaste y cómo</em></span><ChevronRight size={18} /></button>
+        <button type="button" className="bca-renglon" onClick={() => nav.push('historial')}><Clock size={19} /><span><b>Historial</b><em>Cafés, compras y renovaciones</em></span><ChevronRight size={18} /></button>
         <button type="button" className="bca-renglon" onClick={() => nav.push('pase')}><Coffee size={19} /><span><b>Mi pase</b><em>El código de tu termo</em></span><ChevronRight size={18} /></button>
         <button type="button" className="bca-renglon" onClick={() => nav.setHoja({ id: 'invitar' })}><Gift size={19} /><span><b>Invitar a un amigo</b><em>Gana una semana de club</em></span><ChevronRight size={18} /></button>
         <button type="button" className="bca-renglon peligro" onClick={() => cerrarSesion()}><LogOut size={19} /><span><b>Cerrar sesión</b></span></button>
@@ -652,6 +674,7 @@ function AvisosPantalla({ e, socio, nav }) {
   const lista = e.avisos.filter((a) => a.para === socio.id);
   return (
     <Pantalla nav={nav} titulo="Avisos" atras>
+      {!lista.length && <div className="bca-vacio-larry"><LarryP id="avisos-vacio" pose="acostado" ojos="dormido" vaso={false} /></div>}
       {!lista.length && <p className="bca-vacio">Aquí te avisamos cuando tu pedido esté listo, cuando desbloquees una bebida o cuando tu club esté por vencer.</p>}
       <div className="bca-lista">
         {lista.map((a) => (
@@ -679,6 +702,88 @@ function PagoHoja({ titulo, detalle, total, alPagar }) {
       <button type="button" className={`bca-boton grande ${estado}`} disabled={!!estado} onClick={pagar}>
         {estado === 'cargando' ? <span className="bca-girando" /> : estado === 'ok' ? <><Check size={20} /> Pagado</> : `Pagar ${dinero(total)}`}
       </button>
+    </div>
+  );
+}
+
+// ── membresía tipo pilates: empieza un día, dura 30 y vence o se cobra sola ──
+function Interruptor({ si, alCambiar, titulo, detalle }) {
+  return (
+    <button type="button" className={`bca-interruptor ${si ? 'si' : ''}`} role="switch" aria-checked={si} onClick={() => { vibrar(6); alCambiar(!si); }}>
+      <span><b>{titulo}</b>{detalle && <em>{detalle}</em>}</span>
+      <i><motion.span layout transition={{ type: 'spring', stiffness: 500, damping: 32 }} /></i>
+    </button>
+  );
+}
+
+function Membresia({ e, socio, nav, vigente, dias }) {
+  const { inicio, vence } = periodoDe(e, socio);
+  const usado = Math.min(1, Math.max(0, 1 - dias / e.club.dias));
+  return (
+    <div className={`bca-mem ${vigente ? '' : 'vencida'}`}>
+      <div className="bca-mem-cab">
+        <span className="bca-etiqueta">Tu membresía</span>
+        <i className={vigente ? 'si' : ''}>{vigente ? 'Activa' : 'Vencida'}</i>
+      </div>
+      <div className="bca-mem-dias"><b>{vigente ? dias : 0}</b><span>{vigente ? (dias === 1 ? 'día\nque queda' : 'días\nque quedan') : 'días'}</span></div>
+      <div className="bca-mem-linea">
+        <div className="bca-mem-barra"><motion.i initial={{ width: 0 }} animate={{ width: `${(vigente ? usado : 1) * 100}%` }} transition={{ duration: 0.9, ease: 'easeOut' }} /></div>
+        <div className="bca-mem-fechas"><span>Empezó<b>{fechaCorta(inicio)}</b></span><span>{vigente ? (socio.auto ? 'Se renueva' : 'Vence') : 'Venció'}<b>{fechaCorta(vence)}</b></span></div>
+      </div>
+      {vigente ? (
+        <Interruptor si={!!socio.auto} alCambiar={(v) => ponerCobroAuto(socio.id, v)} titulo="Renovación automática"
+          detalle={socio.auto ? `Se cobran ${dinero(e.club.precio)} el ${fechaCorta(vence)} a •••• 4242.` : `Vence el ${fechaCorta(vence)}. Te avisamos 3 días antes.`} />
+      ) : null}
+      {(!vigente || !socio.auto) && <button type="button" className="bca-boton" onClick={() => nav.setHoja({ id: 'renovar' })}>{vigente ? 'Renovar desde ya' : 'Renovar mi club'} · {dinero(e.club.precio)}</button>}
+      <button type="button" className="bca-wallet" onClick={() => nav.setHoja({ id: 'wallet' })}><span className="bca-wallet-ico" />{socio.wallet ? 'Ya está en tu Wallet' : 'Agregar a Apple Wallet'}</button>
+    </div>
+  );
+}
+
+function Pagos({ e, socio, nav }) {
+  const lista = pagosDe(e, socio);
+  return (
+    <Pantalla nav={nav} titulo="Pagos del club" atras>
+      <p className="bca-texto-suave">Socio desde el {fechaCorta(socio.alta)}. Cada pago cubre 30 días a partir de ese día.</p>
+      <div className="bca-lista">
+        {lista.map((p, k) => (
+          <div key={p.t} className="bca-renglon linea">
+            <span className={`bca-hist ${k === 0 ? 'club' : ''}`}><Receipt size={16} /></span>
+            <span><b>{fechaCorta(p.t)} → {fechaCorta(p.hasta)}</b><em>{k === 0 ? 'Periodo actual · ' : ''}{p.forma}</em></span>
+            <b>{dinero(p.total)}</b>
+          </div>
+        ))}
+      </div>
+      {socio.auto && <p className="bca-texto-suave">Próximo cobro automático: {fechaCorta(socio.vence)} · {dinero(e.club.precio)}</p>}
+    </Pantalla>
+  );
+}
+
+// pase para Wallet: en la app nativa se agrega a Apple/Google Wallet de verdad
+function WalletHoja({ socio }) {
+  const [estado, setEstado] = useState(socio.wallet ? 'listo' : '');
+  const t = termoDe(socio.termo);
+  const agregar = () => { setEstado('cargando'); vibrar(10); setTimeout(() => { marcarWallet(socio.id); setEstado('listo'); vibrar([10, 40, 10]); }, 1100); };
+  return (
+    <div className="bca-ficha">
+      <motion.div className="bca-wpase" initial={{ y: 40, rotate: -3 }} animate={{ y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 170, damping: 15 }}>
+        <div className="bca-wpase-cab"><Isotipo size={30} color="#151413" fondo="#EDB23B" grosor={11} /><b>Barista Coffee Club</b><span>SOCIO</span></div>
+        <div className="bca-wpase-medio">
+          <div><span>Nombre</span><b>{socio.nombre}</b></div>
+          <div className="bca-wpase-larry"><LarryP id="wallet" pose="asoma" /></div>
+        </div>
+        <div className="bca-wpase-fila">
+          <div><span>Termo</span><b>{socio.codigo}</b></div>
+          <div><span>{socio.auto ? 'Se renueva' : 'Vence'}</span><b>{fechaCorta(socio.vence)}</b></div>
+          <div><span>Sellos</span><b>{sellosDe(socio)}/{SELLOS.meta}</b></div>
+        </div>
+        <div className="bca-wpase-codigo" style={{ '--c': t.cuerpo }}><CodigoPase codigo={socio.codigo} size={112} /></div>
+      </motion.div>
+      <p>{estado === 'listo' ? 'Tu pase ya vive en tu Wallet: se actualiza solo cuando renuevas o juntas sellos, y la barra lo lee con el lector.' : 'Tu pase en la Wallet del teléfono, sin abrir la app. Se actualiza solo cuando renuevas.'}</p>
+      <button type="button" className={`bca-boton grande negro-wallet ${estado}`} disabled={!!estado} onClick={agregar}>
+        {estado === 'cargando' ? <span className="bca-girando" /> : estado === 'listo' ? <><Check size={20} /> En tu Wallet</> : <><span className="bca-wallet-ico" /> Agregar a Apple Wallet</>}
+      </button>
+      <p className="bca-nota-demo">En la demo web es una vista previa; en la app de iPhone y Android se agrega de verdad.</p>
     </div>
   );
 }

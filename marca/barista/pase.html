@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barista · prueba de Larry y letras</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=tanker@400&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Big+Shoulders+Display:wght@900&display=swap">
+<style>
+  :root { --mostaza:#EDB23B; --teal:#1E6B67; --negro:#151413; --hueso:#F2EDE2; --naranja:#E8672C; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #d9d4c8; font-family: 'General Sans', sans-serif; color: var(--negro); padding: 28px; display: grid; gap: 28px; }
+  h1 { font: 600 13px 'General Sans'; letter-spacing: .14em; text-transform: uppercase; }
+  .portada { position: relative; height: min(640px, 86vh); border-radius: 18px; overflow: hidden; background: var(--hueso); }
+  .portada .titulo { position: absolute; left: 4%; top: 9%; z-index: 2; text-transform: uppercase; line-height: .86; color: var(--naranja); }
+  .portada .titulo span { display: block; }
+  .portada .titulo b { color: var(--negro); font-weight: inherit; }
+  .portada .larry { position: absolute; right: 2%; bottom: -6%; height: 108%; z-index: 1; }
+  .portada .larry svg { height: 100%; width: auto; display: block; }
+  .portada .etq { position: absolute; left: 4%; bottom: 6%; z-index: 2; font: 600 12px 'General Sans'; letter-spacing: .14em; text-transform: uppercase; }
+  .portada .etq em { font-style: normal; background: var(--negro); color: var(--hueso); padding: 4px 9px; border-radius: 99px; margin-right: 8px; }
+  .f-tanker .titulo { font: 400 clamp(64px, 9.4vw, 150px) 'Tanker'; line-height: .88; }
+  .f-anton .titulo { font: 400 clamp(60px, 8.8vw, 140px) 'Anton'; line-height: .88; }
+  .f-bebas .titulo { font: 400 clamp(76px, 11vw, 176px) 'Bebas Neue'; line-height: .88; }
+  .f-shoulders .titulo { font: 900 clamp(70px, 10.2vw, 164px) 'Big Shoulders Display'; line-height: .88; }
+  .fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .mini { aspect-ratio: 1 / 1.1; border-radius: 14px; overflow: hidden; display: grid; place-items: end center; }
+  .mini svg { width: 92%; height: auto; }
+  .lp-ojo { animation: parpadea 5s infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes parpadea { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .larry svg { animation: respira 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes respira { 50% { transform: scale(1.012, .992); } }
+</style>
+</head>
+<body>
+  <h1>Larry a pincel · 4 letras para el titular (mismo diseño)</h1>
+  <section class="portada f-tanker"><p class="titulo"><span>Café gratis</span><b><span>todas las</span><span>mañanas</span></b></p><div class="larry" data-larry></div><p class="etq"><em>A</em>Tanker (la de su marca)</p></section>
+  <section class="portada f-anton"><p class="titulo"><span>Café gratis</span><b><span>todas las</span><span>mañanas</span></b></p><div class="larry" data-larry></div><p class="etq"><em>B</em>Anton</p></section>
+  <section class="portada f-bebas"><p class="titulo"><span>Café gratis</span><b><span>todas las</span><span>mañanas</span></b></p><div class="larry" data-larry></div><p class="etq"><em>C</em>Bebas Neue</p></section>
+  <section class="portada f-shoulders"><p class="titulo"><span>Café gratis</span><b><span>todas las</span><span>mañanas</span></b></p><div class="larry" data-larry></div><p class="etq"><em>D</em>Big Shoulders</p></section>
+  <h1>Larry sobre los colores de las páginas del pase</h1>
+  <div class="fila">
+    <div class="mini" style="background:#EDB23B" data-mini></div>
+    <div class="mini" style="background:#1E6B67" data-mini></div>
+    <div class="mini" style="background:#151413" data-mini="dormido"></div>
+    <div class="mini" style="background:#F2EDE2" data-mini="sinvaso"></div>
+  </div>
+  <section id="poses" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:16px;padding:24px;background:#1E6B67;align-items:end">
+    <div data-pose='{"pose":"acostado"}'></div>
+    <div data-pose='{"pose":"asoma","bufanda":"#C8342B","inclina":-8}'></div>
+    <div data-pose='{"ojos":"medio","vaso":false}'></div>
+    <div data-pose='{"pose":"acostado","ojos":"dormido","vaso":false}'></div>
+  </section>
+  <script type="module">
+    import { larryPincel } from '/src/demo/cafeteria/larryPincel.js';
+    document.querySelectorAll('[data-pose]').forEach((el, i) => { el.innerHTML = larryPincel({ id: 'q' + i, ...JSON.parse(el.dataset.pose) }); });
+    document.querySelectorAll('[data-larry]').forEach((el, i) => { el.innerHTML = larryPincel({ id: 'p' + i }); });
+    document.querySelectorAll('[data-mini]').forEach((el, i) => {
+      const m = el.dataset.mini;
+      el.innerHTML = larryPincel({ id: 'm' + i, ojos: m === 'dormido' ? 'dormido' : 'abiertos', vaso: m !== 'sinvaso' });
+    });
+  </script>
+</body>
+</html>

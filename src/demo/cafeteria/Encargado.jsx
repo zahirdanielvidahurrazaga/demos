@@ -62,6 +62,8 @@ function estadoHoy(e, p) {
     return { tipo: rm > 10 ? 'retardo' : 'turno', texto: `Checó a las ${horaDe(a.entrada)}`, extra: rm > 10 ? `${rm} min tarde` : null, a };
   }
   if (h < tu.entra) return { tipo: 'espera', texto: `Entra a las ${hhmm(tu.entra)}` };
+  // DEMO: el de la caja 1 de UPAEP lo checa quien usa la demo; no se marca como falta
+  if (p.suc === 'upaep' && p.id === (h < 14 ? 'e2' : 'e3')) return { tipo: 'espera', texto: 'Le toca la caja 1 · por checar' };
   if (h > tu.sale) return { tipo: 'falta', texto: 'No vino hoy' };
   const tarde = Math.round((h - tu.entra) * 60);
   return { tipo: tarde > 10 ? 'falta' : 'espera', texto: tarde > 10 ? `No ha checado · ${tarde} min` : 'Por llegar' };
@@ -233,7 +235,7 @@ export function Bitacora({ e, suc, compacta = false }) {
       <div className="bs-bitacora">
         {!lista.length && <p className="bs-nota">Nada por aquí.</p>}
         <AnimatePresence initial={false}>
-          {lista.slice(0, compacta ? 6 : 60).map((b) => {
+          {lista.slice(0, compacta ? 4 : 60).map((b) => {
             const T = TIPOS[b.tipo] || TIPOS.corte;
             const malo = (b.tipo === 'corte' || b.tipo === 'fondo') && b.monto < 0;
             return (

@@ -5,25 +5,36 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { termoDe } from './datos';
 import { LARRY_OJOS, LARRY_TRAZOS } from './marca';
-import { CLUB_EN, ISOTIPO, LETRERO, LETRERO_CLUB } from './logo';
+import { CLUB_EN, LETRERO, LETRERO_CLUB } from './logo';
+import { AJUSTE, ARCHIVOS, armarEtiqueta, equipoModesto, pintarEtiqueta, prepararTermo, soportaWebGL } from './termo3d';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LA HISTORIA EN 3D (2-dic-2026, v2 del sitio). Una sola toma que avanza con el
-// scroll: granos que caen → la cafetera de barra (Sanremo Opera, modelo real
-// de Sketchfab, CC BY MozzarellaARC; sus aros rojos se tiñen de mostaza) → el
+// scroll: la cafetera de barra (Sanremo F18, modelo real de
+// Sketchfab, CC BY hakangztk; desde el 11-dic, antes Sanremo Opera) → el
 // espresso cae… en tu termo → el termo sale al frente y es tuyo (sus 3 modelos
 // reales: vaso reusable, termo de acero y 40 oz con asa) → acompaña al resto.
 //
 // `prog.current.q` = posición en la historia (0 = portada … 7 = tu club), la
 // escribe Sitio.jsx ya suavizada. Unidades = las del modelo de la cafetera
-// (≈ metros; la charola queda a 0.15 y las boquillas del grupo central a 0.296).
+// (metros; la charola queda a 0.079 y la boquilla del grupo central a 0.2265).
+// La F18 se prepara con `scripts/barista/cafetera-f18.mjs` (centrada, a metros, sin
+// logo de Sanremo, panel claro en mostaza, charola 7 cm más abajo para que quepa el
+// vaso y SIN sus dos rejillas perforadas, que pesaban 64k triángulos: aquí son placas).
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RUTA = '/modelos/barista/';
-const ARCHIVOS = { maquina: `${RUTA}sanremo.glb`, vaso: `${RUTA}vaso.glb`, termo: `${RUTA}termo.glb`, jarra: `${RUTA}jarra40.glb` };
+
 const MOSTAZA = new THREE.Color('#EDB23B');
-const ALTO_TERMO = 0.125; // cabe bajo las boquillas
-const BOQUILLA = { x: 0.0209, y: 0.2959, z: 0.3928 };
+
+const BOQUILLA = { x: 0.006, y: 0.2265, z: 0.39 }; // la F18 tiene una sola boquilla: dos chorros juntitos
+// el pico doble de acero bajo la boquilla (12-dic-2026: Zahir pidió mejorar "de donde sale el café";
+// antes los chorros salían de la base plana del portafiltro). Los chorros nacen en sus puntas.
+const PICO = { cuerpo: 0.006, largo: 0.0085, abre: 0.32, sep: 0.0038 };
+const GRUPOS_X = [-0.3788, 0.0052, 0.3895]; // centro de cada portafiltro (medido en el GLB); el café sale del de en medio
+const PUNTA = {
+  x: PICO.sep + Math.sin(PICO.abre) * PICO.largo,
+  y: BOQUILLA.y - PICO.cuerpo - Math.cos(PICO.abre) * PICO.largo,
+};
 const FRENTE = new THREE.Vector3(0, 0, 0.84); // donde queda el termo al salir de la barra
 
 const c01 = (x) => Math.min(1, Math.max(0, x));
@@ -39,14 +50,14 @@ const CAM = {
     { q: 0.0, pos: [-0.74, 0.74, 3.25], tgt: [-0.74, 0.40, 0.10] },
     { q: 0.75, pos: [-0.62, 0.66, 2.75], tgt: [-0.62, 0.38, 0.10] },
     { q: 1.45, pos: [1.4, 0.72, 2.35], tgt: [0.5, 0.36, 0.15] },
-    { q: 2.05, pos: [0.42, 0.40, 1.12], tgt: [-0.06, 0.25, 0.39] },
-    { q: 2.35, pos: [0.15, 0.335, 0.80], tgt: [-0.045, 0.215, 0.39] },
-    { q: 2.85, pos: [0.08, 0.40, 0.66], tgt: [-0.03, 0.235, 0.39] },
-    { q: 2.93, pos: [0.08, 0.40, 0.66], tgt: [-0.03, 0.235, 0.39] },
-    { q: 3.12, pos: [0.10, 0.30, 1.15], tgt: [-0.03, 0.17, 0.56] },
+    { q: 2.05, pos: [0.42, 0.33, 1.12], tgt: [-0.06, 0.18, 0.39] },
+    { q: 2.35, pos: [0.15, 0.265, 0.8], tgt: [-0.045, 0.145, 0.39] },
+    { q: 2.85, pos: [0.08, 0.33, 0.66], tgt: [-0.03, 0.165, 0.39] },
+    { q: 2.93, pos: [0.08, 0.33, 0.66], tgt: [-0.03, 0.165, 0.39] },
+    { q: 3.12, pos: [0.1, 0.23, 1.15], tgt: [-0.03, 0.1, 0.56] },
     { q: 3.45, pos: [-0.10, 0.095, 1.29], tgt: [-0.10, 0.064, 0.84] },
     { q: 3.95, pos: [-0.10, 0.095, 1.29], tgt: [-0.10, 0.064, 0.84] },
-    { q: 4.45, pos: [0.26, 0.11, 1.26], tgt: [0.11, 0.064, 0.84] },
+    { q: 4.45, pos: [0.33, 0.11, 1.26], tgt: [0.18, 0.064, 0.84] }, // el vaso más a la izquierda: no se encima con el texto del club
     { q: 5.4, pos: [0.30, 0.20, 1.62], tgt: [0.30, 0.11, 0.80] },
     { q: 6.3, pos: [0.75, 0.62, 3.3], tgt: [0.75, 0.42, 0.3] },
     { q: 6.62, pos: [0.75, 0.62, 3.3], tgt: [0.75, 0.42, 0.3] },
@@ -57,11 +68,11 @@ const CAM = {
     { q: 0.0, pos: [0.0, 0.85, 4.6], tgt: [0.0, 0.0, 0.1] },
     { q: 0.75, pos: [0.0, 0.8, 4.3], tgt: [0.0, 0.02, 0.1] },
     { q: 1.45, pos: [1.5, 0.95, 3.1], tgt: [0.1, 0.06, 0.2] },
-    { q: 2.05, pos: [0.4, 0.45, 1.4], tgt: [0.0, 0.2, 0.39] },
-    { q: 2.35, pos: [0.14, 0.33, 1.0], tgt: [0.0, 0.16, 0.39] },
-    { q: 2.85, pos: [0.24, 0.45, 0.86], tgt: [0.02, 0.18, 0.39] },
-    { q: 2.93, pos: [0.24, 0.45, 0.86], tgt: [0.02, 0.18, 0.39] },
-    { q: 3.12, pos: [0.1, 0.28, 1.4], tgt: [0.0, 0.08, 0.66] },
+    { q: 2.05, pos: [0.4, 0.38, 1.4], tgt: [0, 0.13, 0.39] },
+    { q: 2.35, pos: [0.14, 0.26, 1], tgt: [0, 0.09, 0.39] },
+    { q: 2.85, pos: [0.24, 0.38, 0.86], tgt: [0.02, 0.11, 0.39] },
+    { q: 2.93, pos: [0.24, 0.38, 0.86], tgt: [0.02, 0.11, 0.39] },
+    { q: 3.12, pos: [0.1, 0.21, 1.4], tgt: [0, 0.01, 0.66] },
     { q: 3.45, pos: [0.0, 0.12, 1.57], tgt: [0.0, -0.06, 0.84] },
     { q: 3.95, pos: [0.0, 0.12, 1.57], tgt: [0.0, -0.06, 0.84] },
     { q: 4.45, pos: [0.15, 0.1, 1.78], tgt: [0.02, -0.13, 0.84] },
@@ -130,59 +141,6 @@ function texturaSombra() {
   return new THREE.CanvasTexture(c);
 }
 
-// La estampa del termo (la "U", Larry o el letrero BARISTA, calcados de su marca) + el
-// nombre grabado: los dos forman un bloque centrado en la cinta.
-function pintarEtiqueta(canvas, t, nombre) {
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width; const H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  ctx.strokeStyle = t.tinta; ctx.fillStyle = t.tinta; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const altoNombre = nombre ? H * 0.13 : 0;
-  const hueco = nombre ? H * 0.09 : 0;
-  const cajaW = W * (t.estampa === 'barista' ? 0.6 : t.estampa === 'larry' ? 0.5 : 0.4);
-  const cajaH = H * (nombre ? 0.6 : 0.78);
-  let ew; let eh; let dibujar;
-  if (t.estampa === 'larry') {
-    ew = 200; eh = 280;
-    dibujar = () => { ctx.lineWidth = 8; [...LARRY_TRAZOS, ...LARRY_OJOS].forEach((d) => ctx.stroke(new Path2D(d))); };
-  } else if (t.estampa === 'barista') {
-    ew = LETRERO.w; eh = CLUB_EN.y + LETRERO_CLUB.h;
-    dibujar = () => { ctx.fill(new Path2D(LETRERO.d), 'evenodd'); ctx.translate(CLUB_EN.x, CLUB_EN.y); ctx.fill(new Path2D(LETRERO_CLUB.d), 'evenodd'); };
-  } else {
-    ew = ISOTIPO.w; eh = ISOTIPO.h;
-    dibujar = () => ctx.fill(new Path2D(ISOTIPO.d), 'evenodd');
-  }
-  const k = Math.min(cajaW / ew, cajaH / eh);
-  const y0 = (H - (eh * k + hueco + altoNombre)) / 2;
-  ctx.save(); ctx.translate(W / 2 - (ew * k) / 2, y0); ctx.scale(k, k); dibujar(); ctx.restore();
-  if (nombre) {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.92;
-    const txt = nombre.toUpperCase().slice(0, 14).split('').join(' ');
-    let tam = altoNombre;
-    ctx.font = `600 ${tam}px 'General Sans', 'Inter', sans-serif`;
-    while (ctx.measureText(txt).width > W * 0.62 && tam > 10) { tam -= 2; ctx.font = `600 ${tam}px 'General Sans', 'Inter', sans-serif`; }
-    ctx.fillText(txt, W / 2, y0 + eh * k + hueco + altoNombre / 2);
-    ctx.globalAlpha = 1;
-  }
-}
-
-// ── el grano de café ────────────────────────────────────────────────────────
-function geometriaGrano() {
-  const g = new THREE.SphereGeometry(1, 22, 16);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i) * 0.64; const y = p.getY(i); let z = p.getZ(i) * 0.46;
-    if (z > 0) {
-      const surco = Math.exp(-((x - Math.sin(y * 2.2) * 0.08) ** 2) / 0.006);
-      z = z * 0.8 - surco * 0.12;
-    }
-    x *= 1 + 0.04 * Math.sin(y * 3);
-    p.setXYZ(i, x, y, z);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
 // ── la cafetera ─────────────────────────────────────────────────────────────
 // Sus aros, pantallas y LEDs rojos → mostaza (en el color y en lo que brilla).
 function teñirRojos(material, brillo) {
@@ -203,15 +161,34 @@ function teñirRojos(material, brillo) {
   material.needsUpdate = true;
 }
 
+// medidas en metros, ya con la charola bajada (ver scripts/barista/cafetera-f18.mjs)
+const REJILLAS = [
+  { x: [-0.643, 0.781], y: 0.0788, z: [0.337, 0.591] }, // la charola
+  { x: [-0.584, 0.728], y: 0.673, z: [-0.132, 0.343] }, // la calientatazas de arriba
+];
 function Maquina({ prog, alBase }) {
   const gltf = useLoader(GLTFLoader, ARCHIVOS.maquina);
   const brillo = useMemo(() => ({ value: 0.4 }), []);
   const { escena, mats } = useMemo(() => {
     const s = gltf.scene; const m = new Map();
+    // las dos rejillas perforadas (en el GLB se quitaron por pesadas): placas con textura
+    const perf = textura(256, 256, pintarPerforado);
+    perf.wrapS = perf.wrapT = THREE.RepeatWrapping;
+    REJILLAS.forEach(({ x, y, z }) => {
+      const t = perf.clone(); t.needsUpdate = true; t.repeat.set((x[1] - x[0]) / 0.16, (z[1] - z[0]) / 0.16);
+      const placa = new THREE.Mesh(new THREE.BoxGeometry(x[1] - x[0], 0.004, z[1] - z[0]), new THREE.MeshStandardMaterial({ map: t, metalness: 0.85, roughness: 0.32 }));
+      placa.position.set((x[0] + x[1]) / 2, y - 0.002, (z[0] + z[1]) / 2);
+      s.add(placa);
+    });
+    // al bajar la charola quedó un hueco bajo los grupos: el cuerpo negro de la F18 lo tapa
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.235, 0.02), new THREE.MeshStandardMaterial({ color: '#141414', metalness: 0.5, roughness: 0.55 }));
+    cuerpo.position.set(0.07, 0.1175, 0.3);
+    s.add(cuerpo);
     s.traverse((o) => { if (o.isMesh) { o.material.side = THREE.FrontSide; teñirRojos(o.material, brillo); m.set(o.material, o.material.color.clone()); } });
     return { escena: s, mats: m };
   }, [gltf, brillo]);
   const fondo = useRef(-1);
+  const sombra = useMemo(() => texturaSombra(), []);
   // dónde se apoya el termo: lo que haya bajo las boquillas (la báscula de la charola)
   useEffect(() => {
     escena.updateMatrixWorld(true);
@@ -232,70 +209,18 @@ function Maquina({ prog, alBase }) {
       mats.forEach((orig, mat) => { mat.color.copy(orig).multiplyScalar(k); });
     }
   });
-  return <primitive object={escena} />;
+  return (
+    <>
+      <primitive object={escena} />
+      <mesh rotation-x={-Math.PI / 2} position={[0.07, 0.001, 0.2]} renderOrder={1}>
+        <planeGeometry args={[2.1, 1.25]} />
+        <meshBasicMaterial map={sombra} transparent depthWrite={false} opacity={0.7} />
+      </mesh>
+    </>
+  );
 }
 
 // ── los termos ──────────────────────────────────────────────────────────────
-const AJUSTE = {
-  vaso: { cuerpo: /^material$/, tapa: /^material_1$/, ocultar: /sleeve/i, banda: [0.27, 0.69], arco: 2.0, rugoso: 0.32 },
-  termo: { cuerpo: /body/i, tapa: null, ocultar: null, banda: [0.52, 0.87], arco: 1.9, rugoso: 0.5 }, // solo la parte ancha, arriba del escalón
-  jarra: { cuerpo: /cup/i, tapa: /lid/i, ocultar: null, banda: [0.34, 0.7], arco: 1.7, rugoso: 0.55 }, // la parte ancha, abajo de la tapa
-};
-
-function prepararTermo(original, modelo) {
-  const aj = AJUSTE[modelo];
-  const raiz = original.clone(true);
-  const mallas = [];
-  raiz.traverse((o) => { if (o.isMesh) mallas.push(o); });
-  let cuerpo = null; let tapa = null;
-  mallas.forEach((m) => {
-    const nombreMat = m.material?.name || '';
-    if (aj.ocultar && aj.ocultar.test(nombreMat)) { m.visible = false; return; }
-    if (aj.cuerpo.test(nombreMat)) {
-      m.material = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: aj.rugoso, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-      cuerpo = m;
-    } else if (aj.tapa && aj.tapa.test(nombreMat)) {
-      m.material = modelo === 'jarra'
-        ? new THREE.MeshStandardMaterial({ color: '#C9CBCE', metalness: 0.92, roughness: 0.26 })
-        : new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.38, clearcoat: 0.25 });
-      tapa = m;
-    } else {
-      m.material = m.material.clone();
-      if (m.material.metalness > 0.5) { m.material.roughness = 0.24; }
-    }
-  });
-  // escala y centro: la jarra se centra en su tapa (el asa la descentra)
-  raiz.updateMatrixWorld(true);
-  const todo = new THREE.Box3().setFromObject(raiz);
-  const ref = modelo === 'jarra' && tapa ? new THREE.Box3().setFromObject(tapa) : todo;
-  const centro = ref.getCenter(new THREE.Vector3());
-  const k = ALTO_TERMO / (todo.max.y - todo.min.y);
-  raiz.position.set(-centro.x, -todo.min.y, -centro.z);
-  const escala = new THREE.Group(); escala.scale.setScalar(k); escala.add(raiz);
-  const grupo = new THREE.Group(); grupo.add(escala);
-  grupo.updateMatrixWorld(true);
-
-  // perfil del cuerpo: el radio de enfrente a cada altura, medido con un rayo horizontal
-  // (con los vértices no basta: hay modelos con pocos y el radio salía corto → etiqueta por dentro)
-  const bins = 48; const perfil = new Array(bins).fill(0);
-  if (cuerpo) {
-    const rayo = new THREE.Raycaster();
-    const dir = new THREE.Vector3(0, 0, -1);
-    for (let i = 0; i < bins; i++) {
-      rayo.set(new THREE.Vector3(0, ((i + 0.5) / bins) * ALTO_TERMO, 1), dir);
-      const h = rayo.intersectObject(cuerpo, false)[0];
-      if (h) perfil[i] = h.point.z;
-    }
-    for (let i = 1; i < bins; i++) if (!perfil[i]) perfil[i] = perfil[i - 1];
-    for (let i = bins - 2; i >= 0; i--) if (!perfil[i]) perfil[i] = perfil[i + 1];
-  }
-  const radioEn = (y) => perfil[Math.min(bins - 1, Math.max(0, Math.floor((y / ALTO_TERMO) * bins)))] || 0.04;
-  const tapaBase = tapa ? tapa.position.clone() : null;
-  // hasta dónde llega el cuerpo (sin tapa): ahí está el borde donde se asoma el café
-  const borde = cuerpo ? new THREE.Box3().setFromObject(cuerpo).max.y : ALTO_TERMO;
-  return { grupo, cuerpo, tapa, tapaBase, radioEn, borde, modelo };
-}
-
 function Termo({ prog, termo, nombre, base }) {
   const gltfVaso = useLoader(GLTFLoader, ARCHIVOS.vaso);
   const gltfTermo = useLoader(GLTFLoader, ARCHIVOS.termo);
@@ -313,27 +238,7 @@ function Termo({ prog, termo, nombre, base }) {
   // etiquetas: una cinta curva con la estampa y el nombre, a la medida de cada modelo
   const etiquetas = useMemo(() => {
     const r = {};
-    Object.entries(preps).forEach(([modelo, prep]) => {
-      const aj = AJUSTE[modelo];
-      const y0 = aj.banda[0] * ALTO_TERMO; const y1 = aj.banda[1] * ALTO_TERMO;
-      const r0 = prep.radioEn(y0) * 1.012; const r1 = prep.radioEn(y1) * 1.012;
-      const geo = new THREE.CylinderGeometry(r1, r0, y1 - y0, 64, 16, true, -aj.arco / 2, aj.arco);
-      geo.translate(0, (y0 + y1) / 2, 0);
-      // que la cinta abrace el cuerpo a cada altura (no solo en sus orillas)
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const y = pos.getY(i); const ang = Math.atan2(pos.getX(i), pos.getZ(i)); const r = prep.radioEn(y) * 1.012;
-        pos.setXYZ(i, Math.sin(ang) * r, y, Math.cos(ang) * r);
-      }
-      geo.computeVertexNormals();
-      const lienzo = document.createElement('canvas');
-      lienzo.width = 1024; lienzo.height = Math.round(1024 * (y1 - y0) / (((r0 + r1) / 2) * aj.arco));
-      const tex = new THREE.CanvasTexture(lienzo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 });
-      const malla = new THREE.Mesh(geo, mat); malla.renderOrder = 2;
-      prep.grupo.add(malla);
-      r[modelo] = { lienzo, tex, malla };
-    });
+    Object.entries(preps).forEach(([modelo, prep]) => { r[modelo] = armarEtiqueta(prep, modelo); });
     return r;
   }, [preps]);
 
@@ -364,7 +269,15 @@ function Termo({ prog, termo, nombre, base }) {
   const texArte = useMemo(() => texturaArte(), []);
   const arte = useRef(null);
   const texSombra = useMemo(() => texturaSombra(), []);
-  const geoChorro = useMemo(() => { const g = new THREE.CylinderGeometry(0.0021, 0.0016, 1, 10, 1, true); g.translate(0, -0.5, 0); return g; }, []);
+  const geoChorro = useMemo(() => { const g = new THREE.CylinderGeometry(0.0019, 0.0014, 1, 12, 1, true); g.translate(0, -0.5, 0); return g; }, []);
+  const geoPico = useMemo(() => {
+    const p = [[0, 0], [0.0135, 0], [0.0128, -0.0015], [0.0085, -PICO.cuerpo + 0.001], [0.0075, -PICO.cuerpo], [0, -PICO.cuerpo]]
+      .map(([a, b]) => new THREE.Vector2(a, b));
+    return new THREE.LatheGeometry(p, 32);
+  }, []);
+  const geoBoca = useMemo(() => { const g = new THREE.CylinderGeometry(0.0026, 0.0021, PICO.largo, 16); g.translate(0, -PICO.largo / 2, 0); return g; }, []);
+  const gotas = useRef([]);
+  const salpica = useRef([]);
 
   useFrame((st, dt) => {
     const q = prog.current.q;
@@ -411,13 +324,37 @@ function Termo({ prog, termo, nombre, base }) {
       if (arte.current) arte.current.material.opacity = suave(tramo(q, 2.78, 2.86));
     }
     texChorro.offset.y -= dt * 3.2;
+    const t = st.clock.elapsedTime;
     chorros.current.forEach((c, i) => {
       if (!c) return;
       c.visible = flujo > 0.01;
       const lado = i === 0 ? -1 : 1;
-      c.position.set(BOQUILLA.x * lado, BOQUILLA.y, BOQUILLA.z);
-      c.scale.set(0.4 + 0.6 * flujo, Math.max(0.001, BOQUILLA.y - yLiquido), 0.4 + 0.6 * flujo);
-      c.rotation.z = lado * 0.03 * (1 - flujo);
+      const grueso = (0.35 + 0.65 * flujo) * (1 + 0.07 * Math.sin(t * 21 + i * 2.1)); // el chorro "respira"
+      c.position.set(GRUPOS_X[1] + PUNTA.x * lado, PUNTA.y, BOQUILLA.z);
+      c.scale.set(grueso, Math.max(0.001, PUNTA.y - yLiquido), grueso);
+      c.rotation.z = lado * (0.012 + 0.03 * (1 - flujo)) + Math.sin(t * 7 + i) * 0.004;
+    });
+    // donde el chorro pega en la crema: un aro que late
+    salpica.current.forEach((m, i) => {
+      if (!m) return;
+      m.visible = flujo > 0.05 && q > 2.31 && enBarra;
+      const lado = i === 0 ? -1 : 1;
+      const k = 0.8 + 0.25 * Math.sin(t * 17 + i * 1.7);
+      m.position.set(GRUPOS_X[1] + PUNTA.x * lado, yLiquido + 0.0008, BOQUILLA.z);
+      m.scale.setScalar(k * (0.5 + 0.5 * flujo));
+    });
+    // al cortar: caen las últimas gotas de cada punta
+    const goteo = q > 2.79 && q < 2.9 && enBarra;
+    gotas.current.forEach((m, i) => {
+      if (!m) return;
+      const lado = i === 0 ? -1 : 1;
+      const f = ((t * 0.85 + i * 0.47) % 1);
+      const cae = f < 0.55 ? 0 : (f - 0.55) / 0.45; // cuelga, se alarga y cae
+      m.visible = goteo && cae < 0.8; // se esconde antes de tocar la crema (si no, queda una bolita encima)
+      const caida = cae * cae * (PUNTA.y - yLiquido);
+      m.position.set(GRUPOS_X[1] + PUNTA.x * lado, PUNTA.y - 0.0015 - caida, BOQUILLA.z);
+      const estira = f < 0.55 ? 0.6 + f * 0.9 : 1.1;
+      m.scale.set(1, estira, 1);
     });
 
     // giro: de frente en la barra; una vuelta al cambiar de termo; en vitrina voltea hacia
@@ -454,63 +391,59 @@ function Termo({ prog, termo, nombre, base }) {
           <meshStandardMaterial map={texArte} roughness={0.35} transparent opacity={0} depthWrite={false} />
         </mesh>
       </mesh>
+      {/* el pico doble de acero, en los tres grupos */}
+      {GRUPOS_X.map((gx) => (
+      <group key={gx} position={[gx, BOQUILLA.y, BOQUILLA.z]}>
+        <mesh geometry={geoPico}><meshStandardMaterial color="#D6D9DC" metalness={1} roughness={0.16} side={THREE.DoubleSide} /></mesh>
+        {[-1, 1].map((lado) => (
+          <mesh key={lado} geometry={geoBoca} position={[PICO.sep * lado, -PICO.cuerpo + 0.0004, 0]} rotation-z={lado * PICO.abre}>
+            <meshStandardMaterial color="#C9CCD0" metalness={1} roughness={0.2} />
+          </mesh>
+        ))}
+      </group>
+      ))}
       {[0, 1].map((i) => (
         <mesh key={i} ref={(m) => { chorros.current[i] = m; }} geometry={geoChorro} visible={false}>
-          <meshStandardMaterial map={texChorro} roughness={0.15} emissive="#2a1306" emissiveIntensity={0.5} />
+          <meshPhysicalMaterial map={texChorro} roughness={0.08} clearcoat={1} emissive="#2a1306" emissiveIntensity={0.45} transparent opacity={0.94} />
+        </mesh>
+      ))}
+      {[0, 1].map((i) => (
+        <mesh key={`s${i}`} ref={(m) => { salpica.current[i] = m; }} rotation-x={-Math.PI / 2} visible={false}>
+          <ringGeometry args={[0.0022, 0.0055, 24]} />
+          <meshBasicMaterial color="#E9C9A0" transparent opacity={0.55} depthWrite={false} />
+        </mesh>
+      ))}
+      {[0, 1].map((i) => (
+        <mesh key={`g${i}`} ref={(m) => { gotas.current[i] = m; }} visible={false}>
+          <sphereGeometry args={[0.0019, 12, 10]} />
+          <meshPhysicalMaterial color="#5A2E12" roughness={0.05} clearcoat={1} />
         </mesh>
       ))}
     </>
   );
 }
 
-// ── granos cayendo (portada) ────────────────────────────────────────────────
+// ── azar con semilla (texturas siempre iguales) ────────────────────────────
 function azar(semilla) { // mulberry32
   let a = semilla >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-function Granos({ prog, cuantos = 70 }) {
-  const malla = useRef(null);
-  const geo = useMemo(() => geometriaGrano(), []);
-  const datos = useMemo(() => {
-    const r = azar(cuantos * 7 + 3); // siempre los mismos granos (y render puro)
-    return Array.from({ length: cuantos }, () => ({
-      x: (r() - 0.5) * 2.6, z: 0.75 + r() * 1.1, fase: r(), vel: 0.16 + r() * 0.14,
-      rx: r() * 6, ry: r() * 6, vr: (r() - 0.5) * 3, tam: 0.016 + r() * 0.012,
-    }));
-  }, [cuantos]);
-  const m = useMemo(() => new THREE.Object3D(), []);
-  useFrame((st) => {
-    const q = prog.current.q;
-    const ver = 1 - tramo(q, 0.7, 1.25);
-    const k = malla.current; if (!k) return;
-    k.visible = ver > 0.001;
-    if (!k.visible) return;
-    const t = st.clock.elapsedTime;
-    datos.forEach((d, i) => {
-      const ciclo = (t * d.vel + d.fase) % 1;
-      m.position.set(d.x, 1.55 - ciclo * 1.9 + q * 0.5, d.z);
-      m.rotation.set(d.rx + t * d.vr, d.ry + t * d.vr * 0.7, 0);
-      m.scale.setScalar(d.tam * ver);
-      m.updateMatrix();
-      k.setMatrixAt(i, m.matrix);
-    });
-    k.instanceMatrix.needsUpdate = true;
-  });
-  return (
-    <instancedMesh ref={malla} args={[geo, null, cuantos]} frustumCulled={false}>
-      <meshPhysicalMaterial color="#4B2A17" roughness={0.38} clearcoat={0.5} clearcoatRoughness={0.35} />
-    </instancedMesh>
-  );
-}
-
-// ── el fondo: barra de madera, pared y el letrero de neón de Larry ──────────
-// `?fondo=noche|azulejo|madera` para compararlos (sin parámetro: noche).
-const FONDOS = ['noche', 'azulejo', 'madera'];
-function fondoDeUrl() {
-  try { const f = new URLSearchParams(window.location.search).get('fondo'); return FONDOS.includes(f) ? f : 'noche'; } catch { return 'noche'; }
-}
-const PARED = { z: -1.05, ancho: 7, alto: 3 };
-const NEON = { x: 0.22, y: 1.02, alto: 0.52 };
+// ── el fondo: LA BARRA de la cafetería ──────────────────────────────────────
+// 11-dic-2026 (antes: pared lisa + neón de Larry, que a Zahir no le encantó y se
+// sentía apagado). Todo hecho en código, no pesa: cubierta de madera clara, pared
+// de AZULEJO NEGRO BRILLANTE en vertical con el letrero BARISTA en letras blancas
+// (así es su local de verdad: su post fijado de Instagram), UNA repisa con sus
+// 3 termos y tazas, molino junto a la cafetera y dos lámparas. Zahir lo sintió
+// saturado con más cosas (pizarrón, Larry pintado, bolsas, planta, tazas arriba
+// de la cafetera) y pidió NADA que parezca neón (ni halos ni brillos).
+const PARED = { z: -1.05, ancho: 8, alto: 3.2 };
+const LETRERO_EN = { x: 0.07, y: 1.07, ancho: 1.0 };
+const REPISAS = { x0: 1.25, x1: 2.45, ys: [0.86], fondo: 0.24, grueso: 0.035 };
+const MOLINO = { x: -1.08, z: 0.12 };
+const LAMPARAS = [{ x: -0.95, z: -0.4 }, { x: 1.15, z: -0.4 }];
+const LAMPARA_Y = 1.5; // dónde termina la pantalla de la lámpara
+const CREMA = '#F7F2E8';
+const NEGRO_BARRA = '#1A1716';
 
 function textura(w, h, pintar, repetir) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -519,122 +452,220 @@ function textura(w, h, pintar, repetir) {
   if (repetir) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(repetir[0], repetir[1]); }
   return t;
 }
-// tablas con veta (horizontales para la barra, verticales para el lambrín)
-function pintarMadera(ctx, W, H, base, tablas, vertical, semilla) {
-  const r = azar(semilla); const L = vertical ? W : H; const paso = L / tablas; const largo = vertical ? H : W;
+// tablas con veta
+function pintarMadera(ctx, W, H, base, tablas, semilla) {
+  const r = azar(semilla); const paso = H / tablas;
   for (let i = 0; i < tablas; i++) {
-    const v = 0.8 + r() * 0.32;
+    const v = 0.86 + r() * 0.24;
     ctx.fillStyle = `rgb(${base.map((x) => Math.round(x * v)).join(',')})`;
-    if (vertical) ctx.fillRect(i * paso, 0, paso, H); else ctx.fillRect(0, i * paso, W, paso);
+    ctx.fillRect(0, i * paso, W, paso);
     for (let j = 0; j < 40; j++) {
       const off = r() * paso; const amp = 1 + r() * 5; const fr = 0.003 + r() * 0.01; const fase = r() * 6;
-      ctx.strokeStyle = r() < 0.6 ? `rgba(0,0,0,${0.05 + r() * 0.08})` : `rgba(255,214,160,${0.03 + r() * 0.05})`;
+      ctx.strokeStyle = r() < 0.6 ? `rgba(70,40,20,${0.06 + r() * 0.08})` : `rgba(255,226,180,${0.05 + r() * 0.06})`;
       ctx.lineWidth = 0.6 + r() * 1.8;
       ctx.beginPath();
-      for (let s = 0; s <= largo; s += 8) {
+      for (let s = 0; s <= W; s += 8) {
         const d = i * paso + off + Math.sin(s * fr + fase) * amp + Math.sin(s * fr * 3.1 + fase) * amp * 0.3;
-        if (s === 0) { if (vertical) ctx.moveTo(d, s); else ctx.moveTo(s, d); } else if (vertical) ctx.lineTo(d, s); else ctx.lineTo(s, d);
+        if (s === 0) ctx.moveTo(s, d); else ctx.lineTo(s, d);
       }
       ctx.stroke();
     }
-    ctx.fillStyle = vertical ? 'rgba(0,0,0,.75)' : 'rgba(0,0,0,.45)';
-    if (vertical) ctx.fillRect(i * paso, 0, Math.max(2, paso * 0.1), H); else ctx.fillRect(0, i * paso, W, 2);
+    ctx.fillStyle = 'rgba(40,22,10,.35)'; ctx.fillRect(0, i * paso, W, 2);
   }
 }
-function pintarYeso(ctx, W, H) {
-  ctx.fillStyle = '#1F1C1A'; ctx.fillRect(0, 0, W, H);
-  const r = azar(3);
-  for (let i = 0; i < 60; i++) {
-    const x = r() * W; const y = r() * H; const rad = 40 + r() * 160;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    const claro = r() < 0.5; g.addColorStop(0, claro ? 'rgba(255,240,220,.035)' : 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-  }
-  for (let i = 0; i < 9000; i++) { ctx.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},${r() * 0.05})`; ctx.fillRect(r() * W, r() * H, 1.5, 1.5); }
-}
+// azulejo negro brillante en vertical, a hueso (como su local): 12 × 3 piezas de
+// 7.5 × 30 cm = 0.9 × 0.9 m por textura; cada pieza es un poco distinta (hecho a mano)
+const AZULEJO = { cols: 12, filas: 3, junta: 3 };
 function pintarAzulejo(ctx, W, H) {
-  const r = azar(9); const cols = 8; const filas = 16; const tw = W / cols; const th = H / filas;
-  ctx.fillStyle = '#0C1F1E'; ctx.fillRect(0, 0, W, H);
+  const r = azar(9); const { cols, filas, junta: j } = AZULEJO; const tw = W / cols; const th = H / filas;
+  ctx.fillStyle = '#3A3836'; ctx.fillRect(0, 0, W, H); // la junta, gris oscuro
   for (let f = 0; f < filas; f++) {
-    for (let c = -1; c <= cols; c++) {
-      const x = c * tw + (f % 2 ? tw / 2 : 0); const y = f * th; const v = 0.82 + r() * 0.26;
-      const g = ctx.createLinearGradient(0, y, 0, y + th);
-      g.addColorStop(0, `rgb(${[44, 128, 122].map((k) => Math.round(k * v)).join(',')})`);
-      g.addColorStop(1, `rgb(${[26, 92, 88].map((k) => Math.round(k * v)).join(',')})`);
-      ctx.fillStyle = g; ctx.fillRect(x + 3, y + 3, tw - 6, th - 6);
-      ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(x + 6, y + 5, tw - 12, 3);
+    for (let c = 0; c < cols; c++) {
+      const x = c * tw; const y = f * th; const v = 10 + Math.round(r() * 9);
+      const g = ctx.createLinearGradient(x, 0, x + tw, 0);
+      g.addColorStop(0, `rgb(${v + 9},${v + 8},${v + 8})`); g.addColorStop(0.5, `rgb(${v},${v},${v})`); g.addColorStop(1, `rgb(${v + 5},${v + 4},${v + 4})`);
+      ctx.fillStyle = g; ctx.fillRect(x + j, y + j, tw - j * 2, th - j * 2);
     }
   }
 }
-// el neón: varias pasadas (halo ancho, tubo y núcleo casi blanco)
-function texturaNeon(color) {
-  const W = 512; const H = 717; const k = 2.3;
-  return textura(W, H, (ctx) => {
-    ctx.translate(W / 2 - 100 * k, H / 2 - 150 * k); ctx.scale(k, k);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const trazos = [...LARRY_TRAZOS, ...LARRY_OJOS].map((d) => new Path2D(d));
-    [[22, 0.22, 14], [9, 0.9, 6], [2.6, 1, 0]].forEach(([blur, alfa, ancho], i) => {
-      ctx.shadowColor = color; ctx.shadowBlur = blur * k;
-      ctx.strokeStyle = i === 2 ? '#FFF6DE' : color; ctx.globalAlpha = alfa; ctx.lineWidth = ancho || 2.4;
-      trazos.forEach((p) => ctx.stroke(p));
-    });
-  });
+// relieve del azulejo: la orilla de cada pieza baja y la cara ondula un poco
+function pintarRelieve(ctx, W, H) {
+  const r = azar(21); const { cols, filas, junta: j } = AZULEJO; const tw = W / cols; const th = H / filas;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  for (let f = 0; f < filas; f++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * tw + j; const y = f * th + j; const w = tw - j * 2; const h = th - j * 2;
+      ctx.fillStyle = '#9A9A9A'; ctx.fillRect(x, y, w, h);
+      for (let k = 0; k < 5; k++) { // ondas suaves
+        const yy = y + r() * h; const g = ctx.createLinearGradient(0, yy - 30, 0, yy + 30);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${0.12 + r() * 0.18})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(x, yy - 30, w, 60);
+      }
+      const b = ctx.createLinearGradient(x, 0, x + w, 0); // orilla redondeada
+      b.addColorStop(0, 'rgba(0,0,0,.55)'); b.addColorStop(0.12, 'rgba(0,0,0,0)'); b.addColorStop(0.88, 'rgba(0,0,0,0)'); b.addColorStop(1, 'rgba(0,0,0,.55)');
+      ctx.fillStyle = b; ctx.fillRect(x, y, w, h);
+    }
+  }
 }
-// prendido del neón: parpadea al cargar (como cuando abre el café) y luego zumba apenas
-const PARPADEO = [[0.35, 0], [0.42, 1], [0.5, 0], [0.62, 0.8], [0.7, 0.1], [0.95, 1], [1.02, 0.3], [1.1, 1]];
-function neonEn(t) {
-  if (t < PARPADEO[0][0]) return 0;
-  for (let i = PARPADEO.length - 1; i >= 0; i--) if (t >= PARPADEO[i][0]) return PARPADEO[i][1] * (0.96 + 0.04 * Math.sin(t * 50));
-  return 1;
+// rejilla perforada de acero (la de la charola y la de arriba de la cafetera)
+function pintarPerforado(ctx, W, H) {
+  ctx.fillStyle = '#9EA2A6'; ctx.fillRect(0, 0, W, H);
+  const n = 16; const p = W / n;
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
+    const x = (i + 0.5) * p + (k % 2 ? p / 2 : 0); const y = (k + 0.5) * p;
+    ctx.fillStyle = '#16181A'; ctx.beginPath(); ctx.arc(x % W, y, p * 0.27, 0, Math.PI * 2); ctx.fill();
+  }
+}
+// el letrero: letras BLANCAS sobre el azulejo negro, como en su local (sin halo: nada que parezca neón)
+function pintarLetrero(ctx, W) {
+  const pad = 70; const k = W / (LETRERO.w + pad * 2);
+  ctx.scale(k, k); ctx.translate(pad, pad);
+  const barista = new Path2D(LETRERO.d); const club = new Path2D(LETRERO_CLUB.d);
+  const todo = (estilo) => { ctx.fillStyle = estilo; ctx.fill(barista, 'evenodd'); ctx.save(); ctx.translate(CLUB_EN.x, CLUB_EN.y); ctx.fill(club, 'evenodd'); ctx.restore(); };
+  ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 8 * k; ctx.shadowOffsetX = 3 * k; ctx.shadowOffsetY = 5 * k;
+  todo('rgba(0,0,0,.6)'); // sombra: la letra está separada de la pared
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = '#F4F1EA'; ctx.fill(barista, 'evenodd');
+  ctx.save(); ctx.translate(CLUB_EN.x, CLUB_EN.y); ctx.fillStyle = '#EDB23B'; ctx.fill(club, 'evenodd'); ctx.restore();
+}
+function altoLetrero(W) { const pad = 70; return Math.round(W * (CLUB_EN.y + LETRERO_CLUB.h + pad * 2) / (LETRERO.w + pad * 2)); }
+// una taza (perfil girado): para las pilas de la repisa y las de arriba de la cafetera
+function geometriaTaza(r = 0.042, alto = 0.075) {
+  const p = [[0, 0], [r * 0.62, 0], [r * 0.7, 0.006], [r * 0.95, alto * 0.75], [r, alto], [r * 0.93, alto], [r * 0.88, alto * 0.75], [r * 0.6, 0.012], [0, 0.012]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  const g = new THREE.LatheGeometry(p, 28); g.computeVertexNormals(); return g;
 }
 
-function Fondo({ variante }) {
-  const tubo = useRef(null);
-  const luz = useRef(null);
-  const inicio = useRef(-1);
-  const color = '#FFB53D'; // mostaza de la marca (sobre el azulejo teal queda en sus dos colores)
-  const brillo = variante === 'azulejo' ? 0.6 : 1.4; // el azulejo refleja: menos luz para no deslavarlo
-  const tex = useMemo(() => ({
-    barra: textura(1024, 1024, (ctx, W, H) => pintarMadera(ctx, W, H, [58, 38, 25], 8, false, 5), [3, 5]),
-    pared: variante === 'azulejo' ? textura(1024, 1024, pintarAzulejo, [5.8, 2.5])
-      : variante === 'madera' ? textura(1024, 1024, (ctx, W, H) => pintarMadera(ctx, W, H, [92, 62, 38], 8, true, 8), [9.7, 1.6])
-        : textura(1024, 512, pintarYeso, [3, 1.4]),
-    neon: texturaNeon(color),
-  }), [variante, color]);
+// sus 3 termos en exhibición (los mismos modelos de la historia, a escala de repisa)
+function TermosRepisa({ y }) {
+  const gltfVaso = useLoader(GLTFLoader, ARCHIVOS.vaso);
+  const gltfTermo = useLoader(GLTFLoader, ARCHIVOS.termo);
+  const gltfJarra = useLoader(GLTFLoader, ARCHIVOS.jarra);
+  const piezas = useMemo(() => {
+    const armar = (gltf, modelo, colores, alto) => {
+      const aj = AJUSTE[modelo];
+      const raiz = gltf.scene.clone(true);
+      raiz.traverse((o) => {
+        if (!o.isMesh) return;
+        const n = o.material?.name || '';
+        if (aj.ocultar && aj.ocultar.test(n)) { o.visible = false; return; }
+        o.material = o.material.clone();
+        if (aj.cuerpo.test(n)) { o.material.color.set(colores.cuerpo); o.material.map = null; o.material.roughness = 0.4; o.material.metalness = 0; }
+        else if (aj.tapa && aj.tapa.test(n) && modelo !== 'jarra') { o.material.color.set(colores.tapa); o.material.map = null; }
+      });
+      raiz.updateMatrixWorld(true);
+      const caja = new THREE.Box3().setFromObject(raiz); const c = caja.getCenter(new THREE.Vector3());
+      const k = alto / (caja.max.y - caja.min.y);
+      raiz.position.set(-c.x, -caja.min.y, -c.z);
+      const g = new THREE.Group(); g.scale.setScalar(k); g.add(raiz);
+      return g;
+    };
+    return [
+      { obj: armar(gltfJarra, 'jarra', termoDe('jarra-negro'), 0.25), x: 1.42, rot: -0.5 },
+      { obj: armar(gltfTermo, 'termo', { ...termoDe('termo-marino'), cuerpo: '#2A9CA6' }, 0.2), x: 1.6, rot: 0.2 }, // el turquesa de su post fijado
+      { obj: armar(gltfVaso, 'vaso', termoDe('vaso-blanco'), 0.17), x: 1.78, rot: 0 },
+    ];
+  }, [gltfVaso, gltfTermo, gltfJarra]);
+  return piezas.map((p, i) => <primitive key={i} object={p.obj} position={[p.x, y, PARED.z + 0.12]} rotation-y={p.rot} />);
+}
+
+function Molino() {
+  return (
+    <group position={[MOLINO.x, 0, MOLINO.z]}>
+      <mesh position={[0, 0.02, 0]}><boxGeometry args={[0.2, 0.04, 0.24]} /><meshStandardMaterial color={NEGRO_BARRA} roughness={0.5} metalness={0.4} /></mesh>
+      <mesh position={[0, 0.2, -0.02]}><boxGeometry args={[0.15, 0.32, 0.17]} /><meshStandardMaterial color="#222020" roughness={0.45} metalness={0.5} /></mesh>
+      <mesh position={[0, 0.2, 0.065]}><boxGeometry args={[0.09, 0.08, 0.02]} /><meshStandardMaterial color="#EDB23B" roughness={0.4} /></mesh>
+      <mesh position={[0, 0.14, 0.09]}><boxGeometry args={[0.05, 0.035, 0.05]} /><meshStandardMaterial color="#B9BDC1" roughness={0.25} metalness={0.9} /></mesh>
+      <mesh position={[0, 0.43, -0.02]}><cylinderGeometry args={[0.06, 0.03, 0.12, 24]} /><meshStandardMaterial color="#3B2414" roughness={0.6} /></mesh>
+      <mesh position={[0, 0.46, -0.02]}><cylinderGeometry args={[0.085, 0.035, 0.2, 28, 1, true]} /><meshPhysicalMaterial color="#ffffff" roughness={0.05} transparent opacity={0.22} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+      <mesh position={[0, 0.565, -0.02]}><cylinderGeometry args={[0.088, 0.088, 0.018, 28]} /><meshStandardMaterial color={NEGRO_BARRA} roughness={0.5} /></mesh>
+    </group>
+  );
+}
+
+function Lampara({ x, z }) {
+  const domo = useMemo(() => {
+    const p = [[0.02, 0.2], [0.03, 0.17], [0.09, 0.1], [0.15, 0.02], [0.16, 0]].map(([a, b]) => new THREE.Vector2(a, b));
+    return new THREE.LatheGeometry(p, 32);
+  }, []);
+  return (
+    <group position={[x, LAMPARA_Y, z]}>
+      <mesh position={[0, (PARED.alto - LAMPARA_Y) / 2 + 0.2, 0]}><cylinderGeometry args={[0.004, 0.004, PARED.alto - LAMPARA_Y, 6]} /><meshBasicMaterial color="#111" /></mesh>
+      <mesh geometry={domo}><meshStandardMaterial color="#1E1C1B" roughness={0.4} metalness={0.6} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 0.03, 0]}><sphereGeometry args={[0.045, 16, 12]} /><meshBasicMaterial color="#FFE3B0" toneMapped={false} /></mesh>
+      <pointLight position={[0, -0.05, 0]} color="#FFC27A" intensity={3.4} distance={3.4} decay={2} />
+    </group>
+  );
+}
+
+function Fondo() {
+  const tex = useMemo(() => {
+    const t = {
+      barra: textura(1024, 1024, (ctx, W, H) => pintarMadera(ctx, W, H, [168, 118, 72], 8, 5), [3, 5]),
+      azulejo: textura(1024, 1024, pintarAzulejo, [PARED.ancho / 0.9, PARED.alto / 0.9]),
+      relieve: textura(1024, 1024, pintarRelieve, [PARED.ancho / 0.9, PARED.alto / 0.9]),
+      letrero: textura(2048, altoLetrero(2048), pintarLetrero),
+    };
+    return t;
+  }, []);
   useEffect(() => () => Object.values(tex).forEach((t) => t.dispose()), [tex]);
-  useFrame((st) => {
-    if (inicio.current < 0) inicio.current = st.clock.elapsedTime;
-    const on = neonEn(st.clock.elapsedTime - inicio.current);
-    if (tubo.current) tubo.current.opacity = 0.08 + 0.92 * on;
-    if (luz.current) luz.current.intensity = brillo * on;
-  });
+  const taza = useMemo(() => geometriaTaza(), []);
   const fondoZ = 4.0; // la barra llega hasta atrás de la cámara (en celular se ve más piso)
+  const zRepisa = PARED.z + REPISAS.fondo / 2;
+  const anchoRepisa = REPISAS.x1 - REPISAS.x0;
+  const xRepisa = (REPISAS.x0 + REPISAS.x1) / 2;
+  const sobre = (i) => REPISAS.ys[i] + REPISAS.grueso / 2;
+  const altoLet = LETRERO_EN.ancho * (altoLetrero(2048) / 2048);
   return (
     <group>
+      {/* la cubierta de la barra */}
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.001, (PARED.z + fondoZ) / 2]}>
         <planeGeometry args={[PARED.ancho, fondoZ - PARED.z]} />
-        <meshPhysicalMaterial map={tex.barra} roughness={0.42} clearcoat={0.55} clearcoatRoughness={0.3} />
+        <meshPhysicalMaterial map={tex.barra} roughness={0.36} clearcoat={0.6} clearcoatRoughness={0.25} />
       </mesh>
+      {/* pared: azulejo negro brillante de piso a techo (refleja las lámparas) */}
       <mesh position={[0, PARED.alto / 2, PARED.z]}>
         <planeGeometry args={[PARED.ancho, PARED.alto]} />
-        <meshStandardMaterial map={tex.pared} roughness={variante === 'azulejo' ? 0.4 : 0.85} metalness={0} />
+        <meshPhysicalMaterial map={tex.azulejo} bumpMap={tex.relieve} bumpScale={1.2} roughness={0.16} clearcoat={1} clearcoatRoughness={0.08} envMapIntensity={1.4} />
       </mesh>
-      <mesh position={[NEON.x, NEON.y, PARED.z + 0.03]}>
-        <planeGeometry args={[NEON.alto * (512 / 717), NEON.alto]} />
-        <meshBasicMaterial ref={tubo} map={tex.neon} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} />
+
+      {/* el letrero de lámina */}
+      <mesh position={[LETRERO_EN.x, LETRERO_EN.y, PARED.z + 0.02]}>
+        <planeGeometry args={[LETRERO_EN.ancho, altoLet]} />
+        <meshStandardMaterial map={tex.letrero} emissiveMap={tex.letrero} emissive="#ffffff" emissiveIntensity={0.35} transparent depthWrite={false} roughness={0.7} metalness={0} envMapIntensity={0.3} />
       </mesh>
-      <pointLight ref={luz} position={[NEON.x, NEON.y, PARED.z + 0.35]} color={color} distance={2.4} decay={2} intensity={0} />
+
+      {/* repisas de madera con ménsulas negras */}
+      {REPISAS.ys.map((y) => (
+        <group key={y}>
+          <mesh position={[xRepisa, y, zRepisa]}>
+            <boxGeometry args={[anchoRepisa, REPISAS.grueso, REPISAS.fondo]} />
+            <meshStandardMaterial map={tex.barra} roughness={0.55} />
+          </mesh>
+          {[REPISAS.x0 + 0.12, REPISAS.x1 - 0.12].map((x) => (
+            <mesh key={x} position={[x, y - 0.06, PARED.z + 0.1]}>
+              <boxGeometry args={[0.02, 0.1, 0.18]} />
+              <meshStandardMaterial color={NEGRO_BARRA} roughness={0.5} metalness={0.5} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* la repisa: sus termos y unas tazas */}
+      {[[2.05, 3, '#F4EFE6'], [2.2, 2, '#1E6B67']].map(([x, cuantas, color]) => (
+        Array.from({ length: cuantas }, (_, i) => (
+          <mesh key={`${x}-${i}`} geometry={taza} position={[x, sobre(0) + i * 0.052, zRepisa + 0.01]}>
+            <meshStandardMaterial color={color} roughness={0.3} side={THREE.DoubleSide} />
+          </mesh>
+        ))
+      ))}
+      <TermosRepisa y={sobre(0)} />
+      <Molino />
+      {LAMPARAS.map((l) => <Lampara key={l.x} {...l} />)}
     </group>
   );
 }
 
 // ── rendimiento: menos calidad en equipos modestos y si los cuadros no alcanzan ─
-function equipoModesto() {
-  try {
-    const n = navigator.hardwareConcurrency || 8; const mem = navigator.deviceMemory || 8;
-    return n <= 4 || mem <= 4 || window.matchMedia('(pointer: coarse)').matches;
-  } catch { return false; }
-}
 function Rendimiento() {
   const gl = useThree((s) => s.gl);
   const setDpr = useThree((s) => s.setDpr);
@@ -661,8 +692,8 @@ function Ambiente() {
     const pmrem = new THREE.PMREMGenerator(gl);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
-    scene.environmentIntensity = 0.55;
-    scene.fog = new THREE.Fog('#151413', 2.2, 6.5);
+    scene.environmentIntensity = 0.7;
+    scene.fog = new THREE.Fog('#1B1816', 4.5, 13);
     return () => { scene.environment = null; scene.fog = null; env.dispose(); pmrem.dispose(); };
   }, [gl, scene]);
   return null;
@@ -692,7 +723,7 @@ function Camara({ prog }) {
   return null;
 }
 
-function Escena({ prog, termo, nombre, modesto, variante }) {
+function Escena({ prog, termo, nombre }) {
   const base = useRef(0.15);
   const alBase = useMemo(() => (y) => { base.current = y; }, []);
   return (
@@ -700,34 +731,29 @@ function Escena({ prog, termo, nombre, modesto, variante }) {
       <Ambiente />
       <Camara prog={prog} />
       <Rendimiento />
-      <ambientLight intensity={0.2} />
+      <ambientLight intensity={0.3} />
+      <hemisphereLight args={['#FFE9CC', '#3A2A1E', 0.35]} />
       <spotLight position={[-1.6, 2.4, 2.2]} angle={0.55} penumbra={0.8} intensity={14} color="#FFE7C2" />
       <directionalLight position={[2.5, 1.2, -0.6]} intensity={0.8} color="#9FD3CB" />
       <pointLight position={[0.0, 0.5, 1.2]} intensity={0.6} distance={2.2} color="#FFD9A0" />
-      <Fondo variante={variante} />
+      <Fondo />
       <Maquina prog={prog} alBase={alBase} />
       <Termo prog={prog} termo={termo} nombre={nombre} base={base} />
-      <Granos prog={prog} cuantos={modesto ? 34 : 70} />
     </>
   );
-}
-
-function soportaWebGL() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
 
 export default function Historia3D({ prog, termo, nombre, alCargar }) {
   const ok = useMemo(() => soportaWebGL(), []);
   const modesto = useMemo(() => equipoModesto(), []);
-  const variante = useMemo(() => fondoDeUrl(), []);
   if (!ok) return null;
   return (
     <div className="bh-lienzo" aria-hidden="true">
       <Canvas dpr={[1, modesto ? 1.25 : 1.75]} camera={{ position: [0, 0.6, 3], fov: 30, near: 0.01, far: 20 }}
-        gl={{ antialias: !modesto, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        gl={{ antialias: !modesto, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
         onCreated={() => alCargar?.('lienzo')}>
         <Suspense fallback={null}>
-          <Escena prog={prog} termo={termo} nombre={nombre} modesto={modesto} variante={variante} />
+          <Escena prog={prog} termo={termo} nombre={nombre} />
           <Listo alCargar={alCargar} />
         </Suspense>
       </Canvas>

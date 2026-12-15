@@ -3,7 +3,7 @@
    Fondo hueso, cabecera negra con la marca, acentos mostaza y teal. Pensadas
    para tablet/compu en mostrador: botones grandes, números con peso.
    ───────────────────────────────────────────────────────────────────────────── */
-.bs { min-height: 100svh; padding-top: var(--bc-barra); background: #F4EEE2; color: var(--negro); display: flex; flex-direction: column; font-family: var(--bc-texto); }
+.bs { min-height: 100svh; box-sizing: border-box; padding-top: var(--bc-barra); background: #F4EEE2; color: var(--negro); display: flex; flex-direction: column; font-family: var(--bc-texto); }
 .bs-cab { position: sticky; top: var(--bc-barra); z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; height: 64px; padding: 0 clamp(16px, 2.4vw, 32px); background: var(--negro); color: var(--hueso); }
 .bs-cab-marca { display: flex; align-items: center; gap: 10px; }
 .bs-cab-lugar { display: flex; align-items: baseline; gap: 10px; padding-left: 20px; border-left: 1px solid rgba(247, 242, 232, .16); min-width: 0; }
@@ -115,7 +115,7 @@
 .bs-pestanas button span { position: relative; z-index: 1; }
 .bs-pestanas button.activo { color: var(--hueso); }
 .bs-pestana-fondo { position: absolute; inset: 0; border-radius: 12px; background: var(--negro); }
-.bs-pos { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 400px); gap: 16px; padding: 12px clamp(16px, 2.4vw, 32px) 18px; min-height: 0; height: calc(100svh - var(--bc-barra) - 64px - 50px); }
+.bs-pos { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 400px); gap: 16px; padding: 12px clamp(16px, 2.4vw, 32px) 18px; min-height: 0; height: calc(100svh - var(--bc-barra) - 64px - 50px); box-sizing: border-box; } /* con el padding se pasaba y el total y Cobrar quedaban abajo de la pantalla */
 .bs-catalogo { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .bs-cats { display: flex; gap: 6px; flex-wrap: wrap; }
 .bs-cats button { height: 42px; padding: 0 18px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #E2D9C6; font: 600 14px var(--bc-texto); transition: background .15s, color .15s; }
@@ -459,3 +459,22 @@
   .bs-cascada-barra, .bs-precio-club input { grid-column: 1 / -1; }
   .bs-sucursales { grid-template-columns: 1fr; }
 }
+
+/* ── «El pase» en el equipo (15-dic-2026): Larry a pincel y la membresía ──── */
+.bs-larry-asoma { width: 170px; margin: 0 auto -8px; }
+.bs-larry-asoma.chico { width: 128px; }
+.bs-larry-echado { width: min(420px, 80%); margin: 0 auto 4px; }
+.bs-col-vacia-larry { width: 78%; margin: 18px auto 0; opacity: .9; }
+.bs-renov { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 6px; }
+.bs-renov > div { padding: 12px 14px; border-radius: 16px; background: #F4EEE2; display: grid; gap: 4px; }
+.bs-renov b { font: 400 30px/1 var(--bc-titulo); color: var(--teal); }
+.bs-renov span { font: 600 13px var(--bc-texto); }
+.bs-renov em { display: block; font-style: normal; font-weight: 500; font-size: 12px; opacity: .6; margin-top: 2px; }
+.bs-larry-asoma { position: relative; isolation: isolate; }
+.bs-larry-asoma::before { content: ''; position: absolute; z-index: -1; left: 50%; bottom: -8px; width: 150%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--mostaza); clip-path: inset(0 0 8px 0); }
+.bs-centro .bs-larry-asoma { margin-bottom: 18px; overflow: hidden; border-radius: 0 0 40% 40%; }
+/* Larry asomado dentro de un sol mostaza (la U de su logo) */
+.bs-larry-asoma::before { content: none; }
+.bs-larry-asoma, .bs-centro .bs-larry-asoma { width: 168px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--mostaza); display: flex; align-items: flex-end; justify-content: center; margin: 0 auto 14px; }
+.bs-larry-asoma .larryp { width: 84%; margin-bottom: -4px; }
+.bs-larry-asoma.chico { width: 128px; }

@@ -1,0 +1,139 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   SITIO v4 «MUNDO» (SitioMundo.jsx, 15-dic-2026). Prefijo bm-.
+   Cada escena fija recibe --p (0..1) desde JS; todo lo demás sale de ahí.
+   ───────────────────────────────────────────────────────────────────────────── */
+.bm {
+  --crema: #FFF9EE; --papel: #F6EEDF; --negro: #151413; --teal: #1E6B67; --naranja: #E8672C; --mostaza: #EDB23B; --agua: #86CFC6; --cafe: #4A2E1F;
+  --serif: 'Instrument Serif', Georgia, serif; --mano: 'Caveat Brush', 'Comic Sans MS', cursive;
+  --cab: 76px;
+  position: fixed; inset: 0; background: var(--crema); color: var(--negro); font-family: var(--bc-texto);
+}
+.bm-filtros { position: absolute; width: 0; height: 0; }
+.bm-rollo { position: absolute; left: 0; right: 0; bottom: 0; top: var(--bc-barra); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.bm em { font-style: italic; }
+.bm img { user-select: none; -webkit-user-drag: none; }
+
+/* ── cabecera: píldora al centro con el reloj (idea de la nav de Cielia) ───── */
+.bm-cab { position: sticky; top: 0; z-index: 40; height: var(--cab); margin-bottom: calc(var(--cab) * -1); display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(16px, 3vw, 40px); pointer-events: none; }
+.bm-cab > * { pointer-events: auto; }
+.bm-marca { border-radius: 50%; box-shadow: 0 2px 0 rgba(21, 20, 19, .25); }
+.bm-nav { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: rgba(255, 249, 238, .72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(21, 20, 19, .08); }
+.bm-nav button { height: 38px; padding: 0 16px; border-radius: 999px; font: 600 14px var(--bc-texto); }
+.bm-nav button:hover { background: rgba(21, 20, 19, .06); }
+.bm-reloj { display: inline-flex; align-items: center; gap: 8px; min-width: 112px; justify-content: center; background: var(--negro) !important; color: var(--crema); font-variant-numeric: tabular-nums; }
+.bm-reloj i { width: 8px; height: 8px; border-radius: 50%; background: #8b857b; transition: background .3s; }
+.bm-reloj i.si { background: var(--mostaza); box-shadow: 0 0 0 3px rgba(237, 178, 59, .3); }
+.bm-boton { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 26px; border-radius: 999px; background: var(--negro) !important; color: var(--crema) !important; font: 600 16px var(--bc-texto) !important; transition: transform .2s; }
+.bm-boton:hover { transform: translateY(-2px) rotate(-1deg); }
+.bm-boton.chico { height: 42px; padding: 0 18px; font-size: 14px !important; }
+.bm-boton.naranja { background: var(--naranja) !important; box-shadow: 0 3px 0 var(--negro); }
+@media (max-width: 620px) { .bm-nav button:not(.bm-reloj) { display: none; } }
+
+/* ── escenas fijas ────────────────────────────────────────────────────────── */
+.bm-portada { height: 340vh; position: relative; }
+.bm-fijo { position: sticky; top: 0; height: calc(100vh - var(--bc-barra)); height: calc(100svh - var(--bc-barra)); overflow: hidden; }
+
+/* cielo: amanecer (lila-durazno) → mañana (agua-crema); textura de papel encima */
+.bm-cielo { position: absolute; inset: 0; }
+.bm-cielo i { position: absolute; inset: 0; }
+.bm-cielo .amanecer { background: linear-gradient(180deg, #3E4A6B 0%, #8C7A9C 34%, #E9A98B 62%, #F6D5A8 80%); }
+.bm-cielo .dia { background: linear-gradient(180deg, #9FD5CF 0%, #CFE9E2 40%, #FFF1D6 78%, #FFF9EE 100%); opacity: calc(min(1, max(0, (var(--p, 0) - .08) * 3))); }
+.bm-fijo::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none; filter: url(#bm-papel); opacity: .2; mix-blend-mode: multiply; background: #fff; }
+
+/* el sol = su «U»; sale de atrás de los volcanes */
+.bm-sol { position: absolute; left: 50%; top: 22%; width: clamp(110px, 11vw, 170px); aspect-ratio: 1; display: grid; place-items: center;
+  transform: translate(-50%, calc((1 - min(1, var(--p, 0) / .32)) * 30vh)) rotate(calc(var(--p, 0) * 40deg)); }
+.bm-sol > svg { width: 100% !important; height: 100% !important; filter: drop-shadow(0 0 40px rgba(255, 190, 120, .7)); }
+.bm-sol-aro { position: absolute; inset: -28%; border-radius: 50%; border: 2px dashed rgba(232, 103, 44, .55); animation: bm-gira 40s linear infinite; }
+@keyframes bm-gira { to { transform: rotate(360deg); } }
+
+/* letras gigantes detrás (Cielia), condensadas a lo alto */
+.bm-letras { position: absolute; left: 0; right: 0; top: 15%; display: flex; justify-content: center; gap: 4vw; margin: 0; pointer-events: none;
+  font: 400 min(17vw, 26vh)/.8 var(--serif); text-transform: uppercase; letter-spacing: -.01em; color: #FFF9EE; -webkit-text-stroke: 1.5px rgba(21, 20, 19, .75); paint-order: stroke fill; z-index: 1;
+  transform: translateY(calc(var(--p, 0) * -10vh)) scaleY(1.45); transform-origin: top; text-shadow: 0 2px 0 rgba(21, 20, 19, .06);
+  opacity: calc(.35 + min(1, var(--p, 0) * 4) * .65); }
+
+/* capas pintadas con paralaje: cada una es una caja a lo ancho y la imagen la cubre
+   desde arriba (object-fit), así en pantallas bajitas se recorta la parte de abajo, que tapa la capa siguiente */
+.bm-capa { position: absolute; left: 50%; height: auto; pointer-events: none; }
+/* volcanes y ciudad se miden por el alto; si no llenan lo ancho, se desvanecen a los lados */
+.bm-capa.volcanes, .bm-capa.ciudad { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.bm-capa.volcanes { bottom: 27%; width: min(115vw, 175vh); transform: translate(-50%, calc(var(--p, 0) * -5vh)); filter: saturate(calc(.75 + min(1, var(--p, 0) * 3) * .25)) brightness(calc(.8 + min(1, var(--p, 0) * 3) * .2)); }
+.bm-capa.ciudad { z-index: 2; bottom: 13%; width: min(112vw, 165vh); transform: translate(-50%, calc(var(--p, 0) * -9vh)); filter: brightness(calc(.78 + min(1, var(--p, 0) * 3) * .22)); }
+.bm-capa.colina { z-index: 3; bottom: -3%; width: max(110vw, 900px); transform: translate(-50%, calc(var(--p, 0) * -12vh)); }
+
+/* el termo con Larry arriba, parado en la loma */
+.bm-heroe { z-index: 4; position: absolute; left: 50%; bottom: 0; width: min(30vw, 58vh); aspect-ratio: 1; transform: translate(-50%, calc(var(--p, 0) * -12vh)) scale(calc(1 + var(--p, 0) * .1)); transform-origin: bottom; }
+.bm-termo3d { position: absolute; inset: 0; }
+.bm-termo3d.arrastrable { cursor: grab; touch-action: pan-y; }
+.bm-larry { position: absolute; left: 50%; bottom: 68%; width: 38%; transform: translateX(-46%); transform-origin: 50% 90%; animation: bm-mece 4.2s ease-in-out infinite; filter: drop-shadow(0 6px 0 rgba(21, 20, 19, .08)); }
+@keyframes bm-mece { 0%, 100% { transform: translateX(-46%) rotate(-2deg); } 50% { transform: translateX(-46%) rotate(2.5deg) translateY(-2%); } }
+.bm-globo { position: absolute; left: 68%; bottom: 150%; white-space: nowrap; padding: 10px 16px; border-radius: 20px 20px 20px 4px; background: #fff; box-shadow: 0 0 0 2px var(--negro), 3px 4px 0 var(--negro); font: 400 clamp(18px, 1.6vw, 24px)/1.1 var(--mano); transform: rotate(-3deg); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.bm-globo.si { transform: rotate(3deg) scale(1.08); background: var(--mostaza); }
+
+/* textos de la portada: entran cuando ya salió el sol */
+.bm-portada-texto { position: absolute; z-index: 20; left: clamp(20px, 5vw, 72px); top: 50%; max-width: min(420px, 34vw); display: grid; gap: 14px; justify-items: start;
+  opacity: calc(min(1, max(0, (var(--p, 0) - .34) * 6)) - min(1, max(0, (var(--p, 0) - .74) * 8)));
+  transform: translateY(calc(-50% + (1 - min(1, max(0, (var(--p, 0) - .34) * 6))) * 30px)); }
+.bm-portada-texto { padding: clamp(20px, 2.4vw, 32px); background: #FFF9EE; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--negro), 6px 7px 0 var(--negro); rotate: -1.5deg; }
+.bm-portada-texto::before { content: ''; position: absolute; left: 50%; top: -12px; width: 86px; height: 24px; translate: -50% 0; rotate: 3deg; background: rgba(237, 178, 59, .75); }
+.bm-portada-texto h1 { font: 400 clamp(40px, 4.4vw, 68px)/.98 var(--serif) !important; letter-spacing: -.01em; }
+.bm-portada-texto h1 em { color: var(--naranja); }
+.bm-sobre { font: 600 12px var(--bc-texto); letter-spacing: .18em; text-transform: uppercase; color: var(--teal); }
+.bm-bajada { font-size: 16px; line-height: 1.55; color: rgba(21, 20, 19, .72); }
+.bm-baja { position: absolute; z-index: 20; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0; font: 400 22px var(--mano); color: var(--crema); text-shadow: 0 1px 6px rgba(0, 0, 0, .25); opacity: calc(1 - min(1, var(--p, 0) * 8)); animation: bm-salta 1.8s ease-in-out infinite; }
+@keyframes bm-salta { 50% { translate: 0 6px; } }
+
+/* el barrido (muro de vasos y granos, Cielia) tapa todo al final y abre la membresía */
+.bm-barrido { position: absolute; z-index: 25; left: 50%; width: max(130vw, 1100px); top: 100%; pointer-events: none;
+  transform: translate(-50%, calc(min(1, max(0, (var(--p, 0) - .74) / .26)) * -185%)); }
+.bm-fijo::before { content: ''; position: absolute; z-index: 24; left: 0; right: 0; top: 100%; height: 100%; background: var(--papel);
+  transform: translateY(calc(min(1, max(0, (var(--p, 0) - .8) / .2)) * -100%)); }
+
+@media (max-width: 760px) {
+  .bm-letras { flex-direction: column; align-items: center; gap: 0; top: 7%; font-size: 27vw; }
+  .bm-heroe { width: min(78vw, 360px); bottom: 6%; }
+  .bm-capa.volcanes { bottom: 30%; }
+  .bm-capa.ciudad { z-index: 2; bottom: 16%; }
+  .bm-portada-texto { left: 20px; right: 20px; top: auto; bottom: 22px; max-width: none; transform: none; background: rgba(255, 249, 238, .9); padding: 18px; border-radius: 22px; }
+  .bm-globo { left: 50%; bottom: 128%; }
+}
+
+/* ── LA MEMBRESÍA: el sobre ───────────────────────────────────────────────── */
+.bm-club { height: 300vh; position: relative; background: var(--papel); }
+.bm-fijo.papel { background: var(--papel); }
+.bm-club-titulo { position: absolute; top: 7%; left: 0; right: 0; display: flex; justify-content: center; gap: 3vw; margin: 0; font: 400 clamp(64px, 10vw, 170px)/.8 var(--serif); text-transform: uppercase; color: var(--teal); transform: scaleY(1.35); transform-origin: top;
+  opacity: calc(1 - min(1, max(0, (var(--p, 0) - .3) * 4))); }
+.bm-club-titulo span:last-child { font-style: italic; color: var(--naranja); text-transform: none; }
+
+.bm-sobre-carta { --abre: min(1, max(0, (var(--p, 0) - .08) / .22)); --sale: min(1, max(0, (var(--p, 0) - .3) / .3));
+  --w: min(560px, 86vw); --h: calc(var(--w) / 1.55); --alto: calc(100svh - var(--bc-barra));
+  position: absolute; left: 50%; top: calc(100% - var(--h) * .62); width: var(--w); height: var(--h); translate: -50% calc(var(--sale) * 45%); }
+.bm-sobre-atras, .bm-sobre-frente, .bm-sobre-solapa { position: absolute; inset: 0; }
+.bm-sobre-atras { background: #D9893C; border-radius: 6px; }
+.bm-sobre-frente { z-index: 3; background: var(--mostaza); border-radius: 6px; clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7%;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .06); }
+.bm-sobre-frente span { font: 400 clamp(18px, 2vw, 26px) var(--mano); color: var(--cafe); }
+.bm-sobre-solapa { z-index: 4; height: 60%; background: #E3A13A; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; border-radius: 6px 6px 0 0;
+  transform: perspective(900px) rotateX(calc(var(--abre) * 180deg)); }
+.bm-sello { position: absolute; z-index: 5; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-8deg) scale(calc(1 - var(--abre))); transition: none; }
+.bm-sello svg { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .2)); }
+.bm-carta { position: absolute; z-index: 2; left: 5%; right: 5%; top: 6%; display: grid; gap: clamp(6px, 1.4vh, 12px); align-content: start; padding: clamp(16px, 3.4vh, 32px) clamp(18px, 3vw, 34px); background: #fffdf7; border-radius: 4px; box-shadow: 0 10px 30px rgba(74, 46, 31, .18);
+  font-size: clamp(13px, 2.7vh, 16px); line-height: 1.45;
+  transform: translateY(calc(var(--sale) * (var(--cab) - var(--alto) + var(--h) * .56 - var(--h) * .45))) rotate(calc(var(--sale) * -1.5deg));
+  max-height: calc(var(--alto) - var(--cab) - 16px); overflow: hidden;
+  z-index: calc(2 + round(var(--sale)) * 4); }
+.bm-carta-hola { font: 400 clamp(26px, 2.6vw, 34px)/1 var(--mano); color: var(--teal); }
+.bm-carta ul { display: grid; gap: 6px; padding-left: 0; }
+.bm-carta li { list-style: none; padding-left: 26px; position: relative; }
+.bm-carta li::before { content: ''; position: absolute; left: 0; top: .45em; width: 14px; height: 14px; border-radius: 50%; background: var(--mostaza); }
+.bm-carta-cuenta { font: 400 22px/1.1 var(--mano); color: var(--naranja); }
+.bm-carta-firma { font-size: 14px; color: rgba(21, 20, 19, .7); }
+.bm-carta-firma span { font: 400 30px var(--mano); color: var(--negro); }
+.bm-carta .bm-boton { justify-self: start; }
+
+.bm-sigue { padding: 80px 24px; text-align: center; background: var(--crema); display: grid; gap: 10px; justify-items: center; color: rgba(21, 20, 19, .7); }
+.bm-sigue a { color: var(--teal); }
+.bm-pie { background: var(--negro); color: var(--crema); padding: 48px clamp(20px, 5vw, 72px) 28px; display: grid; gap: 28px; justify-items: start; }
+
+@media (prefers-reduced-motion: reduce) { .bm-larry, .bm-sol-aro, .bm-baja { animation: none; } }

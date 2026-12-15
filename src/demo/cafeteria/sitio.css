@@ -123,9 +123,9 @@
 .bh-ficha .bh-precios em { color: var(--teal); }
 
 /* 06 sucursales */
-.bh-sucs-capa { right: clamp(20px, 4vw, 70px); top: 50%; translate: 0 -50%; width: min(820px, 60vw); }
+.bh-sucs-capa { right: clamp(20px, 4vw, 70px); top: 50%; translate: 0 -50%; width: min(860px, 62vw); padding: clamp(18px, 2vw, 28px); border-radius: 32px; background: rgba(21, 20, 19, .84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--linea); } /* tarjeta sólida: encima del letrero y la cafetera se hacía un revoltijo */
 .bh-sucs-cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, .8fr); gap: 22px; align-items: center; }
-.bh-mapa { position: relative; aspect-ratio: 1.15; border-radius: 26px; background: rgba(247, 242, 232, .04); border: 1px solid var(--linea); overflow: hidden; }
+.bh-mapa { position: relative; aspect-ratio: 1.15; border-radius: 26px; background: rgba(24, 22, 20, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--linea); overflow: hidden; } /* casi sólido: transparente se veía la cafetera atrás y se hacía un revoltijo */
 .bh-mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bh-mapa .calle { stroke: rgba(247, 242, 232, .07); stroke-width: .35; fill: none; }
 .bh-mapa .avenida { stroke: rgba(247, 242, 232, .24); stroke-width: 1.1; fill: none; stroke-linecap: round; }
@@ -201,6 +201,9 @@
 .bh-cab-entrar { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--linea); font: 600 14px var(--bc-texto); background: rgba(21, 20, 19, .4); backdrop-filter: blur(10px); transition: background .25s, color .25s, border-color .25s; }
 .bh-cab-entrar:hover { background: var(--tinta); color: var(--negro); }
 .bh-cab-entrar.con { padding-left: 10px; }
+.bh-cab-der { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.bh-cab-completa { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; border: 1.5px solid var(--linea); color: var(--tinta); background: rgba(21, 20, 19, .4); backdrop-filter: blur(10px); cursor: pointer; transition: background .25s, color .25s; }
+.bh-cab-completa:hover { background: var(--tinta); color: var(--negro); }
 .bh-avance { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(247, 242, 232, .06); }
 .bh-avance b { display: block; height: 100%; background: var(--mostaza); transform-origin: left; transform: scaleX(0); }
 .bh-pie { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(20px, 4vw, 60px); pointer-events: none; }
@@ -257,6 +260,7 @@
   .bh-calendario-larry { display: none; }
 }
 @media (max-width: 759px) {
+  .bh-sucs-capa { padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .bh-velo-escena, .bh-sitio[data-escena] .bh-velo-escena { background: linear-gradient(0deg, rgba(21, 20, 19, .96) 0%, rgba(21, 20, 19, .82) 42%, rgba(21, 20, 19, 0) 70%); }
   .bh-cab { padding: 12px 16px; }
   .bh-pie { padding: 10px 16px; }
@@ -295,4 +299,43 @@
   .bh-cuenta-rejilla { grid-template-columns: 1fr; }
   .bh-ficha { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .bh-ficha .bh-precios { justify-content: center; }
+}
+
+/* su frase de la fachada (11-dic-2026) */
+.bh-lema { display: block; margin-bottom: 6px; color: var(--mostaza); font: 400 clamp(20px, 2vw, 26px)/1.05 var(--bc-titulo); letter-spacing: .01em; text-transform: uppercase; font-synthesis: none; }
+
+/* pantallas bajitas de compu (laptop con barra del navegador): que el panel del termo
+   no choque con el logo ni con las flechas de abajo (12-dic-2026) */
+@media (min-width: 761px) and (max-height: 780px) {
+  .bh-panel-termo { top: calc(50% + 24px); }
+  .bh-panel-termo .bh-num, .bh-panel-termo .bh-larry-dice { display: none; }
+  .bh-panel-termo .bh-titulo { font-size: clamp(38px, 8.5vh, 64px); margin: 0 0 12px !important; }
+  .bh-modelos button { padding: 8px 6px 7px; gap: 4px; }
+  .bh-colores { margin: 10px 0 12px; }
+  .bh-colores button { height: 34px; }
+  .bh-panel-termo .bh-grabado { margin-bottom: 12px; }
+  .bh-panel-termo .bh-grabado input { height: 46px; font-size: 24px !important; }
+  .bh-panel-termo .bh-boton { height: 44px; }
+  .bh-club { top: calc(50% + 24px); }
+  .bh-calendario-larry { display: none; }
+  .bh-calendario { padding: 14px; }
+  .bh-calendario-cab b { font-size: 32px; }
+  .bh-dias { grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .bh-dia { border-radius: 8px; }
+  .bh-dia em { font-size: 10px; }
+  .bh-menu-capa { top: calc(50% + 30px); }
+  .bh-menu-capa .bh-titulo { font-size: clamp(36px, 8vh, 60px); margin: 6px 0 10px !important; }
+  .bh-menu-nota { margin: -2px 0 10px !important; }
+  .bh-producto { width: 168px; padding: 10px 12px 12px; }
+  .bh-producto-vaso { height: 104px; }
+  .bh-producto-vaso svg { max-height: 100px; }
+  .bh-producto b { font-size: 19px; }
+  .bh-sucs-capa { top: calc(50% + 30px); }
+  .bh-sucs-capa .bh-titulo { font-size: clamp(34px, 7.5vh, 56px); margin: 6px 0 12px !important; }
+  .bh-mapa { aspect-ratio: auto; height: min(34vh, 300px); }
+  .bh-sucs-capa .bh-num, .bh-pronto { display: none; }
+  .bh-sucs-capa .bh-titulo { margin-top: 0 !important; }
+  .bh-sucs-capa { padding: 16px 20px; }
+  .bh-suc-ficha h3 { font-size: 36px; }
+  .bh-suc-datos div { padding: 7px 0; }
 }

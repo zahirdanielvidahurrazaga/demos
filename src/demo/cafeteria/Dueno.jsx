@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Copy, MessageCircle } from 'lucide-react';
 import {
-  CATEGORIAS, CURVA, DIA, MENU, SUCURSALES, costoCafeGratis, costoReceta, cambiarPrecio, cambiarPrecioClub, dinero, dinero2, economiaClub,
+  CATEGORIAS, CURVA, DIA, MENU, SUCURSALES, costoCafeGratis, costoReceta, cambiarPrecio, cambiarPrecioClub, dinero, dinero2, economiaClub, renovacionesClub,
   fechaCorta, filaDe, horaDecimal, inicioDia, insumosAlerta, nombreCorto, precioDe, precioSocioDe, sociosEnRiesgo, semanaPasada, sucursalDe,
   totalesHoy, useBarista,
 } from './datos';
@@ -170,6 +170,7 @@ function barra(x, y, w, h) {
 // ── el club ─────────────────────────────────────────────────────────────────
 function Club({ e }) {
   const ec = economiaClub(e);
+  const ren = renovacionesClub(e);
   const [precio, setPrecio] = useState(e.club.precio);
   const cafe = costoCafeGratis();
   const usoMax = 26; // un mes con domingos fuera
@@ -177,7 +178,7 @@ function Club({ e }) {
   const partes = [
     { id: 'ingreso', nombre: 'Membresías', v: ec.ingreso, signo: 1, nota: `${ec.activos} socios × ${dinero(e.club.precio)}` },
     { id: 'costo', nombre: 'Café gratis', v: ec.costoCafes, signo: -1, nota: `${ec.cafes30.toLocaleString('es-MX')} cafés × ${dinero2(cafe)}` },
-    { id: 'extra', nombre: 'Margen de lo que compran de más', v: ec.margenExtra, signo: 1, nota: `gastan ${dinero(ec.gastoExtra)} en pan y bebidas` },
+    { id: 'extra', nombre: 'Margen de lo que compran de más', v: ec.margenExtra, signo: 1, nota: `gastan ${dinero(ec.gastoExtra)} en bebidas de más` },
   ];
   const tope = Math.max(ec.ingreso + ec.margenExtra, 1);
   const historia = useMemo(() => {
@@ -192,6 +193,11 @@ function Club({ e }) {
           <span>Neto del club</span>
           <motion.b key={Math.round(ec.neto)} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }}>{dinero(ec.neto)}</motion.b>
           <em>{dinero(ec.porSocio)} por socio al mes</em>
+        </div>
+        <div className="bs-renov">
+          <div><b>{ren.pct}%</b><span>se renueva solo<em>{ren.auto} de {ren.activos} socios activos</em></span></div>
+          <div><b>{dinero(ren.cobros7)}</b><span>se cobra solo en 7 días<em>{ren.n7} renovaciones automáticas</em></span></div>
+          <div><b>{ren.manual7}</b><span>vencen en 7 días<em>sin cobro automático: avisarles</em></span></div>
         </div>
         <div className="bs-cascada">
           {partes.map((p) => (

@@ -277,3 +277,134 @@
 .bca-hist.gratis, .bca-hist.cafe { background: rgba(30, 107, 103, .12); color: var(--teal); }
 .bca-hist.club, .bca-hist.reto { background: rgba(237, 178, 59, .22); color: #8A5A00; }
 .bca-hist.listo { background: var(--mostaza); }
+
+/* el pase se sella (15-dic-2026): sellos del mes y premios; el de 20 = pin del «Larry del mes» */
+.bca-sellos { padding: 16px 18px; border-radius: 24px; background: var(--mostaza); color: var(--negro); display: grid; gap: 12px; }
+.bca-sellos-cab { display: flex; justify-content: space-between; align-items: baseline; }
+.bca-sellos-cab b { font: 400 22px/1 var(--bca-titulo); text-transform: uppercase; }
+.bca-sellos-cab span { font-size: 13px; font-weight: 600; }
+.bca-sellos-fila { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.bca-sellos-fila i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(21, 20, 19, .35); display: grid; place-items: center; font: 700 10px var(--bca-texto); font-style: normal; }
+.bca-sellos-fila i.si { border: 0; background: var(--negro); color: var(--mostaza); }
+.bca-sellos-fila i.premio:not(.si) { border: 2px solid var(--negro); background: var(--hueso); }
+.bca-sellos ul { margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; line-height: 1.3; }
+.bca-sellos li { list-style: none; display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: center; }
+.bca-sellos li b { width: 24px; height: 24px; border-radius: 50%; background: var(--negro); color: var(--mostaza); display: grid; place-items: center; font-size: 11px; }
+.bca-sellos li.si { opacity: .55; text-decoration: line-through; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   APP «EL PASE» (15-dic-2026): el mismo diseño del sitio. Tanker en mayúsculas
+   para titulares (un solo grosor, sin negritas falsas), papel hueso, Larry a
+   pincel (LarryP) como protagonista: despierta en el splash, se asoma en tu café
+   de hoy según tu club, en tu pase, en los sellos, en Wallet y en lo vacío.
+   ───────────────────────────────────────────────────────────────────────────── */
+.bca { --fondo-app: #F2EDE2; --tarjeta: #FBF8F1; --linea: rgba(21, 20, 19, .1); --t: 'Tanker', 'Impact', sans-serif; font-synthesis: none; }
+.bca .bca-titulo-grande, .bca .bca-hola h1, .bca .bca-bv h1, .bca .bca-bv h2, .bca .bca-cafe h2, .bca .bca-ficha h2, .bca .bca-seg h1, .bca .bca-total b,
+.bca .bca-racha b, .bca .bca-anillo b, .bca .bca-sellos-cab b { font-family: var(--t) !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: 0; }
+.bca .bca-titulo-grande { font-size: 42px; line-height: .95; margin-top: 6px; }
+.bca .bca-hola h1 { font-size: 46px; line-height: .92; }
+.bca .bca-barra-titulo { font: 400 19px var(--t); text-transform: uppercase; }
+.bca .bca-seccion h3 { font: 400 17px var(--t); letter-spacing: .02em; color: var(--negro); opacity: .8; }
+.bca-boton { border-radius: 999px; font: 400 19px var(--t) !important; text-transform: uppercase; letter-spacing: .02em; }
+.bca-boton.chico { font-size: 15px !important; }
+.bca-boton:active { transform: scale(.96) rotate(-1deg); }
+.bca-tab-pill { background: var(--negro); }
+.bca-tabs button.activo { color: var(--mostaza); }
+.bca-tabs button em { font: 400 12px var(--t); text-transform: uppercase; letter-spacing: .04em; }
+.bca-lista, .bca-mini, .bca-favorito, .bca-producto, .bca-coleccion button { box-shadow: inset 0 0 0 1.5px var(--linea); }
+
+/* splash: Larry dormido → 7:00 → despierta con su vaso */
+.bca-splash { justify-content: flex-end; gap: 0; overflow: hidden; }
+.bca-splash-hora { position: absolute; top: calc(var(--top) + 60px); font: 400 76px/1 var(--t); color: var(--negro); }
+.bca-splash-larry { width: 112%; margin-bottom: -2%; }
+.bca-splash-larry.alarma { animation: bca-alarma .5s 2; transform-origin: 50% 100%; }
+@keyframes bca-alarma { 25% { rotate: -2deg; } 75% { rotate: 2deg; } }
+.bca-splash-marca { position: absolute; top: calc(var(--top) + 26px); }
+
+/* bienvenida */
+.bca-bv-arte { width: 100%; min-height: 0; place-items: end center; overflow: hidden; margin: -40px -22px 0; width: calc(100% + 44px); }
+.bca-bv-arte .larryp { width: 88%; max-width: 360px; margin-bottom: -6px; }
+.bca .bca-bv h1 { font-size: 46px; line-height: .92; }
+.bca-bv-asoma { width: 170px; margin-bottom: -6px; }
+.bca-bv .bca-interruptor { background: rgba(255, 255, 255, .55); box-shadow: none; }
+
+/* interruptor (sin controles del sistema) */
+.bca-interruptor { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 13px 14px; border-radius: 18px; background: var(--tarjeta); box-shadow: inset 0 0 0 1.5px var(--linea); }
+.bca-interruptor b { display: block; font: 600 14.5px var(--bca-texto); }
+.bca-interruptor em { display: block; font-size: 12.5px; line-height: 1.35; color: var(--tenue); margin-top: 2px; }
+.bca-interruptor > i { width: 50px; height: 30px; border-radius: 999px; padding: 3px; background: rgba(21, 20, 19, .16); display: flex; justify-content: flex-start; transition: background .25s; }
+.bca-interruptor > i > span { width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.bca-interruptor.si > i { background: var(--teal); justify-content: flex-end; }
+
+/* inicio: tu café de hoy con Larry asomado */
+.bca-cafe { min-height: 172px; grid-template-columns: 1fr 118px; padding-right: 0; padding-bottom: 0; align-items: stretch; }
+.bca-cafe-texto { padding-bottom: 20px; position: relative; z-index: 1; }
+.bca-cafe .bca-cafe-cta { background: var(--negro); color: var(--hueso); }
+.bca-cafe.ok .bca-cafe-cta { background: var(--mostaza); color: var(--negro); }
+.bca .bca-cafe h2 { font-size: 34px; line-height: .92; }
+.bca-cafe-larry { align-self: end; width: 150px; margin: 0 -14px -4px -18px; }
+.bca-cafe.no .bca-cafe-larry { filter: saturate(.6); }
+
+/* seguimiento, pase, avisos vacíos */
+.bca-seg-larry { width: 190px; }
+.bca-seg-arte { height: 210px; align-items: end; }
+.bca-pase { position: relative; }
+.bca-pase-asoma { width: 150px; margin: 0 auto -52px; position: relative; z-index: 0; }
+.bca-pase-tarjeta { position: relative; z-index: 1; }
+.bca-vacio-larry { width: 82%; margin: 30px auto 0; opacity: .95; }
+.bca-texto-suave { font-size: 13.5px; line-height: 1.45; color: var(--tenue); margin: 0 4px 12px; }
+.bca-texto-suave:last-child { margin-top: 12px; }
+.bca-hoja-larry { width: 130px; }
+
+/* sellos con Larry y su pin */
+.bca-sellos { position: relative; padding-top: 18px; overflow: hidden; }
+.bca-sellos-larry { position: absolute; right: -14px; top: -6px; width: 108px; pointer-events: none; }
+.bca-sellos-cab { padding-right: 86px; flex-direction: column; gap: 4px; }
+.bca .bca-sellos-cab b { font-size: 28px; }
+.bca-sellos-globo { justify-self: start; font: 400 15px var(--t); text-transform: uppercase; background: var(--negro); color: var(--mostaza); padding: 7px 12px; border-radius: 14px 14px 14px 4px; }
+.bca-invitar-larry { width: 62px; margin: -6px 0 -12px; }
+
+/* membresía tipo pilates */
+.bca-mem { display: grid; gap: 14px; padding: 18px; border-radius: 26px; background: var(--negro); color: var(--hueso); margin-bottom: 14px; }
+.bca-mem.vencida { background: #3A1E17; }
+.bca-mem-cab { display: flex; justify-content: space-between; align-items: center; }
+.bca-mem-cab i { font: 400 14px var(--t); text-transform: uppercase; font-style: normal; padding: 5px 11px; border-radius: 999px; background: var(--naranja); color: var(--negro); }
+.bca-mem-cab i.si { background: var(--mostaza); }
+.bca-mem-dias { display: flex; align-items: flex-end; gap: 10px; }
+.bca-mem-dias b { font: 400 86px/.8 var(--t); color: var(--mostaza); }
+.bca-mem.vencida .bca-mem-dias b { color: var(--naranja); }
+.bca-mem-dias span { font: 400 20px/.95 var(--t); text-transform: uppercase; white-space: pre-line; padding-bottom: 4px; }
+.bca-mem-barra { height: 10px; border-radius: 10px; background: rgba(247, 242, 232, .14); overflow: hidden; }
+.bca-mem-barra i { display: block; height: 100%; border-radius: 10px; background: var(--mostaza); }
+.bca-mem.vencida .bca-mem-barra i { background: var(--naranja); }
+.bca-mem-fechas { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; opacity: .7; }
+.bca-mem-fechas span:last-child { text-align: right; }
+.bca-mem-fechas b { display: block; font: 600 14px var(--bca-texto); opacity: 1; color: var(--hueso); }
+.bca-mem .bca-interruptor { background: rgba(247, 242, 232, .08); box-shadow: none; }
+.bca-mem .bca-interruptor em { color: rgba(247, 242, 232, .65); }
+.bca-mem .bca-interruptor > i { background: rgba(247, 242, 232, .22); }
+.bca-mem .bca-interruptor.si > i { background: var(--mostaza); }
+.bca-mem .bca-boton { background: var(--mostaza); color: var(--negro) !important; }
+
+/* Wallet */
+.bca-wallet { width: 100%; height: 48px; border-radius: 14px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; font: 600 15px -apple-system, var(--bca-texto); }
+.bca-pase .bca-wallet { margin-top: 2px; }
+.bca-wallet-ico { width: 24px; height: 18px; border-radius: 4px; background: linear-gradient(#2E8BF7 0 25%, #F9B300 25% 50%, #F2385A 50% 75%, #3ED37F 75%); box-shadow: inset 0 0 0 1.5px #fff; flex: none; }
+.bca-boton.negro-wallet { background: #000; font: 600 16px -apple-system, var(--bca-texto) !important; text-transform: none; }
+.bca-boton.negro-wallet.listo { background: var(--teal); }
+.bca-wpase { width: 100%; max-width: 330px; border-radius: 20px; background: var(--mostaza); color: var(--negro); padding: 14px 16px 16px; text-align: left; box-shadow: 0 24px 40px -22px rgba(0, 0, 0, .5); margin: 4px 0 6px; }
+.bca-wpase-cab { display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; }
+.bca-wpase-cab svg { border-radius: 8px; display: block; }
+.bca-wpase-cab b { font: 400 17px var(--t); text-transform: uppercase; }
+.bca-wpase-cab span { font: 400 13px var(--t); letter-spacing: .08em; }
+.bca-wpase span { display: block; font: 600 10px var(--bca-texto); letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.bca-wpase b { font: 600 15px var(--bca-texto); }
+.bca-wpase-medio { display: grid; grid-template-columns: 1fr 96px; align-items: end; margin-top: 8px; border-bottom: 1.5px solid rgba(21, 20, 19, .2); }
+.bca-wpase-medio > div:first-child { padding-bottom: 12px; }
+.bca-wpase-medio b { font: 400 26px/1 var(--t); text-transform: uppercase; }
+.bca-wpase-larry { margin-bottom: -2px; }
+.bca-wpase-fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.bca-wpase-codigo { display: grid; place-items: center; background: #fff; border-radius: 12px; padding: 10px; width: max-content; margin: 0 auto; }
+.bca, .bca-pantallas { overflow: clip; } /* el foco de un campo no debe recorrer la app hacia arriba */
+.bca-sellos-larry { width: 74px; right: 4px; top: 2px; }
+.bca-sellos-cab { padding-right: 70px; min-height: 66px; }

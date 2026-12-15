@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Ban, Check, Clock, Coffee, ScanLine, Smartphone, Receipt, X } from 'lucide-react';
 import { EQUIPO, activo, canjearCafe, estadoCafe, fechaCorta, horaDe, iniciales, socioPorCodigo, textoMods, totalesHoy, useBarista, avanzarPedido, sucursalDe, nombreCorto } from './datos';
+import LarryP from './LarryP';
 import { TermoPlano } from './marca';
 import { useAhora, useLector } from './comun';
 import { CabStaff } from './Staff';
@@ -46,6 +47,7 @@ export default function Barra() {
                     <AnimatePresence mode="popLayout">
                       {lista.map((p) => <Comanda key={p.id} p={p} ahora={ahora} accion={c.accion} />)}
                     </AnimatePresence>
+                    {!lista.length && c.id === 'listo' && <div className="bs-col-vacia-larry"><LarryP id="barra-vacia" pose="acostado" ojos="dormido" vaso={false} /></div>}
                     {!lista.length && <p className="bs-col-vacia">{c.id === 'nuevo' ? 'Sin pedidos nuevos' : c.id === 'preparando' ? 'Nada en la máquina' : 'Nada esperando'}</p>}
                   </div>
                 </section>
@@ -119,7 +121,7 @@ function FilaSocios({ e, suc, quien }) {
     <aside className="bs-fila">
       <div className="bs-fila-cab">
         <h2>Fila de socios</h2>
-        <p><b>{hoy.gratis}</b> cafés del club hoy en {sucursalDe(suc).nombre} · de {e.club.desde}:00 a {e.club.hasta}:00</p>
+        <p><b>{hoy.gratis}</b> cafés del club hoy en {sucursalDe(suc).nombre}</p>
       </div>
       <AnimatePresence mode="wait">
         {res ? (
@@ -128,7 +130,7 @@ function FilaSocios({ e, suc, quien }) {
             {res.socio
               ? (
                 <motion.div initial={res.ok ? { rotate: -14, y: 10 } : { x: -10 }} animate={res.ok ? { rotate: 0, y: 0 } : { x: [10, -8, 6, -4, 0] }} transition={res.ok ? { type: 'spring', stiffness: 220, damping: 10 } : { duration: 0.4 }}>
-                  <TermoPlano color={res.socio.termo} nombre={nombreCorto(res.socio.nombre)} size={92} larry={res.socio.termo !== 'marino'} />
+                  <TermoPlano color={res.socio.termo} size={92} larry={res.socio.termo !== 'marino'} />
                 </motion.div>
               )
               : <Ban size={54} />}
@@ -140,7 +142,7 @@ function FilaSocios({ e, suc, quien }) {
           </motion.div>
         ) : (
           <motion.div key="espera" className="bs-espera" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="bs-gafete"><ScanLine size={38} /></div>
+            <div className="bs-larry-asoma chico"><LarryP id="barra-espera" pose="asoma" inclina={6} /></div>
             <h3>Acerca el termo al lector</h3>
             <p>El café gratis del club sale directo de aquí, sin pasar por caja.</p>
             {!st.ok && !st.usado && <p className="bs-aviso-hora">Ahorita es fuera de horario. En la guía: “Simular que son las 8:30 am”.</p>}

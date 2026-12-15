@@ -95,7 +95,7 @@
 .bc-escenario-texto { display: flex; flex-direction: column; gap: 12px; justify-self: end; max-width: 360px; }
 .bc-escenario-texto p { font: 700 clamp(34px, 3.4vw, 54px)/1 var(--bc-titulo); letter-spacing: -.03em; }
 .bc-escenario-texto span { font-size: 16px; line-height: 1.5; opacity: .8; }
-.bc-escenario-app .ip { --ipw: clamp(290px, calc((100svh - var(--bc-barra) - 70px) / 2.07), 390px); }
+.bc-escenario-app .ip { --ipw: clamp(220px, calc((100svh - var(--bc-barra) - 60px) / 2.07), 390px); /* en laptops bajitas el teléfono se achica para caber completo */ }
 .bc-app-solo { position: fixed; inset: 0; top: var(--bc-barra); }
 .bc-app-solo > .bca { position: absolute; inset: 0; }
 
@@ -105,3 +105,14 @@
   .bc-cajon-x { left: auto; right: 14px; top: 14px; z-index: 5; }
   .bc-cajon-nota { display: none; }
 }
+.bc-escenario-app .ip-estado { color: #151413; } /* la app es crema/mostaza: la hora en blanco no se leía */
+.bc:is([data-rol="caja"], [data-rol="barra"], [data-rol="encargado"], [data-rol="dueno"]) .bc-barra-demo { background: #F4EEE2; } /* en las vistas del equipo el contenido se asomaba por detrás al bajar */
+.bc[data-rol="barra"] .bc-barra-demo { background: #1C1B19; }
+
+/* Larry a pincel compartido (LarryP.jsx): app y perfiles del equipo */
+.larryp svg { display: block; width: 100%; height: auto; }
+.larryp .lp-ojo { animation: larryp-parpadea 5.5s infinite; transform-box: fill-box; transform-origin: center; }
+.larryp > svg { animation: larryp-respira 4.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes larryp-parpadea { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+@keyframes larryp-respira { 50% { transform: scale(1.014, .99); } }
+@media (prefers-reduced-motion: reduce) { .larryp > svg, .larryp .lp-ojo { animation: none; } }
