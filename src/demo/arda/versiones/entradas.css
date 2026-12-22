@@ -1,0 +1,43 @@
+/* Pantalla de carga de la versión C (Entradas.jsx). Prefijo en-llama. */
+html.en-cargando .c-logo-flama { opacity: 0; }
+
+.en-llama { position: fixed; inset: 0; z-index: 50; color: #F6EEE4; font-family: var(--av-sans); }
+.en-llama.sale { pointer-events: none; }
+.en-llama-fondo { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 42%, #2A1A12 0%, #120C09 55%, #070504 100%); transition: opacity calc(var(--vuelo) * .8) ease calc(var(--vuelo) * .15); }
+.en-llama.sale .en-llama-fondo { opacity: 0; }
+
+.en-llama-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0; }
+.en-llama-flama { position: relative; height: clamp(120px, 20vh, 190px); aspect-ratio: 320 / 495; transform-origin: center; transition: transform var(--vuelo) cubic-bezier(.65, 0, .25, 1), filter .8s; will-change: transform; }
+.en-llama-flama svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.en-llama-flama svg path { fill: currentColor; }
+.en-llama-flama .base { color: #F6EEE4; opacity: .1; }
+.en-llama-flama .llena { color: #FF9A4A; clip-path: inset(calc((1 - var(--pct)) * 100%) 0 0 0); transition: clip-path .25s linear; }
+.en-llama-flama { filter: drop-shadow(0 0 calc(var(--pct) * 26px) rgba(255, 140, 60, calc(var(--pct) * .5))); }
+.en-llama.lista:not(.sale) .en-llama-flama { animation: en-llama-vive 3.2s ease-in-out infinite; }
+@keyframes en-llama-vive { 50% { filter: drop-shadow(0 0 34px rgba(255, 140, 60, .7)); } }
+.en-llama.sale .en-llama-flama { filter: drop-shadow(0 0 0 transparent); }
+
+.en-llama-num { margin: 34px 0 0; font-family: var(--av-serif); font-weight: 300; font-size: 1.15rem; letter-spacing: .32em; padding-left: .32em; font-variant-numeric: tabular-nums; opacity: .7; height: 1.4em; transition: opacity .5s, transform .5s; }
+.en-llama.lista .en-llama-num { opacity: 0; transform: translateY(-6px); }
+
+.en-llama-botones { display: flex; align-items: center; gap: clamp(22px, 3.4vw, 46px); margin-top: -1.4em; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .9s .2s, transform .9s .2s cubic-bezier(.2, .8, .2, 1); }
+.en-llama.lista .en-llama-botones { opacity: 1; transform: none; pointer-events: auto; }
+.en-llama.sale .en-llama-botones, .en-llama.sale .en-llama-nota { opacity: 0; transition: opacity .35s; }
+.en-llama-botones button { position: relative; display: inline-flex; align-items: center; gap: 14px; padding: 10px 2px 12px; color: inherit; background: none; border: 0; cursor: pointer; }
+.en-llama-botones .txt { font-family: var(--av-serif); font-weight: 400; font-size: clamp(1.25rem, 1.9vw, 1.6rem); letter-spacing: .01em; line-height: 1; transition: color .5s; }
+.en-llama-botones em { font-style: italic; }
+.en-llama-botones button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .7s cubic-bezier(.7, 0, .2, 1); }
+.en-llama-botones button:hover::after, .en-llama-botones button:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.en-llama-botones button:hover .txt { color: #FFB27A; }
+.en-llama-botones .sin { opacity: .62; transition: opacity .5s; }
+.en-llama-botones .sin:hover { opacity: 1; }
+.en-llama-botones .sep { width: 1px; height: 26px; background: rgba(246, 238, 228, .25); }
+.ondas { display: inline-flex; align-items: center; gap: 2.5px; height: 16px; }
+.ondas i { width: 1.5px; height: 4px; border-radius: 1px; background: currentColor; animation: en-onda 1.1s ease-in-out infinite; }
+.ondas i:nth-child(2) { animation-delay: .25s; } .ondas i:nth-child(3) { animation-delay: .5s; } .ondas i:nth-child(4) { animation-delay: .1s; } .ondas i:nth-child(5) { animation-delay: .38s; }
+@keyframes en-onda { 50% { height: 15px; } }
+.ondas.quietas i { animation: none; height: 2px; }
+.en-llama-nota { margin: 26px 0 0; font-size: .6rem; letter-spacing: .3em; text-transform: uppercase; opacity: 0; transition: opacity 1s .6s; }
+.en-llama.lista .en-llama-nota { opacity: .38; }
+@media (max-width: 560px) { .en-llama-botones { flex-direction: column; gap: 6px; } .en-llama-botones .sep { width: 26px; height: 1px; } }
+@media (prefers-reduced-motion: reduce) { .en-llama-flama, .ondas i { animation: none !important; } }

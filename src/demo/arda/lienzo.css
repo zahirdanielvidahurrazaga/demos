@@ -1,0 +1,197 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   CASA ARDA · SITIO v3 «TODO ES UN LIENZO» — prefijo al-
+   Fondo = la terraza 3D pintada (fija). Encima, textos como notas de taller:
+   Instrument Serif (titulares, cursiva en la segunda parte) + Saira (texto)
+   + Caveat (la letra a mano de la guía). Tinta sobre lino antes de pintar;
+   hueso sobre la noche después. Neón solo con el apagador.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.al {
+  --al-tinta: #1E1814;
+  --al-hueso: #F3EDE4;
+  --al-tenue: rgba(243, 237, 228, .68);
+  --al-vela: #F2B65A;
+  --al-brasa: #E0662E;
+  --al-acento: var(--al-vela);
+  --al-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --al-letra: 'Saira', system-ui, sans-serif;
+  --al-mano: 'Caveat', cursive;
+  --al-top: var(--ar-barra, 0px);
+  position: relative;
+  color: var(--al-hueso);
+  font-family: var(--al-letra);
+  -webkit-font-smoothing: antialiased;
+  background: #0B0908;
+}
+.al.neon { --al-acento: #FF3DDB; --al-tenue: rgba(230, 215, 255, .74); }
+.al *, .al *::before, .al *::after { box-sizing: border-box; }
+:where(.al) h1, :where(.al) h2, :where(.al) h3, :where(.al) p { margin: 0; color: inherit; letter-spacing: 0; }
+:where(.al) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+
+/* la terraza, fija detrás de todo */
+.al-fondo { position: fixed; inset: var(--al-top) 0 0 0; z-index: 0; overflow: hidden; background: #EDE6DA; }
+.al-fondo img { width: 100%; height: 100%; object-fit: cover; }
+
+.al-et { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--al-tenue); }
+.al-mano { font-family: var(--al-mano); font-size: clamp(1.4rem, 2.2vw, 1.9rem); color: var(--al-acento); line-height: 1.1; }
+.al em { font-style: italic; }
+
+.al-boton {
+  display: inline-flex; align-items: center; gap: .5em; padding: .95em 1.6em; border-radius: 999px;
+  background: var(--al-hueso); color: #140F0C; font-weight: 500; font-size: .95rem;
+  transition: transform .25s, background .25s, box-shadow .25s;
+}
+.al-boton:hover { background: var(--al-acento); transform: translateY(-2px); }
+.al-bloque .al-boton, .al-obra-avance .al-boton { justify-self: start; }
+.al-boton:disabled { opacity: .3; pointer-events: none; }
+.al.neon .al-boton { background: #FF3DDB; color: #12041A; box-shadow: 0 0 28px rgba(255, 61, 219, .55); }
+.al-enlace { color: inherit; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; font-size: .95rem; }
+.al-enlace:hover { color: var(--al-acento); }
+
+/* encabezado */
+.al-cab {
+  position: fixed; z-index: 20; top: var(--al-top); left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between; padding: 18px clamp(18px, 4vw, 48px);
+  color: var(--al-tinta); transition: color .8s;
+}
+.al.pintada .al-cab { color: var(--al-hueso); }
+.al-marca { display: inline-flex; align-items: center; gap: 10px; color: inherit; }
+.al-cab nav { display: flex; align-items: center; gap: 22px; font-size: .9rem; }
+.al-cab-reservar { padding: .6em 1.2em; border-radius: 999px; border: 1px solid currentColor; }
+.al-cab-reservar:hover { background: currentColor; }
+.al-cab-reservar:hover { color: #140F0C; background: var(--al-acento); border-color: var(--al-acento); }
+
+/* secciones */
+.al-sec, .al-hero { position: relative; z-index: 1; }
+.al-sec { min-height: 150vh; display: flex; align-items: center; padding: 18vh clamp(20px, 6vw, 90px); }
+.al-bloque { max-width: 30rem; display: grid; gap: 18px; position: sticky; top: 30vh; }
+.al-bloque.der { margin-left: auto; }
+.al h2 { font-family: var(--al-serif); font-weight: 400; font-size: clamp(2.6rem, 5.4vw, 4.8rem); line-height: .98; }
+.al-bloque p:not(.al-et) { color: var(--al-tenue); line-height: 1.6; font-size: 1.02rem; }
+.al-bloque, .al-obra-cab, .al-hero-texto { text-shadow: 0 2px 24px rgba(5, 3, 10, .65); }
+.al-precio { font-family: var(--al-mano); font-size: 1.6rem !important; color: var(--al-acento) !important; }
+
+/* 01 · hero */
+.al-hero {
+  height: calc(100svh - var(--al-top)); display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; padding: 0 20px; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.al.pintada .al-hero { cursor: auto; touch-action: auto; justify-content: flex-start; align-items: flex-start; text-align: left; padding: clamp(150px, 27vh, 240px) clamp(20px, 5vw, 70px) 0; }
+.al.pintada .al-hero h1 { font-size: clamp(3rem, 7vw, 6.4rem); }
+.al.pintada .al-hero-pie { justify-content: flex-start; padding-left: clamp(20px, 5vw, 70px); }
+.al-hero-texto { animation: al-entra .9s both; }
+@keyframes al-entra { from { opacity: 0; transform: translateY(14px); } }
+.al-hero-texto { display: grid; gap: 14px; color: var(--al-tinta); transition: color .9s; text-shadow: none; pointer-events: none; }
+.al.pintada .al-hero-texto { color: var(--al-hueso); text-shadow: 0 2px 30px rgba(5, 3, 10, .7); }
+.al-hero-texto .al-et { color: inherit; opacity: .6; }
+.al-hero h1 { font-family: var(--al-serif); font-weight: 400; font-size: clamp(3.6rem, 11vw, 10rem); line-height: .9; }
+.al-hero .al-mano { color: var(--al-brasa); }
+.al.pintada .al-hero .al-mano { color: var(--al-vela); }
+.al-hero-pie { position: absolute; bottom: 5vh; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline; gap: 26px; color: var(--al-tinta); cursor: auto; }
+.al.pintada .al-hero-pie { color: var(--al-hueso); }
+.al-porc { font-family: var(--al-serif); font-size: 2.2rem; font-style: italic; min-width: 3ch; }
+.al-baja { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; padding-bottom: 40px; position: relative; }
+.al-baja::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 30px; background: currentColor; transform-origin: top; animation: al-baja 1.8s ease-in-out infinite; }
+@keyframes al-baja { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+/* la punta del pincel */
+.al-pincel {
+  position: fixed; z-index: 30; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgba(30, 24, 20, .55); background: radial-gradient(circle, rgba(30, 24, 20, .18), transparent 70%);
+}
+@media (pointer: coarse) { .al-pincel { display: none; } }
+
+/* 04 · la obra de esta noche */
+.al-obra-sec { flex-direction: column; align-items: stretch; gap: 5vh; min-height: auto; padding-top: 22vh; padding-bottom: 22vh; }
+.al-obra-sec::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, rgba(8, 6, 12, .72) 18%, rgba(8, 6, 12, .72) 82%, transparent); pointer-events: none; }
+.al-obra-cab { position: relative; display: grid; gap: 14px; max-width: 34rem; }
+.al-obra-cab p:not(.al-et) { color: var(--al-tenue); line-height: 1.6; }
+.al-obra { user-select: none; -webkit-user-select: none; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 24rem); gap: clamp(24px, 5vw, 70px); align-items: center; }
+.al-obra-caballete { display: flex; justify-content: center; }
+.al-obra-marco {
+  position: relative; width: min(100%, 62vh * .8, 520px); aspect-ratio: 4 / 5; padding: 10px; background: #E8DFCF;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(0, 0, 0, .1); transform: rotate(-1deg);
+}
+.al.neon .al-obra-marco { background: #1A0B2E; box-shadow: 0 0 60px rgba(255, 61, 219, .3), 0 40px 80px -30px rgba(0, 0, 0, .8); }
+.al-obra-marco canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.al-obra.lista canvas { cursor: default; }
+.al-obra-pista {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-family: var(--al-mano); font-size: 1.9rem; color: rgba(30, 24, 20, .7); animation: al-late 2.4s ease-in-out infinite;
+}
+.al.neon .al-obra-pista { color: rgba(255, 225, 74, .85); }
+@keyframes al-late { 50% { opacity: .35; } }
+.al-obra-guia { display: grid; gap: 20px; align-content: center; }
+.al-obra-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-family: var(--al-serif); font-size: 1.6rem; }
+.al-obra-pasos li { display: flex; gap: 14px; align-items: baseline; color: rgba(243, 237, 228, .3); transition: color .4s; }
+.al-obra-pasos li span { font-family: var(--al-letra); font-size: .72rem; letter-spacing: .14em; }
+.al-obra-pasos li.aqui { color: var(--al-hueso); }
+.al-obra-pasos li.hecha { color: rgba(243, 237, 228, .55); text-decoration: line-through; text-decoration-thickness: 1px; }
+.al-obra-consejo { color: var(--al-tenue); line-height: 1.6; }
+.al-obra-guia .al-mano { font-size: 2.2rem; }
+.al-obra-titulo { font-family: var(--al-serif); font-weight: 400; font-size: 2.2rem; line-height: 1.02; }
+.al-paleta { display: flex; gap: 10px; }
+.al-paleta i { width: 34px; height: 28px; border-radius: 52% 48% 60% 40% / 55% 45% 55% 45%; transform: rotate(var(--g)); box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .18), inset 2px 2px 0 rgba(255, 255, 255, .18); }
+.al-obra-avance { display: grid; gap: 16px; justify-items: start; }
+.al-obra-riel { width: 100%; height: 2px; background: rgba(243, 237, 228, .15); }
+.al-obra-riel i { display: block; height: 100%; background: var(--al-acento); transition: width .35s; }
+.al-obra-acciones { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+
+/* 05 · noche neón: el apagador */
+.al-neon { justify-content: space-between; gap: 40px; }
+.al-neon .al-bloque { position: sticky; }
+.al-apagador { position: sticky; top: 34vh; display: grid; justify-items: center; gap: 16px; margin-right: 6vw; }
+.al-apagador-placa {
+  width: 96px; height: 150px; border-radius: 14px; background: linear-gradient(160deg, #F4EFE6, #D7CFC2);
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(0, 0, 0, .1);
+  display: grid; place-items: center; perspective: 300px;
+}
+.al-apagador-tecla {
+  width: 40px; height: 76px; border-radius: 8px; background: linear-gradient(#FFFDF8, #E2DACD);
+  box-shadow: 0 6px 0 #BDB3A3, 0 8px 14px rgba(0, 0, 0, .25); transform: rotateX(16deg); transition: transform .18s, box-shadow .18s;
+}
+.al-apagador.abajo .al-apagador-tecla { transform: rotateX(-16deg); box-shadow: 0 -6px 0 #BDB3A3, 0 -2px 10px rgba(0, 0, 0, .25); }
+.al-apagador-txt { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; }
+.al.neon .al-apagador-placa { background: linear-gradient(160deg, #2A1446, #170A2A); box-shadow: 0 0 40px rgba(122, 44, 255, .5), inset 0 0 0 1px rgba(255, 61, 219, .4); }
+.al.neon .al-apagador-tecla { background: linear-gradient(#3A1B60, #24103F); box-shadow: 0 -6px 0 #120724, 0 0 18px rgba(255, 61, 219, .5); }
+.al.neon h2 em { color: #FF3DDB; text-shadow: 0 0 22px rgba(255, 61, 219, .8); }
+.al.neon .al-mano { color: #FFE14A; }
+
+/* 06 · fechas */
+.al-fechas { flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: 160vh; padding-bottom: 0; }
+.al-fechas-caja {
+  position: relative; width: min(100%, 860px); margin: 0 auto; padding: clamp(24px, 4vw, 48px);
+  background: rgba(11, 8, 10, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: grid; gap: 14px;
+}
+.al-fechas ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.al-fechas li { display: grid; grid-template-columns: 7.5rem 1fr auto auto; gap: 18px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(243, 237, 228, .12); }
+.al-f-dia { font-family: var(--al-serif); font-size: 1.5rem; font-style: italic; text-transform: capitalize; }
+.al-f-que { display: grid; gap: 2px; }
+.al-f-que b { font-weight: 500; }
+.al-f-que small { color: var(--al-tenue); font-size: .8rem; }
+.al-f-cupo { font-family: var(--al-mano); font-size: 1.3rem; color: var(--al-acento); }
+.al-fechas li.neon .al-f-dia { color: #FF6BE6; }
+.al-fechas-nota { color: var(--al-tenue); font-size: .85rem; margin-top: 6px !important; }
+.al-pie { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding: 28px 0; margin-top: 16vh; font-size: .8rem; color: var(--al-tenue); border-top: 1px solid rgba(243, 237, 228, .12); }
+.al-pie span { display: inline-flex; align-items: center; gap: 10px; }
+.al-firma { color: inherit; text-decoration: none; }
+.al-firma b { color: var(--al-hueso); letter-spacing: .1em; }
+
+/* celular */
+@media (max-width: 760px) {
+  .al-cab { padding: 14px 18px; }
+  .al-cab nav { gap: 14px; font-size: .84rem; }
+  .al-sec { min-height: 130vh; padding: 14vh 20px; align-items: flex-end; }
+  .al-bloque { top: auto; bottom: 6vh; position: relative; }
+  .al-bloque::before { content: ''; position: absolute; inset: -30px -20px; background: linear-gradient(transparent, rgba(8, 6, 12, .75) 30%); z-index: -1; }
+  .al-obra { grid-template-columns: 1fr; }
+  .al-obra-marco { width: min(100%, 420px); }
+  .al-neon { flex-direction: column-reverse; align-items: flex-start; }
+  .al-apagador { position: relative; top: auto; margin: 0 auto; }
+  .al-fechas li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .al-f-cupo { grid-column: 1; }
+  .al-fechas li .al-enlace { grid-row: 1 / span 3; grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-baja::after, .al-obra-pista { animation: none; }
+}

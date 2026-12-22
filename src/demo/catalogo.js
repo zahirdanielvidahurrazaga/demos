@@ -124,6 +124,13 @@ export const SECTORES = [
         detalle: 'Recorrido 3D con scroll y compra de boletos · Puebla',
         nota: 'propuesta de sitio inmersivo',
       },
+      {
+        tipo: 'eventos',
+        clave: 'arda',
+        nombre: 'Casa Arda',
+        detalle: 'Noches de arte en terraza · reserva, invitación que abre la puerta',
+        nota: 'propuesta para Casa Arda',
+      },
     ],
   },
 
@@ -231,5 +238,6 @@ export function destinoDe(demo) {
   if (demo.tipo === 'comida') return `/comida/${demo.clave}`;
   if (demo.tipo === 'cafeteria') return `/cafeteria/${demo.clave}`;
   if (demo.tipo === 'safari') return `/safari/${demo.clave}`;
+  if (demo.tipo === 'eventos') return `/eventos/${demo.clave}`;
   return `/demo/${demo.clave}`;
 }

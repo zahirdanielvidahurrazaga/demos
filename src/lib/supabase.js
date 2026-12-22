@@ -78,7 +78,7 @@ const almacenDemo = {
 const clienteReal = createClient(finalUrl, finalKey, {
   auth: {
     storage: isNative ? nativeStorage : (esDemos ? almacenDemo : window.localStorage),
-    ...(esDemos ? { storageKey: `sb-demo-${crypto.randomUUID()}` } : {}),
+    ...(esDemos ? { storageKey: `sb-demo-${crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}` } : {}),
     persistSession: true,
     autoRefreshToken: true,
     // En nativo no hay redirect con sesión en la URL; evitarlo previene falsos
