@@ -1,0 +1,59 @@
+/* LA PÁGINA DE LA APP EN COMPU (Escenario.jsx) y la app a pantalla completa en el celular */
+.ap-cel { position: fixed; z-index: 30; inset: var(--ar-barra, 64px) 0 0; }
+
+@property --l1 { syntax: '<color>'; inherits: true; initial-value: #FFB866; }
+@property --l2 { syntax: '<color>'; inherits: true; initial-value: #FF8F45; }
+@property --l3 { syntax: '<color>'; inherits: true; initial-value: #FFD9A3; }
+@property --l4 { syntax: '<color>'; inherits: true; initial-value: #F4732F; }
+.es { --todo: max(100svh, 640px); --alto: calc(var(--todo) - var(--ar-barra, 64px)); --tf: min(calc((var(--alto) - 24px) / 2.0815), 468px); --lado: clamp(28px, 5vw, 104px); --corre: 0px;
+  --aro: min(calc(var(--tf) * .99), calc(50vw - var(--lado) - 290px)); /* radio del aro: tan alto como el teléfono, sin meterse en los textos */
+  --tx: #FCF3E8; --tx2: rgba(252, 243, 232, .78); --serif: 'Cormorant', 'Times New Roman', serif; --sans: 'Saira', system-ui, sans-serif;
+  position: relative; height: var(--todo); padding: calc(var(--ar-barra, 64px) + 4px) 0 14px; overflow: hidden; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) var(--tf) minmax(0, 1fr); align-items: center; background: #150B0F; color: var(--tx); font: 400 15.500px/1.5 var(--sans); transition: --l1 1.5s, --l2 1.5s, --l3 1.5s, --l4 1.5s; }
+.es[data-m='despues'] { --tx: #2A1D16; --tx2: rgba(42, 29, 22, .8); }
+.es :where(h1, p, ol) { margin: 0; padding: 0; } .es :where(ol) { list-style: none; } .es :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.es-titulo, .es-noche, .tf { position: relative; z-index: 2; }
+
+/* ── atrás: Puebla fuera de foco y el aro de luces de la Estrella ── */
+.es-vista { position: absolute; z-index: 0; inset: 0; }
+.es-fondo { position: absolute; left: calc(50% + var(--corre)); top: 50%; height: max(100%, calc(100vw / 2.7)); aspect-ratio: 2.7; opacity: 0; translate: calc(-50% + var(--px, 0) * -18px) calc(-50% + var(--py, 0) * -10px); scale: 1.05; transition: opacity 0s 1.3s, translate .9s cubic-bezier(.2, .7, .2, 1); } .es-fondo.on { z-index: 1; opacity: 1; transition: opacity 1.3s, translate .9s cubic-bezier(.2, .7, .2, 1); } .es-fondo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.es-aro { position: absolute; z-index: 2; left: calc(50% + var(--corre)); top: calc(50% + var(--ar-barra, 64px) / 2 - 5px); width: calc(var(--aro) * 2.44); aspect-ratio: 1; translate: calc(-50% + var(--px, 0) * -9px) calc(-50% + var(--py, 0) * -5px); rotate: calc(var(--i) * 90deg); opacity: .56; transition: rotate 2.2s cubic-bezier(.3, 1.2, .4, 1), translate .9s cubic-bezier(.2, .7, .2, 1), opacity 1.3s; } .es[data-m='despues'] .es-aro { opacity: .62; }
+.es-aro i { --m: url('/arda/app/aro.avif') center / 100% 100%; position: absolute; inset: 0; background: conic-gradient(var(--l1), var(--l2), var(--l3), var(--l4), var(--l1)); -webkit-mask: var(--m); mask: var(--m); animation: es-gira 200s linear infinite; }
+.es[data-m='despues'] .es-aro i { background: #FFF; } /* de día los focos están apagados */
+@keyframes es-gira { to { transform: rotate(1turn); } }
+.es-velo { position: absolute; z-index: 3; inset: -4%; background: radial-gradient(ellipse 58% 84% at calc(50% + var(--corre)) 50%, transparent 30%, rgba(16, 8, 14, .62)); transition: opacity 1.3s; } .es[data-m='despues'] .es-velo { opacity: 0; }
+
+/* ── el enfoque: la Estrella nítida un instante, y luego el teléfono ── */
+.es.espera :is(.tf, .es-titulo, .es-noche, .es-firma, .es-fondo, .es-aro) { opacity: 0; }
+.es-fondo.nitido { z-index: 1; opacity: 1; } .es-aro span { position: absolute; inset: 0; } .es-aro span i { --m: url('/arda/app/aro-n.avif') center / 100% 100%; } /* el desenfoque va en el span: puesto en la misma pieza, la máscara lo recorta */
+.es.va .es-fondo.nitido { animation: es-desenfoca 1.9s linear both; } .es.va .es-aro { opacity: 1; animation: es-baja 2.3s both; } .es.va .es-aro span { animation: es-desenfoca 1.9s linear both; } .es.va .es-aro > i { animation: es-gira 200s linear infinite, es-nace 1.9s linear both; }
+@keyframes es-desenfoca { 0% { opacity: 0; } 14%, 40% { opacity: 1; filter: blur(0); animation-timing-function: cubic-bezier(.45, 0, .3, 1); } 92% { opacity: 1; } 100% { opacity: 0; filter: blur(17px); } }
+@keyframes es-nace { 0%, 44% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes es-baja { 0%, 40% { opacity: .95; } }
+.es.va .tf { animation: es-llega 1.35s .5s cubic-bezier(.18, .86, .22, 1) both; } .es.va :is(.es-titulo, .es-noche, .es-firma) { animation: es-asoma .9s 1.25s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes es-llega { from { transform: translateY(112%) rotate(5deg); } } /* sube como cuando lo levantas para tomarle foto */ @keyframes es-asoma { from { opacity: 0; } }
+
+/* ── lo demás, callado ── */
+.es-titulo { justify-self: start; box-sizing: border-box; padding-left: var(--lado); }
+.es-logo { display: flex; align-items: center; gap: 11px; margin-bottom: clamp(16px, 3.400vh, 34px); }
+.es h1 { max-width: 7.4em; color: var(--tx); font: 500 clamp(40px, calc((50vw - var(--aro) - var(--lado) - 24px) / 5.75), 88px)/.98 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+.es-noche { box-sizing: border-box; min-height: 344px; padding: 0 var(--lado) 0 calc(var(--aro) - var(--tf) / 2 + 14px); }
+.es-noche .cual { position: relative; display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 46px; padding: 7px 0 7px 30px; }
+.es-noche .cual svg { position: absolute; left: 0; top: 12px; color: #F08A4E; opacity: 0; transform: scale(.3) translateY(8px); transform-origin: 50% 100%; transition: transform .6s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
+.es-noche b { font: 600 clamp(24px, 3.900vh, 32px)/1.1 var(--serif); opacity: .7; transition: opacity .3s, color .9s; } .es-noche time { font-size: 14px; font-variant-numeric: tabular-nums; opacity: .7; }
+.es-noche .cual:hover b, .es-noche .on :is(b, time) { opacity: 1; } .es-noche .on svg { opacity: 1; transform: none; } .es[data-m='despues'] .cual svg { color: #C8501C; }
+.es-noche .mas { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .6s cubic-bezier(.3, .8, .2, 1), opacity .3s, visibility 0s .6s; } .es-noche .mas > div { overflow: hidden; min-height: 0; padding-left: 30px; }
+.es-noche .on .mas { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s, .2s, 0s; } .es-noche .mas p { max-width: 16.5em; padding-bottom: 14px; color: var(--tx2); font-size: clamp(15px, 2.250vh, 17.500px); text-wrap: balance; }
+.es-noche .lee { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; margin-bottom: 16px; padding: 0 20px; border-radius: 23px; background: #E8743B; color: #23100A; font-weight: 600; transition: background .3s, color .3s, transform .15s; } .es-noche .lee:hover { background: #F58A52; } .es-noche .lee:active { transform: scale(.97); } .es-noche .lee:disabled { background: rgba(252, 243, 232, .16); color: var(--tx); cursor: default; }
+.es-noche .ojo { margin-top: 10px; padding-left: 30px; color: #F6B48C; }
+.es :where(button, a):focus-visible { outline: 2px solid #F08A4E; outline-offset: 4px; border-radius: 6px; }
+.es-firma { position: absolute; z-index: 2; left: var(--lado); bottom: 14px; display: inline-flex; align-items: center; gap: 8px; color: var(--tx2); font-size: 12.500px; text-decoration: none; } .es-firma:hover { color: var(--tx); } /* de mañana el suelo sigue oscuro: la firma se queda clara */ .es[data-m='despues'] .es-firma { color: rgba(255, 248, 238, .88); } .es[data-m='despues'] .es-firma:hover { color: #FFF; }
+.es h1, .es p, .es time, .es-logo, .es-firma { transition: color .9s; }
+
+/* ── tableta parada y ventanas angostas: todo a la izquierda y el teléfono a la derecha ── */
+@media (max-width: 1100px) {
+  .es { --lado: 30px; --tf: min(calc((var(--alto) - 24px) / 2.0815), 47vw, 420px); --aro: calc(var(--tf) * .8); --corre: calc(50vw - var(--lado) - var(--tf) / 2); grid-template-columns: minmax(0, 1fr) var(--tf); grid-template-rows: auto auto; align-content: center; column-gap: 26px; row-gap: clamp(18px, 4vh, 40px); padding-right: var(--lado); }
+  .es .tf { grid-column: 2; grid-row: 1 / span 2; }
+  .es-titulo, .es-noche { grid-column: 1; padding: 0 0 0 var(--lado); } .es-titulo { align-self: end; } .es-noche { align-self: start; }
+  .es h1 { font-size: clamp(38px, 6.200vw, 58px); }
+  .es-velo { background: linear-gradient(90deg, rgba(16, 8, 14, .72), rgba(16, 8, 14, .4) 40%, transparent 70%); }
+}

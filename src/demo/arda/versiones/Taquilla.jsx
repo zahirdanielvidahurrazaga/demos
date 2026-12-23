@@ -11,6 +11,7 @@ import { Flama } from '../marca';
 import { ListaFechas } from './Calendario';
 import { ACTIVIDADES, CANAL_IG, cargarSerif } from './hojas';
 import './hojas.css';
+import { firma } from './sonido';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TAQUILLA (21-dic-2026) — la reserva y la pasarela con el estilo del
@@ -406,6 +407,7 @@ function Listo({ r, alListo, alFamilia }) {
   const exp = EXPERIENCIAS[noche.tipo];
   const d = fechaDe(noche.fecha);
   const resta = r.total - r.pagado;
+  useEffect(() => { firma(0.9); }, []); // apartada: suena la firma de la casa (si entró con sonido)
   useLayoutEffect(() => {
     if (!desde || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const b = marco.current.getBoundingClientRect();

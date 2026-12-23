@@ -167,6 +167,7 @@
 .ct-notas h2, .ct-sub { font-family: var(--hj-serif); font-size: 1.7rem; font-weight: 500; line-height: 1.1; margin-bottom: 8px !important; }
 .ct-nota { display: grid; gap: 2px; padding: 14px 16px !important; margin-bottom: 8px !important; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--hj-linea); }
 .ct-nota span { font-size: .8rem; color: var(--hj-suave); } .ct-nota b { font-size: 1rem; } .ct-nota small { font-size: .86rem; line-height: 1.4; color: var(--hj-suave); }
+.ct-nota.pide { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; animation: ct-cae .5s cubic-bezier(.2, .9, .2, 1); } .ct-nota.pide p { display: grid; gap: 2px; } @keyframes ct-cae { from { opacity: 0; transform: translateY(-14px); } }
 .ct-nota.ojo { background: #FBEDE4; box-shadow: none; } .ct-nota.ojo b { color: var(--ct-rojo); } .ct-nota.ojo :is(span, small) { color: rgba(122, 46, 20, .85); }
 
 /* ── ANFITRIÓN · Caja y la hoja de cobro ── */

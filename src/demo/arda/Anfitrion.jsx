@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXPERIENCIAS, PAQUETES, deshacerLlegada, fechaLarga, horaDe, horario, leerPase, libres, marcarListo, nocheDeHoy, nochePorId,
+  EXPERIENCIAS, PAQUETES, cuentaDeMesa, deshacerLlegada, enPalabras, entregar, fechaLarga, horaDe, horario, leerPase, libres, marcarListo, nocheDeHoy, nochePorId,
   pesos, proximas, recibir, reservaPorId, reservasDe, simularNoche, useArda, ventanaPuerta, volverHoraReal,
 } from './datos';
 import Centro, { Avance, Dato, Segmentos } from './centro/Centro';
 import Cobro from './centro/Cobro';
 import CuadroVivo from './centro/CuadroVivo';
 import Plano from './centro/Plano';
-import { COMO, acomodo, adentro, cajaDe, debe, enCuanto, enOrilla, festejos, gentes, mayus, mesaDe, moverMesa, normal, preparar, suma, vienenPor } from './centro/cuentas';
+import { COMO, acomodo, adentro, cajaDe, debe, enCuanto, enOrilla, festejos, gentes, hace, mayus, mesaDe, moverMesa, normal, preparar, suma, vienenPor } from './centro/cuentas';
 import { useReloj } from './centro/usar';
 import { cargarSerif } from './versiones/hojas';
 
@@ -63,13 +63,15 @@ export default function Anfitrion() {
   const rs = reservasDe(e, n.id);
   const van = suma(rs, (r) => r.personas);
   const gente = suma(rs.filter(adentro), (r) => r.personas);
-  const deuda = suma(rs, debe);
+  const enMesas = rs.map((r) => ({ r, ps: cuentaDeMesa(e, r.id) })).filter((x) => x.ps.length); // lo pedido desde la app, sin pagar
+  const deuda = suma(rs, debe) + suma(enMesas, (x) => suma(x.ps, (p) => p.total));
+  const piden = (e.pedidos || []).filter((p) => p.nocheId === n.id && p.estado === 'nuevo').length;
   const prep = preparar(e, n); const listos = prep.filter((x) => n.listo?.[x.id]).length;
   const solas = plano.mesas.filter((m) => !m.quien.length).length;
   const secciones = [
     { k: 'puerta', t: 'Puerta', dato: deHoy ? `${gente} de ${van} adentro` : 'Hoy no se abre' },
     { k: 'mesas', t: 'Mesas', dato: solas ? `${solas} ${solas === 1 ? 'libre' : 'libres'}` : 'Todas apartadas' },
-    { k: 'cocina', t: 'Cocina', dato: listos === prep.length ? 'Todo listo' : `${listos} de ${prep.length} listo` },
+    { k: 'cocina', t: 'Cocina', ojo: piden > 0, dato: piden ? `${piden} por servir` : listos === prep.length ? 'Todo listo' : `${listos} de ${prep.length} listo` },
     { k: 'caja', t: 'Caja', dato: deuda ? `Faltan ${pesos(deuda)}` : 'Todo cobrado', ojo: rs.some((r) => adentro(r) && debe(r)) },
   ];
   const de = { e, n, t, rs, van, gente, plano, esHoy: !!deHoy };
@@ -80,8 +82,8 @@ export default function Anfitrion() {
       {sec === 'puerta' && <Puerta {...de} campo={campo} texto={texto} alEscribir={escribir} alLeer={leer} leido={leido} alCobrar={(id) => setCobro({ id })} alVender={() => setCobro({ nuevo: true })} />}
       {sec === 'mesas' && <Mesas {...de} />}
       {sec === 'cocina' && <Cocina {...de} prep={prep} listos={listos} />}
-      {sec === 'caja' && <Caja {...de} deuda={deuda} alCobrar={(id) => setCobro({ id })} />}
-      {cobro && <Cobro e={e} n={n} id={cobro.id} alCerrar={() => setCobro(null)} />}
+      {sec === 'caja' && <Caja {...de} deuda={deuda} enMesas={enMesas} alCobrar={(id, mesa) => setCobro({ id, mesa })} />}
+      {cobro && <Cobro e={e} n={n} id={cobro.id} mesa={cobro.mesa} alCerrar={() => setCobro(null)} />}
     </Centro>
   );
 }
@@ -253,7 +255,24 @@ function Mesas({ e, n, rs, plano }) {
 const Titulo = ({ titulo, children }) => <header className="ct-titulo"><h1>{titulo}</h1>{children && <p>{children}</p>}</header>;
 
 // ── COCINA ───────────────────────────────────────────────────────────────────
-function Cocina({ n, rs, plano, prep, listos, esHoy }) {
+// lo que piden desde la app: cae con su mesa y «Listo» les avisa en el teléfono
+function DeLasMesas({ e, n, plano }) {
+  const ps = (e.pedidos || []).filter((p) => p.nocheId === n.id); const faltan = ps.filter((p) => p.estado === 'nuevo').sort((a, b) => a.t - b.t);
+  return (
+    <section>
+      <h2>Piden en las mesas</h2>
+      {faltan.map((p) => (
+        <div key={p.id} className="ct-nota pide">
+          <p><span>{mesaDe(n, plano, { id: p.reservaId })}, {hace(p.t)}</span><b>{mayus(enPalabras(p.cosas))}</b><small>{p.nombre}</small></p>
+          <button type="button" className="ct-pill llena" onClick={() => entregar(p.id)}>Listo</button>
+        </div>
+      ))}
+      {!faltan.length && <p className="ct-vacio">{ps.length ? `Todo servido, ${ps.length} ${ps.length === 1 ? 'pedido' : 'pedidos'} esta noche.` : 'Aquí cae lo que pidan desde la app.'}</p>}
+    </section>
+  );
+}
+
+function Cocina({ e, n, rs, plano, prep, listos, esHoy }) {
   const cuidado = rs.filter((r) => r.alergias?.length); const fiesta = festejos(rs);
   return (
     <>
@@ -274,6 +293,7 @@ function Cocina({ n, rs, plano, prep, listos, esHoy }) {
           })}
         </ul>
         <div className="ct-notas">
+          {esHoy && <DeLasMesas e={e} n={n} plano={plano} />}
           <section>
             <h2>Cuidado con</h2>
             {cuidado.map((r) => <p key={r.id} className="ct-nota ojo"><span>{mesaDe(n, plano, r)}</span><b>{r.alergias.join(', ')}</b><small>{r.nombre}, {PAQUETES[r.paquete].nombre}</small></p>)}
@@ -291,12 +311,12 @@ function Cocina({ n, rs, plano, prep, listos, esHoy }) {
 }
 
 // ── CAJA ─────────────────────────────────────────────────────────────────────
-function Caja({ e, n, rs, plano, deuda, alCobrar }) {
+function Caja({ e, n, rs, plano, deuda, enMesas, alCobrar }) {
   const deben = rs.filter(debe).sort((a, b) => adentro(b) - adentro(a) || a.nombre.localeCompare(b.nombre, 'es'));
-  const { movs, total, por } = cajaDe(e, n.id);
+  const { movs, total, por, enApp } = cajaDe(e, n.id);
   return (
     <>
-      <Titulo titulo={deuda ? `Faltan ${pesos(deuda)}` : 'Todo está cobrado'}>{deben.length ? `${deben.length} ${deben.length === 1 ? 'reserva apartó' : 'reservas apartaron'} con la mitad. El resto se cobra al llegar.` : 'Nadie debe nada esta noche.'}</Titulo>
+      <Titulo titulo={deuda ? `Faltan ${pesos(deuda)}` : 'Todo está cobrado'}>{deben.length ? `${deben.length} ${deben.length === 1 ? 'reserva apartó' : 'reservas apartaron'} con la mitad. El resto se cobra al llegar.` : enMesas.length ? 'Todos llegaron pagados. Falta lo que pidieron en las mesas.' : 'Nadie debe nada esta noche.'}</Titulo>
       <div className="ct-dos">
         <ul className="ct-lista">
           {deben.map((r) => (
@@ -306,7 +326,14 @@ function Caja({ e, n, rs, plano, deuda, alCobrar }) {
               <button type="button" className={`ct-pill ${adentro(r) ? 'llena' : ''}`} onClick={() => alCobrar(r.id)}>Cobrar {pesos(debe(r))}</button>
             </li>
           ))}
-          {!deben.length && <li className="ct-vacio">Aquí sale quien llegue debiendo.</li>}
+          {enMesas.map(({ r, ps }) => (
+            <li key={`m${r.id}`} className="ct-fila dentro">
+              <Numero n={n} plano={plano} r={r} />
+              <div className="txt"><b>{r.nombre}</b><span>{enPalabras(ps.flatMap((p) => p.cosas).filter((c) => c.total > 0))}</span><span>Lo pidieron a la mesa</span></div>
+              <button type="button" className="ct-pill" onClick={() => alCobrar(r.id, true)}>Cobrar {pesos(suma(ps, (p) => p.total))}</button>
+            </li>
+          ))}
+          {!deben.length && !enMesas.length && <li className="ct-vacio">Aquí sale quien llegue debiendo y las cuentas de las mesas.</li>}
         </ul>
         <aside className="ct-caja">
           <p className="ct-et">Cobrado en la puerta</p>
@@ -316,6 +343,7 @@ function Caja({ e, n, rs, plano, deuda, alCobrar }) {
           </ul>
           {movs.length > 0 && <ol className="ct-movs">{movs.slice(0, 6).map((c) => <li key={`${c.t}${c.reservaId}`}><time>{horaDe(c.t)}</time><span>{reservaPorId(e, c.reservaId)?.nombre}</span><b>{pesos(c.monto)}</b></li>)}</ol>}
           {!movs.length && <p className="ct-vacio">Todavía no se cobra nada.</p>}
+          {enApp > 0 && <p className="ct-pista">Otros {pesos(enApp)} ya se pagaron desde la app, sin pasar por aquí.</p>}
         </aside>
       </div>
     </>

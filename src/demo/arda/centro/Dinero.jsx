@@ -10,7 +10,7 @@ import { dineroDe, mayus, vendida } from './cuentas';
 // se vende más y por dónde reservan. Todo sale de `dineroDe` (cuentas.js).
 // ─────────────────────────────────────────────────────────────────────────────
 
-const UNIDAD = { cita: ['pareja', 'parejas'], privada: ['noche', 'noches'] };
+const UNIDAD = { cita: ['pareja', 'parejas'], privada: ['noche', 'noches'], mesas: ['cuenta', 'cuentas'] };
 
 export default function Dinero({ e, alNoche }) {
   const [mes, setMes] = useState(() => { const d = new Date(ahora()); return { y: d.getFullYear(), m: d.getMonth() }; });

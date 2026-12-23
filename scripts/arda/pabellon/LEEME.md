@@ -22,7 +22,8 @@ velas, vapor, polvo, hojas del primer plano, ciudad, cielo, volcanes y la Estrel
 | `galeria.py` | El muro de la familia: un tramo del pasillo (arco, cuadro, lámpara y ventana) que la página repite. **Aquí se cambia la galería.** |
 | `galeria_tex.py` · `galeria_pareja.py` · `galeria_empaca.py` | Ladrillo, duela y talavera · la pareja del balcón · lo deja todo listo para la página |
 | `galeria.sh` | La galería completa de corrido |
-| `placas.mjs` | Retrata la ciudad del propio sitio: el balcón de la galería y los fondos de las vistas previas |
+| `placas.mjs` | Retrata la ciudad del propio sitio: el balcón de la galería, los fondos de las vistas previas y, con `--app`, los de la página de la app |
+| `desenfoque.py` | Pasa esos retratos por la lente (fondo de `?rol=app` en compu). **Aquí se cambia qué tan fuera de foco va.** |
 | `cielos.py` | Los dos cielos (noche y atardecer) |
 | `volcanes.py` | El Popo y el Izta con su silueta real vista desde la terraza |
 | `hojas.py` | Las hojas fuera de foco del mirador |
@@ -35,7 +36,7 @@ volcanes), `primerPlano.js` (hojas) y `motorPabellon.js` (cámara y todo lo vivo
 ## Preparar otra computadora (una vez)
 
 1. Blender 5.2 LTS, `cwebp` (`brew install webp`), Node 22, Chrome y Python 3 con `numpy`, `scipy` y
-   `pillow` 11.3 o más nuevo (es el que guarda AVIF).
+   `pillow` 11.3 o más nuevo (es el que guarda AVIF). Para `desenfoque.py`, además `opencv-python` y `ffmpeg`.
 2. Una carpeta de trabajo **fuera del repo**, por ejemplo `~/arda-horno`.
 3. `python3 utileria.py ~/arda-horno/utileria` baja los muebles de Poly Haven (≈60 MB).
 4. La gente: con `BLENDER_USER_RESOURCES=~/arda-horno/recursos` abierto en Blender, instalar la
@@ -86,6 +87,16 @@ Las patas de la Estrella se esconden detrás de dos techos de la placa `ciudad` 
 `pasillo3d.js`, medidos a mano). Si la placa sale de otro lugar o con otro lente, hay que volver a medirlos.
 
 **Probar sin tocar lo que usa el sitio:** `ARDA_SALE=~/prueba ./galeria.sh …` (también con `hornear.sh`).
+
+## El fondo de la página de la app (`?rol=app` en compu)
+
+```bash
+node placas.mjs "http://localhost:5173/eventos/arda?rol=sitio" ~/arda-horno --app --entra=http://localhost:5173/d/TUCODIGO
+python3 desenfoque.py ~/arda-horno      # deja todo en public/arda/app (≈35 KB lo que se baja)
+```
+
+Son fotos, no 3D: la ciudad a tres horas y el aro de luces de la Estrella. El aro va en blanco y con
+transparencia; sus colores los pone la página con los de la obra que se está viendo (`app/luz.js`).
 
 ## Otras piezas
 

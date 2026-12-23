@@ -1,0 +1,11 @@
+/* El teléfono: aluminio cobrizo como la brasa. Todo en cqw de su propio ancho. */
+.tf { position: relative; width: var(--tf, 340px); perspective: 1500px; }
+.tf-cuerpo { position: relative; aspect-ratio: 1 / 2.0815; container-type: inline-size; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
+.tf-marco { position: absolute; inset: 0; padding: 1.5cqw; border-radius: 17cqw; background: linear-gradient(calc(100deg + var(--luz, 0) * 34deg), #5E2C15, #E2925F 9%, #A65128 20%, #7C3A1C 48%, #B7612F 78%, #F3B388 91%, #6E3318);
+  box-shadow: inset 0 0 0 .22cqw rgba(255, 214, 180, .42), inset 0 0 .9cqw rgba(30, 10, 2, .7); }
+.tf-vidrio { position: relative; height: 100%; padding: 2.2cqw; border-radius: 15.6cqw; background: #050404; box-shadow: inset 0 0 0 .3cqw #1B1512; }
+.tf-pantalla { position: relative; height: 100%; border-radius: 13.6cqw; overflow: hidden; overflow: clip; background: #000; isolation: isolate; transform: translateZ(0); }
+.tf-escala { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tf-brillo { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(calc(112deg + var(--luz, 0) * 20deg), rgba(255, 246, 232, .13), rgba(255, 246, 232, .03) 22%, transparent 34%); }
+.tf-boton { position: absolute; width: 1.1cqw; border-radius: .7cqw; background: linear-gradient(90deg, #6E3318, #D98754 50%, #7C3A1C); } .tf-boton.accion { left: -.8cqw; top: 23cqw; height: 8cqw; } .tf-boton.mas { left: -.8cqw; top: 36cqw; height: 13.500cqw; } .tf-boton.menos { left: -.8cqw; top: 52.500cqw; height: 13.500cqw; } .tf-boton.prende { right: -.8cqw; top: 42cqw; height: 21cqw; }
+.tf-sombra { position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); filter: blur(10px); }

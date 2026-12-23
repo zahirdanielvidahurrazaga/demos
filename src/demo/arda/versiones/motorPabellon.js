@@ -19,7 +19,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { azar, ciclo, crearCine, lerp, liberar, tramo } from './cine';
 import { puntoSuave } from './piezas3d';
 import { CALLE, crearMundo } from './mundoPuebla';
-import { apagador } from './sonido';
+import { apagador, firma as suenaFirma, pincelada, puerta as suenaPuerta, pulso, sala as suenaSala } from './sonido';
 import { crearRonqueo } from './ronqueo';
 import { cargarSala, comunes, textura } from './horneado';
 import { crearHojas } from './primerPlano';
@@ -493,18 +493,18 @@ export function montarPabellon(contenedor, { alListo } = {}) {
     toque = { x: ev.clientX, y: ev.clientY };
     const l = lienzoDe(enFoco); if (!l) return;
     const uv = golpe(ev, l);
-    if (uv) { pintando = true; el.setPointerCapture?.(ev.pointerId); l.pintar(uv.x, uv.y); }
+    if (uv) { pintando = true; el.setPointerCapture?.(ev.pointerId); l.pintar(uv.x, uv.y); pincelada(uv.x, uv.y, enFoco === 2); }
   };
   const mueve = (ev) => {
     if (enFoco === 3) { ron.mueve(ev); return; }
     if (!pintando) return; const l = lienzoDe(enFoco); if (!l) return;
     const uv = golpe(ev, l);
-    if (uv) l.pintar(uv.x, uv.y); else l.soltar();
+    if (uv) { l.pintar(uv.x, uv.y); pincelada(uv.x, uv.y, enFoco === 2); } else l.soltar();
   };
   const arriba = (ev) => {
     ron.arriba();
     if (pintando) { pintando = false; lienzoDe(enFoco)?.soltar(); }
-    else if (enFoco === 0 && toque && Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) < 8) estrella.siguiente();
+    else if (enFoco === 0 && toque && Math.hypot(ev.clientX - toque.x, ev.clientY - toque.y) < 8) { estrella.siguiente(); suenaFirma(0.6); }
     toque = null;
   };
   el.addEventListener('pointerdown', abajo); el.addEventListener('pointermove', mueve); window.addEventListener('pointerup', arriba);
@@ -514,7 +514,8 @@ export function montarPabellon(contenedor, { alListo } = {}) {
   cine.precalentar(escena, camara);
   if (import.meta.env.DEV) window.__pab = { escena, camara, cine, ron, mundo, giroMundo, cuartos, comunes, T, THREE }; // solo para depurar en local
   const cTmp = new THREE.Color(); let salaAntes = 0; const vis = NOMBRES.map(() => 0); // cuánto se ve cada sala
-  let oscuro = false; let tCambio = -9; let ap = 0; let uvk = 0;
+  let oscuro = false; let tCambio = -9; let ap = 0; let uvk = 0; let late = 0;
+  const quieta = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let p = 0; let wAng = null;
   const raton = new THREE.Vector2(); const rs = new THREE.Vector2();
   const alMover = (ev) => raton.set(ev.clientX / window.innerWidth - 0.5, ev.clientY / window.innerHeight - 0.5);
@@ -560,10 +561,13 @@ export function montarPabellon(contenedor, { alListo } = {}) {
     if (Math.abs(fovAntes - fov) > 0.005) { fovAntes = fov; camara.fov = fov; camara.updateProjectionMatrix(); }
     comunes.uT.value = t; comunes.uPx.value = (cine.h * cine.dpr) / 2 / Math.tan(rad(fov / 2));
     cine.pase.uniforms.uBarras.value = movil ? 0 : suaveIO(fz); comunes.uTexto.value = movil ? suaveIO(fz) : 0; // en celular las barras de cine se comen la pantalla
+    // la canción de la casa: afuera se oye tapada y se aclara al abrirse la puerta; `late` = qué tan fuerte va
+    suenaPuerta(tramo(p, 0.004, 0.058));
+    late += ((quieta ? 0 : pulso()) - late) * (1 - Math.exp(-dt * 22));
     // la puerta: antes de abrir, la luz de adentro crece por las rendijas; al abrirse se deshace en la noche
     if (cuartos.puerta) {
       const { puerta, cortina } = cuartos.puerta.userData; cuartos.puerta.visible = p < 0.085;
-      const f = (0.62 + 0.05 * Math.sin(t * 0.9) + tramo(p, 0.002, 0.014) * 0.5) * (1 - tramo(p, 0.012, 0.034));
+      const f = (0.62 + 0.05 * Math.sin(t * 0.9) + late * 0.3 + tramo(p, 0.002, 0.014) * 0.5) * (1 - tramo(p, 0.012, 0.034)); // con sonido, la lumbre de adentro late con el contrabajo
       if (puerta) { puerta.uP.value = p; puerta.uFuga.value = f; cortina.visible = f > 0.004; }
     }
     let sala = 0; // 0 entrada · 1 mirador … 5 privada, según hacia dónde ve la cámara
@@ -587,16 +591,17 @@ export function montarPabellon(contenedor, { alListo } = {}) {
     // Noche Neón: se apaga la luz de verdad (parpadea dos veces) y queda la luz negra
     const quiere = sala === 3;
     if (quiere !== oscuro) { oscuro = quiere; tCambio = t; if (!primero) apagador(oscuro); }
+    suenaSala(sala);
     const d = t - tCambio;
     if (oscuro) { ap = d < 0.12 ? 0.85 : d < 0.21 ? 0.1 : d < 0.36 ? 0.95 : d < 0.44 ? 0.35 : 1; uvk = Math.min(1, Math.max(0, (d - 0.5) / 0.9)); }
     else { ap = Math.max(0, ap - dt / 0.9); uvk = Math.max(0, uvk - dt / 0.6); }
     const prende = 1 - ap * 0.97;
     const titila = 1 + 0.022 * Math.sin(t * 5.3) * Math.sin(t * 2.1 + 1) + 0.018 * Math.sin(t * 9.7 + Math.sin(t * 1.3) * 2); // la mesa vive de las velas: su luz tiembla apenas
-    calidas.forEach((c) => { c.l.intensity = c.b * prende; });
+    calidas.forEach((c) => { c.l.intensity = c.b * prende * (0.98 + late * 0.07); });
     escena.environmentIntensity = (mundo.conFoto ? 1.1 : 0.12) * (1 - ap * 0.85); uKPiso.value = prende;
-    Object.entries(cuartos).forEach(([n, g]) => { if (n === 'neon') { g.userData.uTono.value = uvk; g.userData.uK.value = lerp(prende, 1 + 0.05 * Math.sin(t * 2), uvk); } else { g.userData.uK.value = n === 'entrada' ? Math.max(0.16, prende) : prende * (n === 'privada' ? titila : 1); if (g.userData.focos) g.userData.focos.value = prende; } }); // en el apagón también se van las series
+    Object.entries(cuartos).forEach(([n, g]) => { if (n === 'neon') { g.userData.uTono.value = uvk; g.userData.uK.value = lerp(prende, 0.97 + 0.03 * Math.sin(t * 2) + late * 0.16, uvk); } else { g.userData.uK.value = n === 'entrada' ? Math.max(0.16, prende) : prende * (n === 'privada' ? titila : 1) * (0.99 + late * 0.035); if (g.userData.focos) g.userData.focos.value = prende * (0.94 + late * 0.2); } }); // en el apagón también se van las series
     lienzoArte.luz(prende, 1); lienzoNeon.luz(lerp(prende, 1, uvk), uvk);
-    cine.pase.uniforms.uBrillo.value = 1 + uvk * 0.6;
+    cine.pase.uniforms.uBrillo.value = 1 + uvk * (0.52 + late * 0.22);
     polvo.pts.visible = uvk > 0; polvo.pts.material.opacity = uvk;
     if (uvk > 0) { const ar = polvo.pts.geometry.attributes.position; for (let i = 0; i < ar.count; i += 1) { ar.setY(i, (polvo.base[i * 3 + 1] + t * 0.12 * (0.4 + (i % 5) * 0.15)) % 5.5); ar.setX(i, polvo.base[i * 3] + Math.sin(t * 0.5 + i) * 0.15); } ar.needsUpdate = true; }
     mundo.actualizar(t, dt, { cielo: sala === 4 ? 'tarde' : sala === 5 ? 'ocaso' : sala === 3 ? 'neon' : 'noche', apagon: ap });
@@ -628,7 +633,7 @@ export function montarPabellon(contenedor, { alListo } = {}) {
     firmar(i, nombre) { lienzoDe(i)?.firmar(nombre); },
     pintado(i) { return lienzoDe(i)?.pintado || 0; },
     foto(i) { return lienzoDe(i)?.foto() || null; },
-    siguienteLuz() { estrella.siguiente(); return estrella.patron; },
+    siguienteLuz() { estrella.siguiente(); suenaFirma(0.6); return estrella.patron; },
     ronqueo: ron,
     destruir() {
       muerto = true; parar(); window.removeEventListener('pointermove', alMover); window.removeEventListener('pointerup', arriba);

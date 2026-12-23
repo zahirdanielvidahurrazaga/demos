@@ -77,6 +77,9 @@ export function crearCine(contenedor, op = {}) {
   // techo = el nivel más alto que se intenta: baja cuando uno falla (así no se
   // queda subiendo y bajando) y tras 25 s fluidos se vuelve a probar el de arriba
   let techo = tope; let inicio = 0; let bajo = 0; // inicio = primer cuadro; bajo = cuándo se bajó por última vez
+  // ¿es la tarjeta o es el navegador? En ahorro de energía Chrome topa a 30 cuadros y bajar la nitidez no gana
+  // nada: si en el piso va igual de lento que arriba, regresa a lo más nítido y así se queda (`tieso` = ese ritmo)
+  let tieso = Number(sessionStorage.getItem('cine_tieso')) || 0; let arriba = 0; let prueba = 0; let visto = false;
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
@@ -168,7 +171,11 @@ export function crearCine(contenedor, op = {}) {
       // sin contar el arranque (los primeros 3 s la GPU sigue subiendo texturas) ni tirones sueltos
       if (!inicio) { inicio = ahora; ajuste = ahora; }
       if (ahora - inicio > 3000 && ahora - ajuste > 1500 && d0 < 100) {
-        if (prom > 19.5 && dpr > piso) { techo = Math.max(piso, dpr - 0.25); bajo = ahora; ponerDpr(techo, ahora); } // no alcanza 60: un nivel abajo
+        if (prueba) { if (prom < prueba * 1.15) { tieso = prom; techo = tope; sessionStorage.setItem('cine_tieso', String(prom)); } prueba = 0; }
+        if (prom < 17.4 && tieso) { tieso = 0; sessionStorage.removeItem('cine_tieso'); }
+        const lento = prom > Math.max(19.5, tieso * 1.15);
+        if (lento && dpr > piso) { arriba ||= prom; techo = Math.max(piso, dpr - 0.25); bajo = ahora; ponerDpr(techo, ahora); } // no alcanza 60: un nivel abajo
+        else if (lento && tope > piso && !visto && (!arriba || prom > arriba * 0.85)) { visto = true; prueba = prom; ponerDpr(tope, ahora); }
         else if (prom < 17.4 && dpr < techo && ahora - ajuste > 6000) ponerDpr(Math.min(techo, dpr + 0.25), ahora); // fluido un rato: probar uno arriba
         else if (prom < 17.4 && dpr === techo && techo < tope && ahora - bajo > 25000) { techo += 0.25; ponerDpr(techo, ahora); }
       }

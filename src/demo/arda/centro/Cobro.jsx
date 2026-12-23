@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { EXTRA_NEON, PAQUETES, libres, liquidar, pesos, precioDe, reservaPorId, venderEnPuerta } from '../datos';
+import { EXTRA_NEON, PAQUETES, cuentaDeMesa, enPalabras, libres, liquidar, pagarCuenta, pesos, precioDe, reservaPorId, venderEnPuerta } from '../datos';
 import { Contador, Hoja } from './Centro';
-import { COMO, acomodo, debe, gentes, incluyeDe, mesaDe } from './cuentas';
+import { COMO, acomodo, debe, gentes, incluyeDe, mayus, mesaDe, suma } from './cuentas';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // COBRAR EN LA PUERTA — la misma pasarela de la taquilla, del lado de quien
 // recibe: cómo paga, con cuánto y su cambio. Sin `id` es alguien que llegó sin
-// reserva: se le vende el lugar, paga completo y entra.
+// reserva: se le vende el lugar, paga completo y entra. Con `mesa` se cobra lo que
+// pidieron desde la app y prefirieron pagar en persona.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const FORMAS = [
@@ -17,8 +18,8 @@ const FORMAS = [
 // billetes con los que se suele pagar esa cuenta
 const billetes = (monto) => [...new Set([50, 100, 200, 500, 1000].map((b) => Math.ceil(monto / b) * b))].filter((x) => x > monto).slice(0, 3);
 
-export default function Cobro({ e, n, id, alCerrar }) {
-  const r = id ? reservaPorId(e, id) : null;
+export default function Cobro({ e, n, id, mesa, alCerrar }) {
+  const r = id ? reservaPorId(e, id) : null; const pidio = mesa ? cuentaDeMesa(e, id) : [];
   const paqs = Object.values(PAQUETES).filter((p) => p.para.includes(n.tipo));
   const quedan = libres(e, n);
   const [paquete, setPaquete] = useState(paqs[0].id);
@@ -32,7 +33,7 @@ export default function Cobro({ e, n, id, alCerrar }) {
   useEffect(() => () => clearTimeout(reloj.current), []);
 
   const gente = PAQUETES[paquete].fijo || personas;
-  const monto = r ? debe(r) : precioDe(paquete, n.tipo, gente);
+  const monto = mesa ? suma(pidio, (p) => p.total) : r ? debe(r) : precioDe(paquete, n.tipo, gente);
   const paga = Number(con) || 0;
   const falta = como === 'efectivo' && con !== '' && paga < monto;
   const listo = r ? monto > 0 : nombre.trim().length > 1 && gente <= quedan;
@@ -41,7 +42,7 @@ export default function Cobro({ e, n, id, alCerrar }) {
     setCobrando(true);
     reloj.current = setTimeout(() => {
       const quien = r ? r.nombre : nombre.trim();
-      const nueva = r ? (liquidar(r.id, como), r.id) : venderEnPuerta({ nocheId: n.id, paquete, personas: gente, nombre: quien, como });
+      const nueva = mesa ? (pagarCuenta(r.id, 0, como), r.id) : r ? (liquidar(r.id, como), r.id) : venderEnPuerta({ nocheId: n.id, paquete, personas: gente, nombre: quien, como });
       setCobrando(false);
       setRecibo(nueva ? { id: nueva, quien, monto, como, cambio: como === 'efectivo' && paga > monto ? paga - monto : 0 } : { mal: 'Esos lugares se acaban de ocupar.' });
     }, como === 'tarjeta' ? 2100 : 700);
@@ -67,7 +68,7 @@ export default function Cobro({ e, n, id, alCerrar }) {
   }
 
   return (
-    <Hoja titulo={r ? 'Cobrar' : 'Llegó sin reserva'} alCerrar={alCerrar} pie={(
+    <Hoja titulo={mesa ? 'Cobrar la mesa' : r ? 'Cobrar' : 'Llegó sin reserva'} alCerrar={alCerrar} pie={(
       <>
         <span className="tq2-pie-monto"><small>Total</small><b>{pesos(monto)}</b></span>
         <button type="button" className={`tq2-cta ${cobrando ? 'cobrando' : ''}`} disabled={!listo || falta || cobrando} onClick={cobrar}>
@@ -78,8 +79,8 @@ export default function Cobro({ e, n, id, alCerrar }) {
       {r ? (
         <div className="tq2-resumen ct-a-quien">
           <p className="nombre">{r.nombre}</p>
-          <p><span>{gentes(r.personas)}, {PAQUETES[r.paquete].nombre}</span><b>{pesos(r.total)}</b></p>
-          <p><span>Ya había pagado</span><b>{pesos(r.pagado)}</b></p>
+          {mesa ? pidio.flatMap((p) => p.cosas.filter((c) => c.total > 0).map((c) => <p key={p.id + c.id}><span>{mayus(enPalabras([c]))}</span><b>{pesos(c.total)}</b></p>)) : <><p><span>{gentes(r.personas)}, {PAQUETES[r.paquete].nombre}</span><b>{pesos(r.total)}</b></p>
+          <p><span>Ya había pagado</span><b>{pesos(r.pagado)}</b></p></>}
         </div>
       ) : (
         <>

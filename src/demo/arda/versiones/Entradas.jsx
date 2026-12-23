@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Flama } from '../marca';
-import { prender } from './sonido';
+import { precargar, prender } from './sonido';
 import { useGrande } from './textos';
 import './entradas.css';
 
@@ -42,6 +42,7 @@ export function EntradaLlama({ alEntrar }) {
   const [sale, setSale] = useState(false);
   const flama = useRef(null);
   const { grande, alternar, puede } = useGrande();
+  useEffect(() => { if (lista) precargar(); }, [lista]); // mientras lees los botones se baja la música
 
   useLayoutEffect(() => {
     const raiz = document.documentElement;

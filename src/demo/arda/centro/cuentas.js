@@ -114,9 +114,11 @@ const FIESTAS = { Cumpleaños: 'Cumpleaños', Aniversario: 'Aniversario' };
 export const festejos = (rs) => rs.filter((r) => FIESTAS[r.ocasion] || r.dedicatoria);
 export const vienenPor = (r) => (r.personas === 1 ? { Cumpleaños: 'Es su cumpleaños' } : { Cita: 'Vienen en cita', Cumpleaños: 'Celebran un cumpleaños', Aniversario: 'Es su aniversario', Amigas: 'Vienen entre amigas', Empresa: 'Vienen de su empresa' }[r.ocasion] || '');
 
+// lo que pidieron en las mesas y se cobró: en persona entra a la caja (con propina); desde la app va directo al banco
 export function cajaDe(e, nocheId) {
-  const movs = (e.caja || []).filter((c) => c.nocheId === nocheId);
-  return { movs, total: suma(movs, (c) => c.monto), por: Object.keys(COMO).map((k) => ({ k, v: suma(movs.filter((c) => c.como === k), (c) => c.monto) })) };
+  const mesas = (e.consumos || []).filter((c) => c.nocheId === nocheId).map((c) => ({ ...c, monto: c.monto + c.propina }));
+  const movs = [...(e.caja || []).filter((c) => c.nocheId === nocheId), ...mesas.filter((c) => c.como)].sort((a, b) => b.t - a.t);
+  return { movs, enApp: suma(mesas.filter((c) => !c.como), (c) => c.monto), total: suma(movs, (c) => c.monto), por: Object.keys(COMO).map((k) => ({ k, v: suma(movs.filter((c) => c.como === k), (c) => c.monto) })) };
 }
 
 // ── DUEÑO ────────────────────────────────────────────────────────────────────
@@ -139,6 +141,7 @@ function entradas(e) {
   for (const c of e.caja || []) puerta[c.reservaId] = (puerta[c.reservaId] || 0) + c.monto;
   return [
     ...(e.caja || []).map((c) => ({ t: c.t, v: c.monto })),
+    ...(e.consumos || []).map((c) => ({ t: c.t, v: c.monto })), // lo de las mesas, sin propina: esa es del equipo
     ...e.reservas.filter((r) => !r.cancelada).map((r) => ({ t: r.creada, v: r.pagado - (puerta[r.id] || 0) })),
     ...(e.privadas || []).filter((p) => p.estado === 'apartada').map((p) => ({ t: p.aparto || p.creada, v: p.estimado / 2 })),
   ];
@@ -147,12 +150,13 @@ export function dineroDe(e, mes) {
   const pre = clavesMes(mes.y, mes.m); const hoy = isoDe(ahora());
   const del = e.reservas.filter((r) => !r.cancelada && nochePorId(e, r.nocheId)?.fecha.startsWith(pre));
   const suyas = (e.privadas || []).filter((p) => p.estado === 'apartada' && p.fecha.startsWith(pre)); const deSuyas = suma(suyas, (p) => p.estimado);
-  const vendido = suma(del, (r) => r.total) + deSuyas; const cobrado = suma(del, (r) => r.pagado) + deSuyas / 2;
+  const mesas = (e.consumos || []).filter((c) => nochePorId(e, c.nocheId)?.fecha.startsWith(pre)); const deMesas = suma(mesas, (c) => c.monto);
+  const vendido = suma(del, (r) => r.total) + deSuyas + deMesas; const cobrado = suma(del, (r) => r.pagado) + deSuyas / 2 + deMesas;
   const porDia = {};
   for (const x of entradas(e)) { const iso = isoDe(x.t); if (iso.startsWith(pre)) porDia[iso] = (porDia[iso] || 0) + x.v; }
   const fin = new Date(mes.y, mes.m + 1, 0).getDate();
   const dias = Array.from({ length: fin }, (_, i) => `${pre}-${String(i + 1).padStart(2, '0')}`).map((iso) => ({ iso, v: porDia[iso] || 0, futuro: iso > hoy }));
-  const paquetes = Object.values(PAQUETES).map((p) => { const rs = del.filter((r) => r.paquete === p.id); return { id: p.id, nombre: p.nombre, v: suma(rs, (r) => r.total), n: suma(rs, (r) => (p.fijo ? 1 : r.personas)) }; }).concat({ id: 'privada', nombre: 'Terraza privada', v: deSuyas, n: suyas.length }).filter((x) => x.n).sort((a, b) => b.v - a.v);
+  const paquetes = Object.values(PAQUETES).map((p) => { const rs = del.filter((r) => r.paquete === p.id); return { id: p.id, nombre: p.nombre, v: suma(rs, (r) => r.total), n: suma(rs, (r) => (p.fijo ? 1 : r.personas)) }; }).concat({ id: 'privada', nombre: 'Terraza privada', v: deSuyas, n: suyas.length }, { id: 'mesas', nombre: 'Lo que piden en la mesa', v: deMesas, n: mesas.length }).filter((x) => x.n).sort((a, b) => b.v - a.v);
   const origen = [['web', 'En el sitio y la app'], ['whatsapp', 'Por WhatsApp'], ['espera', 'Lista de espera'], ['puerta', 'En la puerta']].map(([k, nombre]) => ({ k, nombre, n: del.filter((r) => r.origen === k).length })).filter((x) => x.n);
   const noches = e.noches.filter((n) => n.fecha.startsWith(pre)).map((n) => ({ n, ...saldoDe(e, n) })).filter((x) => x.falta > 0);
   return { vendido, cobrado, falta: vendido - cobrado, dias, entro: suma(dias, (d) => d.v), paquetes, origen, reservas: del.length, noches };
@@ -216,6 +220,7 @@ export function ultimoDe(e) {
     ...e.reservas.filter((r) => !r.cancelada && r.origen !== 'puerta' && deNoche(r.nocheId)).map((r) => ({ id: r.id, t: r.creada, que: `${r.nombre} reservó ${PAQUETES[r.paquete].nombre}`, de: `${mayus(fechaCorta(deNoche(r.nocheId).fecha))}, ${gentes(r.personas)}`, v: r.pagado, nueva: r.nueva || r.mia })),
     ...e.puerta.bitacora.filter((b) => quien(b.reservaId)).map((b) => ({ id: `l${b.reservaId}`, t: b.t, que: `Llegó ${quien(b.reservaId).nombre}`, de: gentes(quien(b.reservaId).personas) })),
     ...(e.caja || []).filter((c) => quien(c.reservaId)).map((c) => ({ id: `c${c.t}${c.reservaId}`, t: c.t + 1, que: `Pagó ${quien(c.reservaId).nombre} en la puerta`, de: COMO[c.como], v: c.monto })),
+    ...(e.consumos || []).filter((c) => quien(c.reservaId)).map((c) => ({ id: `q${c.t}`, t: c.t, que: `${quien(c.reservaId).nombre} pagó lo que pidió`, de: c.como ? COMO[c.como] : 'Desde la app', v: c.monto })),
     ...(e.fotos || []).filter((f) => deNoche(f.nocheId)).map((f) => ({ id: f.id, t: f.t, que: `${f.autor} subió una foto`, de: deNoche(f.nocheId).obra.nombre })),
   ].filter((x) => x.t <= ahora() + 1000).sort((a, b) => b.t - a.t).slice(0, 6);
 }

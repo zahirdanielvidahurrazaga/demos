@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 're
 import { DoorOpen, Flame, Globe, LayoutDashboard, Mail, MessageCircle, Moon, RotateCcw, Smartphone } from 'lucide-react';
 import BarraDemo from '../kaizen/BarraDemo';
 import { KAIZEN } from '../kaizen/marca';
-import { reiniciarDemo, simular, simularNoche, soyLider, useArda, volverHoraReal } from './datos';
+import { MOMENTOS, irAMomento, momentoDe, reiniciarDemo, simular, simularNoche, soyLider, useArda, volverHoraReal } from './datos';
 import { Flama } from './marca';
 import { cargarFuentes } from './fuentes';
 import './arda.css';
@@ -30,9 +30,9 @@ const AppArda = lazy(() => import('./AppArda'));
 // jueves y talleres gastroculturales los sábados. Hoy reservan por WhatsApp y
 // apartan con el 50%; la ubicación es secreta y la mandan al pagar; el edificio
 // no tiene recepción; arriba el anfitrión lee el pase de cada quien.
-// La demo: sitio para reservar + pago, invitación (con la dirección y que ABRE
-// LA PUERTA), tablet del anfitrión y panel del dueño. Sin base de datos.
-// `?rol=sitio|invitacion|anfitrion|dueno`.
+// La demo: sitio para reservar + pago, invitación (con la dirección y el pase con
+// QR), la app, tablet del anfitrión y panel del dueño. Sin base de datos.
+// `?rol=sitio|invitacion|app|anfitrion|dueno`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ROLES = [
@@ -46,6 +46,7 @@ const ROLES = [
 const GUIA = {
   sitio: [
     'Carga con la flama del logo que se va llenando y luego eliges «Entrar con sonido» o «Entrar en silencio». Para compartir pantalla, toca «Pantalla completa» ahí mismo, antes de entrar.',
+    'Con sonido, una misma canción acompaña todo el recorrido y cada sala la toca a su manera: en Arte mandan las escobillas, en Neón se va la luz y vuelve en luz negra, en Talleres la percusión es la cocina y en la Terraza queda el piano, como si tocara para tu mesa. Pintar también suena.',
     'Baja despacio: se abre la puerta y la cámara gira de sala en sala, siempre con la Estrella de fondo. Sala 01 El mirador: el arco y, del otro lado, su terraza con el muro de corazones y el pizarrón, como en sus fotos.',
     'Después: Noche de Arte, Noche Neón (se apagan las luces), Talleres gastroculturales (con el ronqueo de atún) y Terraza privada. Los puntos de la derecha llevan directo a cada sala.',
     '«Explorar» mete la cámara a la sala: en Noche de Arte y Noche Neón pintas tu bastidor (colores, grueso, borrar, firmar); en el mirador tocas la Estrella y cambia de luces; en Talleres cortas el atún. «Fechas y paquetes» baja al calendario de esa actividad.',
@@ -60,11 +61,14 @@ const GUIA = {
     '«Envolver»: pones su nombre y un mensaje, y ves cómo le llega el cuadro envuelto para regalo. Tócalo y se abre.',
   ],
   app: [
-    'La app nativa: en compu va dentro de un iPhone, en el celular a pantalla completa. Arranca con la flama y entra con tu WhatsApp (el código se escribe solo).',
-    'Hoy: tu próxima noche como «actividad en vivo» con cuenta regresiva y tu pase. A los segundos baja una notificación de preventa.',
-    'Fechas: lista por mes con «quedan N» y ♥ para que te avise si se libera un lugar. Toca una: hoja nativa con paquete, personas y pago con Apple/Google Pay de prueba.',
-    'Pase (botón del centro): el QR que enseñas al llegar arriba. Funciona como el boleto del cine.',
-    'Colección: tus obras como cuadros colgados y las fotos de cada noche. Yo: tu flama, niveles, canjes, avisos y Wallet.',
+    'El teléfono se usa de verdad: tócalo, desliza y arrastra las hojas para cerrarlas. En el celular, la app llena la pantalla.',
+    'Son cuatro momentos: Antes, Al llegar, Durante y Al otro día. Cada uno mueve el reloj y deja todo como estaría a esa hora; al regresar no se pierde nada. En compu también cambian con la rueda del ratón o con las flechas.',
+    'Antes: entra con tu WhatsApp (el código se escribe solo). En Fechas, toca un cuadro, escoge paquete y cuántos van, y paga con Apple Pay, Google Pay o tarjeta de prueba. Si van tres o más, cada quien puede pagar lo suyo.',
+    'Al llegar: el pase sale solo en la pantalla bloqueada. Ábrelo y toca «Leer su pase», o léelo en Anfitrión con el lector.',
+    'Durante: la guía va con la obra de esa noche, etapa por etapa y con sus colores. «Pide a tu mesa» manda la copa o el pincel limpio a Anfitrión, Cocina; cuando ahí tocan «Listo», el aviso llega al teléfono.',
+    'La cuenta de la mesa se paga desde la app con todo y propina, o en Anfitrión, Caja. El dueño la ve en Dinero.',
+    'Al otro día: su cuadro entra a la colección con las fotos de la noche. Sus puntos se canjean en Yo.',
+    'De ejemplo, hasta tener los de la casa: la carta con sus precios y los textos de la guía para pintar.',
   ],
   anfitrion: [
     'El centro de control de quien recibe: Puerta, Mesas, Cocina y Caja. El cuadro de la noche empieza a lápiz y se va pintando conforme llega la gente.',
@@ -146,12 +150,18 @@ export default function ArdaDemo() {
       {guia && (
         <aside className="ar-guia" style={{ top: alto + 6, maxHeight: `calc(100vh - ${alto + 26}px)`, fontFamily: KAIZEN.texto }}>
           <p className="ar-guia-rol">Guía · {ROLES.find((r) => r.id === rol).etiqueta}</p>
-          <p className="ar-guia-titulo" style={{ fontFamily: KAIZEN.display }}>Qué probar <em>aquí</em></p>
+          <p className="ar-guia-titulo" style={{ fontFamily: KAIZEN.display }}>Qué probar aquí</p>
           <ol>{GUIA[rol].map((p, i) => <li key={p}><span>{String(i + 1).padStart(2, '0')}</span>{p}</li>)}</ol>
-          <p className="ar-guia-nota">Todo funciona en este navegador. Abre Invitación y Anfitrión en dos pestañas y se mueven juntas.</p>
-          <button type="button" className="ar-guia-boton" onClick={() => (e.desfase ? volverHoraReal() : simularNoche())}>
-            <Moon size={16} /> {e.desfase ? 'Volver a la hora real' : 'Simular que es la noche (7:58 pm)'}
-          </button>
+          <p className="ar-guia-nota">Todo funciona en este navegador. Abre App y Anfitrión en dos pestañas y se mueven juntas.</p>
+          {rol === 'app' ? (
+            <div className="ar-guia-momentos" role="group" aria-label="Los momentos de la noche">
+              {['Antes', 'Al llegar', 'Durante', 'Al otro día'].map((x, i) => <button key={x} type="button" className={momentoDe(e) === MOMENTOS[i] ? 'on' : ''} aria-pressed={momentoDe(e) === MOMENTOS[i]} onClick={() => { irAMomento(MOMENTOS[i]); setGuia(false); }}>{x}</button>)}
+            </div>
+          ) : (
+            <button type="button" className="ar-guia-boton" onClick={() => (e.desfase ? volverHoraReal() : simularNoche())}>
+              <Moon size={16} /> {e.desfase ? 'Volver a la hora real' : 'Simular que es la noche (7:58 pm)'}
+            </button>
+          )}
           <a className="ar-guia-boton" href={`https://wa.me/${KAIZEN.whatsapp}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
             <MessageCircle size={17} /> Quiero esto para mi negocio
           </a>

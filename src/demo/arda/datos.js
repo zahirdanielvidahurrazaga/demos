@@ -217,7 +217,7 @@ function cargar() {
     if (e && e.v === 8 && e.dia === fechaDe(isoDe(Date.now())).getTime()) return e;
   } catch { /* se vuelve a sembrar */ }
   const e = sembrar();
-  try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin espacio: vive en memoria */ }
+  try { localStorage.removeItem('demo_arda_previo'); localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin espacio: vive en memoria */ }
   return e;
 }
 const obtener = () => { if (!estado) estado = cargar(); return estado; };
@@ -238,6 +238,9 @@ if (typeof window !== 'undefined') {
     try { estado = JSON.parse(ev.newValue); aplicarPrecios(estado); oyentes.forEach((f) => f()); } catch { /* ignorar */ }
   });
 }
+// para quien necesita comparar el antes y el después (los avisos de la app)
+export const leer = () => obtener();
+export const alCambiar = (f) => { oyentes.add(f); return () => oyentes.delete(f); };
 export const useArda = () => useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, obtener);
 
 export function soyLider() {
@@ -252,7 +255,7 @@ export function soyLider() {
 let cobrando = false;
 export const tomarCandado = () => (cobrando ? false : (cobrando = true));
 export const soltarCandado = () => { cobrando = false; };
-export function reiniciarDemo() { try { localStorage.removeItem(CLAVE); } catch { /* nada */ } estado = null; }
+export function reiniciarDemo() { try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_PREVIO); } catch { /* nada */ } estado = null; }
 
 // ── consultas ───────────────────────────────────────────────────────────────
 export const nochePorId = (e, id) => e.noches.find((n) => n.id === id);
@@ -385,9 +388,9 @@ export function simularNoche() {
   const n = e.noches.find((x) => x.fecha >= hoy && x.tipo !== 'taller');
   if (!n) return;
   const objetivo = fechaDe(n.fecha).getTime() + 19 * 3600000 + 58 * 60000;
-  cambiar((x) => { x.desfase = objetivo - Date.now(); return x; });
+  cambiar((x) => { regresar(x); x.desfase = objetivo - Date.now(); return x; });
 }
-export const volverHoraReal = () => cambiar((x) => { x.desfase = 0; return x; });
+export const volverHoraReal = () => cambiar(regresar);
 
 // simulación: otros invitados llegan a la puerta y entran reservas por la web
 export function simular() {
@@ -395,10 +398,19 @@ export function simular() {
   const e = obtener();
   const t = ahora();
   const n = nocheDeHoy(e);
+  // la barra: lo tuyo lo sirve alguien si nadie le dio «Listo»; de las otras mesas siempre queda uno por servir
+  const nuevos = (e.pedidos || []).filter((p) => p.estado === 'nuevo' && p.nocheId === n?.id); const tuyo = (p) => tel(e.reservas.find((x) => x.id === p.reservaId)?.telefono) === tel(CLIENTE.telefono);
+  const sale = nuevos.find((p) => tuyo(p) && t - p.t > 24000) || nuevos.filter((p) => !tuyo(p))[1];
+  if (sale) { entregar(sale.id); return; }
+  if (n && t > inicioDe(n) + 25 * 60000 && t < inicioDe(n) + 3.4 * 3600000 && (e.pedidos || []).filter((p) => p.nocheId === n.id).length < 14 && Math.random() < 0.34) {
+    const dentro = reservasDe(e, n.id).filter((x) => x.llegada?.abierta && tel(x.telefono) !== tel(CLIENTE.telefono));
+    const r = dentro[Math.floor(Math.random() * dentro.length)]; const de = CARTA[Math.floor(Math.random() * CARTA.length)];
+    if (r) { pedir(r.id, [{ id: de.id, n: de.de === 'barra' ? Math.min(2, r.personas) : 1 }]); return; }
+  }
   if (n) {
     const v = ventanaPuerta(n, t);
     if (v.abierta) {
-      const pendientes = reservasDe(e, n.id).filter((x) => !x.llegada && !x.mia);
+      const pendientes = reservasDe(e, n.id).filter((x) => !x.llegada && !x.mia && tel(x.telefono) !== tel(CLIENTE.telefono)); // quien prueba la demo entra con su propio pase
       if (pendientes.length && Math.random() < 0.55) {
         const r = pendientes[Math.floor(Math.random() * pendientes.length)];
         cambiar((x) => {
@@ -472,7 +484,7 @@ export const REGALOS = [
 export const TIPOS_PRIVADA = ['Cumpleaños', 'Empresa', 'Pedida de mano', 'Despedida', 'Aniversario', 'Otro'];
 
 const FOTOS_TIPO = {
-  arte: ['mesa-velas', 'pinta-vino', 'mesa-larga', 'cena-oscura', 'pintor-calido', 'caballete', 'ciudad', 'rueda', 'pintando-noche'],
+  arte: ['act-arte.webp', 'pinta-vino', 'mesa-velas', 'cena-oscura', 'pintando-noche', 'rueda', 'mesa-larga', 'ciudad'],
   neon: ['neon-gente', 'neon-pintura', 'neon-hilos', 'act-neon.webp'],
   taller: ['masa', 'cocina', 'act-taller.webp'],
 };
@@ -838,6 +850,149 @@ export function simularComunidad() {
     return x;
   });
   return e;
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// LA APP DURANTE LA NOCHE (23-dic-2026): en qué va la noche de cada quien, lo que
+// se pide desde la mesa y los cuatro momentos que enseña la demo.
+// ═════════════════════════════════════════════════════════════════════════════
+const finDe = (n) => fechaDe(n.fecha).getTime() + EXPERIENCIAS[n.tipo].fin * 3600000;
+
+// 'sin' noche · 'lejos' · 'cerca' (ya se puede llegar) · 'adentro' · 'ayer' (terminó hace menos de día y medio)
+export function faseDe(e, t = ahora()) {
+  const todas = misReservas(e).map((r) => ({ r, n: nochePorId(e, r.nocheId) })).filter(({ n }) => n).sort((a, b) => inicioDe(a.n) - inicioDe(b.n));
+  const sigue = todas.find(({ n }) => !yaPaso(n, t)) || null;
+  const ayer = todas.filter(({ n }) => yaPaso(n, t) && t - finDe(n) < 1.5 * DIA).at(-1) || null;
+  if (sigue?.r.llegada?.abierta) return { fase: 'adentro', ...sigue, todas };
+  if (sigue && ventanaPuerta(sigue.n, t).abierta) return { fase: 'cerca', ...sigue, todas };
+  if (ayer) return { fase: 'ayer', ...ayer, sigue, todas };
+  return sigue ? { fase: 'lejos', ...sigue, todas } : { fase: 'sin', r: null, n: null, todas };
+}
+
+// CARTA DE EJEMPLO: falta la de la casa, con sus precios. `canje` = también se puede ir con un cupón de puntos
+export const CARTA = [
+  { id: 'tinto', nombre: 'Copa de tinto', varios: 'Copas de tinto', nota: 'El de la casa', precio: 140, de: 'barra', canje: 'Copa de vino' },
+  { id: 'mocktail', nombre: 'Mocktail de jamaica', varios: 'Mocktails de jamaica', nota: 'Sin alcohol', precio: 110, de: 'barra' },
+  { id: 'carajillo', nombre: 'Carajillo', varios: 'Carajillos', nota: 'Para la segunda capa', precio: 160, de: 'barra' },
+  { id: 'agua', nombre: 'Agua mineral', varios: 'Aguas minerales', nota: '', precio: 45, de: 'barra' },
+  { id: 'tabla', nombre: 'Tabla para compartir', varios: 'Tablas para compartir', nota: 'Quesos, uvas y pan', precio: 320, de: 'cocina' },
+  { id: 'postre', nombre: 'Postre de la casa', varios: 'Postres de la casa', nota: 'El de esta noche', precio: 130, de: 'cocina', canje: 'Postre de la casa' },
+  // lo de pintar no se cobra: es la razón por la que uno levanta la mano
+  { id: 'pincel', nombre: 'Un pincel limpio', precio: 0, de: 'taller' },
+  { id: 'agua-pincel', nombre: 'Cambiar el agua', precio: 0, de: 'taller' },
+  { id: 'mandil', nombre: 'Otro mandil', precio: 0, de: 'taller' },
+  { id: 'guia', nombre: 'Que venga quien guía', precio: 0, de: 'taller' },
+];
+// «2 copas de tinto, 1 postre de la casa, un pincel limpio»: lo que no se cobra va sin número
+export const enPalabras = (cosas, uno = '1 ') => cosas.map(({ id, n, nombre }) => { const de = CARTA.find((x) => x.id === id); return n > 1 ? `${n} ${de?.varios || nombre}` : `${de?.precio ? uno : ''}${nombre}`; }).join(', ').toLowerCase();
+export const avisarCocina = (resId, cambios) => cambiar((x) => { const r = x.reservas.find((y) => y.id === resId); if (r) { Object.assign(r, cambios); r.avisada = ahora(); } return x; });
+export const marcarWallet = (resId) => cambiar((x) => { const r = x.reservas.find((y) => y.id === resId); if (r) r.wallet = true; return x; });
+export const pedidosDe = (e, resId) => (e.pedidos || []).filter((p) => p.reservaId === resId);
+export const cuentaDeMesa = (e, resId) => pedidosDe(e, resId).filter((p) => p.total > 0 && !p.pagado);
+export const cuponesDe = (c) => (c?.cupones || []).filter((x) => !x.monto && !x.usadoEn);
+
+// `cosas` = [{ id, n, cupon? }]. Cae en Anfitrión → Cocina con su mesa
+export function pedir(resId, cosas) {
+  let id = null;
+  cambiar((x) => {
+    const r = x.reservas.find((y) => y.id === resId); if (!r?.llegada?.abierta) return x;
+    const c = x.cuentas[tel(r.telefono)];
+    const lista = cosas.filter((y) => y.n > 0).map((y) => {
+      const de = CARTA.find((z) => z.id === y.id);
+      const cupon = y.cupon && c?.cupones?.find((z) => z.codigo === y.cupon && !z.usadoEn);
+      if (cupon) cupon.usadoEn = ahora();
+      return { id: de.id, nombre: de.nombre, de: de.de, n: y.n, total: de.precio * (y.n - (cupon ? 1 : 0)), puntos: !!cupon };
+    });
+    if (!lista.length) return x;
+    id = `C${Date.now()}`;
+    (x.pedidos ||= []).unshift({ id, reservaId: r.id, nocheId: r.nocheId, nombre: r.nombre, cosas: lista, total: lista.reduce((a, y) => a + y.total, 0), t: ahora(), estado: 'nuevo' });
+    return x;
+  });
+  return id;
+}
+export const entregar = (id) => cambiar((x) => { const p = x.pedidos?.find((y) => y.id === id); if (p) { p.estado = 'va'; p.listo = ahora(); } return x; });
+// la cuenta de la mesa se paga desde el teléfono, con propina; o en persona (`como`), en Anfitrión → Caja
+export function pagarCuenta(resId, propina = 0, como = '') {
+  let pago = 0;
+  cambiar((x) => {
+    const r = x.reservas.find((y) => y.id === resId); const abiertos = cuentaDeMesa(x, resId); if (!r || !abiertos.length) return x;
+    const consumo = abiertos.reduce((a, p) => a + p.total, 0); pago = consumo + propina;
+    abiertos.forEach((p) => { p.pagado = ahora(); });
+    (x.consumos ||= []).unshift({ t: ahora(), reservaId: r.id, nocheId: r.nocheId, monto: consumo, propina, ...(como && { como }) });
+    sumarPuntos(x, tel(r.telefono), 'Lo que pediste en la mesa', consumo, r.id);
+    return x;
+  });
+  return pago;
+}
+
+// ── LOS CUATRO MOMENTOS ─────────────────────────────────────────────────────
+// La noche de Andrea contada en cuatro: mueve el reloj y deja todo como estaría a
+// esa hora. Antes de adelantar guarda lo que había; al regresar, queda intacto.
+export const MOMENTOS = ['antes', 'llegar', 'durante', 'despues'];
+export const momentoDe = (e) => e.momento?.m || 'antes';
+const CLAVE_PREVIO = 'demo_arda_previo';
+const SE_GUARDA = ['reservas', 'fotos', 'espera', 'caja', 'puerta', 'cuentas', 'regalos', 'privadas', 'noches', 'pedidos', 'consumos'];
+let previo = null;
+function recordar(x) {
+  previo = structuredClone(Object.fromEntries(SE_GUARDA.map((k) => [k, x[k] ?? []])));
+  try { localStorage.setItem(CLAVE_PREVIO, JSON.stringify(previo)); } catch { /* en memoria */ }
+}
+function regresar(x) {
+  if (x.momento) {
+    let p = previo;
+    try { p = JSON.parse(localStorage.getItem(CLAVE_PREVIO) || 'null') || p; } catch { /* la de memoria */ }
+    if (p) Object.assign(x, p);
+  }
+  previo = null; try { localStorage.removeItem(CLAVE_PREVIO); } catch { /* nada */ }
+  x.momento = null; x.desfase = 0;
+  return x;
+}
+const AMIGAS = ['Dani Rojas', 'Vale Ortega', 'Regina Cruz', 'Paola Nava', 'Ximena Gil'];
+function ponerFotos(x, n, cuantas, desde, cada) {
+  const r = azar(inicioDe(n) + cuantas); const vistas = new Set(fotosDe(x, n.id, true).map((f) => f.src));
+  for (let k = vistas.size; k < cuantas; k += 1) {
+    const src = fotoAzar(r, n.tipo, vistas); if (!src) return;
+    vistas.add(src); const yo = k === 2;
+    x.fotos.push({ id: `F${n.id}m${k}`, nocheId: n.id, autor: yo ? CLIENTE.nombre : k % 3 ? AMIGAS[k % AMIGAS.length] : nombreAzar(r), tel: yo ? tel(CLIENTE.telefono) : '', src, t: desde + k * cada, r: reaccionesAzar(r, yo ? 1.4 : 0.8), yo: [] });
+  }
+}
+export function irAMomento(m) {
+  let va = MOMENTOS.indexOf(m); let pudo = true;
+  cambiar((x) => {
+    if (va <= MOMENTOS.indexOf(momentoDe(x))) regresar(x);
+    if (va <= 0) return x;
+    const suya = x.momento?.r || x.reservas.filter((r) => !r.cancelada && tel(r.telefono) === tel(CLIENTE.telefono)).map((r) => ({ r, n: nochePorId(x, r.nocheId) }))
+      .filter(({ n }) => n && inicioDe(n) > Date.now()).sort((a, b) => inicioDe(a.n) - inicioDe(b.n))[0]?.r.id;
+    if (!suya) { va = 0; pudo = false; return x; }
+    if (!x.momento) recordar(x);
+    x.sesion ||= tel(CLIENTE.telefono);
+    x.momento = { m, r: suya };
+    const r = x.reservas.find((y) => y.id === suya); const n = nochePorId(x, r.nocheId); const ini = inicioDe(n);
+    const otras = x.reservas.filter((y) => y.nocheId === n.id && y.id !== r.id && !y.cancelada);
+    const entra = (y, t) => { if (!y.llegada?.abierta) { y.llegada = { timbre: t, abierta: t, como: 'pase' }; x.puerta.bitacora.unshift({ t, reservaId: y.id, como: 'pase' }); } };
+    // al llegar: las amigas ya pusieron su parte y unos cuantos ya subieron
+    for (let k = 0; r.grupo && r.grupo.pagaron.length < r.grupo.partes; k += 1) r.grupo.pagaron.push({ nombre: AMIGAS[k % AMIGAS.length], t: ini - (k + 2) * DIA });
+    if (r.grupo) r.pagado = r.total;
+    otras.forEach((y, k) => { if (va > 1 || k % 3 === 0) entra(y, ini - (22 - (k % 14)) * 60000); });
+    if (va > 1) { // durante: todos sentados, las primeras fotos y dos mesas que ya pidieron
+      entra(r, ini - 9 * 60000);
+      ponerFotos(x, n, 5, ini + 14 * 60000, 7 * 60000);
+      x.pedidos ||= [];
+      if (!x.pedidos.some((p) => p.nocheId === n.id)) {
+        otras.slice(0, 2).forEach((y, k) => { const c = CARTA[k ? 4 : 2]; const de = k ? 1 : 2; x.pedidos.push({ id: `Cm${k}${n.id}`, reservaId: y.id, nocheId: n.id, nombre: y.nombre, cosas: [{ id: c.id, nombre: c.nombre, de: c.de, n: de, total: c.precio * de }], total: c.precio * de, t: ini + (44 - k * 9) * 60000, estado: k ? 'va' : 'nuevo', listo: k ? ini + 41 * 60000 : undefined }); });
+      }
+    }
+    if (va > 2) { // después: la noche completa en fotos y todo servido
+      ponerFotos(x, n, 9, ini + 14 * 60000, 21 * 60000);
+      x.pedidos.forEach((p) => { if (p.nocheId === n.id) { p.estado = 'va'; p.listo ||= ini + 120 * 60000; } });
+      // dos de los que vinieron despertaron con ganas de la siguiente obra
+      const man = fechaDe(n.fecha).getTime() + DIA; const sig = x.noches.filter((y) => y.tipo === n.tipo && !y.cerrada && y.fecha > n.fecha && libres(x, y) > 4).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+      otras.slice(-2).forEach((y, k) => { const z = sig[k]; const id = `V${k}${n.id}`; if (!z || x.reservas.some((q) => q.id === id)) return; const total = precioDe('cena', z.tipo, 2); x.reservas.push({ id, codigo: `ARDA-${codigo(azar(inicioDe(z) + k))}`, nocheId: z.id, paquete: 'cena', personas: 2, nombre: y.nombre, telefono: y.telefono, ocasion: '', total, pagado: Math.round(total / 2), origen: 'web', creada: man + (k ? 9.6 : 10.4) * 3600000, llegada: null, vuelve: true }); });
+    }
+    x.desfase = [0, ini - 12 * 60000, ini + 50 * 60000, fechaDe(n.fecha).getTime() + DIA + 11 * 3600000][va] - Date.now();
+    return x;
+  });
+  return pudo;
 }
 
 // ── corazones: las fechas guardadas (la app y el calendario del sitio comparten la lista)

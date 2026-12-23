@@ -3,6 +3,7 @@ import Taquilla from './Taquilla';
 import { Cambiador, Entrada } from './comun';
 import { EntradaLlama } from './Entradas';
 import { useGrande } from './textos';
+import { apagar, lejos } from './sonido';
 import './versiones.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -42,6 +43,8 @@ export default function Versiones({ version, comparar, alInvitacion, alCuenta })
     const raiz = document.documentElement; raiz.classList.add('av-grande');
     return () => raiz.classList.remove('av-grande');
   }, [grande]);
+  useEffect(() => { lejos('taquilla', !!reserva); return () => lejos('taquilla', false); }, [reserva]); // reservando, la música se oye de lejos
+  useEffect(() => apagar, []); // al salir del sitio (app, invitación, anfitrión…) se calla
   const reservar = (id, eleccion) => setReserva({ noche: id || null, ...eleccion }); // eleccion = { paquete, personas } del cuadro abierto
   return (
     <div className="av-raiz">

@@ -9,6 +9,7 @@ import { obrasDelMuro, srcDe, useMuro } from './muroDatos';
 import Ficha from './Ficha';
 import { LETRAS, SALAS } from './textos';
 import { Flama, Palabra } from '../marca';
+import { lejos } from './sonido';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // C · EL PABELLÓN — EL SITIO DE CASA ARDA (lo escogió Zahir el 18-dic, noche).
@@ -63,7 +64,8 @@ function useLogoVuela(raiz) {
       r.style.setProperty('--t', t.toFixed(4));
       r.classList.toggle('logo-arriba', lineal >= 1);
       const pie = r.querySelector('.c-pie');
-      r.classList.toggle('en-pie', !!pie && pie.getBoundingClientRect().top < 140);
+      const enPie = !!pie && pie.getBoundingClientRect().top < 140;
+      r.classList.toggle('en-pie', enPie); lejos('pie', enPie); // en el calendario la música se queda arriba, en la terraza
       pares.forEach(([a], i) => {
         const b = base[i];
         // se encogen parejo y la flama se adelanta a su lado: con la cuenta lineal la palabra llegaba grande y la pisaba
@@ -83,6 +85,7 @@ function useLogoVuela(raiz) {
       window.removeEventListener('scroll', alScroll);
       window.removeEventListener('resize', alCambiar);
       document.removeEventListener('fullscreenchange', alCambiar);
+      lejos('pie', false);
     };
   }, [raiz]);
 }
@@ -105,6 +108,8 @@ export default function VersionC({ alReservar, alCuenta }) {
   };
   // si el navegador tira el 3D y se rearma, se sale de «Explorar» (el motor nuevo arranca en el recorrido)
   const alMotor = (m) => { motor.current = m; if (!m) setFoco(null); };
+  // con una hoja encima (ficha o muro) la música baja
+  useEffect(() => { lejos('hoja', !!abierta || !!muro); return () => lejos('hoja', false); }, [abierta, muro]);
   // con «Explorar» abierto la página no se mueve (el scroll movería la cámara)
   useEffect(() => {
     if (foco === null) return undefined;
