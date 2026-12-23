@@ -48,9 +48,11 @@ function Ronqueo({ motor, listo }) {
         const izq = a.x > W * 0.5;
         el.classList.toggle('izq', izq);
         const r = el.getBoundingClientRect();
-        const ex = izq ? r.right + 14 : r.left - 14; const ey = r.top + Math.min(r.height, 64);
         const lx = Math.max(0, Math.min(W, a.x)); const ly = Math.max(0, Math.min(H, a.y));
-        linea.current.setAttribute('d', `M${ex},${ey} L${(ex + lx) / 2},${ey} L${lx},${ly}`);
+        // la línea sale de la orilla del texto, nunca lo cruza; si el ancla queda debajo, baja derecho
+        const ex = izq ? r.left - 12 : r.right + 12; const ey = r.top + Math.min(r.height, 44);
+        const debajo = lx > r.left - 12 && lx < r.right + 12;
+        linea.current.setAttribute('d', debajo ? `M${lx},${Math.min(ly, r.bottom + 12)} L${lx},${(r.bottom + ly) / 2} L${lx},${ly}` : `M${ex},${ey} L${(ex + lx) / 2},${ey} L${lx},${ly}`);
         punto.current.setAttribute('cx', lx); punto.current.setAttribute('cy', ly);
       }
       raf = requestAnimationFrame(mover);
@@ -75,7 +77,7 @@ function Ronqueo({ motor, listo }) {
         <path ref={linea} pathLength="1" />
         <circle ref={punto} r="5" />
       </svg>
-      <div ref={nota} className={`c-ron-nota ${listo ? 'on' : ''}`} key={`${paso}-${hecho}`}>
+      <div ref={nota} className={`c-ron-nota ${listo ? 'on' : ''} ${P.corte !== undefined && !hecho ? 'corta' : ''}`} key={`${paso}-${hecho}`}>
         <div className="c-ron-texto">
           <p className="c-ron-n">{String(paso + 1).padStart(2, '0')} · {P.corte !== undefined && hecho ? P.n : P.n}</p>
           <p className="c-ron-t">{titulo}</p>
@@ -109,6 +111,14 @@ export default function Foco({ i, sala, motor, alVolver, alFicha, alReservar, al
     return () => { clearTimeout(t); window.removeEventListener('keydown', k); };
   }, [alVolver]);
   useEffect(() => { if (paleta) motor.current?.pincel({ color: paleta[0], tam: 1 }); }, [paleta, motor]);
+  // al primer brochazo se quita la ayuda, para que el lienzo quede libre
+  const [empezo, setEmpezo] = useState(false);
+  useEffect(() => {
+    if (!paleta) return undefined;
+    const toca = (e) => { if (e.target.tagName === 'CANVAS') setEmpezo(true); };
+    window.addEventListener('pointerdown', toca);
+    return () => window.removeEventListener('pointerdown', toca);
+  }, [paleta]);
 
   const elegir = (c) => { setColor(c); motor.current?.pincel({ color: c }); };
   const tam = (g) => { setGrueso(g); motor.current?.pincel({ tam: g ? 2 : 1 }); };
@@ -128,13 +138,13 @@ export default function Foco({ i, sala, motor, alVolver, alFicha, alReservar, al
   return (
     <div className={`c-foco ${sala.tipo} ${listo ? 'listo' : ''}`}>
       <div className="c-foco-arriba">
-        <button type="button" className="c-foco-volver" onClick={alVolver}>← Volver al pabellón</button>
-        <p className="c-n">Sala 0{i + 1} · {sala.titulo.join(' ')}</p>
+        <button type="button" className="c-foco-volver" onClick={alVolver}>← Volver<span> al pabellón</span></button>
+        <p className="c-n"><span>Sala 0{i + 1} · </span>{sala.titulo.join(' ')}</p>
       </div>
 
       {paleta && (
         <div className="c-foco-pinta">
-          <p className="c-foco-ayuda">{colgada ? 'Ya está colgada en el muro de la Familia Arda. La de verdad la pintas en la terraza y te la llevas a casa.' : 'Pinta sobre el bastidor con el dedo o el ratón. El boceto ya está: tú le pones el color. Al firmarla se cuelga en el muro, junto a las de los demás.'}</p>
+          <p className={`c-foco-ayuda ${empezo && !colgada ? 'fuera' : ''}`}>{colgada ? 'Ya está colgada en el muro de la Familia Arda. La de verdad la pintas en la terraza y te la llevas a casa.' : 'Pinta con el ratón o con el dedo: el boceto ya está, tú le pones el color.'}</p>
           {firmando && (
             <form className="c-firma" onSubmit={firmar}>
               <label><span>Firma con tu nombre</span>
@@ -171,7 +181,6 @@ export default function Foco({ i, sala, motor, alVolver, alFicha, alReservar, al
 
       {!paleta && sala.tipo !== 'mirador' && sala.tipo !== 'taller' && (
         <div className="c-foco-tarjeta">
-          <p className="c-linea">{sala.linea}</p>
           <ul>{sala.incluye?.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
       )}

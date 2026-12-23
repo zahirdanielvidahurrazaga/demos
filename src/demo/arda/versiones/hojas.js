@@ -13,3 +13,10 @@ export function cargarSerif() {
 // el canal de difusión de Instagram de Casa Arda se llama «Familia Arda»
 // (el link directo al canal lo pasan ellos; mientras, su perfil)
 export const CANAL_IG = 'https://www.instagram.com/casa.arda/';
+
+// las tres actividades con fecha: las usan la taquilla y el calendario del sitio
+export const ACTIVIDADES = [
+  { tipo: 'arte', dias: 'Martes a sábado', desde: 397 },
+  { tipo: 'neon', dias: 'Jueves', desde: 447 },
+  { tipo: 'taller', dias: 'Sábados por la tarde', desde: 650 },
+];

@@ -1,436 +1,315 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  EXPERIENCIAS, MESES, PAQUETES, activarLluvia, ahora, editarNoche, editarPrecio, esperaDe, fechaCorta, fechaDe, fechaLarga,
-  horaDe, isoDe, moverPrivada, nivelDe, nochePorId, ocultarFoto, ocupados, pesos, reservasDe, tel, useArda,
+  EXPERIENCIAS, EXTRA_NEON, MESES, PAQUETES, ahora, editarPrecio, fechaCorta, fechaDe, fechaLarga, horaDe, horario, isoDe, moverPrivada, nocheDePrivada, nochePorId,
+  ocultarFoto, ocupados, pesos, proximas, useArda,
 } from './datos';
-import Galeria from './Galeria';
+import { Cuadro, Obra } from './piezas';
+import Centro, { Avance, Contador, Dato, Hoja, Segmentos } from './centro/Centro';
+import CuadroVivo from './centro/CuadroVivo';
+import Dinero from './centro/Dinero';
+import Noches from './centro/Noches';
+import { VISTAS_CLIENTES, clientesDe, dineroDe, gentes, hace, incluyeDe, mayus, nocheActual, normal, pendientesDe, saldoDe, suma, ultimoDe, vendida } from './centro/cuentas';
+import { useReloj } from './centro/usar';
 import { cargarSerif } from './versiones/hojas';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DUEÑO — la temporada en un vistazo. El calendario es el mismo que hoy
-// publican en Instagram (mar–sáb), pero vivo: cada noche con su ocupación,
-// su obra y lo que falta cobrar. Precios y cupos se cambian aquí y el sitio
-// los cobra al instante.
+// DUEÑO (23-dic-2026) — el centro de control DEL NEGOCIO: Hoy (qué le toca),
+// Noches (el calendario que se vende), Dinero, Clientes, Privadas y regalos,
+// Fotos y Precios. Cada cuadro está pintado hasta donde se ha vendido esa noche.
+// Lo de la puerta (recibir, sentar, cobrar) es del anfitrión: aquí solo se mira.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const SECCIONES = [['temporada', 'Temporada'], ['dinero', 'Dinero'], ['clientes', 'Clientes'], ['fotos', 'Fotos'], ['extras', 'Regalos y privadas'], ['precios', 'Paquetes'], ['puerta', 'La puerta']];
-
-export default function Dueno() {
+export default function Dueno({ alAnfitrion }) {
   const e = useArda();
-  const [sec, setSec] = useState('temporada');
+  const t = useReloj(30000);
+  const [donde, setDonde] = useState({ sec: 'hoy' }); // { sec, noche?, ver?, filtro? }: a dónde va y qué abre ahí
+  const ir = (x) => { setDonde({ sec: 'noches', ...x, vez: ahora() }); window.scrollTo({ top: 0, behavior: 'instant' }); };
   useEffect(() => { cargarSerif(); }, []);
-  const titulo = SECCIONES.find(([k]) => k === sec)[1];
+
+  const pendientes = pendientesDe(e);
+  const hoy = new Date(t); const mes = { y: hoy.getFullYear(), m: hoy.getMonth() };
+  const porContestar = (e.privadas || []).filter((p) => p.estado === 'nueva').length;
+  const secciones = [
+    { k: 'hoy', t: 'Hoy', dato: pendientes.length ? `${pendientes.length} por atender` : 'Todo en orden', ojo: pendientes.length > 0 },
+    { k: 'noches', t: 'Noches', dato: `${proximas(e).filter((n) => !n.cerrada).length} a la venta` },
+    { k: 'dinero', t: 'Dinero', dato: <>{pesos(dineroDe(e, mes).vendido)}<small> en {MESES[mes.m]}</small></> },
+    { k: 'clientes', t: 'Clientes', dato: `${clientesDe(e).length} personas` },
+    { k: 'privadas', t: 'Privadas y regalos', dato: porContestar ? `${porContestar} por contestar` : 'Todas contestadas', ojo: porContestar > 0 },
+    { k: 'fotos', t: 'Fotos', dato: `${(e.fotos || []).length} subidas` },
+    { k: 'precios', t: 'Precios', dato: `Desde ${pesos(Math.min(...Object.values(PAQUETES).filter((p) => !p.fijo).map((p) => p.precio)))}` },
+  ];
+  const llave = `${donde.sec}${donde.vez || ''}`;
   return (
-    <div className="ar-staff ar-dueno">
-      <header className="ar-staff-cab">
-        <div>
-          <p className="ar-staff-et">Casa Arda · dueño · {fechaLarga(isoDe(ahora()))}</p>
-          <h1>{titulo}{sec === 'temporada' && <em> de {MESES[new Date(ahora()).getMonth()]}</em>}</h1>
+    <Centro quien="Dueño" nombre="Casa Arda" secciones={secciones} sec={donde.sec} alCambiar={(sec) => setDonde({ sec })}>
+      {donde.sec === 'hoy' && <Hoy e={e} pendientes={pendientes} ir={ir} alAnfitrion={alAnfitrion} />}
+      {donde.sec === 'noches' && <Noches key={llave} e={e} ir={donde} alFotos={(noche) => ir({ sec: 'fotos', noche })} alPrivadas={() => ir({ sec: 'privadas' })} />}
+      {donde.sec === 'dinero' && <Dinero e={e} alNoche={(noche) => ir({ noche })} />}
+      {donde.sec === 'clientes' && <Clientes key={llave} e={e} inicial={donde.filtro} />}
+      {donde.sec === 'privadas' && <Privadas e={e} />}
+      {donde.sec === 'fotos' && <Fotos key={llave} e={e} noche={donde.noche} alVer={(noche) => ir({ sec: 'fotos', noche })} />}
+      {donde.sec === 'precios' && <Precios />}
+    </Centro>
+  );
+}
+
+const Titulo = ({ titulo, children }) => <header className="ct-titulo"><h1>{titulo}</h1>{children && <p>{children}</p>}</header>;
+
+// ── HOY ──────────────────────────────────────────────────────────────────────
+function Hoy({ e, pendientes, ir, alAnfitrion }) {
+  const n = nocheActual(e);
+  if (!n) return <Titulo titulo="No hay noches a la venta">Agrega fechas para volver a abrir.</Titulo>;
+  const { cobrado, falta, van } = saldoDe(e, n);
+  const x = EXPERIENCIAS[n.tipo]; const esHoy = n.fecha === isoDe(ahora());
+  const siguen = proximas(e).filter((y) => y.id !== n.id).slice(0, 6);
+  return (
+    <div className="ct-puerta">
+      <section className="ct-obra">
+        <button type="button" className="ct-abre" onClick={() => ir({ noche: n.id })} aria-label={`Abrir ${n.obra.nombre}`}>
+          <CuadroVivo obra={n.obra} tipo={n.tipo} p={vendida(e, n)} talla="medio" etiqueta={`${n.obra.nombre}. Se pinta conforme se vende: ${van} de ${n.cupo} lugares`} />
+        </button>
+        <div className="ct-cedula">
+          <p className={`ct-tipo t-${n.tipo}`}>{esHoy ? 'Hoy' : 'La que sigue'}, {x.nombre}</p>
+          <h1>{n.obra.nombre}</h1>
+          <p className="ct-cuando">{mayus(fechaLarga(n.fecha))}, {horario(x)}</p>
+          <div className="ct-datos tres"><Dato n={`${van} de ${n.cupo}`}>lugares</Dato><Dato n={pesos(cobrado)}>cobrado</Dato><Dato n={pesos(falta)}>por cobrar</Dato></div>
+          {esHoy && <button type="button" className="tq2-link ct-ver" onClick={alAnfitrion}>Ver cómo va la puerta</button>}
         </div>
-        <nav className="ar-staff-filtros grande">
-          {SECCIONES.map(([k, t]) => <button key={k} type="button" className={sec === k ? 'on' : ''} onClick={() => setSec(k)}>{t}</button>)}
-        </nav>
-      </header>
-      {sec === 'temporada' && <HoyNoche e={e} />}
-      {sec === 'temporada' && <Temporada e={e} />}
-      {sec === 'dinero' && <Dinero e={e} />}
-      {sec === 'clientes' && <Clientes e={e} />}
-      {sec === 'fotos' && <FotosModera e={e} />}
-      {sec === 'extras' && <Extras e={e} />}
-      {sec === 'precios' && <Precios e={e} />}
-      {sec === 'puerta' && <PuertaInfo e={e} />}
-    </div>
-  );
-}
+      </section>
 
-function Temporada({ e }) {
-  const hoy = new Date(ahora());
-  const [mes, setMes] = useState(() => ({ y: hoy.getFullYear(), m: hoy.getMonth() }));
-  const [sel, setSel] = useState(null);
-  const semanas = useMemo(() => {
-    const ini = new Date(mes.y, mes.m, 1);
-    const fin = new Date(mes.y, mes.m + 1, 0).getDate();
-    const filas = []; let fila = Array(5).fill(null);
-    for (let d = 1; d <= fin; d += 1) {
-      const dt = new Date(mes.y, mes.m, d); const dow = dt.getDay();
-      if (dow === 0 || dow === 1) { if (dow === 1 && fila.some(Boolean)) { filas.push(fila); fila = Array(5).fill(null); } continue; }
-      fila[dow - 2] = isoDe(dt);
-    }
-    if (fila.some(Boolean)) filas.push(fila);
-    void ini; return filas;
-  }, [mes]);
-  const mover = (k) => setMes(({ y, m }) => { const d = new Date(y, m + k, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
-  const isoHoy = isoDe(hoy);
-  const noche = sel && nochePorId(e, sel);
-
-  return (
-    <div className="ar-temporada">
-      <div className="ar-cal">
-        <div className="ar-cal-cab">
-          <button type="button" onClick={() => mover(-1)} aria-label="Mes anterior">←</button>
-          <h2>{MESES[mes.m]} <span>{mes.y}</span></h2>
-          <button type="button" onClick={() => mover(1)} aria-label="Mes siguiente">→</button>
-        </div>
-        <div className="ar-cal-dias">{['Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((d) => <span key={d}>{d}</span>)}</div>
-        {semanas.map((f) => (
-          <div className="ar-cal-fila" key={f.find(Boolean)}>
-            {f.map((iso, i) => {
-              if (!iso) return <div key={i} className="ar-cal-celda nada" />;
-              const ns = e.noches.filter((n) => n.fecha === iso);
-              return (
-                <div key={iso} className={`ar-cal-celda ${iso === isoHoy ? 'hoy' : ''} ${iso < isoHoy ? 'paso' : ''} ${!ns.length ? 'cerrado' : ''}`}>
-                  <span className="d">{fechaDe(iso).getDate()}</span>
-                  {ns.map((n) => {
-                    const o = ocupados(e, n.id) / n.cupo;
-                    return (
-                      <button key={n.id} type="button" className={`ar-cal-noche t-${n.tipo} ${sel === n.id ? 'on' : ''} ${n.cerrada ? 'cerr' : ''}`} onClick={() => setSel(n.id)}>
-                        <b>{EXPERIENCIAS[n.tipo].corto}</b>
-                        <small>{o >= 1 ? 'Lleno' : `${Math.round(o * 100)}%`}</small>
-                        <em>{n.obra.nombre}</em>
-                        <i style={{ '--o': Math.min(1, o) }} />
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-        <p className="ar-cal-ley"><i className="t-arte" /> Noche de Arte <i className="t-neon" /> Noche Neón <i className="t-taller" /> Taller · la barra es la ocupación</p>
-      </div>
-
-      <aside className="ar-cal-detalle">
-        {noche ? <DetalleNoche e={e} n={noche} /> : (
-          <div className="ar-cal-vacio">
-            <p>Toca una noche para ver quién viene, cambiar la obra o el cupo.</p>
-            <Proximas e={e} alElegir={setSel} />
-          </div>
-        )}
-      </aside>
-    </div>
-  );
-}
-
-// HOY: la noche de hoy (o la próxima) en una franja, lo primero que ve el dueño
-function HoyNoche({ e }) {
-  const hoy = isoDe(ahora());
-  const n = e.noches.find((x) => x.fecha === hoy && !x.cerrada) || e.noches.find((x) => x.fecha > hoy);
-  if (!n) return null;
-  const rs = reservasDe(e, n.id);
-  const o = ocupados(e, n.id);
-  const deben = rs.filter((r) => r.total > r.pagado);
-  const alergias = rs.filter((r) => r.alergias?.length).length;
-  return (
-    <section className={`ar-hoy t-${n.tipo}`} style={{ '--o': Math.min(1, o / n.cupo) }}>
-      <div className="ar-hoy-que">
-        <p className="ar-staff-et">{n.fecha === hoy ? 'Hoy' : 'Próxima noche'} · {fechaLarga(n.fecha)}</p>
-        <h2>{EXPERIENCIAS[n.tipo].nombre} <em>«{n.obra.nombre}»</em></h2>
-      </div>
-      <div className="ar-hoy-aro"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" /><circle cx="22" cy="22" r="19" className="v" pathLength="1" /></svg><b>{o}<small>/{n.cupo}</small></b></div>
-      <p className="ar-hoy-dato"><b>{pesos(rs.reduce((s, r) => s + r.pagado, 0))}</b><span>cobrado</span></p>
-      <p className="ar-hoy-dato"><b>{deben.length}</b><span>{deben.length === 1 ? 'mesa debe' : 'mesas deben'} · {pesos(deben.reduce((s, r) => s + r.total - r.pagado, 0))}</span></p>
-      <p className="ar-hoy-dato"><b>{alergias}</b><span>con alergias</span></p>
-      <p className="ar-hoy-dato"><b>{esperaDe(e, n.id).length}</b><span>en lista de espera</span></p>
-    </section>
-  );
-}
-
-function Proximas({ e, alElegir }) {
-  const hoy = isoDe(ahora());
-  const ns = e.noches.filter((n) => n.fecha >= hoy).slice(0, 7);
-  return (
-    <ul className="ar-prox">
-      {ns.map((n) => {
-        const o = ocupados(e, n.id);
-        return (
-          <li key={n.id}><button type="button" onClick={() => alElegir(n.id)}>
-            <span>{fechaLarga(n.fecha)}</span><b>{EXPERIENCIAS[n.tipo].nombre}</b><em>{o}/{n.cupo}</em>
-          </button></li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function DetalleNoche({ e, n }) {
-  const rs = reservasDe(e, n.id);
-  const total = rs.reduce((s, r) => s + r.total, 0);
-  const cobrado = rs.reduce((s, r) => s + r.pagado, 0);
-  return (
-    <div className="ar-noche-det">
-      <p className="ar-staff-et">{fechaLarga(n.fecha)} · {EXPERIENCIAS[n.tipo].nombre}</p>
-      <label className="ar-campo"><span>{n.tipo === 'taller' ? 'Taller' : 'Obra de la noche'}</span>
-        <input value={n.obra.nombre} onChange={(ev) => editarNoche(n.id, { obra: { ...n.obra, nombre: ev.target.value } })} />
-      </label>
-      <div className="ar-noche-fila">
-        <label className="ar-campo"><span>Cupo</span>
-          <input type="number" min={ocupados(e, n.id)} max={80} value={n.cupo} onChange={(ev) => editarNoche(n.id, { cupo: Math.max(ocupados(e, n.id), Number(ev.target.value) || 0) })} />
-        </label>
-        <button type="button" className={`ar-mini ${n.cerrada ? 'on' : ''}`} onClick={() => editarNoche(n.id, { cerrada: !n.cerrada })}>{n.cerrada ? 'Reabrir ventas' : 'Cerrar ventas'}</button>
-      </div>
-      <button type="button" className={`ar-lluvia ${n.lluvia ? 'on' : ''}`} onClick={() => activarLluvia(n.id, !n.lluvia)}>
-        <b>{n.lluvia ? 'Plan B por lluvia activado' : 'Activar plan B por lluvia'}</b>
-        <span>{n.lluvia ? `Se avisó a ${rs.length} reservas: cada quien cambia de fecha o se queda con saldo a favor. Toca para quitarlo.` : 'Avisa a todos por WhatsApp y les deja cambiar de fecha o pedir saldo a favor con un toque.'}</span>
-      </button>
-      {esperaDe(e, n.id).length > 0 && (
-        <div className="ar-noche-espera">
-          <p className="ar-staff-et">Lista de espera · {esperaDe(e, n.id).length}</p>
-          {esperaDe(e, n.id).map((x, i) => <p key={x.id}><span>{i + 1}. {x.nombre} · {x.personas}</span><em>{x.estado === 'oferta' ? 'oferta enviada' : x.auto ? 'automático' : 'le avisamos'}</em></p>)}
-        </div>
-      )}
-      <div className="ar-noche-cifras">
-        <p><b>{ocupados(e, n.id)}</b><span>de {n.cupo} lugares</span></p>
-        <p><b>{pesos(cobrado)}</b><span>cobrado</span></p>
-        <p><b>{pesos(total - cobrado)}</b><span>por cobrar</span></p>
-      </div>
-      <ul className="ar-noche-lista">
-        {rs.sort((a, b) => b.creada - a.creada).map((r) => (
-          <li key={r.id}>
-            <span>{r.nombre}{r.nueva && <em> nueva</em>}</span>
-            <small>{r.personas} · {PAQUETES[r.paquete].nombre} · {r.ocasion} · {r.origen === 'espera' ? 'lista de espera' : r.origen === 'web' ? 'web' : 'WhatsApp'}{r.alergias?.length ? ` · ${r.alergias.join(', ')}` : ''}{r.grupo ? ` · grupo ${r.grupo.pagaron.length}/${r.grupo.partes}` : ''}{r.cedida ? ` · cedida por ${r.cedida.de}` : ''}</small>
-            <b>{r.total > r.pagado ? `debe ${pesos(r.total - r.pagado)}` : 'pagado'}</b>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Dinero({ e }) {
-  const t = ahora();
-  const hoy = isoDe(t);
-  const mesIso = hoy.slice(0, 7);
-  const del = (pred) => e.reservas.filter((r) => { const n = !r.cancelada && nochePorId(e, r.nocheId); return n && pred(n, r); });
-  const mesR = del((n) => n.fecha.startsWith(mesIso));
-  const venta = mesR.reduce((s, r) => s + r.total, 0);
-  const futuras = del((n) => n.fecha >= hoy);
-  const porCobrar = futuras.reduce((s, r) => s + r.total - r.pagado, 0);
-  const anticipos = futuras.reduce((s, r) => s + r.pagado, 0);
-  const web = mesR.filter((r) => r.origen === 'web').length;
-  // ventas por día (últimos 21 días) según cuándo se reservó
-  const dias = Array.from({ length: 21 }, (_, i) => {
-    const iso = isoDe(t - (20 - i) * 86400000);
-    const v = e.reservas.filter((r) => !r.cancelada && isoDe(r.creada) === iso).reduce((s, r) => s + r.pagado, 0);
-    return { iso, v };
-  });
-  const max = Math.max(...dias.map((d) => d.v), 1);
-  const porPaq = Object.values(PAQUETES).map((p) => ({ p, n: mesR.filter((r) => r.paquete === p.id).length }));
-  const totPaq = porPaq.reduce((s, x) => s + x.n, 0) || 1;
-  const recientes = [...e.reservas].sort((a, b) => b.creada - a.creada).slice(0, 6);
-
-  return (
-    <div className="ar-dinero">
-      <div className="ar-kpis">
-        <p><b>{pesos(venta)}</b><span>vendido para noches de {MESES[new Date(t).getMonth()]}</span></p>
-        <p><b>{pesos(anticipos)}</b><span>ya cobrado de noches que vienen</span></p>
-        <p><b>{pesos(porCobrar)}</b><span>falta cobrar (anticipos del 50%)</span></p>
-        <p><b>{Math.round((web / (mesR.length || 1)) * 100)}%</b><span>reservó solo, sin escribir por WhatsApp</span></p>
-      </div>
-      <div className="ar-graf">
-        <p className="ar-staff-et">Cobrado por día · últimas 3 semanas</p>
-        <svg viewBox="0 0 630 180" preserveAspectRatio="none">
-          {dias.map((d, i) => {
-            const h = (d.v / max) * 150;
-            return <rect key={d.iso} x={i * 30 + 4} y={160 - h} width="22" height={h} rx="2" className={d.iso === hoy ? 'hoy' : ''}><title>{`${d.iso}: ${pesos(d.v)}`}</title></rect>;
-          })}
-          <line x1="0" y1="160.5" x2="630" y2="160.5" />
-        </svg>
-      </div>
-      <div className="ar-dinero-bajo">
-        <div className="ar-mezcla">
-          <p className="ar-staff-et">Qué se vende este mes</p>
-          {porPaq.map(({ p, n }) => (
-            <p key={p.id}><span>{p.nombre}</span><i style={{ '--w': n / totPaq }} /><b>{Math.round((n / totPaq) * 100)}%</b></p>
-          ))}
-        </div>
-        <div className="ar-recientes">
-          <p className="ar-staff-et">Últimas reservas</p>
-          <ul>{recientes.map((r) => { const n = nochePorId(e, r.nocheId); return (
-            <li key={r.id}><span>{isoDe(r.creada) === hoy ? horaDe(r.creada) : fechaCorta(isoDe(r.creada))}</span><b>{r.nombre}</b><small>{n && fechaLarga(n.fecha)} · {PAQUETES[r.paquete].nombre}</small><em>{pesos(r.pagado)}</em></li>
-          ); })}</ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Precios() {
-  return (
-    <div className="ar-precios">
-      <p className="ar-staff-nota">Precios de ejemplo (en Instagram dicen “desde $397”). Cámbialos y el sitio los cobra al instante.</p>
-      {Object.values(PAQUETES).map((p) => (
-        <div key={p.id} className="ar-precio">
-          <div><b>{p.nombre}</b><span>{p.incluye.join(' · ')}</span></div>
-          <div className="ar-precio-mueve">
-            <button type="button" onClick={() => editarPrecio(p.id, Math.max(50, p.precio - 50))}>−</button>
-            <b>{pesos(p.precio)}</b><small>por {p.por}</small>
-            <button type="button" onClick={() => editarPrecio(p.id, p.precio + 50)}>+</button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PuertaInfo({ e }) {
-  const hoy = isoDe(ahora());
-  const entradas = e.reservas.filter((r) => r.llegada?.abierta && isoDe(r.llegada.abierta) < hoy);
-  const solas = entradas.filter((r) => r.llegada.como === 'invitación').length;
-  return (
-    <div className="ar-puerta-info">
-      <div className="ar-kpis">
-        <p><b>{entradas.length}</b><span>mesas entraron este mes sin que nadie bajara</span></p>
-        <p><b>{Math.round((solas / (entradas.length || 1)) * 100)}%</b><span>abrieron con su invitación</span></p>
-        <p><b>{e.puerta.modo === 'invitacion' ? 'Sola' : 'Anfitrión'}</b><span>modo de la puerta hoy</span></p>
-      </div>
-      <div className="ar-como">
-        <h3>Cómo se conecta la puerta</h3>
-        <ol>
-          <li><b>No se cambia la chapa del edificio.</b> Arriba ya tienen el botón del interfón que la abre. Junto a él va un relevador wifi chiquito (tipo Shelly, ~$400–600) conectado a esos mismos dos cables: es como un dedo que aprieta el botón.</li>
-          <li><b>La invitación pide abrir</b> a nuestro servidor, que revisa que la reserva sea de hoy, esté en horario y no se haya usado. Solo entonces manda el pulso de 2 segundos al relevador. El link nunca sabe cómo abrir la puerta por sí solo.</li>
-          <li><b>Si se va el internet o la luz</b>, el botón del interfón sigue funcionando igual que hoy. Todo queda en la bitácora: quién, a qué hora y cómo.</li>
-        </ol>
-        <p className="ar-staff-nota">Antes de instalar: revisar el modelo del interfón y si la chapa es de las que abren con corriente (lo vemos en una visita).</p>
-      </div>
-    </div>
-  );
-}
-
-// ── clientes: quién vuelve, quién gasta, quién dejó de venir ─────────────────
-function Clientes({ e }) {
-  const [filtro, setFiltro] = useState('todos');
-  const t = ahora();
-  const lista = useMemo(() => {
-    const m = new Map();
-    for (const r of e.reservas) {
-      if (r.cancelada) continue;
-      const n = nochePorId(e, r.nocheId); if (!n) continue;
-      // en la demo los teléfonos de ejemplo son al azar: se agrupa por nombre (en el real, por WhatsApp)
-      const k = e.cuentas?.[tel(r.telefono || '')] ? tel(r.telefono) : r.nombre;
-      const c = m.get(k) || { nombre: r.nombre, noches: 0, gastado: 0, ultima: '', proxima: '', ocasiones: new Set(), cuenta: !!e.cuentas?.[k] };
-      c.gastado += r.pagado;
-      if (n.fecha < isoDe(t)) { c.noches += 1; if (n.fecha > c.ultima) c.ultima = n.fecha; } else if (!c.proxima || n.fecha < c.proxima) c.proxima = n.fecha;
-      c.ocasiones.add(r.ocasion);
-      m.set(k, c);
-    }
-    return [...m.values()].map((c) => ({ ...c, nivel: nivelDe(Math.floor(c.gastado / 10)).nivel.nombre })).sort((a, b) => b.gastado - a.gastado);
-  }, [e, t]);
-  const hace = (iso) => (iso ? Math.round((t - fechaDe(iso).getTime()) / 86400000) : 999);
-  const vistas = {
-    todos: lista,
-    vuelven: lista.filter((c) => c.noches >= 2),
-    vienen: lista.filter((c) => c.proxima),
-    perdidos: lista.filter((c) => !c.proxima && c.noches && hace(c.ultima) > 21),
-  };
-  const ver = vistas[filtro];
-  return (
-    <section>
-      <div className="ar-kpis">
-        <p><b>{lista.length}</b><span>personas distintas en el calendario</span></p>
-        <p><b>{vistas.vuelven.length}</b><span>han venido 2 o más noches</span></p>
-        <p><b>{Object.keys(e.cuentas || {}).length}</b><span>ya tienen la app</span></p>
-        <p><b>{vistas.perdidos.length}</b><span>no han vuelto en 3 semanas</span></p>
-      </div>
-      <div className="ar-staff-filtros">
-        {[['todos', 'Todos'], ['vuelven', 'Los que vuelven'], ['vienen', 'Ya tienen próxima'], ['perdidos', 'No han vuelto']].map(([k, tx]) => (
-          <button key={k} type="button" className={filtro === k ? 'on' : ''} onClick={() => setFiltro(k)}>{tx} ({vistas[k].length})</button>
-        ))}
-      </div>
-      {filtro === 'perdidos' && ver.length > 0 && (
-        <p className="ar-r-nota">Mándales la obra de la próxima semana por WhatsApp con 10% para volver. En el sistema real se manda desde aquí a todos juntos.</p>
-      )}
-      <ul className="ar-clientes">
-        {ver.slice(0, 60).map((c) => (
-          <li key={c.nombre + c.gastado}>
-            <span className="n">{c.nombre}{c.cuenta && <i> · app</i>}</span>
-            <span className="d">{c.noches} {c.noches === 1 ? 'noche' : 'noches'} · {[...c.ocasiones].slice(0, 2).join(', ')}</span>
-            <span className="s">{c.proxima ? `Viene el ${fechaCorta(c.proxima)}` : c.ultima ? `Última: hace ${hace(c.ultima)} días` : ''}</span>
-            <span className="p">{pesos(c.gastado)} · {c.nivel}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-// ── fotos: lo que suben los invitados, y ocultar lo que no va ────────────────
-function FotosModera({ e }) {
-  const [abierta, setAbierta] = useState(null);
-  const recientes = [...(e.fotos || [])].sort((a, b) => b.t - a.t).slice(0, 40);
-  const porNoche = new Map();
-  for (const f of e.fotos || []) porNoche.set(f.nocheId, (porNoche.get(f.nocheId) || 0) + 1);
-  const total = (e.fotos || []).length;
-  const reac = (e.fotos || []).reduce((s2, f) => s2 + Object.values(f.r).reduce((a, b) => a + b, 0), 0);
-  return (
-    <section>
-      <div className="ar-kpis">
-        <p><b>{total}</b><span>fotos subidas por invitados</span></p>
-        <p><b>{porNoche.size}</b><span>noches con galería</span></p>
-        <p><b>{reac}</b><span>reacciones</span></p>
-        <p><b>{(e.fotos || []).filter((f) => f.oculta).length}</b><span>ocultas por ti</span></p>
-      </div>
-      <p className="ar-r-nota">Cada galería solo la ven los que fueron a esa noche. Aquí ves todas y ocultas la que no deba estar. Con permiso, son contenido para su Instagram.</p>
-      <ul className="ar-modera">
-        {recientes.map((f) => {
-          const n = nochePorId(e, f.nocheId);
-          return (
-            <li key={f.id} className={f.oculta ? 'oculta' : ''}>
-              <button type="button" className="ar-modera-foto" onClick={() => setAbierta(n)}><img src={f.src} alt={`Foto de ${f.autor}`} loading="lazy" /></button>
-              <span><b>{f.autor}</b>{n ? ` · ${fechaCorta(n.fecha)}` : ''}</span>
-              <button type="button" className="ar-mini" onClick={() => ocultarFoto(f.id, !f.oculta)}>{f.oculta ? 'Mostrar' : 'Ocultar'}</button>
+      <section className="ct-trabajo">
+        <h2 className="ct-sub grande">{pendientes.length ? 'Lo que te toca' : 'Todo en orden'}</h2>
+        <ul className="ct-lista ct-toca">
+          {pendientes.map((p) => (
+            <li key={p.id} className="ct-fila">
+              {p.n ? <CuadroVivo obra={p.n.obra} tipo={p.n.tipo} p={ocupados(e, p.n.id) / p.n.cupo} className="mini" /> : <span className="ct-num"><small>{p.num[0]}</small><b>{p.num[1]}</b></span>}
+              <div className="txt"><b>{p.titulo}</b><span>{p.texto}</span></div>
+              <button type="button" className="ct-pill" onClick={() => ir(p.ir)}>{p.boton}</button>
             </li>
+          ))}
+          {!pendientes.length && <li className="ct-vacio">Nadie espera respuesta y las noches van bien.</li>}
+        </ul>
+
+        <h2 className="ct-sub">Lo que viene</h2>
+        <ul className="ct-siguen">
+          {siguen.map((y, i) => {
+            const v = ocupados(e, y.id); const d = fechaDe(y.fecha);
+            return (
+              <li key={y.id}><button type="button" onClick={() => ir({ noche: y.id })} aria-label={`${y.obra.nombre}, ${fechaLarga(y.fecha)}, ${v} de ${y.cupo}`}>
+                <CuadroVivo obra={y.obra} tipo={y.tipo} p={vendida(e, y)} espera={i * 90} />
+                <b>{d.getDate()} <small>{MESES[d.getMonth()].slice(0, 3)}</small></b><span>{y.privada ? 'Privada' : y.cerrada ? 'Cerrada' : v >= y.cupo ? 'Agotada' : `${v} de ${y.cupo}`}</span>
+              </button></li>
+            );
+          })}
+        </ul>
+
+        <h2 className="ct-sub">Lo último</h2>
+        <ol className="ct-ultimo">
+          {ultimoDe(e).map((x2) => <li key={x2.id}><time>{isoDe(x2.t) === isoDe(ahora()) ? horaDe(x2.t) : hace(x2.t)}</time><span><b>{x2.que}</b><small>{x2.de}</small></span>{x2.v ? <b className="v">{pesos(x2.v)}</b> : null}</li>)}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+// ── CLIENTES ─────────────────────────────────────────────────────────────────
+const VISTAS = [['todos', 'Todos'], ['vuelven', 'Vuelven'], ['vienen', 'Ya apartaron'], ['perdidos', 'No han vuelto']];
+const primer = (nombre) => nombre.split(' ')[0];
+const cuando = (c) => (c.proxima ? `Viene el ${fechaLarga(c.proxima)}` : c.sinVenir === 1 ? 'Vino ayer' : c.ultima ? `Vino hace ${c.sinVenir} días` : '');
+const wa = (texto) => `https://wa.me/?text=${encodeURIComponent(texto)}`;
+
+function Clientes({ e, inicial }) {
+  const [vista, setVista] = useState(inicial || 'todos');
+  const [busca, setBusca] = useState('');
+  const [todas, setTodas] = useState(false);
+  const [sel, setSel] = useState(null);
+  const todos = useMemo(() => clientesDe(e), [e]);
+  const q = normal(busca);
+  const lista = todos.filter((c) => VISTAS_CLIENTES[vista](c) && (!q || normal(c.nombre).includes(q)));
+  const c = sel && todos.find((x) => x.id === sel);
+  const sigue = proximas(e).find((n) => !n.cerrada);
+  const invita = (x) => wa(`Hola ${primer(x.nombre)}, te extrañamos en Casa Arda. El ${fechaLarga(sigue.fecha)} pintamos ${sigue.obra.nombre}. ¿Te aparto tu lugar? ${window.location.origin}/eventos/arda`);
+  return (
+    <>
+      <Titulo titulo="La gente que viene">Lo que ha pintado cada quien y lo que ha pagado en total. {todos.filter(VISTAS_CLIENTES.vuelven).length} ya volvieron por lo menos una vez.</Titulo>
+      <div className="ct-herramientas">
+        <Segmentos className="largo" que="Ver" valor={vista} alCambiar={(k) => { setVista(k); setTodas(false); }} de={VISTAS.map(([k, t]) => [k, t, todos.filter(VISTAS_CLIENTES[k]).length])} />
+        <label className="ct-busca"><input value={busca} onChange={(ev) => setBusca(ev.target.value)} placeholder="Buscar por nombre" autoComplete="off" /></label>
+      </div>
+      <ul className="ct-lista">
+        {lista.slice(0, todas ? 200 : 14).map((x) => (
+          <li key={x.id} className="ct-fila ct-cliente">
+            <Coleccion c={x} />
+            <button type="button" className="txt" onClick={() => setSel(x.id)}>
+              <b>{x.nombre}</b>
+              <span>{x.vino ? `${x.vino} ${x.vino === 1 ? 'noche' : 'noches'}` : 'Primera vez'}{x.nivel ? `, nivel ${x.nivel}` : ''}</span>
+              <span>{cuando(x)}</span>
+            </button>
+            {vista === 'perdidos' && sigue ? <a className="ct-pill" href={invita(x)} target="_blank" rel="noreferrer">Invitar</a> : <span className="ct-monto">{pesos(x.gastado)}</span>}
+          </li>
+        ))}
+        {!lista.length && <li className="ct-vacio">{q ? `No hay nadie que se llame «${busca.trim()}».` : 'Nadie por aquí.'}</li>}
+      </ul>
+      {!todas && lista.length > 14 && <button type="button" className="cal-mas" onClick={() => setTodas(true)}>Ver {lista.length - 14} más</button>}
+      {c && (
+        <Hoja titulo={c.nombre} alCerrar={() => setSel(null)} pie={sigue && <a className="tq2-cta ct-cta" href={invita(c)} target="_blank" rel="noreferrer">Escribirle por WhatsApp</a>}>
+          <div className="ct-datos tres ct-ficha-datos"><Dato n={c.vino}>{c.vino === 1 ? 'noche' : 'noches'}</Dato><Dato n={pesos(c.gastado)}>ha pagado</Dato><Dato n={c.proxima ? fechaCorta(c.proxima).replace(/^\S+ /, '') : c.sinVenir || '—'}>{c.proxima ? 'su próxima' : c.sinVenir === 1 ? 'día sin venir' : 'días sin venir'}</Dato></div>
+          {c.ocasiones.length > 0 && <p className="tq2-nota">Ha venido por: {c.ocasiones.join(', ').toLowerCase()}.</p>}
+          <p className="tq2-et">Lo que ha pintado</p>
+          <ul className="ct-pintados">{c.obras.map(({ n, personas }) => <li key={n.id}><Cuadro tipo={n.tipo}><Obra obra={n.obra} chico /></Cuadro><b>{n.obra.nombre}</b><small>{mayus(fechaLarga(n.fecha))}, {gentes(personas)}</small></li>)}</ul>
+        </Hoja>
+      )}
+    </>
+  );
+}
+// sus últimos cuadros, encimados como en una repisa
+const Coleccion = ({ c }) => <span className="ct-coleccion">{c.obras.slice(0, 3).map(({ n }) => <Cuadro key={n.id} tipo={n.tipo}><Obra obra={n.obra} chico /></Cuadro>)}</span>;
+
+// ── PRIVADAS Y REGALOS ───────────────────────────────────────────────────────
+const ETAPAS = [['nueva', 'Por contestar'], ['cotizada', 'Ya con precio'], ['apartada', 'Apartadas']];
+function Privadas({ e }) {
+  const privadas = e.privadas || [];
+  const regalos = (e.regalos || []).filter((g) => g.tipo === 'regalo').sort((a, b) => b.creado - a.creado);
+  const vendido = suma(regalos, (g) => g.monto); const usado = suma(regalos, (g) => g.usado);
+  const no = privadas.filter((p) => p.estado === 'perdida');
+  return (
+    <>
+      <Titulo titulo="Privadas y regalos">Quien quiere la terraza completa, y las noches que ya están pagadas de regalo.</Titulo>
+      <div className="ct-etapas">
+        {ETAPAS.map(([k, t]) => {
+          const lista = privadas.filter((p) => p.estado === k);
+          return (
+            <section key={k}>
+              <h2 className="ct-sub">{t} <small>{lista.length}</small></h2>
+              {lista.map((p) => <Privada key={p.id} e={e} p={p} />)}
+              {!lista.length && <p className="ct-vacio">{k === 'nueva' ? 'Nadie espera respuesta.' : 'Ninguna por ahora.'}</p>}
+            </section>
           );
         })}
-      </ul>
-      {abierta && <Galeria noche={abierta} alCerrar={() => setAbierta(null)} dueno />}
-    </section>
+      </div>
+      {no.length > 0 && <p className="ct-pista ct-nohubo">No se hicieron: {no.map((p) => <button key={p.id} type="button" className="tq2-link" onClick={() => moverPrivada(p.id, 'nueva')}>{p.nombre}, volver a abrir</button>)}</p>}
+
+      <h2 className="ct-sub ct-aparte">Tarjetas de regalo</h2>
+      <div className="ct-dos">
+        <ul className="ct-regalos">
+          {regalos.map((g) => (
+            <li key={g.codigo}><span><b>{g.nombre}</b><small>De {g.de} para {g.para}. <i>{g.codigo}, {fechaCorta(isoDe(g.creado))}</i></small></span><b>{g.usado >= g.monto ? 'Ya la usó' : g.usado ? `Le quedan ${pesos(g.monto - g.usado)}` : pesos(g.monto)}</b></li>
+          ))}
+          {!regalos.length && <li className="ct-vacio">Todavía no se vende ninguna.</li>}
+        </ul>
+        <aside className="ct-caja">
+          <p className="ct-et">Vendido en regalos</p>
+          <p className="ct-total">{pesos(vendido)}</p>
+          <Avance p={vendido ? usado / vendido : 0} />
+          <p className="ct-pista">{pesos(vendido - usado)} por usar: gente que todavía va a venir.</p>
+        </aside>
+      </div>
+    </>
   );
 }
 
-// ── regalos y fiestas privadas ──────────────────────────────────────────────
-const ESTADOS_PRIVADA = { nueva: 'Nueva', cotizada: 'Cotización enviada', apartada: 'Apartada', perdida: 'No se hizo' };
-function Extras({ e }) {
-  const regalos = (e.regalos || []).filter((g) => g.tipo === 'regalo').sort((a, b) => b.creado - a.creado);
-  const vendido = regalos.reduce((s2, g) => s2 + g.monto, 0);
-  const sinUsar = regalos.reduce((s2, g) => s2 + (g.monto - g.usado), 0);
-  const privadas = e.privadas || [];
+// lo que pasa esa noche: si está libre, si ya hay gente con reserva o si es de alguien más
+function esaNoche(e, p) {
+  const n = nocheDePrivada(e, p); const van = n ? ocupados(e, n.id) : 0;
+  if (!n) return null;
+  if (n.privada && n.privada !== p.id) return ['Esa noche ya la apartó alguien más.', true];
+  if (p.estado === 'apartada') return van ? [`Falta mover de fecha a ${gentes(van)} que ya habían reservado.`, true] : ['Esa noche ya no se vende en el sitio.'];
+  return van ? [`Ojo: esa noche ya hay ${gentes(van)} con reserva.`, true] : ['Esa noche está libre. Si aparta, deja de venderse sola.'];
+}
+function Privada({ e, p }) {
+  const d = p.fecha && fechaDe(p.fecha); const nota = p.estado !== 'perdida' && esaNoche(e, p);
+  const saludo = wa(`Hola ${primer(p.nombre)}, soy Karen de Casa Arda. Tu ${p.tipo.toLowerCase()} para ${p.personas} el ${p.fecha ? fechaLarga(p.fecha) : ''}: ${pesos(p.estimado)}. Se aparta con el 50%.`);
   return (
-    <section className="ar-extras">
-      <div className="ar-kpis">
-        <p><b>{pesos(vendido)}</b><span>en tarjetas de regalo ({regalos.length})</span></p>
-        <p><b>{pesos(sinUsar)}</b><span>por canjear: gente que va a venir</span></p>
-        <p><b>{privadas.filter((p) => p.estado !== 'perdida').length}</b><span>fiestas privadas en curso</span></p>
-        <p><b>{pesos(privadas.filter((p) => p.estado === 'apartada').reduce((s2, p) => s2 + p.estimado, 0))}</b><span>en privadas apartadas</span></p>
+    <article className="ct-privada">
+      {d && <span className="ct-num"><small>{MESES[d.getMonth()].slice(0, 3)}</small><b>{d.getDate()}</b></span>}
+      <div>
+        <h3>{p.nombre}</h3>
+        <p>{p.tipo} para {p.personas}, {EXPERIENCIAS[p.experiencia]?.nombre}{p.cena ? ' con cena' : ''}</p>
+        {p.nota && <p>«{p.nota}»</p>}
+        <p className="monto"><b>{pesos(p.estimado)}</b>{p.estado === 'apartada' && <span>Falta la mitad: {pesos(p.estimado / 2)}</span>}{p.estado === 'cotizada' && <span>Se mandó {hace(p.creada)}</span>}</p>
+        {nota && <p className={`noche ${nota[1] ? 'ojo' : ''}`}>{nota[0]}</p>}
       </div>
-      <h3 className="ar-hoja-t">Fiestas privadas</h3>
-      <ul className="ar-privadas">
-        {privadas.map((p) => (
-          <li key={p.id} className={`e-${p.estado}`}>
-            <div>
-              <b>{p.nombre} · {p.tipo}</b>
-              <span>{p.fecha ? fechaLarga(p.fecha) : ''} · {p.personas} personas · {EXPERIENCIAS[p.experiencia]?.nombre}{p.cena ? ' con cena' : ''}</span>
-              {p.nota && <small>“{p.nota}”</small>}
-            </div>
-            <em>{pesos(p.estimado)}</em>
-            <span className="ar-privada-estado">{ESTADOS_PRIVADA[p.estado]}</span>
-            <div className="ar-privada-acc">
-              {p.estado === 'nueva' && <a className="ar-mini" href={`https://wa.me/?text=${encodeURIComponent(`Hola ${p.nombre.split(' ')[0]}, soy Karen de Casa Arda. Tu ${p.tipo.toLowerCase()} para ${p.personas} el ${p.fecha ? fechaLarga(p.fecha) : ''}: ${pesos(p.estimado)}. Se aparta con el 50%.`)}`} target="_blank" rel="noreferrer" onClick={() => moverPrivada(p.id, 'cotizada')}>Mandar cotización</a>}
-              {p.estado === 'cotizada' && <button type="button" className="ar-mini" onClick={() => moverPrivada(p.id, 'apartada')}>Ya apartó</button>}
-              {p.estado !== 'apartada' && p.estado !== 'perdida' && <button type="button" className="ar-mini" onClick={() => moverPrivada(p.id, 'perdida')}>No se hizo</button>}
-            </div>
+      {p.estado !== 'apartada' && (
+        <footer>
+          {p.estado === 'nueva' ? <a className="ct-pill llena" href={saludo} target="_blank" rel="noreferrer" onClick={() => moverPrivada(p.id, 'cotizada')}>Mandar precio</a> : <button type="button" className="ct-pill llena" onClick={() => moverPrivada(p.id, 'apartada')}>Ya apartó</button>}
+          <button type="button" className="tq2-link" onClick={() => moverPrivada(p.id, 'perdida')}>No se hizo</button>
+        </footer>
+      )}
+      {p.estado === 'apartada' && <footer><button type="button" className="tq2-link" onClick={() => moverPrivada(p.id, 'perdida')}>Se canceló</button></footer>}
+    </article>
+  );
+}
+
+// ── FOTOS ────────────────────────────────────────────────────────────────────
+const reacciones = (f) => suma(Object.values(f.r || {}), (x) => x);
+const cuantas = (f) => `${reacciones(f)} ${reacciones(f) === 1 ? 'reacción' : 'reacciones'}`;
+function Fotos({ e, noche, alVer }) {
+  const [sel, setSel] = useState(null);
+  const todas = useMemo(() => e.fotos || [], [e]);
+  const grupos = useMemo(() => {
+    const m = new Map();
+    for (const f of [...todas].sort((a, b) => b.t - a.t)) { if (!noche || f.nocheId === noche) m.set(f.nocheId, [...(m.get(f.nocheId) || []), f]); }
+    return [...m].map(([id, fotos]) => ({ n: nochePorId(e, id), fotos })).filter((g) => g.n).sort((a, b) => b.n.fecha.localeCompare(a.n.fecha));
+  }, [e, todas, noche]);
+  const fila = grupos.flatMap((g) => g.fotos);
+  const i = fila.findIndex((f) => f.id === sel);
+  const ocultas = todas.filter((f) => f.oculta).length;
+  return (
+    <>
+      <Titulo titulo="Las fotos de cada noche">{todas.length} fotos y {suma(todas, reacciones)} reacciones. Solo las ven quienes vinieron esa noche. Esconde la que no deba estar{ocultas ? `; ya hay ${ocultas} escondidas` : ''}.</Titulo>
+      {noche && <button type="button" className="tq2-link ct-todas" onClick={() => alVer(null)}>Ver todas las noches</button>}
+      {grupos.map(({ n, fotos }) => (
+        <section key={n.id} className="ct-album">
+          <header><Cuadro tipo={n.tipo} className="mini"><Obra obra={n.obra} chico /></Cuadro><div><h2 className="ct-sub">{n.obra.nombre}</h2><p>{mayus(fechaLarga(n.fecha))}, {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}</p></div></header>
+          <ul>
+            {fotos.map((f) => (
+              <li key={f.id} className={f.oculta ? 'oculta' : ''}>
+                <button type="button" onClick={() => setSel(f.id)} aria-label={`Ver la foto de ${f.autor}`}><img src={f.src} alt="" loading="lazy" decoding="async" /></button>
+                <p><span>{primer(f.autor)}</span><button type="button" onClick={() => ocultarFoto(f.id, !f.oculta)}>{f.oculta ? 'Mostrar' : 'Esconder'}</button></p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!grupos.length && <p className="ct-vacio">Todavía nadie sube fotos.</p>}
+      {i >= 0 && <Visor f={fila[i]} n={nochePorId(e, fila[i].nocheId)} alMover={(k) => setSel(fila[(i + k + fila.length) % fila.length].id)} alCerrar={() => setSel(null)} />}
+    </>
+  );
+}
+
+function Visor({ f, n, alMover, alCerrar }) {
+  useEffect(() => {
+    const tecla = (ev) => { if (ev.key === 'Escape') alCerrar(); if (ev.key === 'ArrowRight') alMover(1); if (ev.key === 'ArrowLeft') alMover(-1); };
+    window.addEventListener('keydown', tecla);
+    document.documentElement.classList.add('ob-quieta');
+    return () => { window.removeEventListener('keydown', tecla); document.documentElement.classList.remove('ob-quieta'); };
+  });
+  return createPortal(
+    <div className="hj ct-visor" role="dialog" aria-modal="true" aria-label={`Foto de ${f.autor}`}>
+      <div className="foto" onPointerDown={(ev) => { if (ev.target === ev.currentTarget) alCerrar(); }}><img key={f.id} src={f.src} alt={`Foto de ${f.autor}`} className={f.oculta ? 'oculta' : ''} /></div>
+      <footer>
+        <p><b>{f.autor}</b><span>{n.obra.nombre}, {fechaLarga(n.fecha)}. {cuantas(f)}</span></p>
+        <button type="button" className="ct-pill" onClick={() => ocultarFoto(f.id, !f.oculta)}>{f.oculta ? 'Volver a mostrar' : 'Esconder'}</button>
+        <div className="ob-cab"><div><button type="button" onClick={() => alMover(-1)} aria-label="Anterior">←</button><button type="button" onClick={() => alMover(1)} aria-label="Siguiente">→</button><button type="button" onClick={alCerrar} aria-label="Cerrar">✕</button></div></div>
+      </footer>
+    </div>,
+    document.body,
+  );
+}
+
+// ── PRECIOS ──────────────────────────────────────────────────────────────────
+function Precios() {
+  return (
+    <>
+      <Titulo titulo="Lo que cuesta venir">Muévelo aquí y el sitio, la app y la puerta lo cobran al momento. Lo que ya se vendió no cambia.</Titulo>
+      <ul className="ct-precios">
+        {Object.values(PAQUETES).map((p) => (
+          <li key={p.id} className="tq2-caja">
+            <div><h2>{p.nombre}</h2><p>{incluyeDe(p)}</p>{p.para.includes('neon') && <small>En Noche Neón: {pesos(p.precio + EXTRA_NEON * (p.fijo || 1))}</small>}</div>
+            <div className="mueve"><Contador que={`precio de ${p.nombre}`} valor={pesos(p.precio)} min={p.precio <= 50} alMenos={() => editarPrecio(p.id, Math.max(50, p.precio - 50))} alMas={() => editarPrecio(p.id, p.precio + 50)} /><small>por {p.por}</small></div>
           </li>
         ))}
       </ul>
-      <h3 className="ar-hoja-t">Tarjetas de regalo</h3>
-      <ul className="ar-noche-lista">
-        {regalos.map((g) => (
-          <li key={g.codigo}>
-            <span>{g.nombre} · de {g.de} para {g.para}</span>
-            <small>{g.codigo} · {fechaCorta(isoDe(g.creado))}{g.mio ? ' · desde la demo' : ''}</small>
-            <b>{g.usado >= g.monto ? 'canjeada' : g.usado ? `quedan ${pesos(g.monto - g.usado)}` : pesos(g.monto)}</b>
-          </li>
-        ))}
-      </ul>
-    </section>
+    </>
   );
 }

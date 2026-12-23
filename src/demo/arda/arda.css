@@ -1,3 +1,7 @@
+/* Casa Arda no usa cursivas ni una palabra del título en otro color (Zahir, 22-dic: «se ve
+   mega genérico»). La clase la pone ArdaDemo en <html> para alcanzar también lo que va por portal. */
+html.casa-arda :is(em, i, cite, address, blockquote) { font-style: normal; }
+
 /* ─────────────────────────────────────────────────────────────────────────
    CASA ARDA — prefijo ar-
    Noche (#0B0908), hueso, luz de vela y brasa. Neón solo en la Noche Neón.
@@ -127,7 +131,7 @@
   padding: clamp(80px, 14vh, 160px) clamp(20px, 7vw, 120px); background: radial-gradient(70% 70% at 80% 50%, #1E1611, var(--ar-noche));
 }
 .ar-lienzo-txt h2 { font-weight: 300; font-size: clamp(2rem, 4.4vw, 4.2rem); line-height: 1; margin: 18px 0 24px; letter-spacing: -.01em; }
-.ar-lienzo-txt h2 em { color: var(--ar-hueso-40); }
+
 .ar-lienzo-txt p { max-width: 44ch; color: var(--ar-hueso-70); line-height: 1.6; }
 .ar-lienzo-txt .ar-mano { margin-top: 26px; color: var(--ar-vela); font-size: 1.9rem; }
 .ar-caballete { position: relative; }
@@ -261,7 +265,7 @@
 .ar-sg-carta .l { font-family: var(--ar-mano); font-size: 1.5rem; color: var(--ar-brasa); }
 .ar-sg-carta .tachado { letter-spacing: -.05em; color: #2a1e16; opacity: .85; }
 .ar-secreto-txt { font-weight: 200; font-size: clamp(1.8rem, 4vw, 3.6rem); line-height: 1.05; text-align: center; letter-spacing: -.01em; opacity: clamp(0, calc((var(--p) - .55) * 4), 1); }
-.ar-secreto-txt em { color: var(--ar-vela); }
+
 .ar-sello {
   position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: #f6d0b0;
   background: radial-gradient(circle at 35% 30%, #c4472a, #8e2a17 60%, #6e1d0f);
@@ -317,7 +321,7 @@
 .ar-reserva-cuerpo { flex: 1; overflow-y: auto; padding: clamp(24px, 5vh, 60px) clamp(16px, 4vw, 50px) 120px; }
 .ar-r-paso { max-width: 920px; margin: 0 auto; animation: ar-entra .4s; }
 .ar-r-titulo { font-weight: 200; font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -.02em; margin-bottom: 28px; }
-.ar-r-titulo em { color: var(--ar-vela); }
+
 .ar-r-noche { color: var(--ar-hueso-40); margin-bottom: 10px; font-size: .9rem; }
 .ar-r-filtro { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .ar-r-filtro button { padding: .55em 1.1em; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ar-hueso-15); font-size: .85rem; color: var(--ar-hueso-70); }
@@ -513,7 +517,6 @@
 .ar-temporada { display: grid; grid-template-columns: 1fr minmax(280px, 380px); gap: 26px; align-items: start; }
 .ar-cal-cab { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
 .ar-cal-cab h2 { font-weight: 200; font-size: 2.4rem; text-transform: capitalize; flex: 1; }
-.ar-cal-cab h2 span { color: var(--ar-hueso-25); }
 .ar-cal-cab button { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ar-hueso-25); }
 .ar-cal-dias, .ar-cal-fila { display: grid; grid-template-columns: repeat(5, 1fr); }
 .ar-cal-dias span { padding: 8px; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-hueso-40); text-align: center; }
@@ -521,7 +524,7 @@
 .ar-cal-celda .d { font-size: 1.1rem; font-weight: 300; }
 .ar-cal-celda.hoy { box-shadow: inset 0 0 0 1.5px var(--ar-vela); }
 .ar-cal-celda.hoy .d { color: var(--ar-vela); }
-.ar-cal-celda.paso { opacity: .45; }
+.ar-cal-celda.paso { opacity: .68; }
 .ar-cal-celda.cerrado { background: repeating-linear-gradient(135deg, transparent 0 10px, var(--ar-hueso-06) 10px 11px); }
 .ar-cal-celda.nada { border-color: transparent; }
 .ar-cal-noche { display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; align-items: center; text-align: left; padding: 6px 7px; border-radius: 8px; background: var(--ar-hueso-06); font-size: .74rem; }
@@ -593,7 +596,7 @@
 .ar-guia { position: fixed; right: 12px; z-index: 70; width: min(380px, calc(100vw - 24px)); overflow-y: auto; background: #fff; color: #111; border-radius: 22px; padding: 22px; box-shadow: 0 30px 70px rgba(0, 0, 0, .4); }
 .ar-guia-rol { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: #888; margin: 0; }
 .ar-guia-titulo { font-size: 1.7rem; margin: 4px 0 12px; }
-.ar-guia-titulo em { color: #b5651d; }
+
 .ar-guia ol { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; font-size: .9rem; line-height: 1.45; }
 .ar-guia li { display: grid; grid-template-columns: 28px 1fr; }
 .ar-guia li span { color: #b5651d; font-weight: 600; }
@@ -659,7 +662,7 @@
 .ar-hoja-cab { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ar-hueso-40); }
 .ar-hoja-cuerpo { padding: 14px 22px 24px; display: flex; flex-direction: column; gap: 14px; }
 .ar-hoja-t { font-weight: 200; font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.02; letter-spacing: -.01em; margin: 6px 0 4px; }
-.ar-hoja-t em { color: var(--ar-vela); }
+
 .ar-hoja-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
 .ar-hoja .ar-r-noches button { grid-template-columns: 90px 1fr auto; }
 .ar-hoja .ar-r-noches .o { display: none; }
@@ -668,7 +671,7 @@
 .ar-entrar { display: flex; flex-direction: column; align-items: stretch; gap: 16px; text-align: left; color: var(--ar-hueso); }
 .ar-entrar > svg { color: var(--ar-vela); align-self: center; }
 .ar-entrar h2 { font-weight: 200; font-size: 2.4rem; text-align: center; }
-.ar-entrar h2 em { color: var(--ar-vela); }
+
 .ar-entrar > p { color: var(--ar-hueso-70); text-align: center; line-height: 1.55; }
 .ar-entrar .ar-r-llenar { align-self: center; }
 .ar-entrar-wa { align-self: flex-start; cursor: pointer; text-align: left; color: var(--ar-hueso) !important; animation: ar-entra .5s; }
@@ -678,7 +681,7 @@
 .ar-entrar-cumple { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
 /* obra pintada */
-.ar-obra { display: block; width: 100%; height: 100%; }
+.ar-obra { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ── MI ARDA ── */
 .ar-escena-cuenta { min-height: 100vh; background: radial-gradient(70% 40% at 50% 0%, #2a1b12, var(--ar-noche) 70%); }
@@ -921,7 +924,7 @@
 .ar-regala-para i { font-style: normal; animation: ar-late .8s steps(1) infinite; color: var(--ar-brasa); }
 .ar-regala-de { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: #8a7663; }
 .ar-regala-txt h2 { font-weight: 200; font-size: clamp(2.4rem, 5vw, 4.8rem); line-height: .98; letter-spacing: -.02em; margin: 16px 0 22px; }
-.ar-regala-txt h2 em { color: var(--ar-vela); display: block; }
+.ar-regala-txt h2 em { display: block; }
 .ar-regala-txt p:not(.ar-et) { color: var(--ar-hueso-70); max-width: 42ch; line-height: 1.6; margin-bottom: 28px; }
 .ar-privada { height: 220vh; position: relative; }
 .ar-privada .ar-pegado { display: flex; align-items: flex-end; }
@@ -930,7 +933,7 @@
 .ar-privada-txt { position: relative; padding: 0 clamp(20px, 7vw, 120px) clamp(40px, 9vh, 100px); max-width: 860px; opacity: clamp(0, calc((var(--p) - .45) * 3), 1); translate: 0 calc((1 - clamp(0, (var(--p) - .45) * 3, 1)) * 30px); }
 .ar-privada-txt::before { content: ''; position: absolute; inset: -30vh -20vw -10vh -10vw; z-index: -1; background: radial-gradient(70% 60% at 20% 85%, rgba(11, 9, 8, .85), transparent 70%); }
 .ar-privada-txt h2 { font-weight: 200; font-size: clamp(2.4rem, min(7vw, 10.5vh), 6.6rem); line-height: .92; letter-spacing: -.02em; margin: 14px 0 18px; }
-.ar-privada-txt h2 em { color: var(--ar-vela); }
+
 .ar-privada-tipos { font-family: var(--ar-mano); font-size: 1.5rem; color: var(--ar-vela); margin-bottom: 10px; }
 .ar-privada-txt p:not(.ar-et):not(.ar-privada-tipos) { color: var(--ar-hueso-70); max-width: 46ch; line-height: 1.6; margin-bottom: 26px; }
 
@@ -992,12 +995,12 @@ a.ar-mini { color: inherit; text-decoration: none; }
 /* ═══════════ STAFF CON LA PIEL DEL PABELLÓN (21-dic) — Anfitrión y Dueño ═══════════
    Misma noche del sitio: Cormorant en titulares y cifras, carbón cálido, líneas finas,
    el color de cada actividad (arte brasa, neón violeta, taller verde) como único acento. */
-.ar-staff { --st-serif: 'Cormorant', Georgia, serif; --st-arte: #E0763E; --st-neon: #A77BFF; --st-taller: #8FB06A;
+.ar-staff { --st-serif: 'Cormorant', 'Times New Roman', serif; --st-arte: #E0763E; --st-neon: #A77BFF; --st-taller: #8FB06A;
   background: radial-gradient(90% 60% at 80% -10%, #2a1b12 0%, transparent 60%), var(--ar-noche); }
 .ar-staff .t-arte { --c: var(--st-arte); } .ar-staff .t-neon { --c: var(--st-neon); } .ar-staff .t-taller { --c: var(--st-taller); }
 .ar-staff-cab h1, .ar-staff-vacio h2, .ar-cal-cab h2, .ar-como h3, .ar-hoja-t { font-family: var(--st-serif); font-weight: 500; letter-spacing: -.005em; color: var(--ar-hueso); }
 .ar-staff-cab h1 { font-size: clamp(2.4rem, 4.6vw, 4rem); line-height: 1; }
-.ar-staff-cab h1 em, .ar-hoja-t em { font-style: italic; font-weight: 400; color: var(--ar-hueso-70); }
+
 .ar-staff-cab { align-items: center; border-bottom-color: var(--ar-hueso-12); }
 .ar-staff-et { font-size: .66rem; letter-spacing: .22em; }
 .ar-kpis b, .ar-noche-cifras b, .ar-precio-mueve b, .ar-prox em, .ar-privadas em, .ar-recientes li em { font-family: var(--st-serif); font-weight: 500; }
@@ -1054,7 +1057,7 @@ a.ar-mini { color: inherit; text-decoration: none; }
 .ar-hoy { display: grid; grid-template-columns: minmax(0, 1.6fr) auto repeat(4, minmax(0, 1fr)); gap: 18px 28px; align-items: center; padding: 22px 26px; margin-bottom: 26px; border-radius: 22px;
   background: linear-gradient(110deg, color-mix(in srgb, var(--c) 16%, transparent), rgba(243, 237, 228, .02) 55%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); }
 .ar-hoy h2 { font-family: var(--st-serif); font-weight: 500; font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: 1.05; margin-top: 6px; color: var(--ar-hueso); }
-.ar-hoy h2 em { font-style: italic; font-weight: 400; color: var(--ar-hueso-70); }
+
 .ar-hoy-aro { position: relative; width: 84px; height: 84px; }
 .ar-hoy-aro svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ar-hoy-aro circle { fill: none; stroke: var(--ar-hueso-12); stroke-width: 3; }
@@ -1066,7 +1069,6 @@ a.ar-mini { color: inherit; text-decoration: none; }
 .ar-hoy-dato b { font-family: var(--st-serif); font-weight: 500; font-size: 1.8rem; line-height: 1; }
 .ar-hoy-dato span { font-size: .74rem; color: var(--ar-hueso-40); }
 .ar-cal-cab h2 { font-size: 2.6rem; }
-.ar-cal-cab h2 span { font-style: italic; font-weight: 400; }
 .ar-cal-celda { min-height: 118px; border-color: var(--ar-hueso-06); gap: 6px; }
 .ar-cal-celda .d { font-family: var(--st-serif); font-size: 1.35rem; font-weight: 500; color: var(--ar-hueso-70); }
 .ar-cal-celda.hoy { box-shadow: inset 0 0 0 1.5px var(--ar-vela); background: rgba(242, 182, 90, .05); }
@@ -1074,7 +1076,7 @@ a.ar-mini { color: inherit; text-decoration: none; }
 .ar-cal-noche:hover { background: color-mix(in srgb, var(--c) 18%, transparent); transform: translateY(-1px); }
 .ar-cal-noche b { font-size: .78rem; font-weight: 600; color: var(--c); }
 .ar-cal-noche small { font-size: .7rem; color: var(--ar-hueso-70); }
-.ar-cal-noche em { grid-column: 1 / -1; font-family: var(--st-serif); font-style: italic; font-size: .92rem; line-height: 1.1; color: var(--ar-hueso-70); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-cal-noche em { grid-column: 1 / -1; font-family: var(--st-serif); font-size: .92rem; line-height: 1.1; color: var(--ar-hueso-70); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ar-cal-noche i { height: 3px; background: linear-gradient(90deg, var(--c) calc(var(--o) * 100%), var(--ar-hueso-12) 0); }
 .ar-cal-noche.on { box-shadow: inset 0 0 0 1.5px var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
 .ar-cal-ley .t-arte { background: var(--st-arte); } .ar-cal-ley .t-neon { background: var(--st-neon); } .ar-cal-ley .t-taller { background: var(--st-taller); }
@@ -1124,3 +1126,33 @@ a.ar-mini { color: inherit; text-decoration: none; }
   .ar-staff-lista li > button.ar-mini:last-child { padding: .35em .7em; }
 }
 @media (max-width: 900px) { .ar-chapa p { margin-left: 10px; } }
+
+/* 22-dic: los números de Cormorant suben y bajan (22, $1,290); aquí van todos a la misma altura */
+html.casa-arda, html.casa-arda :is(b, em, h1, h2, h3, p, span, button) { font-feature-settings: "lnum" 1; }
+/* Dueño y Anfitrión: textos secundarios más legibles, el menú siempre en el mismo lugar */
+.ar-staff { --ar-hueso-40: rgba(243, 237, 228, .62); --ar-hueso-25: rgba(243, 237, 228, .5); }
+.ar-dueno .ar-staff-filtros.grande { flex-basis: 100%; margin-bottom: 0; }
+.ar-dueno .ar-staff-cab { gap: 14px 30px; padding-bottom: 0; }
+.ar-precios .ar-staff-nota { margin-top: 0; }
+.ar-precio-mueve { flex: none; grid-template-columns: 40px 78px 40px; }
+.ar-precio-mueve button:first-child { grid-column: 1; } .ar-precio-mueve button:last-child { grid-column: 3; }
+.ar-precio-mueve b { grid-column: 2; grid-row: 1; } .ar-precio-mueve small { grid-row: 2; white-space: nowrap; }
+@media (max-width: 600px) {
+  .ar-dueno .ar-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ar-dueno .ar-kpis p { padding: 18px 16px; } .ar-dueno .ar-kpis b { font-size: 2rem; }
+  .ar-precio { padding: 18px 16px; gap: 14px; } .ar-precio-mueve { grid-template-columns: 38px 66px 38px; gap: 0 6px; }
+}
+@media (max-width: 600px) { .ar-dueno .ar-kpis p:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* 22-dic: recibir con el pase (lector USB o código), sin abrir la puerta */
+.ar-lector { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px; border-radius: 18px; background: var(--ar-carbon); box-shadow: inset 0 0 0 1px var(--ar-hueso-12); }
+.ar-lector form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } .ar-lector label { display: flex; align-items: center; gap: 12px; font-family: var(--st-serif); font-size: 1.8rem; font-weight: 500; line-height: 1; }
+.ar-lector-campo { display: flex; gap: 8px; } .ar-lector-campo .ar-boton { flex: none; padding-inline: 20px; }
+.ar-lector input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 1rem; color: var(--ar-hueso); background: rgba(243, 237, 228, .07); box-shadow: inset 0 0 0 1px var(--ar-hueso-25); }
+.ar-lector input::placeholder { color: var(--ar-hueso-40); } .ar-lector input:focus { outline: 2px solid var(--ar-vela); outline-offset: 1px; }
+.ar-lector-ok { display: grid; justify-items: start; gap: 5px; padding: 16px 18px; border-radius: 14px; background: rgba(127, 214, 168, .12); font-size: .88rem; color: var(--ar-hueso-70); animation: ar-entra .4s; }
+.ar-lector-ok b { font-family: var(--st-serif); font-weight: 600; font-size: 1.6rem; line-height: 1.1; color: #9BE5BE; } .ar-lector-ok .ar-boton { margin-top: 8px; } .ar-lector-ok .ojo { color: var(--ar-vela); font-weight: 600; }
+.ar-lector-mal { padding: 14px 18px; border-radius: 14px; background: rgba(242, 182, 90, .14); color: var(--ar-vela); font-size: .9rem; line-height: 1.4; }
+.ar-lector-demo { justify-self: start; min-height: 36px; font-size: .84rem; color: var(--ar-hueso-70); text-decoration: underline; text-underline-offset: 5px; }
+.ar-staff-lista li > .ar-mini:nth-child(3) { justify-self: start; } .ar-staff-lista li.ar-lista-vacia { display: block; color: var(--ar-hueso-40); }
+@media (max-width: 900px) { .ar-staff-rejilla { align-items: stretch; } .ar-lector { order: 1; } .ar-staff-lista li > .ar-mini:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; } }

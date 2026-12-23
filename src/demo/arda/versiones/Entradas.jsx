@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Flama } from '../marca';
 import { prender } from './sonido';
+import { useGrande } from './textos';
 import './entradas.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -9,6 +10,8 @@ import './entradas.css';
 // abajo hacia arriba y abajo cuenta 000→100. Lista: los dos botones (con y sin
 // sonido). Al entrar el fondo se va y la flama VUELA a su lugar en la portada
 // (`.c-logo-flama`), que mientras tanto está oculta (`html.en-cargando`).
+// «Pantalla completa» está desde el primer segundo (22-dic): para enseñarlo en
+// grande desde el inicio, antes de escoger con o sin sonido.
 // ─────────────────────────────────────────────────────────────────────────────
 
 function useCarga() {
@@ -38,6 +41,7 @@ export function EntradaLlama({ alEntrar }) {
   const lista = pct >= 100;
   const [sale, setSale] = useState(false);
   const flama = useRef(null);
+  const { grande, alternar, puede } = useGrande();
 
   useLayoutEffect(() => {
     const raiz = document.documentElement;
@@ -85,6 +89,12 @@ export function EntradaLlama({ alEntrar }) {
             <span className="txt">Entrar <em>en silencio</em></span>
           </button>
         </div>
+        {puede && (
+          <button type="button" className="en-llama-grande" onClick={alternar} disabled={sale} aria-pressed={grande}>
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d={grande ? 'M6.5 1.5v5h-5M11.5 1.5v5h5M16.5 11.5h-5v5M1.5 11.5h5v5' : 'M1.5 6.5v-5h5M11.5 1.5h5v5M16.5 11.5v5h-5M6.5 16.5h-5v-5'} /></svg>
+            {grande ? 'Salir de pantalla completa' : 'Pantalla completa'}
+          </button>
+        )}
         <p className="en-llama-nota">Mejor con audífonos</p>
       </div>
     </div>

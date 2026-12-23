@@ -29,7 +29,7 @@ const AppArda = lazy(() => import('./AppArda'));
 // "Arte en Puebla": Noches de Arte (pintas con cena y vino), Noche Neón los
 // jueves y talleres gastroculturales los sábados. Hoy reservan por WhatsApp y
 // apartan con el 50%; la ubicación es secreta y la mandan al pagar; el edificio
-// no tiene recepción: chapa eléctrica que abren desde arriba.
+// no tiene recepción; arriba el anfitrión lee el pase de cada quien.
 // La demo: sitio para reservar + pago, invitación (con la dirección y que ABRE
 // LA PUERTA), tablet del anfitrión y panel del dueño. Sin base de datos.
 // `?rol=sitio|invitacion|anfitrion|dueno`.
@@ -45,42 +45,43 @@ const ROLES = [
 
 const GUIA = {
   sitio: [
-    'El sitio es un pabellón (como una exposición): cuenta 0→100% mientras arma la escena y luego «Entrar» (con sonido) o «Entrar sin sonido».',
-    'Baja despacio: la cámara camina de sala en sala y entre una y otra cruza una celosía. Sala 01 El mirador: un arco y, del otro lado, su terraza (muro de corazones, magueyes, pizarrón) con la Estrella, la torre y el corazón de luz, como en sus fotos.',
-    'Después: Noche de Arte, Noche Neón, Talleres gastroculturales (con el ronqueo de atún) y Terraza privada. Los puntos de la derecha llevan directo a cada sala.',
-    '«Explorar» mete la cámara a la sala: en Noche de Arte y Noche Neón quedas frente a tu bastidor y lo pintas (colores, grueso, borrar, firmar); en el mirador tocas la Estrella y cambia de luces. «Fechas y paquetes» abre la ficha con el objeto en 360°.',
+    'Carga con la flama del logo que se va llenando y luego eliges «Entrar con sonido» o «Entrar en silencio». Para compartir pantalla, toca «Pantalla completa» ahí mismo, antes de entrar.',
+    'Baja despacio: se abre la puerta y la cámara gira de sala en sala, siempre con la Estrella de fondo. Sala 01 El mirador: el arco y, del otro lado, su terraza con el muro de corazones y el pizarrón, como en sus fotos.',
+    'Después: Noche de Arte, Noche Neón (se apagan las luces), Talleres gastroculturales (con el ronqueo de atún) y Terraza privada. Los puntos de la derecha llevan directo a cada sala.',
+    '«Explorar» mete la cámara a la sala: en Noche de Arte y Noche Neón pintas tu bastidor (colores, grueso, borrar, firmar); en el mirador tocas la Estrella y cambia de luces; en Talleres cortas el atún. «Fechas y paquetes» baja al calendario de esa actividad.',
     'Pinta tu bastidor y FÍRMALO: se cuelga en «El muro de la familia» junto a los cuadros de los demás (dale ♥). También al final del sitio.',
-    'Reservar abre la taquilla nueva: calendario del mes → paquete → tus datos → pago con la tarjeta que se escribe sola (4242… aprueba, …0002 se rechaza). No pide cuenta: se crea sola con tu WhatsApp al pagar. Si ya eres de la familia, «Entrar con mi WhatsApp» llena todo.',
+    'Fechas: cada noche es un cuadro; tócalo y se abre en grande para elegir paquete y personas. Luego tus datos y el pago de prueba con Apple Pay, Google Pay o tarjeta (4242… aprueba, …0002 se rechaza). No pide cuenta: se crea sola con tu WhatsApp al pagar.',
     'Arriba a la derecha, «La app» lleva a la app de Casa Arda (ahí vive tu cuenta). Otras propuestas siguen guardadas: ?sitio=a, b, d, e, lienzo y v2.',
   ],
   invitacion: [
-    'Rompe el sello: el sobre se abre, sale la carta y empieza tu invitación en historias (toca a la derecha para seguir, a la izquierda para regresar, mantén para pausar).',
-    'Tu noche con cuenta regresiva, la obra que se pinta sola con un pincel, tu mesa con lo que incluye y tu dedicatoria.',
-    'La dirección no está en ningún lado: RÁSPALA con el dedo (o «No puedo raspar, enséñamela»).',
-    'La llave: la noche que vienes, mantén «Ya llegué» y la puerta de tablillas se abre. En modo «Yo abro» le llega al anfitrión (ábrelo en otra pestaña).',
-    'Llévala: Wallet, calendario, mandarla por WhatsApp a quien viene contigo y liquidar si apartaste con el 50%. Después queda como boleto con talón.',
+    'La invitación ES el cuadro: colgado, con su cédula de museo al lado. El autor eres tú.',
+    'Voltea el cuadro: atrás están la dirección secreta, tu dedicatoria y el sello de la casa.',
+    'Más abajo queda tu boleto: cuenta regresiva, Wallet, calendario y liquidar si apartaste con el 50%.',
+    '«Envolver»: pones su nombre y un mensaje, y ves cómo le llega el cuadro envuelto para regalo. Tócalo y se abre.',
   ],
   app: [
     'La app nativa: en compu va dentro de un iPhone, en el celular a pantalla completa. Arranca con la flama y entra con tu WhatsApp (el código se escribe solo).',
-    'Hoy: tu próxima noche como «actividad en vivo» con cuenta regresiva, Wallet y tu llave. A los segundos baja una notificación de preventa.',
+    'Hoy: tu próxima noche como «actividad en vivo» con cuenta regresiva y tu pase. A los segundos baja una notificación de preventa.',
     'Fechas: lista por mes con «quedan N» y ♥ para que te avise si se libera un lugar. Toca una: hoja nativa con paquete, personas y pago con Apple/Google Pay de prueba.',
-    'Llave (botón del centro): se enciende 45 min antes de tu noche. «Demo: simular que ya es la noche» y mantén el botón: la puerta se abre.',
+    'Pase (botón del centro): el QR que enseñas al llegar arriba. Funciona como el boleto del cine.',
     'Colección: tus obras como cuadros colgados y las fotos de cada noche. Yo: tu flama, niveles, canjes, avisos y Wallet.',
   ],
   anfitrion: [
-    'La tablet de arriba: quién está en la puerta, quién falta, quién debe.',
-    'Cambia a «Yo abro» y toca «Ya llegué» en la Invitación (otra pestaña): aparece aquí para abrirle.',
-    'Los demás invitados van llegando solos durante la noche.',
-    '«Abrir la puerta» sirve para quien llega sin invitación. Todo queda en la bitácora.',
+    'El centro de control de quien recibe: Puerta, Mesas, Cocina y Caja. El cuadro de la noche empieza a lápiz y se va pintando conforme llega la gente.',
+    'Si todavía no es hora, «Adelantar a esa noche» la pone a las 7:58 pm y empiezan a llegar. «Volver a la hora real» lo regresa.',
+    'Puerta: lee el QR del pase con el lector, desde cualquier sección, o escribe el código. «Demo: probar con un pase» lo simula. Sale su mesa, su alergia y si debe.',
+    '«Cobrar» recibe tarjeta, efectivo (dice cuánto regresar) o transferencia. «Llegó sin reserva» vende el lugar ahí mismo y le da mesa.',
+    'Mesas: toca una y luego otra para cambiarlas. Cocina: cuántos lienzos, cenas y botellas tener listos según lo que ya reservaron, y con quién tener cuidado.',
+    'Caja: quién debe, cuánto se ha cobrado en la puerta y cómo. El dueño lo ve al mismo tiempo.',
   ],
   dueno: [
-    'Temporada: el mismo calendario que publican en Instagram, pero vivo, con la ocupación de cada noche.',
-    'Toca una noche: cambia la obra o el cupo, cierra ventas y mira quién viene y quién debe.',
-    'Dinero: cobrado, anticipos por cobrar y cuánta gente ya reserva sola sin escribir.',
-    'Clientes: quién vuelve, quién ya tiene próxima noche y a quién no has visto en 3 semanas.',
-    'Fotos: todo lo que suben los invitados; oculta lo que no deba estar. En una noche de Temporada: plan B por lluvia y su lista de espera.',
-    'Regalos y privadas: tarjetas vendidas, lo que falta canjear y las cotizaciones de fiestas privadas.',
-    'Paquetes: cambia un precio y el sitio lo cobra al instante. La puerta: cómo se conecta sin cambiar la chapa.',
+    'Hoy: cómo va la noche y lo que te toca decidir, cada cosa con su botón para resolverla.',
+    'Noches: el mismo calendario del sitio, visto por dentro. Lo pintado de cada cuadro es lo que ya se vendió. Cambia de mes con las flechas.',
+    'Abre una noche: quién viene, quién espera lugar y «Cambiar» para la obra, los lugares, cerrar ventas o el plan B por lluvia. El sitio cambia al momento.',
+    'Dinero: lo que entró cada día (pasa el cursor por la gráfica), qué se vende, por dónde reservan y lo que falta cobrar.',
+    'Clientes: cada quien con los cuadros que ha pintado aquí. «No han vuelto» son a quienes conviene invitar.',
+    'Privadas y regalos: de por contestar a apartada; al apartarla, esa noche deja de venderse sola en el sitio. También las noches que ya están pagadas de regalo. Fotos: esconde la que no deba estar.',
+    'Precios: muévelo y el sitio, la app y la puerta lo cobran al momento.',
   ],
 };
 
@@ -107,13 +108,20 @@ export default function ArdaDemo() {
   // las hojas claras (taquilla, muro) van por portal a <body>: necesitan saber cuánto mide la barra
   useEffect(() => { document.documentElement.style.setProperty('--hj-arriba', `${alto}px`); }, [alto]);
 
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('casa-arda'); // sin cursivas (arda.css)
+    return () => document.documentElement.classList.remove('casa-arda');
+  }, []);
   useEffect(() => {
     document.title = 'Casa Arda · Demo';
     cargarFuentes();
-    const antes = document.body.style.background;
-    document.body.style.background = '#0B0908';
-    return () => { document.body.style.background = antes; };
   }, []);
+  // el fondo de atrás (se asoma al rebotar en el celular): papel en los centros de control, noche en lo demás
+  useEffect(() => {
+    const antes = document.body.style.background;
+    document.body.style.background = ['anfitrion', 'dueno'].includes(rol) ? '#F7F3EE' : '#0B0908';
+    return () => { document.body.style.background = antes; };
+  }, [rol]);
 
   useEffect(() => {
     let id;
@@ -132,7 +140,7 @@ export default function ArdaDemo() {
     <div className="ar-demo" style={{ '--ar-barra': `${alto}px` }} data-rol={rol}>
       <div ref={barra} className="ar-barra-demo">
         <BarraDemo roles={ROLES} rol={rol} alCambiar={cambiarRol} guiaAbierta={guia} alGuia={() => setGuia((x) => !x)}
-          aviso="Demostración · propuesta para Casa Arda · por KaiZen" />
+          aviso="Demo para Casa Arda · por KaiZen" />
       </div>
 
       {guia && (
@@ -157,8 +165,8 @@ export default function ArdaDemo() {
         {rol === 'sitio' && <Sitio alInvitacion={() => cambiarRol('invitacion')} alCuenta={() => cambiarRol('app')} />}
         {rol === 'invitacion' && <div className="ar ar-escena-iv"><Invitacion /></div>}
         {rol === 'app' && <AppArda />}
-        {rol === 'anfitrion' && <div className="ar"><Anfitrion /></div>}
-        {rol === 'dueno' && <div className="ar"><Dueno /></div>}
+        {rol === 'anfitrion' && <Anfitrion />}
+        {rol === 'dueno' && <Dueno alAnfitrion={() => cambiarRol('anfitrion')} />}
       </Suspense>
     </div>
   );

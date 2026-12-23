@@ -34,7 +34,7 @@
 
 .al-et { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--al-tenue); }
 .al-mano { font-family: var(--al-mano); font-size: clamp(1.4rem, 2.2vw, 1.9rem); color: var(--al-acento); line-height: 1.1; }
-.al em { font-style: italic; }
+
 
 .al-boton {
   display: inline-flex; align-items: center; gap: .5em; padding: .95em 1.6em; border-radius: 999px;
@@ -89,7 +89,7 @@
 .al.pintada .al-hero .al-mano { color: var(--al-vela); }
 .al-hero-pie { position: absolute; bottom: 5vh; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline; gap: 26px; color: var(--al-tinta); cursor: auto; }
 .al.pintada .al-hero-pie { color: var(--al-hueso); }
-.al-porc { font-family: var(--al-serif); font-size: 2.2rem; font-style: italic; min-width: 3ch; }
+.al-porc { font-family: var(--al-serif); font-size: 2.2rem; min-width: 3ch; }
 .al-baja { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; padding-bottom: 40px; position: relative; }
 .al-baja::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 30px; background: currentColor; transform-origin: top; animation: al-baja 1.8s ease-in-out infinite; }
 @keyframes al-baja { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
@@ -153,7 +153,7 @@
 .al-apagador-txt { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; }
 .al.neon .al-apagador-placa { background: linear-gradient(160deg, #2A1446, #170A2A); box-shadow: 0 0 40px rgba(122, 44, 255, .5), inset 0 0 0 1px rgba(255, 61, 219, .4); }
 .al.neon .al-apagador-tecla { background: linear-gradient(#3A1B60, #24103F); box-shadow: 0 -6px 0 #120724, 0 0 18px rgba(255, 61, 219, .5); }
-.al.neon h2 em { color: #FF3DDB; text-shadow: 0 0 22px rgba(255, 61, 219, .8); }
+
 .al.neon .al-mano { color: #FFE14A; }
 
 /* 06 · fechas */
@@ -164,7 +164,7 @@
 }
 .al-fechas ul { list-style: none; margin: 10px 0 0; padding: 0; }
 .al-fechas li { display: grid; grid-template-columns: 7.5rem 1fr auto auto; gap: 18px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(243, 237, 228, .12); }
-.al-f-dia { font-family: var(--al-serif); font-size: 1.5rem; font-style: italic; text-transform: capitalize; }
+.al-f-dia { font-family: var(--al-serif); font-size: 1.5rem; text-transform: capitalize; }
 .al-f-que { display: grid; gap: 2px; }
 .al-f-que b { font-weight: 500; }
 .al-f-que small { color: var(--al-tenue); font-size: .8rem; }

@@ -10,12 +10,15 @@ import * as THREE from 'three';
 import { azar } from './cine';
 import DATOS from './ciudadDatos';
 
-const RUIDO = `float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }`;
+const RUIDO = `float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + 1.0), f.x), f.y); }`;
 
 // ── shader de edificios ──
-const VERT = `attribute vec4 aB; varying vec4 vB; varying vec2 vUv; varying float vDist; varying vec3 vN;
-void main(){ vB = aB; vUv = uv; vN = normal; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`;
-const FRAG = `uniform float uLuz, uK; uniform vec3 uBruma, uCieloA, uCieloB; varying vec4 vB; varying vec2 vUv; varying float vDist; varying vec3 vN;
+const VERT = `attribute vec4 aB; varying vec4 vB; varying vec2 vUv; varying float vDist; varying vec3 vN; varying vec2 vW;
+void main(){ vB = aB; vUv = uv; vN = normal; vW = position.xz; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`;
+// la Estrella tiñe lo que tiene cerca: techos, calles y árboles
+const TINTE = `uniform vec3 uEst; uniform vec2 uEstP; varying vec2 vW; float tinte(){ vec2 d = vW - uEstP; return 1.0 / (1.0 + dot(d, d) / 3200.0); }`;
+const FRAG = `${TINTE} uniform float uLuz, uK; uniform vec3 uBruma, uCieloA, uCieloB; varying vec4 vB; varying vec2 vUv; varying float vDist; varying vec3 vN;
 ${RUIDO}
 // escalón filtrado: el borde se difumina según lo que mide un pixel (sin escalones ni parpadeo)
 float fs(float e, float x, float w){ return clamp((x - e) / max(w, 1e-4) + 0.5, 0.0, 1.0); }
@@ -27,18 +30,31 @@ void main(){
   vec3 calido = vec3(1.0, 0.6, 0.28), frio = vec3(0.72, 0.84, 1.0);
   float cara = 0.65 + 0.35 * abs(dot(normalize(vN.xz + 1e-4), normalize(vec2(0.6, 0.8)))); // cada cara con su tono
   if (techo > 0.5) {
-    col = vec3(0.03, 0.032, 0.05) * (0.75 + 0.5 * sem); // la luna en los techos
+    col = vec3(0.03, 0.032, 0.05) * (0.75 + 0.5 * sem) * (0.65 + 0.7 * n2(vW * 0.45 + sem * 9.0)); // la luna en los techos, con sus manchas
   } else if (tipo < 0.5) { // CASA de noche: muro casi negro, la luz de la calle lo pinta desde abajo
     vec3 tonos[6]; tonos[0]=vec3(.95,.82,.62); tonos[1]=vec3(.9,.66,.48); tonos[2]=vec3(.82,.52,.42); tonos[3]=vec3(.78,.8,.74); tonos[4]=vec3(.96,.9,.78); tonos[5]=vec3(.7,.76,.86);
     vec3 muro = tonos[int(sem * 5.99)];
-    float sodio = exp(-max(y, 0.0) / 1.8) * (0.6 + 0.4 * sin(vUv.x * 0.19 + sem * 20.0)); // charcos de luz de los postes
-    col = muro * (0.012 + 0.34 * sodio * calido) * cara;
+    float sodio = exp(-max(y, 0.0) / 2.2) * (0.6 + 0.4 * sin(vUv.x * 0.19 + sem * 20.0)); // charcos de luz de los postes
+    float cerca = (1.0 - smoothstep(260.0, 520.0, vDist)); // el detalle fino solo hace falta en las primeras cuadras
+    float aplanado = mix(1.0, 0.62 + 0.5 * n2(vec2(vUv.x * 0.8, y * 0.5) + sem * 40.0) + 0.26 * n2(vec2(vUv.x * 5.0, y * 3.2)), cerca);
+    col = muro * aplanado * (vec3(0.015, 0.017, 0.029) + 0.34 * sodio * calido) * cara;
+    float corn = fs(h - 0.3, y, px.y); col += (muro * vec3(0.028, 0.031, 0.05) * corn - col * 0.55 * (fs(h - 0.62, y, px.y) - corn)) * cerca; // remate del pretil y su sombra
     vec2 cw = vec2(3.6, 3.1); vec2 c = floor(vec2(vUv.x, y + 0.3) / cw); vec2 f = fract(vec2(vUv.x, y + 0.3) / cw); vec2 w = px / cw;
-    float m = caja(f, vec4(0.36, 0.66, 0.4, 0.76), w);
-    float lejos = smoothstep(0.12, 0.35, max(w.x, w.y));
-    float r = h21(c + sem * 13.0); float on = step(r, 0.2);
-    vec3 luzV = mix(calido * 0.9, vec3(1.0, 0.78, 0.5), h21(c.yx + sem)) * (0.55 + 0.5 * h21(c * 2.1));
-    col += luzV * on * m * (1.0 - lejos) + luzV * 0.14 * 0.09 * lejos * step(1.5, y);
+    float lejos = smoothstep(0.12, 0.35, max(w.x, w.y)); float r = h21(c + sem * 13.0), forma = h21(c * 1.7 + sem * 5.0);
+    vec4 vano = forma < 0.45 ? vec4(0.3, 0.7, 0.42, 0.78) : forma < 0.8 ? vec4(0.38, 0.63, 0.36, 0.8) : vec4(0.32, 0.68, 0.14, 0.8); // ventana ancha, angosta o de piso a techo
+    float puerta = step(c.y, 0.5) * step(h21(vec2(c.x + 3.0, sem * 7.0)), 0.5); // en la calle: puerta o cochera en vez de ventana
+    float hay = step(h21(c + sem * 3.3), 0.8) * (1.0 - puerta); float m = caja(f, vano, w) * hay; float marco = (caja(f, vano + vec4(-0.03, 0.03, -0.035, 0.035), w) * hay - m) * cerca;
+    float on = step(r, 0.26); vec3 luzV = mix(calido * 0.95, vec3(1.0, 0.8, 0.56), h21(c.yx + sem)) * (0.42 + 0.6 * h21(c * 2.1));
+    vec2 t = vec2(vano.y - vano.x, vano.w - vano.z); vec2 q = (f - vano.xz) / t, wq = w / t; float tela = h21(c * 3.1 + sem);
+    float cruz = 1.0 - 0.8 * cerca * max(fs(0.465, q.x, wq.x) - fs(0.535, q.x, wq.x), forma < 0.45 ? 0.0 : fs(0.66, q.y, wq.y) - fs(0.7, q.y, wq.y)); // herrería
+    float cortina = mix(0.42 + 0.2 * sin(q.x * 34.0) * step(max(wq.x, 0.0), 0.05), 1.0, tela < 0.4 ? 1.0 : smoothstep(0.12, 0.2, abs(q.x - 0.5) < 0.5 ? min(q.x, 1.0 - q.x) * (1.6 - tela) : 0.0));
+    vec3 dentro = luzV * (0.55 + 0.65 * smoothstep(0.0, 1.0, q.y)) * mix(1.0, cortina, cerca) * cruz;
+    col += muro * marco * (vec3(0.02, 0.022, 0.036) + calido * 0.1 * sodio);
+    col = mix(col, vec3(0.006, 0.008, 0.016) + uCieloB * 0.07 * q.y, m * (1.0 - on) * (1.0 - lejos) * cerca);
+    col = mix(col, dentro, m * on * (1.0 - lejos)); col += luzV * 0.14 * 0.09 * lejos * step(1.5, y);
+    vec2 dv = (f - (vano.xz + vano.yw) * 0.5) * cw; col += muro * luzV * on * hay * 0.045 * exp(-dot(dv, dv) * 0.55) * cerca * (1.0 - m); // la luz que se sale por la ventana
+    float hoja = caja(vec2(f.x, y / 3.1), vec4(0.2, 0.8, -0.1, 0.74), w) * puerta * cerca; col = mix(col, col * 0.35, hoja * (0.75 + 0.25 * sin(vUv.x * 24.0) * step(px.x, 0.1)));
+    vec2 df = vec2((f.x - 0.5) * 3.6, y - 2.62); col += calido * puerta * step(h21(vec2(c.x, sem * 23.0)), 0.55) * (1.1 * exp(-dot(df, df) * 26.0) + 0.13 * exp(-dot(df, df) * 0.8)) * cerca; // farolito de la entrada
   } else if (tipo < 1.5) { // edificio de concreto
     vec2 cw = vec2(3.0, 3.2); vec2 c = floor(vUv / cw); vec2 f = fract(vUv / cw); vec2 w = px / cw;
     float m = caja(f, vec4(0.2, 0.8, 0.3, 0.85), w); float lejos = smoothstep(0.12, 0.35, max(w.x, w.y));
@@ -63,20 +79,25 @@ void main(){
   } else { // comercial: muro oscuro, letrero arriba por tramos y vitrinas abajo
     col = vec3(0.022, 0.02, 0.026) * (0.7 + 0.6 * sem) * cara;
     float lejos = smoothstep(0.1, 0.4, px.x / 6.0);
-    float letrero = (fs(h - 2.6, y, px.y) - fs(h - 1.0, y, px.y)) * step(fract(vUv.x / 60.0 + sem), 0.18);
-    col += mix(calido, vec3(1.0), step(0.5, sem)) * 0.9 * letrero;
+    // el letrero: letras de 1.6 m, unas altas y otras bajas, con su hueco (de lejos se leían como un tapón blanco)
+    float lx = fract(vUv.x / 60.0 + sem) * 60.0; vec2 lw = px / vec2(1.3, 1.6); vec2 lf = vec2(fract(lx / 1.3), (y - h + 2.6) / 1.6);
+    float lr = h21(vec2(floor(lx / 1.3) + 17.0 * floor(vUv.x / 60.0 + sem), sem * 31.0)); float la = lr > 0.6 ? 1.0 : 0.7;
+    float letra = caja(lf, vec4(0.08, 0.84, 0.0, la), lw) - caja(lf, lr > 0.35 ? vec4(0.34, 0.6, 0.2, la - 0.2) : vec4(0.36, 0.95, 0.24, 0.44), lw);
+    float enL = smoothstep(-2.5, 1.0, lx) * (1.0 - smoothstep(9.5, 14.0, lx)); vec3 colL = mix(calido, vec3(1.0, 0.94, 0.86), step(0.5, sem));
+    col += colL * (0.85 * max(letra, 0.0) * step(0.12, lr) * step(lx, 10.4) + 0.05 * enL * exp(-(lf.y - 0.4) * (lf.y - 0.4) * 0.81));
     col += vec3(1.0, 0.8, 0.6) * 0.3 * (1.0 - fs(3.4, y, px.y)) * mix(step(0.55, fract(vUv.x / 6.0)) * step(h21(vec2(floor(vUv.x / 6.0), sem)), 0.5), 0.25, lejos);
   }
   col *= uLuz;
+  vec2 haciaE = normalize(uEstP - vW); col += uEst * tinte() * (techo > 0.5 ? 0.085 : 0.05 * max(0.0, dot(normalize(vN.xz + 1e-4), haciaE)));
   col = mix(col, uBruma, 1.0 - exp(-vDist / uK));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
 
 // ── calles: asfalto con charcos de luz de los postes ──
-const VERT_C = `attribute vec2 aC; varying vec2 vUv; varying vec2 vC; varying float vDist;
-void main(){ vUv = uv; vC = aC; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`;
-const FRAG_C = `uniform float uLuz, uK; uniform vec3 uBruma; varying vec2 vUv; varying vec2 vC; varying float vDist;
+const VERT_C = `attribute vec2 aC; varying vec2 vUv; varying vec2 vC, vW; varying float vDist;
+void main(){ vUv = uv; vC = aC; vW = position.xz; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const FRAG_C = `${TINTE} uniform float uLuz, uK; uniform vec3 uBruma; varying vec2 vUv; varying vec2 vC; varying float vDist;
 void main(){
   float clase = vC.x; float lado = abs(vUv.y);
   float paso = 32.0; float d = fract(vUv.x / paso) - 0.5;
@@ -86,6 +107,7 @@ void main(){
   float lejos = smoothstep(0.4, 2.0, fwidth(vUv.x));
   col = mix(col, vec3(0.018) + tono * 0.07, lejos);
   col *= uLuz;
+  col += uEst * tinte() * 0.1;
   col = mix(col, uBruma, 1.0 - exp(-vDist / uK));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -110,7 +132,7 @@ function dentro(px, pz, poly) {
 
 export function crearCiudad({ CALLE, bruma: colorBruma, cielo, hueco = null }) {
   const g = new THREE.Group(); const r = azar(8813);
-  const uni = { uLuz: { value: 1 }, uK: { value: 1100 }, uBruma: { value: colorBruma.clone() }, uCieloA: cielo.uMid, uCieloB: cielo.uHor };
+  const uni = { uLuz: { value: 1 }, uK: { value: 1100 }, uBruma: { value: colorBruma.clone() }, uCieloA: cielo.uMid, uCieloB: cielo.uHor, uEst: { value: new THREE.Color(0, 0, 0) }, uEstP: { value: new THREE.Vector2() } };
 
   // ── malla de ocupación (6 m) para no encimar casas con calles, edificios o parques ──
   const CEL = 6; const ocup = new Set(); const llave = (x, z) => `${Math.round(x / CEL)},${Math.round(z / CEL)}`;
@@ -136,6 +158,7 @@ export function crearCiudad({ CALLE, bruma: colorBruma, cielo, hueco = null }) {
     let cx = 0; let cz = 0; const n = e.p.length / 2; for (let i = 0; i < e.p.length; i += 2) { cx += e.p[i]; cz += e.p[i + 1]; }
     return !enHueco(cx / n, cz / n);
   });
+  const r2 = azar(5507); // aparte, para que las casas de siempre no cambien de lugar
   DATOS.calles.forEach(({ c, p }) => {
     if (c < 2) return;
     const l = puntosPorLongitud(p); const L = l[l.length - 1];
@@ -148,7 +171,11 @@ export function crearCiudad({ CALLE, bruma: colorBruma, cielo, hueco = null }) {
         if (ocup.has(llave(cx, cz)) || ocup.has(llave(cx - uz * (d / 3) * lado, cz + ux * (d / 3) * lado))) return;
         const pisos = r() < 0.12 ? 1 : (r() < 0.55 ? 2 : 3);
         const hw = w / 2; const hd = d / 2; const P = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].flatMap(([a, b]) => [cx + ux * a - uz * b, cz + uz * a + ux * b]);
-        lista.push({ h: pisos * 3.1 + 0.6 + r() * 0.8, t: 0, p: P, s: r(), casa: true });
+        const H = pisos * 3.1 + 0.6 + r() * 0.8; lista.push({ h: H, t: 0, p: P, s: r(), casa: true });
+        if (Math.hypot(x, z) < 520 && r2() < 0.55) { // el cuartito de la azotea
+          const a = 1.3 + r2() * 0.9; const b = 1.2 + r2() * 1.1; const ox = (r2() - 0.5) * (w - 2 * a - 0.5); const oz = (r2() < 0.5 ? -1 : 1) * (hd - b - 0.4);
+          lista.push({ b: H, h: H + 2.2 + r2() * 0.5, t: 0, s: r2(), p: [[-a, -b], [a, -b], [a, b], [-a, b]].flatMap(([q, k]) => [cx + ux * (q + ox) - uz * (k + oz), cz + uz * (q + ox) + ux * (k + oz)]) });
+        }
         for (let k = -1; k <= 1; k += 1) ocup.add(llave(cx - uz * (d / 3) * lado * k, cz + ux * (d / 3) * lado * k));
       });
     }
@@ -158,12 +185,12 @@ export function crearCiudad({ CALLE, bruma: colorBruma, cielo, hueco = null }) {
   lista.forEach((e) => {
     const p = e.p; const n = p.length / 2; let area = 0;
     for (let i = 0; i < n; i += 1) { const j = (i + 1) % n; area += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
-    const sentido = area > 0 ? 1 : -1; let u = 0; const y0 = CALLE; const y1 = CALLE + e.h;
+    const sentido = area > 0 ? 1 : -1; let u = 0; const b0 = e.b || 0; const y0 = CALLE + b0; const y1 = CALLE + e.h;
     for (let i = 0; i < n; i += 1) {
       const j = (i + 1) % n; const ax = p[i * 2]; const az = p[i * 2 + 1]; const bx = p[j * 2]; const bz = p[j * 2 + 1]; const lado = Math.hypot(bx - ax, bz - az);
       const nx = ((bz - az) / (lado || 1)) * sentido; const nz = (-(bx - ax) / (lado || 1)) * sentido;
       pos.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az);
-      uv.push(u, 0, u + lado, 0, u + lado, e.h, u, 0, u + lado, e.h, u, e.h);
+      uv.push(u, b0, u + lado, b0, u + lado, e.h, u, b0, u + lado, e.h, u, e.h);
       for (let k = 0; k < 6; k += 1) { nor.push(nx, 0, nz); bb.push(e.h, e.t, e.s, 0); }
       u += lado;
     }
@@ -263,13 +290,23 @@ export function crearCiudad({ CALLE, bruma: colorBruma, cielo, hueco = null }) {
   };
   const NIVELES = [{ hasta: 450, geo: copa(2) }, { hasta: 1100, geo: copa(1) }, { hasta: Infinity, geo: copa(0) }];
   const matArbol = new THREE.ShaderMaterial({ uniforms: uni,
-    vertexShader: `varying vec3 vC; varying vec3 vN; varying float vY; varying float vDist;
-      void main(){ vC = instanceColor; vN = normalize(mat3(instanceMatrix) * normal); vY = position.y; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float uLuz, uK; uniform vec3 uBruma; varying vec3 vC; varying vec3 vN; varying float vY; varying float vDist;
-      void main(){ float abajo = clamp(0.5 - vY * 0.6, 0.0, 1.0); // la luz de la calle les pega por abajo
-        float borde = pow(1.0 - abs(vN.z), 2.0) * 0.5; // contraluz del cielo en la orilla
-        vec3 c = vC * (0.55 + 0.6 * max(vN.y, 0.0)) + vec3(1.0, 0.55, 0.22) * 0.05 * abajo + vec3(0.25, 0.2, 0.45) * 0.035 * borde;
-        c *= uLuz; c = mix(c, uBruma, 1.0 - exp(-vDist / uK)); gl_FragColor = vec4(c, 1.0);
+    vertexShader: `varying vec3 vC, vN, vL; varying float vY, vDist, vCara; varying vec2 vW;
+      void main(){ vC = instanceColor; vW = instanceMatrix[3].xz; vL = position * 3.0 + instanceMatrix[3].xyz * 0.37; vCara = abs(normalize(normalMatrix * mat3(instanceMatrix) * normal).z); vN = normalize(mat3(instanceMatrix) * normal); vY = position.y; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `${TINTE} uniform float uLuz, uK; uniform vec3 uBruma; varying vec3 vC, vN, vL; varying float vY, vDist, vCara;
+      float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0);
+        return mix(mix(mix(h3(i), h3(i + e.xyy), f.x), mix(h3(i + e.yxy), h3(i + e.xxy), f.x), f.y), mix(mix(h3(i + e.yyx), h3(i + e.xyx), f.x), mix(h3(i + e.yxx), h3(i + e.xxx), f.x), f.y), f.z); }
+      void main(){ float ho = 1.0;
+        // de cerca: el follaje (montones de hojas y orilla despeinada) para que no parezcan bolas de plastilina
+        if (vDist < 700.0) {
+          float k = (1.0 - smoothstep(350.0, 700.0, vDist)), a = n3(vL * 1.3), b = n3(vL * 4.2), d = n3(vL * 11.0); float hoja = b * 0.45 + d * 0.55;
+          ho = mix(1.0, 0.1 + 1.5 * a * a * hoja + 0.75 * smoothstep(0.55, 0.85, hoja), k);
+          if (hoja > vCara * 1.5 + 0.16 + a * 0.22 + (1.0 - k)) discard; // la orilla se deshace en hojas
+        }
+        float abajo = clamp(0.5 - vY * 0.6, 0.0, 1.0); // la luz de la calle les pega por abajo
+        float borde = 1.0 - abs(vN.z); borde *= borde * 0.5; // contraluz del cielo en la orilla
+        vec3 c = vC * (0.32 + 0.6 * max(vN.y, 0.0)) + vec3(1.0, 0.55, 0.22) * 0.085 * abajo * abajo + vec3(0.25, 0.2, 0.45) * 0.03 * borde;
+        c *= uLuz * ho; c += uEst * tinte() * 0.05 * (0.4 + 0.6 * max(vN.y, 0.0)) * ho; c = mix(c, uBruma, 1.0 - exp(-vDist / uK)); gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }` });
   const col = new THREE.Color();
@@ -323,6 +360,7 @@ export function crearCiudad({ CALLE, bruma: colorBruma, cielo, hueco = null }) {
   // textura suave para todos los puntos (se asigna afuera para compartirla)
   return {
     grupo: g, puntos, matR,
+    tenir(color, { x, z }) { uni.uEst.value = color; uni.uEstP.value.set(x, z); }, // el color de la Estrella (el mismo objeto: cambia solo)
     actualizar(t, dt, luz) {
       uni.uLuz.value = luz;
       for (let i = 0; i < nCoches; i += 1) {

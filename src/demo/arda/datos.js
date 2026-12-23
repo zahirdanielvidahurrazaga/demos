@@ -104,6 +104,9 @@ const TALLERES = {
   '2027-01-23': { nombre: 'Mole poblano', temporada: 13, capitulo: 3 },
   '2027-01-30': { nombre: 'Sushi en casa', temporada: 13, capitulo: 4 },
 };
+// las obras que ya tienen su pintura: de aquí escoge el dueño al cambiar la de una noche
+export const catalogoDe = (tipo) => (tipo === 'neon' ? OBRAS_NEON : tipo === 'arte' ? OBRAS_ARTE
+  : [...Object.values(TALLERES), { nombre: 'Pan de muerto' }].map((t) => ({ nombre: t.nombre, colores: ['#7A3A1E', '#E8B04A', '#F3EDE4'] })));
 const CERRADO = (iso) => iso >= '2026-12-24' && iso <= '2027-01-05';
 
 const NOMBRES = ['Andrea', 'Diego', 'Valeria', 'Sofía', 'Mariana', 'Fernanda', 'Daniela', 'Luis', 'Emilio', 'Regina', 'Paola', 'Ximena', 'Rodrigo', 'Camila', 'Renata', 'Iván', 'Natalia', 'Jimena', 'Carlos', 'Ana', 'Miguel', 'Lucía', 'Pablo', 'Karla', 'Héctor', 'Alejandra', 'Gabriel', 'Brenda', 'Óscar', 'Itzel'];
@@ -159,7 +162,10 @@ export const precioDe = (paq, tipo, personas) => {
 function sembrar() {
   const hoy = fechaDe(isoDe(Date.now())).getTime();
   const r = azar(Math.floor(hoy / DIA) * 7919);
+  const r2 = azar(Math.floor(hoy / DIA) * 104729); // aparte, para que lo nuevo no mueva lo demás
   const noches = armarNoches(hoy);
+  const deHoy = noches.find((n) => n.fecha === isoDe(hoy));
+  if (deHoy) deHoy.listo = { lienzo: true, estacion: true }; // lo primero que se acomoda ya está listo
   const reservas = [];
   for (const n of noches) {
     const dias = (fechaDe(n.fecha).getTime() - hoy) / DIA;
@@ -176,22 +182,27 @@ function sembrar() {
       if (personas <= 0) break;
       const nombre = `${elegir(r, NOMBRES)} ${elegir(r, APELLIDOS)}`;
       const total = precioDe(paq, n.tipo, personas);
-      const liquidada = dias < 0 || r() < 0.4;
+      const liquidada = dias < 0 || r() < 0.4 || (dias === 0 && r2() < 0.45);
       const creada = fechaDe(n.fecha).getTime() - (1 + r() * 18) * DIA;
-      const llegada = dias < 0 ? { timbre: fechaDe(n.fecha).getTime() + (n.tipo === 'taller' ? 13.8 : 19.8) * 3600000 + r() * 50 * 60000, como: r() < 0.6 ? 'invitación' : NEGOCIO.anfitrion } : null;
+      const llegada = dias < 0 ? { timbre: fechaDe(n.fecha).getTime() + (n.tipo === 'taller' ? 13.8 : 19.8) * 3600000 + r() * 50 * 60000, como: r() < 0.6 ? 'pase' : 'lista' } : null;
       if (llegada) llegada.abierta = llegada.timbre + 8000;
+      const id = `R${n.fecha.replace(/-/g, '')}${codigo(r)}`; const cod = `ARDA-${codigo(r)}`;
+      const telefono = `222 ${100 + Math.floor(r() * 899)} ${1000 + Math.floor(r() * 8999)}`;
+      const ocasion = paq === 'cita' ? 'Cita' : elegir(r, OCASIONES);
       reservas.push({
-        id: `R${n.fecha.replace(/-/g, '')}${codigo(r)}`, codigo: `ARDA-${codigo(r)}`, nocheId: n.id, paquete: paq, personas,
-        nombre, telefono: `222 ${100 + Math.floor(r() * 899)} ${1000 + Math.floor(r() * 8999)}`,
-        ocasion: paq === 'cita' ? 'Cita' : elegir(r, OCASIONES), total, pagado: liquidada ? total : Math.round(total / 2),
+        id, codigo: cod, nocheId: n.id, paquete: paq, personas,
+        nombre, telefono,
+        ocasion: personas === 1 && ocasion !== 'Cumpleaños' ? 'Solo yo' : ocasion === 'Cita' && personas !== 2 ? 'Amigas' : ocasion, total, pagado: liquidada ? total : Math.round(total / 2),
         origen: r() < 0.7 ? 'web' : 'whatsapp', creada: creada < Date.now() - 3600000 ? creada : Date.now() - (2 + r() * 20 * 24) * 3600000, llegada,
+        ...(r2() < 0.14 ? { alergias: [elegir(r2, ['Sin gluten', 'Vegetariano', 'Mariscos', 'Nueces', 'Sin lácteos'])] } : {}),
       });
       ocupados += personas;
     }
   }
   return {
-    v: 7, dia: hoy, desfase: 0, noches, reservas,
+    v: 8, dia: hoy, desfase: 0, noches, reservas,
     puerta: { modo: 'invitacion', bitacora: [], abierta: 0 },
+    caja: [], // lo que cobra el anfitrión en la puerta: { t, reservaId, nocheId, monto, como }
     mias: [], // reservas hechas desde ESTE navegador (la "invitada")
     ...sembrarComunidad(noches, reservas, hoy, r),
   };
@@ -203,7 +214,7 @@ const oyentes = new Set();
 function cargar() {
   try {
     const e = JSON.parse(localStorage.getItem(CLAVE) || 'null');
-    if (e && e.v === 7 && e.dia === fechaDe(isoDe(Date.now())).getTime()) return e;
+    if (e && e.v === 8 && e.dia === fechaDe(isoDe(Date.now())).getTime()) return e;
   } catch { /* se vuelve a sembrar */ }
   const e = sembrar();
   try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin espacio: vive en memoria */ }
@@ -217,7 +228,7 @@ function guardar(nuevo) {
 }
 // relee lo último guardado: si otra pestaña escribió y aún no llega su evento `storage`, no se pisa su cambio
 function fresco() {
-  try { const e = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (e && e.v === 7 && e.dia === obtener().dia) return e; } catch { /* la de memoria */ }
+  try { const e = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (e && e.v === 8 && e.dia === obtener().dia) return e; } catch { /* la de memoria */ }
   return structuredClone(obtener());
 }
 const cambiar = (fn) => guardar(fn(fresco()));
@@ -259,7 +270,7 @@ export const nocheDeHoy = (e) => {
   const de = e.noches.filter((n) => n.fecha === hoy);
   return de.find((n) => h < EXPERIENCIAS[n.tipo].fin && h >= EXPERIENCIAS[n.tipo].inicio - 4) || de.find((n) => n.tipo !== 'taller') || de[0] || null;
 };
-// ventana para que la invitación abra la puerta: 45 min antes y hasta 1 h antes de cerrar
+// ventana en que se recibe gente: 45 min antes y hasta 1 h antes de cerrar
 export function ventanaPuerta(n, t = ahora()) {
   const base = fechaDe(n.fecha).getTime();
   const exp = EXPERIENCIAS[n.tipo];
@@ -297,10 +308,13 @@ export function reservar({ nocheId, paquete, personas, nombre, telefono, correo,
   });
   return nueva;
 }
-export function liquidar(id) {
+// `como` (efectivo, tarjeta, transferencia) solo lo manda el anfitrión: entra a la caja de la puerta
+const aCaja = (x, r, monto, como) => { (x.caja ||= []).unshift({ t: ahora(), reservaId: r.id, nocheId: r.nocheId, monto, como }); };
+export function liquidar(id, como) {
   cambiar((x) => {
     const r = x.reservas.find((y) => y.id === id); if (!r) return x;
     const resta = r.total - r.pagado; r.pagado = r.total;
+    if (como && resta > 0) aCaja(x, r, resta, como);
     if (r.grupo) r.grupo.cubrio = true;
     sumarPuntos(x, tel(r.telefono), 'Liquidaste tu noche', resta, r.id);
     return x;
@@ -316,17 +330,43 @@ export function tocarTimbre(id) {
     return x;
   });
 }
-export function abrirPuerta(id, quien = NEGOCIO.anfitrion) {
+// el anfitrión recibe la mesa: leyendo su pase o desde la lista
+export function recibir(id, como = 'pase') {
   cambiar((x) => {
+    const r = x.reservas.find((y) => y.id === id); if (!r || r.llegada?.abierta) return x;
     const t = ahora();
-    x.puerta.abierta = t;
-    x.puerta.bitacora.unshift({ t, reservaId: id || null, como: quien });
-    const r = id && x.reservas.find((y) => y.id === id);
-    if (r) r.llegada = { ...(r.llegada || { timbre: t }), abierta: t, como: quien };
+    r.llegada = { timbre: t, abierta: t, como };
+    x.puerta.bitacora.unshift({ t, reservaId: id, como });
     return x;
   });
 }
-export const cambiarModoPuerta = (modo) => cambiar((x) => { x.puerta.modo = modo; return x; });
+// llegó sin reserva: se le vende ahí mismo, paga completo y entra
+export function venderEnPuerta({ nocheId, paquete, personas, nombre, como }) {
+  let id = null;
+  cambiar((x) => {
+    const n = nochePorId(x, nocheId); if (!n || libres(x, n) < personas) return x;
+    const t = ahora(); const r = azar(Date.now()); const total = precioDe(paquete, n.tipo, personas);
+    id = `R${n.fecha.replace(/-/g, '')}${codigo(r)}`;
+    const nueva = { id, codigo: `ARDA-${codigo(r)}`, nocheId, paquete, personas, nombre, telefono: '', ocasion: '', total, pagado: total, origen: 'puerta', creada: t, llegada: { timbre: t, abierta: t, como: 'puerta' } };
+    x.reservas.push(nueva); aCaja(x, nueva, total, como);
+    x.puerta.bitacora.unshift({ t, reservaId: id, como: 'puerta' });
+    return x;
+  });
+  return id;
+}
+// lo que hay que tener listo antes de abrir (Anfitrión → Cocina)
+export const marcarListo = (nocheId, que) => cambiar((x) => { const n = nochePorId(x, nocheId); if (n) n.listo = { ...n.listo, [que]: !n.listo?.[que] }; return x; });
+// quién va en cada mesa: { reservaId: mesa }. Si no se ha movido nada, se acomodan solas (centro/cuentas.js)
+export const acomodarMesas = (nocheId, mesas) => cambiar((x) => { const n = nochePorId(x, nocheId); if (n) n.mesas = mesas; return x; });
+export const deshacerLlegada = (id) => cambiar((x) => {
+  const r = x.reservas.find((y) => y.id === id); if (r) r.llegada = null;
+  x.puerta.bitacora = x.puerta.bitacora.filter((b) => b.reservaId !== id); return x;
+});
+// lo que manda el lector (el link del QR) o lo que escriben (ARDA-425S, 425s): cuentan los últimos 4
+export function leerPase(e, texto) {
+  const c = String(texto).toUpperCase().match(/([A-Z0-9]{4})[^A-Z0-9]*$/)?.[1];
+  return c ? e.reservas.find((r) => !r.cancelada && r.codigo === `ARDA-${c}`) || null : null;
+}
 export function editarNoche(id, cambios) {
   cambiar((x) => { const n = x.noches.find((y) => y.id === id); if (n) { Object.assign(n, cambios); if (!n.cerrada && ('cupo' in cambios || 'cerrada' in cambios)) pasarLugar(x, id); } return x; });
 }
@@ -363,9 +403,9 @@ export function simular() {
         const r = pendientes[Math.floor(Math.random() * pendientes.length)];
         cambiar((x) => {
           const y = x.reservas.find((z) => z.id === r.id);
-          const auto = x.puerta.modo === 'invitacion';
-          y.llegada = { timbre: t, abierta: auto ? t + 1500 : null, como: auto ? 'invitación' : null };
-          if (auto) { x.puerta.abierta = t + 1500; x.puerta.bitacora.unshift({ t: t + 1500, reservaId: y.id, como: 'invitación' }); }
+          y.llegada = { timbre: t, abierta: t, como: 'pase' };
+          x.puerta.bitacora.unshift({ t, reservaId: y.id, como: 'pase' });
+          if (y.total > y.pagado && Math.random() < 0.6) { aCaja(x, y, y.total - y.pagado, elegir(Math.random, ['efectivo', 'tarjeta', 'tarjeta', 'transferencia'])); y.pagado = y.total; }
           return x;
         });
         return;
@@ -433,10 +473,14 @@ export const TIPOS_PRIVADA = ['Cumpleaños', 'Empresa', 'Pedida de mano', 'Despe
 
 const FOTOS_TIPO = {
   arte: ['mesa-velas', 'pinta-vino', 'mesa-larga', 'cena-oscura', 'pintor-calido', 'caballete', 'ciudad', 'rueda', 'pintando-noche'],
-  neon: ['neon-gente', 'neon-pintura', 'neon-hilos'],
-  taller: ['masa', 'cocina'],
+  neon: ['neon-gente', 'neon-pintura', 'neon-hilos', 'act-neon.webp'],
+  taller: ['masa', 'cocina', 'act-taller.webp'],
 };
-const fotoAzar = (r, tipo) => `/arda/${elegir(r, FOTOS_TIPO[tipo])}.jpg`;
+// una que no haya salido ya esa noche (`vistas`); null si ya salieron todas
+const fotoAzar = (r, tipo, vistas) => {
+  const quedan = FOTOS_TIPO[tipo].map((x) => `/arda/${x.includes('.') ? x : `${x}.jpg`}`).filter((x) => !vistas.has(x));
+  return quedan.length ? elegir(r, quedan) : null;
+};
 const reaccionesAzar = (r, mucho = 1) => ({
   fuego: Math.floor(r() * 14 * mucho), amor: Math.floor(r() * 10 * mucho), risa: Math.floor(r() * 5 * mucho), aplauso: Math.floor(r() * 6 * mucho),
 });
@@ -480,9 +524,7 @@ function sembrarComunidad(noches, reservas, hoy, r) {
     const cuantas = { arte: 7, neon: 4, taller: 3 }[n.tipo];
     const vistas = new Set();
     for (let k = 0; k < cuantas; k += 1) {
-      let src = fotoAzar(r, n.tipo); let intentos = 0;
-      while (vistas.has(src) && intentos++ < 8) src = fotoAzar(r, n.tipo);
-      vistas.add(src);
+      const src = fotoAzar(r, n.tipo, vistas); vistas.add(src);
       const deYo = k === 1;
       fotos.push({ id: `F${n.id}${k}`, nocheId: n.id, autor: deYo ? yo.nombre : nombreAzar(r), tel: deYo ? tel(yo.telefono) : '', src, t: base + (EXPERIENCIAS[n.tipo].inicio + 0.5 + k * 0.4) * 3600000, r: reaccionesAzar(r, deYo ? 1.6 : 1), yo: [] });
       { const f = fotos[fotos.length - 1]; if (!deYo && r() < 0.4) { f.yo = ['fuego']; f.r.fuego += 1; } }
@@ -525,10 +567,19 @@ function sembrarComunidad(noches, reservas, hoy, r) {
     const g = elegir(r, REGALOS);
     regalos.push({ codigo: `REGALO-${codigo(r)}`, tipo: 'regalo', nombre: g.nombre, monto: g.monto, usado: r() < 0.35 ? g.monto : 0, de: nombreAzar(r), para: nombreAzar(r), mensaje: '', creado: t0 - (1 + r() * 30) * DIA });
   }
+  // las privadas piden la terraza completa: caen entre semana, en noches sin nadie más, y la ya apartada no se vende
+  const sola = (tipo, dias) => {
+    const n = noches.find((y) => y.tipo === tipo && y !== nCumple && fechaDe(y.fecha).getTime() >= hoy + dias * DIA && fechaDe(y.fecha).getDay() < 5);
+    const otra = n && noches.find((y) => y.tipo === tipo && y.fecha > n.fecha);
+    if (otra) reservas.filter((x) => x.nocheId === n.id).forEach((x) => { x.nocheId = otra.id; }); // quien ya la tenía pasa a la que sigue
+    return n;
+  };
+  const suya = sola('arte', 24);
+  if (suya) Object.assign(suya, { cerrada: true, privada: 'P3' });
   const privadas = [
-    { id: 'P1', nombre: 'Despacho Ríos', telefono: '222 310 2244', tipo: 'Empresa', experiencia: 'arte', personas: 28, fecha: isoDe(hoy + 3 * DIA), cena: true, estimado: 28 * 597, estado: 'nueva', creada: t0 - 5 * 3600000, nota: 'Posada del despacho' },
-    { id: 'P2', nombre: 'Valeria Méndez', telefono: '222 908 1177', tipo: 'Cumpleaños', experiencia: 'neon', personas: 18, fecha: isoDe(hoy + 18 * DIA), cena: false, estimado: 18 * 447, estado: 'cotizada', creada: t0 - 2 * DIA, nota: 'Sus 30, quiere Neón' },
-    { id: 'P3', nombre: 'Rodrigo Salinas', telefono: '222 441 0090', tipo: 'Pedida de mano', experiencia: 'arte', personas: 2, fecha: isoDe(hoy + 25 * DIA), cena: true, estimado: 9500, estado: 'apartada', creada: t0 - 6 * DIA, nota: 'Toda la terraza para dos, que ella no sepa' },
+    { id: 'P1', nombre: 'Despacho Ríos', telefono: '222 310 2244', tipo: 'Empresa', experiencia: 'arte', personas: 28, fecha: sola('arte', 16)?.fecha || '', cena: true, estimado: 28 * 597, estado: 'nueva', creada: t0 - 5 * 3600000, nota: 'Cena con todo el despacho' },
+    { id: 'P2', nombre: 'Valeria Méndez', telefono: '222 908 1177', tipo: 'Cumpleaños', experiencia: 'neon', personas: 18, fecha: sola('neon', 20)?.fecha || '', cena: false, estimado: 18 * 447, estado: 'cotizada', creada: t0 - 2 * DIA, nota: 'Sus 30, quiere Neón' },
+    { id: 'P3', nombre: 'Rodrigo Salinas', telefono: '222 441 0090', tipo: 'Pedida de mano', experiencia: 'arte', personas: 2, fecha: suya?.fecha || '', cena: true, estimado: 9500, estado: 'apartada', creada: t0 - 6 * DIA, aparto: t0 - 5 * DIA, nota: 'Toda la terraza para dos, que ella no sepa' },
   ];
 
   return {
@@ -725,7 +776,7 @@ export function comprarRegalo({ regalo, monto, de, para, telefono, mensaje, cuan
 
 export const activarLluvia = (nocheId, si = true) => cambiar((x) => {
   const n = x.noches.find((y) => y.id === nocheId); if (!n) return x;
-  n.lluvia = si ? { t: ahora() } : null;
+  n.lluvia = si ? { t: ahora() } : null; n.cerrada = si || !!n.privada; // con plan B ya nadie más reserva esa noche
   x.reservas.filter((r) => r.nocheId === nocheId && !r.cancelada).forEach((r) => { r.lluvia = si; });
   return x;
 });
@@ -735,7 +786,17 @@ export function solicitarPrivada(d) {
   cambiar((x) => { x.privadas.unshift({ ...d, id, estado: 'nueva', creada: ahora() }); return x; });
   return id;
 }
-export const moverPrivada = (id, estado) => cambiar((x) => { const p = x.privadas.find((y) => y.id === id); if (p) p.estado = estado; return x; });
+// la noche que pide una privada (los talleres son de tarde: no estorban)
+export const nocheDePrivada = (e, p) => e.noches.find((n) => n.fecha === p.fecha && n.tipo !== 'taller') || null;
+// al apartarla, esa noche es suya y deja de venderse; si se cae, vuelve a la venta
+export const moverPrivada = (id, estado) => cambiar((x) => {
+  const p = x.privadas.find((y) => y.id === id); if (!p) return x;
+  p.estado = estado; p.aparto = estado === 'apartada' ? ahora() : null;
+  const n = nocheDePrivada(x, p);
+  if (n && estado === 'apartada') Object.assign(n, { cerrada: true, privada: id });
+  else if (n?.privada === id) Object.assign(n, { cerrada: false, privada: null });
+  return x;
+});
 export function estimarPrivada({ personas, experiencia, cena, fecha }) {
   const base = experiencia === 'taller' ? 650 : PAQUETES[cena ? 'cena' : 'lienzo'].precio + (experiencia === 'neon' ? EXTRA_NEON : 0);
   const dow = fecha ? fechaDe(fecha).getDay() : 5;
@@ -771,10 +832,37 @@ export function simularComunidad() {
     // durante la noche, los invitados suben fotos
     const n = nocheDeHoy(x);
     if (n && ventanaPuerta(n, t).abierta && t > inicioDe(n) && Math.random() < 0.18 && fotosDe(x, n.id).length < 14) {
-      const rr = azar(t);
-      x.fotos.push({ id: `F${t}`, nocheId: n.id, autor: nombreAzar(rr), tel: '', src: fotoAzar(rr, n.tipo), t, r: { fuego: 0, amor: 0, risa: 0, aplauso: 0 }, yo: [] });
+      const rr = azar(t); const src = fotoAzar(rr, n.tipo, new Set(x.fotos.filter((f) => f.nocheId === n.id).map((f) => f.src)));
+      if (src) x.fotos.push({ id: `F${t}`, nocheId: n.id, autor: nombreAzar(rr), tel: '', src, t, r: { fuego: 0, amor: 0, risa: 0, aplauso: 0 }, yo: [] });
     }
     return x;
   });
   return e;
+}
+
+// ── corazones: las fechas guardadas (la app y el calendario del sitio comparten la lista)
+const CLAVE_GUARDADAS = 'demo_arda_app_avisame';
+const leerGuardadas = () => { try { return localStorage.getItem(CLAVE_GUARDADAS) || '[]'; } catch { return '[]'; } };
+const oirGuardadas = (f) => {
+  window.addEventListener('storage', f); window.addEventListener('arda-guardadas', f);
+  return () => { window.removeEventListener('storage', f); window.removeEventListener('arda-guardadas', f); };
+};
+const listaDe = (txt) => { try { return JSON.parse(txt); } catch { return []; } };
+export function useGuardadas() {
+  const ids = listaDe(useSyncExternalStore(oirGuardadas, leerGuardadas));
+  const alternar = (id) => {
+    const hoy = listaDe(leerGuardadas());
+    const sig = hoy.includes(id) ? hoy.filter((x) => x !== id) : [...hoy, id];
+    try { localStorage.setItem(CLAVE_GUARDADAS, JSON.stringify(sig)); } catch { /* nada */ }
+    window.dispatchEvent(new Event('arda-guardadas'));
+  };
+  return [ids, alternar];
+}
+
+// tamaño de los cuadros en el calendario (lista · medianos · grandes), como en las carpetas de Windows
+const CLAVE_TAMANO = 'demo_arda_cal_tamano';
+const leerTamano = () => { try { const t = localStorage.getItem(CLAVE_TAMANO); return ['medianos', 'grandes'].includes(t) ? t : 'lista'; } catch { return 'lista'; } };
+export function useTamano() {
+  const tamano = useSyncExternalStore(oirGuardadas, leerTamano);
+  return [tamano, (t) => { try { localStorage.setItem(CLAVE_TAMANO, t); } catch { /* nada */ } window.dispatchEvent(new Event('arda-guardadas')); }];
 }

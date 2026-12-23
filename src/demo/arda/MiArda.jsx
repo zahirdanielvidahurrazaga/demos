@@ -410,7 +410,7 @@ function Ceder({ r, alCerrar }) {
     <Hoja titulo="Ceder mi lugar" alCerrar={alCerrar}>
       {listo ? (
         <div className="ar-regalo-listo">
-          <p>Le mandamos la invitación a <b>{d.nombre}</b> con un código nuevo. El tuyo ya no abre la puerta.</p>
+          <p>Le mandamos la invitación a <b>{d.nombre}</b> con un código nuevo. El tuyo ya no sirve para entrar.</p>
           <button type="button" className="ar-boton" onClick={alCerrar}>Listo</button>
         </div>
       ) : (

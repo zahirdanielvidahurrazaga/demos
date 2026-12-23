@@ -1,0 +1,40 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   EL CUADRO (22-dic-2026) — una pintura colgada de verdad: marco de cuatro
+   tablas cortadas a inglete con su moldura, filo interior, la sombra del marco
+   sobre la tela, el tejido del lienzo y la sombra en la pared. Todo mide en cqw
+   (porcentaje de su propio ancho): se ve igual en 44 px que en 500 y puede
+   crecer con `transform` sin deformarse. La luz viene de arriba a la izquierda.
+   Marco por actividad: Arte nogal con filo dorado, Neón negro, Taller encino.
+   ───────────────────────────────────────────────────────────────────────── */
+.cuadro {
+  --g: 9.5cqw; /* grueso del marco */
+  --m1: #2C1A10; --m2: #6E4527; --m3: #8F6038; --m4: #3A2415; --filo: #D9B26A;
+  position: relative; display: block; aspect-ratio: 4 / 5; container-type: inline-size;
+  padding: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; border-radius: 0 !important;
+}
+.cuadro.t-neon { --m1: #050506; --m2: #1D1C21; --m3: #3A383F; --m4: #0B0A0D; --filo: #55515E; }
+.cuadro.t-taller { --m1: #7C5A35; --m2: #B98F5C; --m3: #D6B07B; --m4: #8B6740; --filo: #F0DDB8; }
+/* la sombra en la pared: una pegada y otra larga */
+.cuadro::before { content: ''; position: absolute; inset: 0; box-shadow: .6cqw 1cqw 1.4cqw rgba(26, 18, 16, .34), 2.4cqw 5cqw 8cqw rgba(26, 18, 16, .26); }
+.cuadro > i { position: absolute; display: block; }
+.cuadro > i::after { content: ''; position: absolute; inset: 0; opacity: .22; mix-blend-mode: multiply; }
+.cuadro > .arr, .cuadro > .aba { left: 0; right: 0; height: var(--g); }
+.cuadro > .izq, .cuadro > .der { top: 0; bottom: 0; width: var(--g); }
+.cuadro > .arr { top: 0; clip-path: polygon(0 0, 100% 0, calc(100% - var(--g)) 100%, var(--g) 100%); --hacia: 180deg; filter: brightness(1.14); }
+.cuadro > .aba { bottom: 0; clip-path: polygon(var(--g) 0, calc(100% - var(--g)) 0, 100% 100%, 0 100%); --hacia: 0deg; filter: brightness(.74); }
+.cuadro > .izq { left: 0; clip-path: polygon(0 0, 100% var(--g), 100% calc(100% - var(--g)), 0 100%); --hacia: 90deg; }
+.cuadro > .der { right: 0; clip-path: polygon(0 var(--g), 100% 0, 100% 100%, 0 calc(100% - var(--g))); --hacia: 270deg; filter: brightness(.84); }
+/* la moldura, de afuera hacia la tela: canto, bisel, lomo, media caña y filo */
+.cuadro > i { background: linear-gradient(var(--hacia), var(--m1) 0, var(--m2) 9%, var(--m3) 24%, var(--m2) 44%, var(--m4) 60%, var(--m2) 78%, var(--m1) 84%, var(--filo) 86%, var(--filo) 95%, var(--m1) 100%); }
+/* la veta, a lo largo de cada tabla */
+.cuadro > .arr::after, .cuadro > .aba::after { background: repeating-linear-gradient(180.6deg, transparent 0 .5cqw, #1a0d05 .5cqw .7cqw, transparent .7cqw 1.5cqw); }
+.cuadro > .izq::after, .cuadro > .der::after { background: repeating-linear-gradient(90.6deg, transparent 0 .5cqw, #1a0d05 .5cqw .7cqw, transparent .7cqw 1.5cqw); }
+.cuadro.t-neon > i::after { display: none; }
+/* la tela */
+.cuadro > .tela { position: absolute; inset: calc(var(--g) - .3cqw); overflow: hidden; background: #EFE6D6; }
+.cuadro > .tela > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cuadro > .tela::before { content: ''; position: absolute; z-index: 1; inset: 0; mix-blend-mode: soft-light; opacity: .16;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .45) 0 1px, transparent 1px 3px); }
+.cuadro > .tela::after { content: ''; position: absolute; z-index: 2; inset: 0; box-shadow: inset 1.5cqw 2.2cqw 2.8cqw rgba(0, 0, 0, .5), inset -.5cqw -.5cqw 1cqw rgba(0, 0, 0, .28);
+  background: linear-gradient(118deg, rgba(255, 246, 228, .2), rgba(255, 246, 228, .04) 34%, transparent 52%, rgba(0, 0, 0, .1)); }
+.cuadro.t-neon > .tela::after { background: none; }

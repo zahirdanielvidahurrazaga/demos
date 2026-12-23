@@ -1,0 +1,28 @@
+/* ENVOLVER LA INVITACIÓN (22-dic-2026) — prefijo rg-. La etiqueta mide sobre la foto del paquete (cqw). */
+.iv.rg { position: fixed; inset: 0; z-index: 940; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 1fr 1fr; background: radial-gradient(60% 70% at 26% 40%, #FBF7F1, #EFE9E1 60%, #E6DED3); animation: iv-aparece .3s both; }
+.rg-cerrar { position: fixed; z-index: 3; right: 20px; top: calc(16px + env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; text-align: center !important; background: #FFFDF9 !important; box-shadow: 0 0 0 1px rgba(26, 18, 16, .14); }
+.rg-mesa { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 24px; padding: 40px 24px 40px 40px; }
+.rg-paquete { position: relative; display: block; width: min(100%, 440px, 62vh); aspect-ratio: 4 / 5; container-type: inline-size; perspective: 1400px; animation: iv-llega .7s cubic-bezier(.2, .8, .2, 1) both; }
+.rg-paquete .papel { position: absolute; inset: 0; background: url(/arda/invitacion/envuelto.webp) center / 100% 100%; transition: transform .95s cubic-bezier(.6, 0, .2, 1), opacity .4s .55s; filter: drop-shadow(0 14px 22px rgba(26, 18, 16, .26)); }
+.rg-paquete .papel.izq { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; } .rg-paquete .papel.der { clip-path: inset(0 0 0 calc(50% - .5px)); transform-origin: 100% 50%; }
+.rg-paquete .cuadro { position: absolute; inset: 1.2cqw 1cqw; aspect-ratio: auto; isolation: isolate; }
+.rg-paquete.abierto .papel { opacity: 0; } .rg-paquete.abierto .papel.izq { transform: rotateY(-115deg); } .rg-paquete.abierto .papel.der { transform: rotateY(115deg); }
+.rg-paquete .etiqueta { position: absolute; left: 19cqw; right: 18cqw; top: 70cqw; height: 26.5cqw; display: grid; align-content: center; justify-items: center; gap: 1.6cqw; text-align: center; color: #2A1D14; mix-blend-mode: multiply; transition: opacity .2s; }
+.rg-paquete .etiqueta b { font-family: var(--serif); font-weight: 600; font-size: 7.4cqw; line-height: 1; overflow-wrap: anywhere; } .rg-paquete .etiqueta span { font-size: 3.7cqw; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; } .rg-paquete .etiqueta small { font-size: 3.4cqw; opacity: .75; }
+.rg-paquete.abierto .etiqueta { opacity: 0; } .rg-paquete:not(.abierto) .etiqueta { transition-delay: .7s; }
+.rg-paquete:not(.abierto) .papel { transition: transform .8s cubic-bezier(.5, 0, .2, 1), opacity .2s; }
+.rg-pie { font-size: .92rem; color: var(--suave); text-align: center; } .rg-pie::first-letter { text-transform: uppercase; }
+.rg-forma { align-self: center; width: min(100%, 520px); padding: 40px 40px 40px 20px; display: grid; gap: 20px; }
+.rg-forma h2 { font-size: clamp(2.3rem, 3.8vw, 3.5rem); line-height: 1; letter-spacing: -.01em; text-wrap: balance; }
+.rg-modo { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: rgba(26, 18, 16, .07); }
+.rg-modo button { min-height: 44px; border-radius: 11px; text-align: center; font-size: .95rem; transition: background .2s; } .rg-modo button.on { background: #FFFDF9; box-shadow: 0 1px 4px rgba(26, 18, 16, .16); font-weight: 600; }
+.rg-forma label { display: grid; gap: 7px; font-size: .9rem; } .rg-forma label > span { display: flex; justify-content: space-between; } .rg-forma small { color: var(--suave); }
+.rg-forma :is(input, textarea) { width: 100%; padding: 14px 16px; border: 1px solid rgba(26, 18, 16, .18); border-radius: 13px; background: #FFFDF9; color: #1A1210; font: inherit; font-size: 1rem; line-height: 1.4; resize: none; } .rg-forma :is(input, textarea):focus { outline: 2px solid #1A1210; outline-offset: -1px; }
+.rg-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; } .rg-ideas button { min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: .86rem; box-shadow: inset 0 0 0 1px rgba(26, 18, 16, .18); } .rg-ideas button.on { box-shadow: inset 0 0 0 1.5px #1A1210; }
+.rg-acc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .rg-acc .iv-boton { padding: 0 14px; } .rg-nota { font-size: .86rem; line-height: 1.5; color: var(--suave); }
+@media (max-width: 859px) {
+  .iv.rg { display: block; }
+  .rg-mesa { min-height: 0; padding: calc(28px + env(safe-area-inset-top)) 20px 6px; gap: 14px; } .rg-paquete { width: min(60vw, 260px); }
+  .rg-forma { width: 100%; max-width: 520px; margin: 0 auto; padding: 14px 20px calc(28px + env(safe-area-inset-bottom)); gap: 16px; } .rg-forma h2 { font-size: 2.1rem; }
+  .rg-acc { grid-template-columns: 1fr; }
+}

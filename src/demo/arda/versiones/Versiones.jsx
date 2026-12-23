@@ -1,7 +1,8 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import Taquilla from './Taquilla';
 import { Cambiador, Entrada } from './comun';
 import { EntradaLlama } from './Entradas';
+import { useGrande } from './textos';
 import './versiones.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -35,7 +36,13 @@ export default function Versiones({ version, comparar, alInvitacion, alCuenta })
   const Pagina = PAGINAS[version] || PAGINAS.a;
   const [dentro, setDentro] = useState(() => new URLSearchParams(window.location.search).has('directo'));
   const [reserva, setReserva] = useState(null);
-  const reservar = (id) => setReserva({ noche: id || null });
+  const { grande } = useGrande();
+  useEffect(() => { // en pantalla completa se esconden la barra de KaiZen y la guía (clase `av-grande`), también en la entrada
+    if (!grande) return undefined;
+    const raiz = document.documentElement; raiz.classList.add('av-grande');
+    return () => raiz.classList.remove('av-grande');
+  }, [grande]);
+  const reservar = (id, eleccion) => setReserva({ noche: id || null, ...eleccion }); // eleccion = { paquete, personas } del cuadro abierto
   return (
     <div className="av-raiz">
       <Suspense fallback={<div className="av-cargando" />}>
@@ -45,7 +52,7 @@ export default function Versiones({ version, comparar, alInvitacion, alCuenta })
         ? <EntradaLlama alEntrar={() => setDentro(true)} />
         : <Entrada {...(ENTRADAS[version] || ENTRADAS.a)} alEntrar={() => setDentro(true)} />)}
       {comparar && <Cambiador actual={version} />}
-      {reserva && <Taquilla nocheInicial={reserva.noche} alCerrar={() => setReserva(null)} alListo={() => { setReserva(null); alInvitacion?.(); }} alFamilia={alCuenta ? () => { setReserva(null); alCuenta(); } : null} />}
+      {reserva && <Taquilla nocheInicial={reserva.noche} paqueteInicial={reserva.paquete} personasIniciales={reserva.personas} alCerrar={() => setReserva(null)} alListo={() => { setReserva(null); alInvitacion?.(); }} alFamilia={alCuenta ? () => { setReserva(null); alCuenta(); } : null} />}
     </div>
   );
 }

@@ -2,7 +2,7 @@
    Papel #F7F3EE, tinta #1A1210, brasa #E8743B. Cormorant en títulos, Inter Tight en lo demás.
    La pestaña Llave es de noche. Todo lo flotante va en absolute (vive dentro del iPhone). */
 .ap { --papel: #F7F3EE; --tinta: #1A1210; --tenue: #8B7B6E; --linea: rgba(26, 18, 16, .1); --brasa: #E8743B; --carta: #FFFFFF;
-  --serif: 'Cormorant', 'Cormorant Garamond', Georgia, serif; --sans: 'Inter Tight', -apple-system, system-ui, sans-serif;
+  --serif: 'Cormorant', 'Cormorant Garamond', 'Times New Roman', serif; --sans: 'Inter Tight', -apple-system, system-ui, sans-serif;
   --arriba: 54px; --abajo: 84px;
   position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--papel); color: var(--tinta); font-family: var(--sans);
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -12,7 +12,7 @@
 .ap button:active:not(:disabled) { transform: scale(.965); }
 .ap button { transition: transform .18s cubic-bezier(.3, .7, .4, 1); }
 .ap h1, .ap h2, .ap h3 { color: inherit; font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; line-height: 1.02; }
-.ap h1 em, .ap h2 em, .ap h3 em { font-style: italic; font-weight: 400; color: var(--brasa); }
+
 
 /* escenario de compu */
 .ap-escenario { min-height: 100vh; padding: calc(var(--ar-barra, 64px) + 34px) 5vw 40px; display: flex; align-items: center; justify-content: center; gap: clamp(40px, 7vw, 110px);
@@ -20,11 +20,11 @@
 .ap-escenario .ip { --ipw: max(250px, min(360px, calc((100vh - var(--ar-barra, 64px) - 80px) * .485))); }
 .ap-lado { max-width: 400px; }
 .ap-lado-et { display: flex; align-items: center; gap: 8px; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #E8743B; margin: 0 0 18px; }
-.ap-lado h1 { color: inherit; font-family: 'Cormorant', Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 4.4vw, 3.8rem); line-height: 1; margin: 0 0 28px; }
-.ap-lado h1 em { color: #E8743B; }
+.ap-lado h1 { color: inherit; font-family: 'Cormorant', 'Times New Roman', serif; font-weight: 400; font-size: clamp(2.6rem, 4.4vw, 3.8rem); line-height: 1; margin: 0 0 28px; }
+
 .ap-lado ul { list-style: none; margin: 0; padding: 0; }
 .ap-lado li { display: grid; gap: 3px; padding: 14px 0; border-top: 1px solid rgba(246, 238, 228, .12); }
-.ap-lado li b { font-family: 'Cormorant', Georgia, serif; font-weight: 500; font-size: 1.35rem; }
+.ap-lado li b { font-family: 'Cormorant', 'Times New Roman', serif; font-weight: 500; font-size: 1.35rem; }
 .ap-lado li span { font-size: .88rem; line-height: 1.5; color: rgba(246, 238, 228, .62); }
 .ap-lado-nota { margin-top: 18px; font-size: .74rem; color: rgba(246, 238, 228, .45); }
 @media (max-width: 900px) { .ap-lado { display: none; } }
@@ -103,7 +103,7 @@
   background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c1) 85%, #000), #120D0B 75%); box-shadow: 0 18px 40px rgba(26, 18, 16, .25); animation: ap-sube .6s both; }
 .ap-vivo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .08) 50%, transparent 60%); background-size: 250% 100%; animation: ap-brillo 5s 1s infinite; pointer-events: none; }
 @keyframes ap-brillo { from { background-position: 120% 0; } 40%, to { background-position: -120% 0; } }
-.ap-vivo-obra { aspect-ratio: 4 / 5; padding: 4px; background: #EFE6D6; border-radius: 3px; rotate: -3deg; box-shadow: 0 10px 20px rgba(0, 0, 0, .4); align-self: start; }
+.ap-vivo-obra { aspect-ratio: 4 / 5; rotate: -3deg; align-self: start; }
 .ap-vivo-obra svg { width: 100%; height: 100%; display: block; }
 .ap-vivo .et { font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: color-mix(in srgb, var(--c3) 60%, #fff); }
 .ap-vivo h3 { font-size: 1.75rem; margin: 4px 0 2px; }
@@ -139,7 +139,7 @@
 .ap-carta.c2 { background: #C4572B; } .ap-carta.c3 { background: #5C7A3A; }
 
 .ap-tn { width: 148px; display: grid; gap: 2px; position: relative; }
-.ap-tn-obra { display: block; aspect-ratio: 4 / 5; padding: 5px; background: #EFE6D6; border-radius: 4px; margin-bottom: 8px; box-shadow: 0 8px 18px rgba(26, 18, 16, .12); }
+.ap-tn-obra { display: block; aspect-ratio: 4 / 5; margin-bottom: 14px; }
 .ap-tn-obra svg { width: 100%; height: 100%; display: block; }
 .ap-tn b { font-family: var(--serif); font-size: 1.1rem; font-weight: 500; line-height: 1.1; }
 .ap-tn > span:not(.ap-tn-obra):not(.ap-tn-tipo):not(.ap-tn-pocos) { font-size: .72rem; color: var(--tenue); }
@@ -157,12 +157,13 @@
 .ap-preventa div { display: grid; gap: 2px; font-size: .74rem; color: rgba(246, 238, 228, .65); }
 .ap-preventa b { font-size: .9rem; color: #F6EEE4; }
 .ap-lista { list-style: none; }
-.ap-mes { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--brasa); padding: 16px 2px 6px; text-transform: capitalize; }
+.ap-mes { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; color: var(--tinta); padding: 16px 2px 6px; text-transform: capitalize; }
 .ap-fila { display: flex; align-items: center; border-bottom: 1px solid var(--linea); }
 .ap-fila-main { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 0; min-width: 0; }
+.ap-fila-main:disabled :is(.dia, .mini, .txt > b, .txt > small) { opacity: .45; }
 .ap-fila .dia { width: 40px; flex: none; display: grid; justify-items: center; font-size: .62rem; text-transform: uppercase; color: var(--tenue); }
 .ap-fila .dia b { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; color: var(--tinta); line-height: 1; }
-.ap-fila .mini { width: 40px; height: 50px; flex: none; padding: 3px; background: #EFE6D6; border-radius: 3px; }
+.ap-fila .mini { width: 40px; height: 50px; flex: none; }
 .ap-fila .mini svg { width: 100%; height: 100%; display: block; }
 .ap-fila .txt { display: grid; min-width: 0; font-size: .74rem; color: var(--tenue); }
 .ap-fila .txt small { font-size: .6rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #C4572B; }
@@ -189,7 +190,7 @@
 .ap-hn-foto .ap-tn-tipo { top: auto; bottom: 14px; left: 18px; }
 .ap-hn { padding: 18px 18px 26px; }
 .ap-hn-cab { display: flex; gap: 14px; align-items: center; }
-.ap-hn-cab .mini { width: 54px; height: 68px; padding: 4px; background: #EFE6D6; border-radius: 3px; flex: none; margin-top: -42px; box-shadow: 0 8px 18px rgba(0, 0, 0, .25); }
+.ap-hn-cab .mini { width: 54px; height: 68px; flex: none; margin-top: -42px; }
 .ap-hn-cab .mini svg { width: 100%; height: 100%; display: block; }
 .ap-hn-cab h2 { font-size: 1.7rem; }
 .ap-hn-cab p { font-size: .76rem; color: var(--tenue); margin-top: 2px !important; }
@@ -248,14 +249,14 @@
 /* colección */
 .ap-obras { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 14px; }
 .ap-obras button { display: grid; gap: 2px; animation: ap-sube .5s calc(var(--i) * .05s) both; }
-.ap-obras .marco { display: block; aspect-ratio: 4 / 5; padding: 7px; background: #EFE6D6; border-radius: 3px; margin-bottom: 8px; box-shadow: 0 10px 22px rgba(26, 18, 16, .14); rotate: calc((var(--i) - 1.5) * .6deg); }
+.ap-obras .marco { display: block; aspect-ratio: 4 / 5; margin-bottom: 14px; rotate: calc((var(--i) - 1.5) * .6deg); }
 .ap-obras .marco svg, .ap-obras .marco img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .ap-obras b { font-family: var(--serif); font-size: 1.1rem; font-weight: 500; line-height: 1.1; }
 .ap-obras small { font-size: .7rem; color: var(--tenue); }
 .ap-fotos-rej { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; border-radius: 12px; overflow: hidden; }
 .ap-fotos-rej img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; animation: ap-sube .4s calc(var(--i) * .04s) both; }
 .ap-ho { padding: 40px 24px 34px; display: grid; justify-items: center; text-align: center; gap: 8px; }
-.ap-ho-marco { width: 70%; aspect-ratio: 4 / 5; padding: 10px; background: #EFE6D6; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); margin-bottom: 12px; animation: ap-cuelga .8s cubic-bezier(.3, 1.4, .5, 1) both; }
+.ap-ho-marco { width: 70%; aspect-ratio: 4 / 5; margin-bottom: 20px; animation: ap-cuelga .8s cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes ap-cuelga { from { transform: translateY(-30px) rotate(-6deg); opacity: 0; } }
 .ap-ho-marco svg, .ap-ho-marco img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .ap-ho h2 { font-size: 2rem; }
@@ -298,16 +299,14 @@
 
 /* wallet */
 .ap-wallet { padding: 40px 20px 30px; display: grid; gap: 14px; justify-items: center; }
-.ap-pase { width: 100%; padding: 18px; border-radius: 16px; display: grid; gap: 10px; color: #F6EEE4; background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 70%, #000), #14100E); box-shadow: 0 24px 50px rgba(0, 0, 0, .5); animation: ap-cuelga .7s cubic-bezier(.3, 1.3, .5, 1) both; }
-.ap-pase .arriba { display: flex; align-items: center; gap: 8px; font-size: .74rem; letter-spacing: .16em; }
-.ap-pase .arriba svg { color: var(--brasa); } .ap-pase .arriba small { margin-left: auto; letter-spacing: 0; }
-.ap-pase .que { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; opacity: .6; }
-.ap-pase .obra { font-family: var(--serif); font-size: 1.9rem; line-height: 1; }
-.ap-pase .datos { display: flex; justify-content: space-between; font-size: .86rem; }
-.ap-pase .datos small { display: block; font-size: .55rem; letter-spacing: .16em; opacity: .55; }
-.ap-pase .pie { font-size: .7rem; opacity: .55; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.ap-wallet .pase { max-width: 310px; animation: ap-cuelga .7s cubic-bezier(.3, 1.3, .5, 1) both; }
 .ap-wallet .ap-boton { background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 .ap-wallet .ap-boton.hecho { background: #2E9E5B; box-shadow: none; }
 .ap-wallet .ap-link { color: rgba(246, 238, 228, .55); }
 
 @media (prefers-reduced-motion: reduce) { .ap *, .ap *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+
+/* 22-dic: tu pase (antes «La llave») y el estado de cada fecha */
+.ap-mipase { gap: 14px; } .ap-mipase h1 { font-size: 2rem; } .ap-mipase .pase { width: 100%; max-width: 310px; }
+.ap-fila .txt em { display: block; font-style: normal; font-weight: 600; color: #C4572B; } .ap-fila .txt em.agotada { color: var(--tinta); }
+.ap-fila .txt em i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #C8271E; }

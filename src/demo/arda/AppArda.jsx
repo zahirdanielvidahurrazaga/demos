@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarDays, Flame, Images, KeyRound, User, X, Heart, Check, Bell, Wallet, ChevronLeft } from 'lucide-react';
+import { CalendarDays, Flame, Images, QrCode, User, X, Heart, Check, Bell, Wallet, ChevronLeft } from 'lucide-react';
 import {
   CANJES, CLIENTE, EXPERIENCIAS, NEGOCIO, NIVELES, PAQUETES, aceptarOferta, ahora, canjear, cuentaDe, entrar, fechaCorta, fechaLarga,
   fotosDe, horario, inicioDe, isoDe, libres, misEsperas, misReservas, nochePorId, obrasDe, precioDe, proximas, puntosDe, reservar, salir,
-  simularNoche, tocarTimbre, useArda, ventanaPuerta, yaPaso, pesos, volverHoraReal,
+  useArda, useGuardadas, ventanaPuerta, yaPaso, pesos,
 } from './datos';
 import Iphone from '../cafeteria/Iphone';
 import { Flama } from './marca';
-import { Obra } from './piezas';
+import { Cuadro, Obra } from './piezas';
 import { cargarSerif } from './versiones/hojas';
+import Pase from './versiones/Pase';
 import './app.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LA APP DE CASA ARDA (21-dic-2026). Lo que hace que valga la pena bajarla
 // (referencias: DICE = boleto que solo vive en la app, lista de espera que te
 // avisa y te da 1 h, preventa; Sofar = el lugar se revela cerca de la fecha):
-//   · LA LLAVE: el teléfono abre la puerta del edificio (sin recepción).
+//   · TU PASE: el QR que lee el anfitrión al llegar.
 //   · PREVENTA: los de nivel Flama ven las fechas nuevas 3 días antes.
 //   · LUGAR LIBERADO: aviso al instante, lo apartas con un toque.
 //   · Tu colección de obras, las fotos de tu noche y tus puntos.
@@ -25,7 +26,7 @@ import './app.css';
 const TABS = [
   { id: 'hoy', nombre: 'Hoy', Icon: Flame },
   { id: 'fechas', nombre: 'Fechas', Icon: CalendarDays },
-  { id: 'llave', nombre: 'Llave', Icon: KeyRound },
+  { id: 'pase', nombre: 'Pase', Icon: QrCode },
   { id: 'coleccion', nombre: 'Colección', Icon: Images },
   { id: 'yo', nombre: 'Yo', Icon: User },
 ];
@@ -53,7 +54,7 @@ export default function AppArda() {
         <p className="ap-lado-et"><Flama alto={14} /> La app de Casa Arda</p>
         <h1>Tu noche cabe en <em>el bolsillo</em></h1>
         <ul>
-          <li><b>La llave</b><span>Tu teléfono abre la puerta del edificio. Sin timbre, sin esperar.</span></li>
+          <li><b>Tu pase</b><span>Un código en tu teléfono: lo enseñas al llegar y listo, como en el cine.</span></li>
           <li><b>Preventa</b><span>Desde nivel Flama, las fechas nuevas te salen 3 días antes que en Instagram.</span></li>
           <li><b>Lugar liberado</b><span>Si alguien cancela, te llega el aviso y lo apartas con un toque.</span></li>
           <li><b>Tu colección</b><span>Cada noche suma una obra, sus fotos y tus puntos.</span></li>
@@ -97,14 +98,14 @@ function App() {
       <div className={`ap-cuerpo va-${va}`} key={tab}>
         {tab === 'hoy' && <Hoy {...ctx} />}
         {tab === 'fechas' && <Fechas {...ctx} />}
-        {tab === 'llave' && <Llave {...ctx} />}
+        {tab === 'pase' && <MiPase {...ctx} />}
         {tab === 'coleccion' && <Coleccion {...ctx} />}
         {tab === 'yo' && <Yo {...ctx} />}
       </div>
-      <nav className={`ap-tabs ${tab === 'llave' ? 'oscura' : ''}`}>
+      <nav className={`ap-tabs ${tab === 'pase' ? 'oscura' : ''}`}>
         {TABS.map((t) => { const { id, nombre } = t; return (
-          <button key={id} type="button" className={`${tab === id ? 'on' : ''} ${id === 'llave' ? 'llave' : ''}`} onClick={() => ir(id)}>
-            <span className="ic"><t.Icon size={id === 'llave' ? 24 : 22} strokeWidth={tab === id ? 2.3 : 1.7} /></span>{nombre}
+          <button key={id} type="button" className={`${tab === id ? 'on' : ''} ${id === 'pase' ? 'llave' : ''}`} onClick={() => ir(id)}>
+            <span className="ic"><t.Icon size={id === 'pase' ? 24 : 22} strokeWidth={tab === id ? 2.3 : 1.7} /></span>{nombre}
           </button>
         ); })}
       </nav>
@@ -148,7 +149,7 @@ function Bienvenida() {
         {paso === 0 && (
           <>
             <h1>Una noche distinta <em>cada noche</em></h1>
-            <p>Reserva en dos toques, abre la puerta con tu teléfono y junta tus obras.</p>
+            <p>Reserva en dos toques, entra con tu pase y junta tus obras.</p>
             <button type="button" className="ap-boton" onClick={() => { toque(); setPaso(1); }}>Empezar</button>
           </>
         )}
@@ -215,7 +216,7 @@ function Hoy({ e, c, ir, abrir }) {
       <section className="ap-sec">
         <div className="ap-sec-cab"><h2>Solo en la app</h2></div>
         <div className="ap-carrusel">
-          <button type="button" className="ap-carta c1" onClick={() => ir('llave')}><KeyRound size={22} /><b>La llave</b><span>Abre la puerta desde tu teléfono</span></button>
+          <button type="button" className="ap-carta c1" onClick={() => ir('pase')}><QrCode size={22} /><b>Tu pase</b><span>Enséñalo al llegar y entras</span></button>
           <button type="button" className="ap-carta c2" onClick={() => ir('fechas')}><Bell size={22} /><b>Preventa</b><span>Enero, 3 días antes para ti</span></button>
           <button type="button" className="ap-carta c3" onClick={() => ir('coleccion')}><Images size={22} /><b>Tu colección</b><span>{obrasDe(e, c).length} obras y sus fotos</span></button>
         </div>
@@ -239,9 +240,9 @@ function Vivo({ r, n, ir, abrir }) {
   const [c1, c2, c3] = n.obra.colores;
   return (
     <div className="ap-vivo" style={{ '--c1': c1, '--c2': c2, '--c3': c3 }}>
-      <div className="ap-vivo-obra"><Obra obra={n.obra} /></div>
+      <Cuadro tipo={n.tipo} className="ap-vivo-obra"><Obra obra={n.obra} /></Cuadro>
       <div className="ap-vivo-txt">
-        <p className="et">{v.abierta ? 'Esta noche · la puerta ya abre' : 'Tu próxima noche'}</p>
+        <p className="et">{v.abierta ? 'Esta noche, ya puedes llegar' : 'Tu próxima noche'}</p>
         <h3>{exp.nombre}</h3>
         <p className="cuando">{fechaCorta(n.fecha)} · {horario(exp)} · mesa para {r.personas}</p>
         {!v.abierta && (
@@ -250,7 +251,7 @@ function Vivo({ r, n, ir, abrir }) {
           </div>
         )}
         <div className="ap-vivo-acc">
-          <button type="button" className="claro" onClick={() => ir('llave')}><KeyRound size={15} /> {v.abierta ? 'Abrir la puerta' : 'Mi llave'}</button>
+          <button type="button" className="claro" onClick={() => ir('pase')}><QrCode size={15} /> Mi pase</button>
           <button type="button" onClick={() => abrir({ tipo: 'wallet', r })}><Wallet size={15} /> Wallet</button>
         </div>
       </div>
@@ -263,7 +264,7 @@ function TarjetaNoche({ e, n, abrir }) {
   const quedan = libres(e, n);
   return (
     <button type="button" className={`ap-tn t-${n.tipo}`} onClick={() => { toque(); abrir({ tipo: 'noche', id: n.id }); }}>
-      <span className="ap-tn-obra"><Obra obra={n.obra} /></span>
+      <Cuadro tipo={n.tipo} className="ap-tn-obra"><Obra obra={n.obra} /></Cuadro>
       <span className="ap-tn-tipo">{exp.corto}</span>
       <b>{n.obra.nombre}</b>
       <span>{fechaCorta(n.fecha)}</span>
@@ -276,12 +277,8 @@ function TarjetaNoche({ e, n, abrir }) {
 const FILTROS = [['todo', 'Todo'], ['arte', 'Arte'], ['neon', 'Neón'], ['taller', 'Taller']];
 function Fechas({ e, c, abrir }) {
   const [f, setF] = useState('todo');
-  const [guardadas, setGuardadas] = useState(() => { try { return JSON.parse(localStorage.getItem('demo_arda_app_avisame') || '[]'); } catch { return []; } });
-  const avisame = (id) => {
-    toque(14);
-    const sig = guardadas.includes(id) ? guardadas.filter((x) => x !== id) : [...guardadas, id];
-    setGuardadas(sig); try { localStorage.setItem('demo_arda_app_avisame', JSON.stringify(sig)); } catch { /* nada */ }
-  };
+  const [guardadas, alternar] = useGuardadas();
+  const avisame = (id) => { toque(14); alternar(id); };
   const flama = puntosDe(c).nivel.id !== 'chispa';
   const lista = proximas(e).filter((n) => f === 'todo' || n.tipo === f).slice(0, 24);
   return (
@@ -305,10 +302,10 @@ function Fechas({ e, c, abrir }) {
             <li key={n.id}>
               {cab && <p className="ap-mes">{new Date(`${n.fecha}T12:00`).toLocaleDateString('es-MX', { month: 'long' })}</p>}
               <div className="ap-fila">
-                <button type="button" className="ap-fila-main" onClick={() => { toque(); abrir({ tipo: 'noche', id: n.id }); }}>
+                <button type="button" className="ap-fila-main" disabled={n.cerrada} onClick={() => { toque(); abrir({ tipo: 'noche', id: n.id }); }}>
                   <span className="dia"><b>{Number(n.fecha.slice(8))}</b>{fechaCorta(n.fecha).split(' ')[0]}</span>
-                  <span className="mini"><Obra obra={n.obra} /></span>
-                  <span className="txt"><small className={`t-${n.tipo}`}>{exp.corto}</small><b>{n.obra.nombre}</b><span>{horario(exp)} · {quedan ? (quedan <= 6 ? `quedan ${quedan}` : 'hay lugar') : 'llena'}</span></span>
+                  <Cuadro tipo={n.tipo} className="mini"><Obra obra={n.obra} /></Cuadro>
+                  <span className="txt"><small className={`t-${n.tipo}`}>{exp.corto}</small><b>{n.obra.nombre}</b><span>{horario(exp)}{n.cerrada ? <em className="agotada">{n.privada ? 'Evento privado' : 'Cerrada esta noche'}</em> : !quedan ? <em className="agotada"><i />Agotada, lista de espera</em> : quedan <= 6 ? <em>{quedan === 1 ? 'Queda 1 lugar' : `Quedan ${quedan} lugares`}</em> : null}</span></span>
                 </button>
                 <button type="button" className={`ap-cora ${guardadas.includes(n.id) ? 'on' : ''}`} aria-label="Avísame" onClick={() => avisame(n.id)}>
                   <Heart size={18} fill={guardadas.includes(n.id) ? 'currentColor' : 'none'} />
@@ -349,13 +346,13 @@ function HojaNoche({ e, c, n, alCerrar, ir }) {
         <div className="ap-listo">
           <span className="ok"><Check size={34} strokeWidth={3} /></span>
           <h2>Nos vemos <em>{fechaCorta(n.fecha)}</em></h2>
-          <p>Tu invitación ya está en la app. La dirección se revela, y la llave se enciende esa noche.</p>
+          <p>Tu invitación ya está en la app. Ahí están la dirección y tu pase.</p>
           <button type="button" className="ap-boton" onClick={() => { alCerrar(); ir('hoy'); }}>Ver mi noche</button>
         </div>
       ) : (
         <div className="ap-hn">
           <div className="ap-hn-cab">
-            <span className="mini"><Obra obra={n.obra} /></span>
+            <Cuadro tipo={n.tipo} className="mini"><Obra obra={n.obra} /></Cuadro>
             <div><h2>{n.obra.nombre}</h2><p>{fechaLarga(n.fecha)} · {horario(exp)}</p></div>
           </div>
           <p className="ap-hn-frase">{exp.frase}</p>
@@ -411,82 +408,25 @@ function Hoja({ alCerrar, children, oscura = false }) {
   );
 }
 
-// ── LA LLAVE ────────────────────────────────────────────────────────────────
-function Llave({ e, ir }) {
-  useTic(1000); // la puerta se vuelve a cerrar sola a los 8 s
+// ── TU PASE: el QR que se enseña al llegar arriba, como el boleto del cine ───
+function MiPase({ e, ir, abrir }) {
   const mia = proximaMia(e);
-  const [carga, setCarga] = useState(0);
-  const tim = useRef(null);
   if (!mia) {
     return (
       <div className="ap-pag ap-llave">
-        <div className="ap-llave-puerta"><Tablillas p={0} /></div>
-        <h1>Tu llave <em>duerme</em></h1>
-        <p>Cuando tengas noche, aquí se enciende tu llave.</p>
+        <h1>Aún no hay pase</h1>
+        <p>Cuando reserves una noche, aquí aparece.</p>
         <button type="button" className="ap-boton claro" onClick={() => ir('fechas')}>Escoger una fecha</button>
       </div>
     );
   }
   const { r, n } = mia;
-  const v = ventanaPuerta(n);
-  const abierta = r.llegada?.abierta && r.llegada.abierta <= ahora() + 1500 && ahora() - r.llegada.abierta < 8000;
-  const entro = r.llegada?.abierta && !abierta;
-  const esperando = r.llegada && !r.llegada.abierta;
-  const empezar = () => {
-    if (abierta || esperando) return;
-    toque();
-    mantener(tim, setCarga, () => { toque(60); tocarTimbre(r.id); setCarga(0); });
-  };
-  const soltar = () => { if (tim.current) cancelAnimationFrame(tim.current); tim.current = null; setCarga(0); };
-  const t = resta(v.falta);
   return (
-    <div className="ap-pag ap-llave">
-      <p className="ap-llave-et">{EXPERIENCIAS[n.tipo].nombre} · {fechaCorta(n.fecha)}</p>
-      <div className={`ap-llave-puerta ${abierta ? 'abre' : ''}`}><Tablillas p={abierta ? 1 : carga} /></div>
-      {abierta ? (
-        <div className="ap-llave-ok"><h1>Empuja <em>la puerta</em></h1><p>Sube al {NEGOCIO.piso.toLowerCase()}. {NEGOCIO.anfitrion} te espera arriba.</p></div>
-      ) : entro ? (
-        <div className="ap-llave-ok"><h1>Ya <em>entraste</em></h1><p>Que disfrutes la noche. Si sales y vuelves, mantén otra vez para abrir.</p><button type="button" className="ap-link" onClick={() => tocarTimbre(r.id)}>Abrir otra vez</button></div>
-      ) : esperando ? (
-        <div className="ap-llave-ok"><h1>Ya te <em>vieron</em></h1><p>{NEGOCIO.anfitrion} te abre desde arriba en un momento.</p></div>
-      ) : v.abierta ? (
-        <>
-          <h1>Mantén para <em>abrir</em></h1>
-          <button type="button" className="ap-llave-boton" style={{ '--c': carga }} onPointerDown={empezar} onPointerUp={soltar} onPointerLeave={soltar} onContextMenu={(ev) => ev.preventDefault()}>
-            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" /><circle className="aro" cx="60" cy="60" r="56" pathLength="1" /></svg>
-            <KeyRound size={30} />
-          </button>
-          <p className="ap-nota">Solo funciona cuando estás en la puerta, en tu horario.</p>
-        </>
-      ) : (
-        <>
-          <h1>Se enciende <em>en</em></h1>
-          <div className="ap-llave-reloj">
-            {t.d > 0 && <span><b>{t.d}</b>días</span>}<span><b>{t.h}</b>horas</span><span><b>{String(t.m).padStart(2, '0')}</b>min</span>
-          </div>
-          <p className="ap-nota">45 minutos antes de tu noche. No hay recepción: tu teléfono es la llave.</p>
-          <button type="button" className="ap-link" onClick={() => (e.desfase ? volverHoraReal() : simularNoche())}>{e.desfase ? 'Volver a la hora real' : 'Demo: simular que ya es la noche'}</button>
-        </>
-      )}
-    </div>
-  );
-}
-// "mantener presionado" 1 s: va llenando el aro y al final llama alFin
-function mantener(tim, alAvance, alFin) {
-  const t0 = performance.now();
-  const paso = () => {
-    const p = Math.min(1, (performance.now() - t0) / 1000);
-    alAvance(p);
-    if (p >= 1) { tim.current = null; alFin(); return; }
-    tim.current = requestAnimationFrame(paso);
-  };
-  tim.current = requestAnimationFrame(paso);
-}
-function Tablillas({ p }) {
-  return (
-    <div className="ap-tablillas" style={{ '--p': p }}>
-      <span className="luz" />
-      {Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--k': Math.abs(i - 4) }} />)}
+    <div className="ap-pag ap-llave ap-mipase">
+      <h1>{r.llegada?.abierta ? 'Ya estás adentro' : 'Tu pase'}</h1>
+      <Pase r={r} noche={n} />
+      <p>{r.llegada?.abierta ? 'Que disfrutes la noche.' : 'Enséñalo al llegar a la terraza.'}</p>
+      <button type="button" className="ap-link" onClick={() => abrir({ tipo: 'wallet', r })}>Guardarlo en Wallet</button>
     </div>
   );
 }
@@ -507,7 +447,7 @@ function Coleccion({ e, c, abrir }) {
         <div className="ap-obras">
           {obras.map((o, i) => (
             <button key={o.id} type="button" style={{ '--i': i }} onClick={() => { toque(); abrir({ tipo: 'obra', o }); }}>
-              <span className="marco">{o.foto ? <img src={o.foto} alt="" /> : <Obra obra={o.obra} semilla={o.id} />}</span>
+              <Cuadro tipo={o.tipo} className="marco">{o.foto ? <img src={o.foto} alt="" /> : <Obra obra={o.obra} semilla={o.id} />}</Cuadro>
               <b>{o.obra.nombre}</b><small>{fechaCorta(o.fecha)}</small>
             </button>
           ))}
@@ -531,7 +471,7 @@ function HojaObra({ o, e, alCerrar }) {
   return (
     <Hoja alCerrar={alCerrar} oscura>
       <div className="ap-ho">
-        <div className="ap-ho-marco">{o.foto ? <img src={o.foto} alt="" /> : <Obra obra={o.obra} semilla={o.id} />}</div>
+        <Cuadro tipo={o.tipo} className="ap-ho-marco">{o.foto ? <img src={o.foto} alt="" /> : <Obra obra={o.obra} semilla={o.id} />}</Cuadro>
         <h2>{o.obra.nombre}</h2>
         <p>{EXPERIENCIAS[o.tipo]?.nombre} · {fechaLarga(o.fecha)}</p>
         <div className="ap-ho-col">{o.obra.colores.map((x) => <i key={x} style={{ background: x }} />)}</div>
@@ -592,18 +532,11 @@ function Yo({ e, c, abrir }) {
 
 function HojaWallet({ r, e, alCerrar }) {
   const n = nochePorId(e, r.nocheId);
-  const exp = EXPERIENCIAS[n.tipo];
   const [ok, setOk] = useState(false);
   return (
     <Hoja alCerrar={alCerrar} oscura>
-      <div className="ap-wallet" style={{ '--c1': n.obra.colores[0] }}>
-        <div className="ap-pase">
-          <div className="arriba"><Flama alto={18} /> CASA ARDA <small>{fechaCorta(n.fecha)}</small></div>
-          <p className="que">{exp.nombre}</p>
-          <p className="obra">{n.obra.nombre}</p>
-          <div className="datos"><span><small>HORA</small>{horario(exp).split(' a ')[0]}</span><span><small>MESA</small>{r.personas}</span><span><small>CÓDIGO</small>{r.codigo}</span></div>
-          <p className="pie">Se enciende solo en tu pantalla de bloqueo esa noche · la dirección va dentro</p>
-        </div>
+      <div className="ap-wallet">
+        <Pase r={r} noche={n} />
         <button type="button" className={`ap-boton ${ok ? 'hecho' : ''}`} onClick={() => { toque(30); setOk(true); }}>{ok ? <><Check size={16} /> En tu Wallet</> : 'Agregar a Apple Wallet'}</button>
         <button type="button" className="ap-link" onClick={alCerrar}><ChevronLeft size={14} /> Volver</button>
       </div>

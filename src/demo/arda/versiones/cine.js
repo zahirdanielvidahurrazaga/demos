@@ -15,7 +15,7 @@ uniform sampler2D tB0, tB1, tB2, tB3;
 varying vec2 vUv;
 float azar(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
-  vec3 c = texture2D(tEscena, vUv).rgb * uExpo;
+  vec3 c = max(texture2D(tEscena, vUv).rgb, 0.0) * uExpo;
   // resplandor de lente: lo que pasa de 1, desenfocado en 4 tamaños (suave, sin puntitos)
   vec3 g = texture2D(tB0, vUv).rgb * 0.5 + texture2D(tB1, vUv).rgb * 0.6 + texture2D(tB2, vUv).rgb * 0.7 + texture2D(tB3, vUv).rgb * 0.8;
   c += g * 0.32 * uBrillo;
@@ -30,7 +30,7 @@ void main(){
   }
   // viñeta
   vec2 q = vUv - 0.5; q.x *= uRes.x / uRes.y;
-  c *= mix(1.0, smoothstep(1.05, 0.25, length(q)), uVineta);
+  c *= mix(1.0, (1.0 - smoothstep(0.25, 1.05, length(q))), uVineta);
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -50,8 +50,9 @@ void main(){
 }`;
 
 // pases del resplandor: extraer lo brillante y desenfocar con gaussiana separable
+// (max y min primero: un solo pixel inválido, al desenfocarse, se volvía un cuadro negro enorme)
 const UMBRAL = `precision highp float; uniform sampler2D t; uniform float uExpo; varying vec2 vUv;
-void main(){ vec3 c = texture2D(t, vUv).rgb * uExpo; float l = max(c.r, max(c.g, c.b));
+void main(){ vec3 c = min(max(texture2D(t, vUv).rgb, 0.0), 1000.0) * uExpo; float l = max(c.r, max(c.g, c.b));
   float k = clamp((l - 0.9) / 0.6, 0.0, 1.0); gl_FragColor = vec4(c * k * k * min(1.0, 6.0 / max(l, 1e-4)), 1.0); }`;
 const BORRON = `precision highp float; uniform sampler2D t; uniform vec2 uDir; varying vec2 vUv;
 void main(){ vec3 c = texture2D(t, vUv).rgb * 0.2270270270;
@@ -138,10 +139,23 @@ export function crearCine(contenedor, op = {}) {
     renderer, pase,
     get w() { return w; }, get h() { return h; },
     alMedir(f) { alMedir.add(f); f(w, h); },
-    // sube texturas y compila sombreadores ANTES de verse (si no, se traba la primera vez)
+    // sube texturas y compila sombreadores ANTES de verse (si no, se traba la primera vez).
+    // OJO: con el MISMO destino con el que se pinta (`rt`): para la pantalla three arma otra versión
+    // del sombreador, y la buena se compilaba tarde, justo al aparecer
     precalentar(escena, camara) {
-      renderer.compile(escena, camara);
+      renderer.setRenderTarget(rt); renderer.compile(escena, camara); renderer.setRenderTarget(null);
       escena.traverse((o) => { const m = o.material; (Array.isArray(m) ? m : [m]).forEach((x) => { if (!x) return; Object.values(x).forEach((v) => { if (v?.isTexture) renderer.initTexture(v); }); }); });
+    },
+    // ESTRENO: dibuja una vez, a escondidas, algo que todavía no sale a cuadro. En iPhone cada material se
+    // termina de armar en su primer dibujo: el atún daba un tirón justo antes de Talleres. Va en una capa
+    // aparte (30) y el cuadro de verdad, que se pinta enseguida, lo tapa.
+    estrenar(escena, camara, grupo) {
+      const antes = [];
+      grupo.traverse((o) => { antes.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; o.layers.enable(30); });
+      for (let o = grupo.parent; o; o = o.parent) { antes.push([o, o.visible, o.frustumCulled]); o.visible = true; }
+      const fondo0 = escena.background; escena.background = null; camara.layers.set(30);
+      renderer.setRenderTarget(rt); renderer.render(escena, camara); renderer.setRenderTarget(null);
+      camara.layers.set(0); escena.background = fondo0; antes.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; });
     },
     get dpr() { return dpr; },
     render(escena, camara, t) {
@@ -163,19 +177,21 @@ export function crearCine(contenedor, op = {}) {
       renderer.setRenderTarget(null); renderer.render(escenaPase, camPase);
     },
     destruir() {
-      ro.disconnect(); rt.dispose(); niveles.forEach((nv) => { nv.a.dispose(); nv.b.dispose(); }); umbral.dispose(); borron.dispose(); pase.dispose(); renderer.dispose(); renderer.domElement.remove();
+      ro.disconnect(); rt.dispose(); niveles.forEach((nv) => { nv.a.dispose(); nv.b.dispose(); }); umbral.dispose(); borron.dispose(); pase.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); // soltar el contexto regresa la memoria de video en el momento
     },
   };
 }
 
-// ciclo de animación que se pausa fuera de pantalla
-export function ciclo(contenedor, fn) {
+// ciclo de animación que se pausa fuera de pantalla. PAUSA.n > 0 detiene todos menos los `siempre`:
+// lo usa la galería, para que el pabellón que queda detrás no gaste tarjeta de video
+export const PAUSA = { n: 0 };
+export function ciclo(contenedor, fn, { siempre = false } = {}) {
   let visible = true; let raf = 0; const t0 = performance.now(); let previo = t0;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
   io.observe(contenedor);
   const paso = () => {
     raf = requestAnimationFrame(paso);
-    if (!visible || document.hidden) { previo = performance.now(); return; }
+    if (!visible || document.hidden || (PAUSA.n > 0 && !siempre)) { previo = performance.now(); return; }
     const ahora = performance.now();
     fn((ahora - t0) / 1000, Math.min(0.05, (ahora - previo) / 1000));
     previo = ahora;

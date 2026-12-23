@@ -3,7 +3,7 @@ import Foco from './Foco';
 import Escena from './Escena';
 import { montarPabellon } from './motorPabellon';
 import { BotonGrande, BotonSonido, Firma } from './comun';
-import { Calendario } from './Taquilla';
+import Calendario from './Calendario';
 import Muro from './Muro';
 import { obrasDelMuro, srcDe, useMuro } from './muroDatos';
 import Ficha from './Ficha';
@@ -66,7 +66,8 @@ function useLogoVuela(raiz) {
       r.classList.toggle('en-pie', !!pie && pie.getBoundingClientRect().top < 140);
       pares.forEach(([a], i) => {
         const b = base[i];
-        a.style.transform = `translate(${b.dx * t}px, ${b.dy * t}px) scale(${1 + (b.s - 1) * t})`;
+        // se encogen parejo y la flama se adelanta a su lado: con la cuenta lineal la palabra llegaba grande y la pisaba
+        a.style.transform = `translate(${b.dx * (i ? t : t ** 0.82)}px, ${b.dy * t}px) scale(${b.s ** t})`;
       });
     };
     const alScroll = () => { if (!raf) raf = requestAnimationFrame(pintar); };
@@ -88,7 +89,7 @@ function useLogoVuela(raiz) {
 
 export default function VersionC({ alReservar, alCuenta }) {
   const [abierta, setAbierta] = useState(null);
-  // «Fechas y paquetes» desde una sala: baja al calendario por actividad con esa actividad abierta
+  // «Fechas y paquetes» desde una sala: baja al calendario con esa actividad filtrada
   const [calAbre, setCalAbre] = useState({ tipo: null, n: 0 });
   const [muro, setMuro] = useState(null); // null cerrado · { resalta }
   const obrasMuro = obrasDelMuro(useMuro()).slice(0, 10);
@@ -102,6 +103,8 @@ export default function VersionC({ alReservar, alCuenta }) {
   const volver = () => {
     motor.current?.enfocar(null); setFoco(null);
   };
+  // si el navegador tira el 3D y se rearma, se sale de «Explorar» (el motor nuevo arranca en el recorrido)
+  const alMotor = (m) => { motor.current = m; if (!m) setFoco(null); };
   // con «Explorar» abierto la página no se mueve (el scroll movería la cámara)
   useEffect(() => {
     if (foco === null) return undefined;
@@ -113,6 +116,20 @@ export default function VersionC({ alReservar, alCuenta }) {
     if (document.getElementById(id)) return;
     const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = LETRA.url; document.head.appendChild(l);
   }, []);
+  // «Baja para entrar» también se toca: la página baja sola, despacio, la puerta se abre y la cámara entra al mirador; cualquier gesto la suelta
+  const entrarSolo = () => {
+    const s = document.querySelector('.av-escena.c');
+    if (!s) return;
+    const y0 = window.scrollY; const y1 = s.offsetTop + centroDe(0) * (s.offsetHeight - window.innerHeight); const t0 = performance.now(); const suelta = new AbortController();
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((g) => window.addEventListener(g, () => suelta.abort(), { signal: suelta.signal, passive: true }));
+    const paso = (t) => {
+      if (suelta.signal.aborted) return;
+      const k = Math.min(1, Math.max(0, (t - t0) / 7000)); const suave = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      window.scrollTo({ top: y0 + (y1 - y0) * suave, behavior: 'instant' });
+      if (k < 1) requestAnimationFrame(paso); else suelta.abort();
+    };
+    requestAnimationFrame(paso);
+  };
   const irA = (i) => {
     const s = document.querySelector('.av-escena.c');
     if (!s) return;
@@ -124,7 +141,7 @@ export default function VersionC({ alReservar, alCuenta }) {
         <a href="#top" className="av-marca-logo" aria-label="Casa Arda" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Flama alto={26} /><Palabra alto={15} /></a>
         <nav><a href="#c-fechas">Fechas</a>{alCuenta && <button type="button" className="av-grande-boton" onClick={alCuenta}>La app</button>}<BotonSonido /><BotonGrande /><button type="button" className="c-reservar" onClick={() => alReservar()}>Reservar</button></nav>
       </header>
-      <Escena motor={montarPabellon} opciones={OPCIONES} alto={1000} cortes={CORTES} className="c" alMotor={(m) => { motor.current = m; }}>
+      <Escena motor={montarPabellon} opciones={OPCIONES} alto={1000} cortes={CORTES} className="c" seQueda alMotor={alMotor}>
         {(paso) => {
           const etapa = paso === 0 ? 0 : paso === 1 ? -1 : paso - 1; // -1 = cruzando la puerta
           return (
@@ -133,12 +150,12 @@ export default function VersionC({ alReservar, alCuenta }) {
               <p className="c-n">Arte en Puebla</p>
               <h1 className="c-logo" aria-label="Casa Arda"><Flama className="c-logo-flama" /><Palabra className="c-logo-palabra" /></h1>
               <p>Cinco salas, una noche frente a la Estrella</p>
-              <p className="c-baja">Baja para entrar</p>
+              <p className="c-baja"><button type="button" onClick={entrarSolo} tabIndex={paso === 0 ? 0 : -1}>Baja para entrar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0 6-6m-6 6-6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button></p>
             </div>
             {SALAS.map((s, i) => (
               <div key={s.tipo} className={`c-sala ${s.tipo} ${etapa === i + 1 ? 'on' : ''}`}>
                 <p className="c-n">Sala 0{i + 1}</p>
-                <h2>{s.titulo[0]}<br />{s.titulo[1]}</h2>
+                <h2>{s.titulo[0]} <br />{s.titulo[1]}</h2>
                 <p className="c-linea">{s.linea}</p>
                 <button type="button" className="c-explorar" onClick={() => explorar(i)} tabIndex={etapa === i + 1 && foco === null ? 0 : -1}>Explorar</button>
               </div>
@@ -155,12 +172,10 @@ export default function VersionC({ alReservar, alCuenta }) {
         }}
       </Escena>
       <section id="c-fechas" className="av-pie c-pie">
-        <p className="c-ficha-et">Calendario</p>
-        <h2>Elige <em>tu noche</em></h2>
-        <div className="hj c-pie-cal"><Calendario key={calAbre.n} abre={calAbre.tipo} alElegir={alReservar} alPrivada={() => setAbierta(SALAS.find((s) => s.tipo === 'privada'))} /></div>
+        <div className="hj c-pie-cal"><Calendario key={calAbre.n} abre={calAbre.tipo} alElegir={alReservar} alApp={alCuenta} alPrivada={() => setAbierta(SALAS.find((s) => s.tipo === 'privada'))} /></div>
         <div className="c-muro">
           <p className="c-ficha-et">Familia Arda</p>
-          <h2>El muro <em>de la familia</em></h2>
+          <h2>El muro de la familia</h2>
           <p className="c-ficha-frase chica">Lo que pintaron en el pabellón antes de venir. Entra a Noche de Arte o Noche Neón, pinta el tuyo y fírmalo.</p>
           <div className="c-muro-tira">
             {obrasMuro.map((o) => (
@@ -176,7 +191,7 @@ export default function VersionC({ alReservar, alCuenta }) {
           <p>La dirección es secreta: te llega con tu invitación.</p>
           <button type="button" className="av-boton oscuro" onClick={() => setAbierta(SALAS.find((s) => s.tipo === 'privada'))}>Terraza privada</button>
         </div>
-        <a className="av-credito" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Ciudad: © colaboradores de OpenStreetMap</a>
+        <a className="av-credito" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Ciudad: © colaboradores de OpenStreetMap · Volcanes: relieve de INEGI y USGS</a>
         <Firma />
       </section>
       {foco !== null && !abierta && (
@@ -187,7 +202,11 @@ export default function VersionC({ alReservar, alCuenta }) {
           setTimeout(() => document.querySelector('.c-pie-cal')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
         }} alReservar={() => { volver(); alReservar(); }} alMuro={(id) => setMuro({ resalta: id })} />
       )}
-      {muro && <Muro resalta={muro.resalta} alCerrar={() => setMuro(null)} alPintar={foco === null ? () => { setMuro(null); irA(1); setTimeout(() => explorar(1), 1400); } : null} />}
+      {muro && (
+        <Muro resalta={muro.resalta} alCerrar={() => setMuro(null)}
+          alPintar={foco === null ? () => { setMuro(null); irA(1); setTimeout(() => explorar(1), 1400); } : () => setMuro(null)}
+          alFechas={() => { setMuro(null); if (foco !== null) volver(); setTimeout(() => document.querySelector('.c-pie-cal')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); }} />
+      )}
       {abierta && <Ficha sala={abierta} alCerrar={() => setAbierta(null)} alReservar={(id) => { setAbierta(null); alReservar(id); }} />}
     </div>
   );

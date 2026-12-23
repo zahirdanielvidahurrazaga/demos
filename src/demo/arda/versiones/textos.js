@@ -52,11 +52,28 @@ export function useSonido() {
   return [on, () => (on ? apagar() : prender())];
 }
 
+// pantalla completa: se pide desde la entrada (antes de entrar) y desde la cabecera. El iPhone no la tiene, y el navegador
+// de adentro de otras apps (Instagram, WhatsApp) la bloquea: ahí `puede` es false y el botón no sale.
+const enGrande = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+export function useGrande() {
+  const [grande, setGrande] = useState(enGrande);
+  useEffect(() => {
+    const f = () => setGrande(enGrande()); const avisos = ['fullscreenchange', 'webkitfullscreenchange'];
+    avisos.forEach((a) => document.addEventListener(a, f));
+    return () => avisos.forEach((a) => document.removeEventListener(a, f));
+  }, []);
+  const raiz = document.documentElement; const pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+  const alternar = () => {
+    if (enGrande()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else pedir?.call(raiz)?.catch?.(() => {});
+  };
+  return { grande, alternar, puede: !!pedir && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled) !== false };
+}
 
 // letras para escoger en el pabellón (?letra=instrument|bodoni|cormorant|gloock)
 export const LETRAS = {
   instrument: { nombre: 'Instrument Serif', familia: "'Instrument Serif', Georgia, serif", url: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap' },
   bodoni: { nombre: 'Bodoni Moda', familia: "'Bodoni Moda', Georgia, serif", url: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap' },
-  cormorant: { nombre: 'Cormorant', familia: "'Cormorant', Georgia, serif", url: 'https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;1,500&display=swap' },
+  cormorant: { nombre: 'Cormorant', familia: "'Cormorant', 'Times New Roman', serif", url: 'https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&display=swap' },
   gloock: { nombre: 'Gloock', familia: "'Gloock', Georgia, serif", url: 'https://fonts.googleapis.com/css2?family=Gloock&display=swap' },
 };

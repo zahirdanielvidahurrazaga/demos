@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ALERGIAS, EXPERIENCIAS, EXTRA_NEON, MESES, OCASIONES, OFERTA_MIN, PAQUETES, ahora, buscarCodigo, codigosDe, cuentaDe, entrar,
@@ -6,8 +6,10 @@ import {
   proximas, puntosDe, reservar, salir, useArda, inicioDe, soltarCandado, tomarCandado } from '../datos';
 import { calendarioIcs } from '../foto';
 import Entrar from '../Entrar';
+import { Cuadro, Obra } from '../piezas';
 import { Flama } from '../marca';
-import { CANAL_IG, cargarSerif } from './hojas';
+import { ListaFechas } from './Calendario';
+import { ACTIVIDADES, CANAL_IG, cargarSerif } from './hojas';
 import './hojas.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -23,97 +25,29 @@ import './hojas.css';
 
 const PASOS = ['Fecha', 'Paquete', 'Tú', 'Pago'];
 const APARTA_MS = 10 * 60 * 1000;
-const CARTERA = typeof navigator !== 'undefined' && /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'Apple Pay' : 'Google Pay';
+const CARTERAS = { apple: { nombre: 'Apple Pay', logo: '/arda/pago/apple-pay.svg', confirma: 'Confirmar con Face ID' }, google: { nombre: 'Google Pay', logo: '/arda/pago/google-pay.svg', confirma: 'Pagar' } };
+// cuándo se le avisa que falta el resto: un día antes, o unas horas antes si ya es muy pronto
+const cuandoAvisa = (noche) => {
+  const ini = inicioDe(noche);
+  if (ini - ahora() < 36 * 3600000) return 'Unas horas antes';
+  const d = new Date(ini - 86400000);
+  return `El ${DIAS_LARGOS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+};
 const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const fmtTarjeta = (v) => v.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
 const fmtVence = (v) => { const d = v.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; };
 const marcaDe = (n) => (/^4/.test(n) ? 'Visa' : /^5[1-5]/.test(n) ? 'Mastercard' : /^3[47]/.test(n) ? 'Amex' : '');
 const diaCorto = (iso) => { const d = fechaDe(iso); return `${DIAS_LARGOS[d.getDay()].slice(0, 3)} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
 
-// ── CALENDARIO POR ACTIVIDAD (también va en el pie del sitio) ───────────────
-// 22-dic: Zahir prefirió elegir PRIMERO qué hacer y luego cuándo: cada
-// actividad es un renglón editorial (número, nombre gigante, cuándo y desde
-// cuánto); al tocarlo se abre con su foto y sus fechas como boletos.
-const ACTIVIDADES = [
-  { tipo: 'arte', dias: 'Martes a sábado', desde: 397 },
-  { tipo: 'neon', dias: 'Jueves', desde: 447 },
-  { tipo: 'taller', dias: 'Sábados por la tarde', desde: 650 },
-];
-const MES_CORTO = (iso) => MESES[fechaDe(iso).getMonth()].slice(0, 3);
-const DIA_CORTO = (iso) => DIAS_LARGOS[fechaDe(iso).getDay()].slice(0, 3);
-
-export function Calendario({ seleccion, alElegir, alPrivada, abre = null }) {
-  const e = useArda();
-  const futuras = useMemo(() => proximas(e).slice(0, 80), [e]);
-  const nocheSel = seleccion && nochePorId(e, seleccion);
-  const [abierta, setAbierta] = useState(nocheSel?.tipo || abre || null);
-  const hoy = isoDe(ahora());
-  const descanso = hoy <= '2027-01-05';
-  return (
-    <div className="tq-act">
-      {ACTIVIDADES.map((a, k) => {
-        const x = EXPERIENCIAS[a.tipo];
-        const fechas = futuras.filter((n) => n.tipo === a.tipo);
-        const prox = fechas.find((n) => libres(e, n) > 0) || fechas[0];
-        const on = abierta === a.tipo;
-        return (
-          <section key={a.tipo} className={`tq-act-fila t-${a.tipo} ${on ? 'on' : ''}`}>
-            <button type="button" className="tq-act-cab" aria-expanded={on} onClick={() => setAbierta(on ? null : a.tipo)}>
-              <span className="n">0{k + 1}</span>
-              <span className="nom"><b>{x.nombre}</b><small>{a.dias} · {horario(x)}</small><em className="tq-act-movil">Desde {pesos(a.desde)}{prox ? ` · próxima ${DIA_CORTO(prox.fecha)} ${Number(prox.fecha.slice(8))} ${MES_CORTO(prox.fecha)}` : ''}</em></span>
-              <span className="dato"><small>Próxima</small>{prox ? `${DIA_CORTO(prox.fecha)} ${Number(prox.fecha.slice(8))} ${MES_CORTO(prox.fecha)}` : '—'}</span>
-              <span className="dato"><small>Desde</small>{pesos(a.desde)}</span>
-              <span className="mas" aria-hidden>{on ? '−' : '+'}</span>
-            </button>
-            <div className="tq-act-cuerpo" hidden={!on}>
-              <div className="tq-act-foto" style={{ backgroundImage: `url(${x.foto})` }} />
-              <div className="tq-act-fechas">
-                <p className="frase">{x.frase}</p>
-                <p className="hj-et">{fechas.length} fechas · elige la tuya</p>
-                <ol>
-                  {fechas.map((n) => {
-                    const l = libres(e, n);
-                    return (
-                      <li key={n.id}>
-                        <button type="button" className={`tq-boleto-fecha ${seleccion === n.id ? 'on' : ''} ${!l ? 'lleno' : ''}`} disabled={n.cerrada} onClick={() => alElegir(n.id)}>
-                          <span className="d"><small>{DIA_CORTO(n.fecha)}</small><b>{Number(n.fecha.slice(8))}</b><small>{MES_CORTO(n.fecha)}</small></span>
-                          <span className="o"><b>{n.obra.nombre}</b><small>{n.cerrada ? 'Cerrada' : l ? (l <= 6 ? `Quedan ${l}` : `${l} lugares`) : 'Lleno · lista de espera'}</small></span>
-                          <span className="ir" aria-hidden>→</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-                {descanso && <p className="tq-nota">Del 24 de diciembre al 5 de enero la terraza descansa.</p>}
-              </div>
-            </div>
-          </section>
-        );
-      })}
-      {alPrivada && (
-        <section className="tq-act-fila t-privada">
-          <button type="button" className="tq-act-cab" onClick={alPrivada}>
-            <span className="n">04</span>
-            <span className="nom"><b>Terraza privada</b><small>Cualquier noche · desde 12 personas</small></span>
-            <span className="dato"><small>Fecha</small>La eliges tú</span>
-            <span className="dato"><small>Precio</small>Cotiza</span>
-            <span className="mas" aria-hidden>→</span>
-          </button>
-        </section>
-      )}
-    </div>
-  );
-}
-
 // ── LA TAQUILLA ─────────────────────────────────────────────────────────────
-export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia }) {
+export default function Taquilla({ nocheInicial, paqueteInicial = null, personasIniciales = 2, alCerrar, alListo, alFamilia }) {
   const e = useArda();
   const cuenta = cuentaDe(e);
-  const [paso, setPaso] = useState(nocheInicial ? 1 : 0);
+  const [paso, setPaso] = useState(() => (!nocheInicial ? 0 : !paqueteInicial ? 1 : cuenta ? 3 : 2)) /* con paquete ya elegido: tus datos, o directo al pago si ya entraste */;
   const [nocheId, setNocheId] = useState(nocheInicial || null);
   const noche = nocheId && nochePorId(e, nocheId);
-  const [paqueteElegido, setPaquete] = useState(null);
-  const [personas, setPersonas] = useState(2);
+  const [paqueteElegido, setPaquete] = useState(paqueteInicial);
+  const [personas, setPersonas] = useState(personasIniciales);
   const vacio = { nombre: '', telefono: '', correo: '', ocasion: 'Cita', dedicatoria: '', alergias: [] };
   const [datos, setDatos] = useState(() => ({ ...vacio, nombre: cuenta?.nombre || '', telefono: cuenta?.telefono || '', correo: cuenta?.correo || '' }));
   const [entrando, setEntrando] = useState(false);
@@ -127,7 +61,7 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
   const [hecha, setHecha] = useState(null);
   // como Cinépolis o Ticketmaster: al escoger fecha te guardamos el lugar unos minutos
   const [hasta, setHasta] = useState(() => (nocheInicial ? Date.now() + APARTA_MS : null));
-  const [cartera, setCartera] = useState(false); // hoja de Apple Pay / Google Pay
+  const [cartera, setCartera] = useState(null); // hoja de pago: 'apple' | 'google'
 
   useEffect(() => {
     cargarSerif();
@@ -170,8 +104,8 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
   const num = tarjeta.numero.replace(/\D/g, '');
   const tarjetaOk = num.length >= 15 && /^\d\d\/\d\d$/.test(tarjeta.vence) && tarjeta.cvc.length >= 3;
 
-  const [tipoVista, setTipoVista] = useState(() => (nocheInicial && nochePorId(e, nocheInicial)?.tipo) || 'arte');
-  const elegirNoche = (id) => { setNocheId(id); setHasta(Date.now() + APARTA_MS); };
+  const [filtro, setFiltro] = useState('todo');
+  const elegirNoche = (r) => { setNocheId(r.nocheId); setPaquete(r.paquete); setPersonas(r.personas); setHasta(Date.now() + APARTA_MS); setPaso(cuenta ? 3 : 2); };
   // sin cuenta: se crea con su WhatsApp al pagar (antes de reservar, para que sume los puntos)
   const asegurarCuenta = () => { if (!cuenta) entrar(datos.telefono, { nombre: datos.nombre.trim(), correo: datos.correo }); };
   const cobrar = (express) => {
@@ -184,7 +118,7 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
       asegurarCuenta();
       const r = reservar({ nocheId, paquete, personas: gente, ...datos, pago: modo, codigos });
       if (!r) { setEstado('sinlugar'); return; }
-      setHecha({ ...r, noche, cuentaNueva: nueva }); setEstado('listo');
+      setHecha({ ...r, noche, cuentaNueva: nueva, desde: document.querySelector('.tq2-noche .mini')?.getBoundingClientRect() }); setEstado('listo');
     }, express ? 300 : 2200);
   };
   const formarme = () => {
@@ -211,8 +145,6 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
 
   return createPortal(
     <div className="hj tq2" role="dialog" aria-modal="true" aria-label="Reservar en Casa Arda">
-      <Escena noche={noche} tipo={noche?.tipo || tipoVista} paq={paq} gente={gente} hasta={!hecha && (paso < 3 || !lleno) ? hasta : null}
-        alVencer={() => setHasta(Date.now() + APARTA_MS)} hecha={!!hecha} />
       <section className="tq2-panel">
         <header className="tq2-cab">
           <span className="tq-marca"><Flama alto={20} /> Reservar</span>
@@ -235,10 +167,11 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
         ) : (
           <>
             <main className="tq2-main" key={paso}>
+              {paso > 0 && noche && <TuNoche noche={noche} hasta={paso < 3 || !lleno ? hasta : null} alVencer={() => setHasta(Date.now() + APARTA_MS)} />}
               {paso === 0 && (
                 <section>
-                  <h2 className="tq2-titulo">¿Qué se te antoja?</h2>
-                  <ElegirFecha tipo={tipoVista} setTipo={setTipoVista} seleccion={nocheId} alElegir={elegirNoche} />
+                  <h2 className="tq2-titulo">Elige <em>tu noche</em></h2>
+                  <ElegirFecha filtro={filtro} setFiltro={setFiltro} seleccion={nocheId} alElegir={elegirNoche} />
                 </section>
               )}
 
@@ -267,7 +200,7 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
                       </div>
                     </div>
                   )}
-                  {lleno && !yaEnFila && <p className="tq2-aviso">{lugares ? `Solo quedan ${lugares} lugares esa noche.` : 'Esa noche está llena.'} Fórmate en la lista de espera: no se cobra nada y, si se libera un lugar, es tuyo.</p>}
+                  {lleno && !yaEnFila && <p className="tq2-aviso">{lugares ? `Solo quedan ${lugares} lugares esa noche.` : 'Esa noche está agotada.'} Fórmate en la lista de espera: no se cobra nada y, si se libera un lugar, es tuyo.</p>}
                   {yaEnFila && <p className="tq2-aviso">Ya estás en la fila de esa noche{yaEnFila.estado === 'oferta' ? ' y se liberó tu lugar: confírmalo en la app.' : ` (lugar ${posicionEspera(e, yaEnFila)}).`}</p>}
                 </section>
               )}
@@ -278,7 +211,7 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
                   {cuenta ? (
                     <div className="tq2-caja tq2-cuenta">
                       <Flama alto={18} />
-                      <p>Reservas como <b>{cuenta.nombre}</b>. Tu invitación y tu llave quedan en la app.</p>
+                      <p>Reservas como <b>{cuenta.nombre}</b>. Tu invitación y tu pase quedan en la app.</p>
                       <button type="button" className="tq2-link" onClick={() => { salir(); setDatos(vacio); }}>No soy yo</button>
                     </div>
                   ) : entrando ? (
@@ -334,13 +267,17 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
                 <section>
                   <h2 className="tq2-titulo">¿Cómo <em>pagas</em>?</h2>
                   <ul className="tq2-opciones">
-                    <li><button type="button" className={modo === 'anticipo' ? 'on' : ''} onClick={() => setPago('anticipo')}><i className="tq-radio" /><span className="n"><b>Apartar con el 50 %</b><small>El resto antes de tu noche o ahí</small></span><span className="p"><b>{pesos(Math.round(total / 2))}</b></span></button></li>
+                    <li><button type="button" className={modo === 'anticipo' ? 'on' : ''} onClick={() => setPago('anticipo')}><i className="tq-radio" /><span className="n"><b>Apartar con el 50 %</b><small>{cuandoAvisa(noche)} te llega una notificación para pagar el resto</small></span><span className="p"><b>{pesos(Math.round(total / 2))}</b></span></button></li>
                     <li><button type="button" className={modo === 'total' ? 'on' : ''} onClick={() => setPago('total')}><i className="tq-radio" /><span className="n"><b>Pagar todo</b><small>Llegas y solo disfrutas</small></span><span className="p"><b>{pesos(total)}</b></span></button></li>
                     {grupoPosible && <li><button type="button" className={modo === 'grupo' ? 'on' : ''} onClick={() => setPago('grupo')}><i className="tq-radio" /><span className="n"><b>Cada quien paga lo suyo</b><small>Pagas tu parte y mandas un link al grupo</small></span><span className="p"><b>{pesos(Math.round(total / gente))}</b></span></button></li>}
                   </ul>
                   {cobro > 0 && (
                     <>
-                      <button type="button" className="tq-cartera tq2-cartera" onClick={() => setCartera(true)} disabled={estado === 'cobrando'}>Pagar con <b>{CARTERA}</b></button>
+                      <div className="tq2-carteras">
+                        {Object.entries(CARTERAS).map(([k, c]) => (
+                          <button key={k} type="button" className="tq-cartera" onClick={() => setCartera(k)} disabled={estado === 'cobrando'} aria-label={`Pagar con ${c.nombre}`}><img src={c.logo} alt="" className={k} /></button>
+                        ))}
+                      </div>
                       <p className="tq2-o"><span>o con tarjeta</span></p>
                       <Pasarela tarjeta={tarjeta} setTarjeta={(t) => { setTarjeta(t); setEstado((s) => (s === 'cobrando' ? s : 'listo')); }} voltea={voltea} setVoltea={setVoltea} />
                     </>
@@ -376,7 +313,7 @@ export default function Taquilla({ nocheInicial, alCerrar, alListo, alFamilia })
           </>
         )}
       </section>
-      {cartera && <Cartera monto={cobro} detalle={noche ? `${EXPERIENCIAS[noche.tipo].nombre} · ${diaCorto(noche.fecha)}` : ''} alCancelar={() => setCartera(false)} alPagar={() => { setCartera(false); cobrar(true); }} />}
+      {cartera && <Cartera marca={CARTERAS[cartera]} monto={cobro} detalle={noche ? `${EXPERIENCIAS[noche.tipo].nombre} · ${diaCorto(noche.fecha)}` : ''} alCancelar={() => setCartera(null)} alPagar={() => { setCartera(null); cobrar(true); }} />}
     </div>,
     document.body,
   );
@@ -392,64 +329,31 @@ function Campo({ etiqueta, valor, alCambiar, modo, auto, soloLeer, ancho }) {
 }
 
 
-// LA ESCENA: la foto de la actividad a la izquierda (arriba en el cel) con tu noche encima
-function Escena({ noche, tipo, paq, gente, hasta, alVencer, hecha }) {
-  const x = EXPERIENCIAS[tipo] || EXPERIENCIAS.arte;
+// tu noche en un renglón, arriba de los pasos 02 a 04 (antes era una foto a la izquierda)
+function TuNoche({ noche, hasta, alVencer }) {
+  const x = EXPERIENCIAS[noche.tipo];
   return (
-    <aside className={`tq2-escena t-${tipo}`} aria-label="Tu noche">
-      {['arte', 'neon', 'taller'].map((t) => (
-        <div key={t} className={`tq2-foto ${t === tipo ? 'on' : ''}`} style={{ backgroundImage: `url(${EXPERIENCIAS[t].foto})` }} />
-      ))}
-      <div className="tq2-escena-txt" key={noche?.id || tipo}>
-        <p className="et"><i className={`tq-punto t-${tipo}`} />{x.nombre} · {horario(x)}</p>
-        {noche ? (
-          <>
-            <p className="fecha">{diaCorto(noche.fecha)}</p>
-            <p className="obra">«{noche.obra.nombre}»{paq ? ` · ${paq.nombre}, ${gente} ${gente === 1 ? 'persona' : 'personas'}` : ''}</p>
-          </>
-        ) : <p className="fecha vacia">{x.frase}</p>}
-        {hasta && <Reloj hasta={hasta} alVencer={alVencer} />}
-        {hecha && <p className="obra">Pagado. La dirección va en tu invitación.</p>}
-      </div>
+    <aside className="tq2-noche" aria-label="Tu noche">
+      <Cuadro tipo={noche.tipo} className="mini"><Obra obra={noche.obra} /></Cuadro>
+      <span className="txt"><small className={`t-${noche.tipo}`}>{x.nombre}</small><b>{noche.obra.nombre}</b><span>{diaCorto(noche.fecha)}, {horario(x)}</span></span>
+      {hasta && <Reloj hasta={hasta} alVencer={alVencer} />}
     </aside>
   );
 }
 
-// 01: primero la actividad (tres fotos) y luego sus fechas como boletos, por mes
-function ElegirFecha({ tipo, setTipo, seleccion, alElegir }) {
+// 01: la misma lista del calendario del sitio y de la app (22-dic); tocar una fecha abre su cuadro
+function ElegirFecha({ filtro, setFiltro, seleccion, alElegir }) {
   const e = useArda();
-  const futuras = useMemo(() => proximas(e).slice(0, 80), [e]);
-  const fechas = futuras.filter((n) => n.tipo === tipo);
-  const hoy = isoDe(ahora());
+  const futuras = useMemo(() => proximas(e).filter((n) => filtro === 'todo' || n.tipo === filtro), [e, filtro]);
+  const [todas, setTodas] = useState(() => futuras.findIndex((n) => n.id === seleccion) >= 12);
+  const lista = todas ? futuras : futuras.slice(0, 12);
+  const faltan = futuras.length - lista.length;
+  const act = ACTIVIDADES.find((a) => a.tipo === filtro);
   return (
-    <div className="tq2-fecha">
-      <div className="tq2-acts" role="radiogroup" aria-label="Actividad">
-        {ACTIVIDADES.map((a) => (
-          <button key={a.tipo} type="button" role="radio" aria-checked={tipo === a.tipo} className={`t-${a.tipo} ${tipo === a.tipo ? 'on' : ''}`} onClick={() => setTipo(a.tipo)}>
-            <span className="f" style={{ backgroundImage: `url(${EXPERIENCIAS[a.tipo].foto})` }} />
-            <b>{EXPERIENCIAS[a.tipo].corto === 'Taller' ? 'Taller' : EXPERIENCIAS[a.tipo].nombre}</b>
-            <small>{a.dias} · desde {pesos(a.desde)}</small>
-          </button>
-        ))}
-      </div>
-      <p className="tq2-et">{fechas.length} fechas · elige la tuya</p>
-      <div className="tq2-dias" key={tipo}>
-        {fechas.map((n, i) => {
-          const l = libres(e, n);
-          const mes = i === 0 || fechas[i - 1].fecha.slice(0, 7) !== n.fecha.slice(0, 7);
-          return (
-            <Fragment key={n.id}>
-              {mes && <p className="tq2-mes">{MESES[fechaDe(n.fecha).getMonth()]}</p>}
-              <button type="button" style={{ '--i': i }} className={`tq2-dia ${seleccion === n.id ? 'on' : ''} ${!l ? 'lleno' : l <= 6 ? 'pocos' : ''}`} disabled={n.cerrada} onClick={() => alElegir(n.id)}>
-                <small>{DIA_CORTO(n.fecha)}</small>
-                <b>{Number(n.fecha.slice(8))}</b>
-                <span>{n.cerrada ? 'Cerrada' : !l ? 'Lista de espera' : l <= 6 ? `Quedan ${l}` : n.obra.nombre}</span>
-              </button>
-            </Fragment>
-          );
-        })}
-      </div>
-      {hoy <= '2027-01-05' && <p className="tq2-nota">Del 24 de diciembre al 5 de enero la terraza descansa.</p>}
+    <div className="cal cal-tq">
+      <ListaFechas e={e} lista={lista} filtro={filtro} alFiltrar={(k) => { setFiltro(k); setTodas(false); }} nota={act ? `${EXPERIENCIAS[act.tipo].nombre}: ${act.dias.toLowerCase()}, desde ${pesos(act.desde)}` : `Noches y talleres, desde ${pesos(397)}`} elegida={seleccion} alReservar={alElegir} />
+      {faltan > 0 && <button type="button" className="cal-mas" onClick={() => setTodas(true)}>Ver {faltan} {faltan === 1 ? 'fecha' : 'fechas'} más</button>}
+      {isoDe(ahora()) <= '2027-01-05' && <p className="cal-nota">Del 24 de diciembre al 5 de enero la terraza descansa.</p>}
     </div>
   );
 }
@@ -485,7 +389,7 @@ function CanalFamilia({ nueva, alFamilia }) {
   return (
     <div className="tq-canal">
       <p className="hj-et">La app de Casa Arda</p>
-      <p>{nueva ? 'Entra a la app con tu WhatsApp, sin contraseña: ahí está tu invitación, la llave de la puerta, las fotos de esa noche y tu obra. Te regalamos 100 puntos.' : 'Tu invitación, la llave de la puerta y las fotos de la noche ya están en la app.'}</p>
+      <p>{nueva ? 'Entra a la app con tu WhatsApp, sin contraseña: ahí están tu invitación, tu pase, las fotos de esa noche y tu obra. Te regalamos 100 puntos.' : 'Tu invitación, tu pase y las fotos de la noche ya están en la app.'}</p>
       <div className="tq-canal-acc">
         {alFamilia && <button type="button" className="hj-boton claro chico" onClick={alFamilia}>Abrir la app</button>}
         <a className="hj-link" href={CANAL_IG} target="_blank" rel="noreferrer">Únete al canal «Familia Arda» en Instagram ↗</a>
@@ -494,30 +398,50 @@ function CanalFamilia({ nueva, alFamilia }) {
   );
 }
 
+// CONFIRMACIÓN (22-dic): como en una galería, el cuadro queda colgado con su punto
+// rojo de «Reservado». El cuadro crece desde el renglón «tu noche» (r.desde).
 function Listo({ r, alListo, alFamilia }) {
-  const d = fechaDe(r.noche.fecha);
+  const marco = useRef(null);
+  const { noche, desde } = r;
+  const exp = EXPERIENCIAS[noche.tipo];
+  const d = fechaDe(noche.fecha);
+  const resta = r.total - r.pagado;
+  useLayoutEffect(() => {
+    if (!desde || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const b = marco.current.getBoundingClientRect();
+    const a = marco.current.animate([{ transform: `translate(${desde.left - b.left}px, ${desde.top - b.top}px) scale(${desde.width / b.width})` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3, .75, .15, 1)' });
+    return () => a.cancel();
+  }, [desde]);
   return (
-    <section className="tq-listo">
-      <p className="hj-et">Pagado · {r.codigo}</p>
-      <h2 className="hj-titulo">Nos vemos <em>el {DIAS_LARGOS[d.getDay()]} {d.getDate()}</em></h2>
-      <p className="hj-frase">{EXPERIENCIAS[r.noche.tipo].nombre} · «{r.noche.obra.nombre}» · {horario(EXPERIENCIAS[r.noche.tipo])}. {r.pagado < r.total ? `Apartaste con ${pesos(r.pagado)}; quedan ${pesos(r.total - r.pagado)}.` : 'Ya está todo pagado.'}</p>
-      <div className="tq-wa">
-        <span className="de">Casa Arda · WhatsApp</span>
-        <p>Hola {r.nombre.split(' ')[0]} ✨ Ya tienes tu lugar. Aquí está tu invitación: ábrela para ver la dirección y, la noche que vengas, para abrir la puerta.</p>
-        <span className="link">casaarda.mx/i/{r.codigo.slice(5).toLowerCase()}</span>
+    <section className="ls">
+      <div className="ls-muro">
+        <div ref={marco} className="ls-cuadro"><Cuadro tipo={noche.tipo}><Obra obra={noche.obra} grande /></Cuadro></div>
+        <p className="ls-punto"><i />Reservado para {r.nombre.split(' ')[0]}</p>
       </div>
-      {r.grupo && (
-        <div className="tq-wa">
-          <span className="de">Para tu grupo</span>
-          <p>Ya pagaste tu parte. Manda este link: cada quien paga {pesos(r.grupo.parte)} y le llega su invitación.</p>
-          <span className="link">casaarda.mx/g/{r.codigo.slice(5).toLowerCase()}</span>
+      <div className="ls-txt">
+        <h2>Nos vemos el {DIAS_LARGOS[d.getDay()]} {d.getDate()} de {MESES[d.getMonth()]}</h2>
+        <dl>
+          <div><dt>{exp.nombre}</dt><dd>{noche.obra.nombre}</dd></div>
+          <div><dt>Horario</dt><dd>{horario(exp)}</dd></div>
+          <div><dt>{PAQUETES[r.paquete].nombre}</dt><dd>{r.personas} {r.personas === 1 ? 'persona' : 'personas'}</dd></div>
+          <div><dt>Pagado hoy</dt><dd>{pesos(r.pagado)}{resta > 0 ? ` de ${pesos(r.total)}` : ''}</dd></div>
+        </dl>
+        {resta > 0 && !r.grupo && <p className="ls-resta">Quedan {pesos(resta)}. {cuandoAvisa(noche)} te llega una notificación para pagarlos desde tu celular.</p>}
+        {r.grupo && <p className="ls-resta">Ya pagaste tu parte. Manda este link y cada quien paga {pesos(r.grupo.parte)}: <b>casaarda.mx/g/{r.codigo.slice(5).toLowerCase()}</b></p>}
+        <div className="ls-aviso">
+          <span className="icono"><Flama alto={20} /></span>
+          <p><b>Casa Arda <small>WhatsApp, ahora</small></b>{r.nombre.split(' ')[0]}, tu invitación está lista. Ábrela para ver la dirección.</p>
         </div>
-      )}
-      <div className="tq-listo-acc">
-        <button type="button" className="hj-boton" onClick={alListo}>Abrir mi invitación</button>
-        <button type="button" className="hj-link" onClick={() => calendarioIcs({ titulo: `Casa Arda · ${EXPERIENCIAS[r.noche.tipo].nombre}`, inicio: inicioDe(r.noche), fin: inicioDe(r.noche) + 4 * 3600000, lugar: 'La dirección llega en tu invitación', nota: `«${r.noche.obra.nombre}» · ${r.codigo}` })}>Guardar en mi calendario</button>
+        <div className="ls-acc">
+          <button type="button" className="tq2-cta" onClick={alListo}>Abrir mi invitación</button>
+          <button type="button" className="tq2-cta claro" onClick={() => calendarioIcs({ titulo: `Casa Arda · ${exp.nombre}`, inicio: inicioDe(noche), fin: inicioDe(noche) + 4 * 3600000, lugar: 'La dirección llega en tu invitación', nota: `«${noche.obra.nombre}» · ${r.codigo}` })}>Guardar en mi calendario</button>
+        </div>
+        <p className="ls-app">
+          {alFamilia && <><button type="button" onClick={alFamilia}>Abrir la app</button>{r.cuentaNueva ? ' y estrena tus primeros 100 puntos. ' : '. '}</>}
+          <a href={CANAL_IG} target="_blank" rel="noreferrer">Canal Familia Arda en Instagram</a>
+        </p>
+        <p className="ls-cod">{r.codigo}</p>
       </div>
-      <CanalFamilia nueva={r.cuentaNueva} alFamilia={alFamilia} />
     </section>
   );
 }
@@ -546,18 +470,18 @@ function Reloj({ hasta, alVencer }) {
 }
 
 // hoja de Apple Pay / Google Pay SIMULADA (en la app real: Stripe Payment Request)
-function Cartera({ monto, detalle, alCancelar, alPagar }) {
+function Cartera({ marca, monto, detalle, alCancelar, alPagar }) {
   const [fase, setFase] = useState('confirma'); // confirma | leyendo | listo
   const pagar = () => { setFase('leyendo'); setTimeout(() => setFase('listo'), 1300); setTimeout(alPagar, 2100); };
   return (
     <div className="tq-cartera-velo" onClick={fase === 'confirma' ? alCancelar : undefined}>
-      <div className={`tq-cartera-hoja ${fase}`} role="dialog" aria-label={CARTERA} onClick={(ev) => ev.stopPropagation()}>
-        <p className="cab"><b>{CARTERA}</b>{fase === 'confirma' && <button type="button" onClick={alCancelar}>Cancelar</button>}</p>
+      <div className={`tq-cartera-hoja ${fase}`} role="dialog" aria-label={marca.nombre} onClick={(ev) => ev.stopPropagation()}>
+        <p className="cab"><img src={marca.logo} alt={marca.nombre} />{fase === 'confirma' && <button type="button" onClick={alCancelar}>Cancelar</button>}</p>
         <div className="tq-cartera-fila"><span className="tq-cartera-t" /><span><b>Visa ···· 4242</b><small>Tarjeta de prueba</small></span></div>
         <div className="tq-cartera-fila"><span>Pagar a</span><b>CASA ARDA</b></div>
         <div className="tq-cartera-fila"><span>{detalle}</span><b>{pesos(monto)}</b></div>
         {fase === 'confirma' ? (
-          <button type="button" className="tq-cartera-ok" onClick={pagar}>{CARTERA === 'Apple Pay' ? 'Confirmar con Face ID' : 'Pagar'}</button>
+          <button type="button" className="tq-cartera-ok" onClick={pagar}>{marca.confirma}</button>
         ) : (
           <div className="tq-cartera-cara"><i />{fase === 'listo' ? 'Listo' : 'Confirmando…'}</div>
         )}

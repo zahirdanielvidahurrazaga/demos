@@ -1,9 +1,29 @@
 import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { CUADROS, archivoDe } from './cuadros';
+import './cuadro.css';
+
+// `grande` = la de 1040 px (cuadro abierto); mientras baja se ve la chica de fondo. `chico` = la de 264 px
+export function Obra({ obra, semilla, className = '', grande = false, chico = false }) {
+  const archivo = archivoDe(obra?.nombre || '');
+  if (grande && CUADROS.has(archivo)) return <img className={`ar-obra ${className}`} src={`/arda/cuadros/grande/${archivo}.webp`} alt={obra.nombre} style={{ background: `url(/arda/cuadros/${archivo}.webp) center / cover` }} />;
+  if (CUADROS.has(archivo)) return <img className={`ar-obra ${className}`} src={`/arda/cuadros/${chico ? 'chico/' : ''}${archivo}.webp`} alt={obra.nombre} loading="lazy" decoding="async" />;
+  return <ObraPintada obra={obra} semilla={semilla} className={className} />;
+}
 
 // Un cuadro que se pinta solo con la paleta de la obra de esa noche: así la
 // colección se ve completa aunque la persona aún no suba la foto del suyo.
-export function Obra({ obra, semilla = obra?.nombre || 'arda', className = '' }) {
+// El marco de madera (cuadro.css). Adentro va una <Obra> o la foto de la suya.
+export function Cuadro({ tipo = 'arte', className = '', children }) {
+  return (
+    <span className={`cuadro t-${tipo} ${className}`}>
+      <span className="tela">{children}</span>
+      <i className="arr" /><i className="der" /><i className="aba" /><i className="izq" />
+    </span>
+  );
+}
+
+function ObraPintada({ obra, semilla = obra?.nombre || 'arda', className = '' }) {
   const id = `ob${semilla.replace(/[^a-z0-9]/gi, '')}`;
   const cuadro = useMemo(() => {
     const sem = { v: 0 };

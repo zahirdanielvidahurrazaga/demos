@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { EXPERIENCIAS, fechaCorta, horario, libres, proximas, useArda } from '../datos';
 import { Flama } from '../marca';
 import { prender } from './sonido';
-import { useSonido, VERSIONES } from './textos';
+import { useGrande, useSonido, VERSIONES } from './textos';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Piezas que comparten las versiones A–E: el cambiador de versiones, la
@@ -30,22 +30,10 @@ export function Cambiador({ actual }) {
 }
 
 
-// pantalla completa: esconde la barra de KaiZen y la guía (clase `av-grande` en <html>)
 export function BotonGrande() {
-  const [activa, setActiva] = useState(() => !!document.fullscreenElement);
-  useEffect(() => {
-    const f = () => setActiva(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
-  useEffect(() => {
-    if (!activa) return undefined;
-    const raiz = document.documentElement; raiz.classList.add('av-grande');
-    return () => raiz.classList.remove('av-grande');
-  }, [activa]);
-  if (!document.documentElement.requestFullscreen) return null;
-  const alternar = () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
-  return <button type="button" className="av-grande-boton" onClick={alternar} aria-pressed={activa}>{activa ? 'Salir' : 'Pantalla completa'}</button>;
+  const { grande, alternar, puede } = useGrande();
+  if (!puede) return null;
+  return <button type="button" className="av-grande-boton" onClick={alternar} aria-pressed={grande}>{grande ? 'Salir' : 'Pantalla completa'}</button>;
 }
 
 export function BotonSonido({ className = '' }) {
