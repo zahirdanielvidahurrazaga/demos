@@ -46,7 +46,7 @@ const ROLES = [
 const GUIA = {
   sitio: [
     'Carga con la flama del logo que se va llenando y luego eliges «Entrar con sonido» o «Entrar en silencio». Para compartir pantalla, toca «Pantalla completa» ahí mismo, antes de entrar.',
-    'Con sonido, una misma canción acompaña todo el recorrido y cada sala la toca a su manera: en Arte mandan las escobillas, en Neón se va la luz y vuelve en luz negra, en Talleres la percusión es la cocina y en la Terraza queda el piano, como si tocara para tu mesa. Pintar también suena.',
+    'Con sonido, una misma canción acompaña todo el recorrido y cada sala la toca a su manera: en Arte el piano gotea despacio, en Neón se va la luz y vuelve en luz negra, en Talleres la percusión es la cocina y en la Terraza queda el piano, como si tocara para tu mesa. Pintar también suena.',
     'Baja despacio: se abre la puerta y la cámara gira de sala en sala, siempre con la Estrella de fondo. Sala 01 El mirador: el arco y, del otro lado, su terraza con el muro de corazones y el pizarrón, como en sus fotos.',
     'Después: Noche de Arte, Noche Neón (se apagan las luces), Talleres gastroculturales (con el ronqueo de atún) y Terraza privada. Los puntos de la derecha llevan directo a cada sala.',
     '«Explorar» mete la cámara a la sala: en Noche de Arte y Noche Neón pintas tu bastidor (colores, grueso, borrar, firmar); en el mirador tocas la Estrella y cambia de luces; en Talleres cortas el atún. «Fechas y paquetes» baja al calendario de esa actividad.',

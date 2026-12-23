@@ -18,6 +18,7 @@ import { crearCiudad } from './ciudad3d';
 import { textura } from './horneado';
 import { brillo, puntoSuave } from './piezas3d';
 import { crearEstrellaPuebla } from './estrellaPuebla';
+import { crearTorreAndeza } from './torreAndeza';
 
 export const CALLE = -12;
 // la Estrella: real a ≈450 m; la acercamos a ≈340 para que pese como en sus fotos
@@ -137,19 +138,10 @@ export function crearMundo({ cielos = '' } = {}) {
     g.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(fp, 3)), apagable(new THREE.PointsMaterial({ size: 1.4, map: puntoSuave(), color: brillo('#FFF1DC', 0.8), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))));
   }
 
-  // LA TORRE DE FRANJAS (la que sale detrás de la Estrella en sus fotos): esbelta,
-  // se angosta hacia arriba, con bandas de luz fría piso por piso
+  // LA TORRE ANDEZA, a la derecha de la Estrella y atrás (torreAndeza.js)
   {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const x = c.getContext('2d');
-    const gr = x.createLinearGradient(0, 0, 0, 1024); gr.addColorStop(0, '#2B3A78'); gr.addColorStop(0.5, '#141B3E'); gr.addColorStop(1, '#0B0F22'); x.fillStyle = gr; x.fillRect(0, 0, 512, 1024);
-    const rr = azar(808);
-    for (let y = 8; y < 1024; y += 24) { const k = 0.55 + rr() * 0.45; x.fillStyle = `rgba(200,220,255,${k})`; x.fillRect(0, y, 512, 4); x.fillStyle = 'rgba(120,150,255,0.18)'; x.fillRect(0, y - 3, 512, 10); }
-    for (let i = 0; i < 260; i += 1) { x.fillStyle = `rgba(255,236,205,${0.3 + rr() * 0.6})`; x.fillRect(Math.floor(rr() * 32) * 16 + 2, Math.floor(rr() * 42) * 24 + 13, 11, 6); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const geo = new THREE.CylinderGeometry(6.5, 15, 150, 48, 1, true); geo.scale(1, 1, 0.6); geo.translate(0, 75, 0);
-    const torre = new THREE.Mesh(geo, apagable(new THREE.MeshBasicMaterial({ map: t, color: '#E6E4F2' })));
-    torre.position.set(EST.x + 68, CALLE, EST.z - 210); g.add(torre);
-    const remate = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.6, 22, 6), new THREE.MeshBasicMaterial({ color: '#1A1F33' })); remate.position.set(EST.x + 68, CALLE + 161, EST.z - 210); g.add(remate);
+    const torre = crearTorreAndeza(); apagable(torre.material);
+    torre.position.set(EST.x + 66, CALLE, EST.z - 200); torre.rotation.y = 0.05; g.add(torre);
   }
 
   // cerros lejanos con bruma: el horizonte deja de ser una regla plana

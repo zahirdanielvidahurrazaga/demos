@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // SONIDO — «LA CANCIÓN DE LA CASA» (23-dic-2026). Una sola canción que cada sala
-// toca a su manera, con instrumentos grabados (contrabajo, escobillas y piano;
+// toca a su manera, con instrumentos grabados (contrabajo y piano;
 // de dónde salen y cómo se vuelve a grabar: scripts/arda/musica/LEEME.md).
 //
-//   puerta    el trío, oído desde la calle: grave y tapado; se aclara al abrirse
-//   mirador   el trío completo
-//   arte      las escobillas al frente (suenan a pincel) y un piano que gotea
+//   puerta    contrabajo y piano, oídos desde la calle: grave y tapado; se aclara al abrirse
+//   mirador   contrabajo y piano, ya de cerca
+//   arte      un piano que gotea, con el contrabajo más bajito
 //   neón      se va la luz, se calla todo, y la misma canción vuelve en luz negra
 //   taller    la percusión es la cocina: tabla, cuchillo, cazuela, cajón
 //   privada   piano solo y contrabajo con arco, como si tocaran para tu mesa
@@ -25,8 +25,8 @@ const SWING = 0.64; // la corchea de «y» cae al 64 % del pulso
 const NIVEL = 1.5;
 
 // quién toca en cada sala y qué tan fuerte (0 = la puerta; las demás, como en el motor)
-const TRIO = { contrabajo: 1, escobillas: 0.42, 'piano-casa': 1.1 };
-const SALAS = [TRIO, TRIO, { contrabajo: 0.72, escobillas: 0.62, 'piano-arte': 1.3 }, { neon: 0.8 }, { contrabajo: 0.9, cocina: 0.95 }, { privada: 1.15 }];
+const DUO = { contrabajo: 1, 'piano-casa': 1.1 }; // sin escobillas: a Zahir le sonaban a que alguien barría
+const SALAS = [DUO, DUO, { contrabajo: 0.72, 'piano-arte': 1.3 }, { neon: 0.8 }, { contrabajo: 0.9, cocina: 0.95 }, { privada: 1.15 }];
 const LATE = { contrabajo: 1, neon: 1, cocina: 0.6, privada: 0.9, 'piano-casa': 0.25, 'piano-arte': 0.3 }; // cuánto mueve cada quien las luces
 const NEON = 3;
 const LIGERO = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches; // en celular solo se guardan abiertas las salas de junto
@@ -54,7 +54,7 @@ const traeLatido = () => fetch(`${RUTA}latido.json`).then((r) => r.json()).then(
 // se pide desde la pantalla de carga: al tocar «Entrar con sonido» ya está lista
 export function precargar() {
   if (navigator.connection?.saveData) return;
-  ['firma', ...Object.keys(TRIO)].forEach((n) => baja(n).catch(() => {}));
+  ['firma', ...Object.keys(DUO)].forEach((n) => baja(n).catch(() => {}));
 }
 
 // ── reloj: todo cae en su compás ──
@@ -93,7 +93,7 @@ function mezcla() {
   if (faltan.length && salaHoy !== NEON) return;
   const ya = ctx.currentTime; const entra = salaHoy === NEON ? enPulso(ya + 1.15) : enPulso(ya + 0.03);
   Object.entries(pistas).forEach(([n, p]) => {
-    if (!p.buf || !(n in LATE || n === 'escobillas')) return;
+    if (!p.buf || !(n in LATE)) return;
     const v = quiere[n] || 0; if (v) gira(n);
     if (!p.src || p.v === v) return;
     const cambia = p.v > 0 && v > 0; p.v = v;
@@ -108,7 +108,7 @@ function vecinas() {
   if (!vivo) return;
   const cerca = new Set([-1, 0, 1].flatMap((k) => Object.keys(SALAS[salaHoy + k] || {})));
   [...cerca].reduce((va, n) => va.then(() => trae(n)).catch(() => {}), Promise.resolve());
-  if (LIGERO) Object.entries(pistas).forEach(([n, p]) => { if ((n in LATE || n === 'escobillas') && p.buf && !cerca.has(n)) { p.src?.stop(); p.gana?.disconnect(); delete pistas[n]; } });
+  if (LIGERO) Object.entries(pistas).forEach(([n, p]) => { if (n in LATE && p.buf && !cerca.has(n)) { p.src?.stop(); p.gana?.disconnect(); delete pistas[n]; } });
 }
 function suelta(n, { desde = 0, dura, t, gana = 1, lado = 0 }) { // una nota o frase, una sola vez
   const s = ctx.createBufferSource(); s.buffer = pistas[n].buf; const g = ctx.createGain(); g.gain.value = gana;

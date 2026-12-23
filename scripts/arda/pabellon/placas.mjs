@@ -29,7 +29,7 @@ async function laApp({ pantalla, espera: pausa, js, imagen, guarda }) {
   await js(`(()=>{ const P=window.__pab, T=P.THREE; P.derecho(); const c=P.cam=new T.PerspectiveCamera(${FOV},${W}/${H},0.1,6000); c.position.set(0,2.2,-9); const d=P.mundo.posEstrella().clone().sub(c.position); c.rotation.order='YXZ';
     c.rotation.set(Math.atan2(d.y,Math.hypot(d.x,d.z))-T.MathUtils.degToRad(${FOV * SUBE}),Math.atan2(-d.x,-d.z),0); c.updateMatrixWorld(); P.mundo.estrella.grupo.visible=false;
     P.hora=(cielo,apagon)=>{ P.derecho(); for(let k=0;k<70;k+=1) P.o.a.call(P.mundo,20+k*0.2,0.3,{cielo,apagon});
-      P.mundo.grupo.children.forEach((o)=>{ if(o.geometry?.parameters?.radiusBottom<100) o.material.color.multiplyScalar(0.34); }); }; // la torre a media luz: no le roba vista al teléfono
+      P.mundo.grupo.children.forEach((o)=>{ if(o.name==='andeza') o.material.color.multiplyScalar(0.34); }); }; // la torre a media luz: no le roba vista al teléfono
     // sin tono ni resplandor, al doble y reducido: orillas limpias
     P.crudo=()=>{ const R=P.cine.renderer, a=R.toneMapping, p=R.getPixelRatio(); R.setRenderTarget(null); R.toneMapping=T.NoToneMapping; R.setPixelRatio(1); R.setSize(${W * 2},${H * 2},false); R.render(P.escena,c); const k=document.createElement('canvas'); k.width=${W}; k.height=${H}; const x=k.getContext('2d',{willReadFrequently:true}); x.imageSmoothingQuality='high'; x.drawImage(R.domElement,0,0,${W},${H}); R.toneMapping=a; R.setPixelRatio(p); R.setSize(${W},${H},false); return x.getImageData(0,0,${W},${H}).data; };
     P.hoja=(f)=>{ const k=document.createElement('canvas'); k.width=${W}; k.height=${H}; const x=k.getContext('2d'); const F=x.createImageData(${W},${H}); f(F.data); x.putImageData(F,0,0); return k.toDataURL('image/png'); };

@@ -15,7 +15,7 @@ import { pide, textura } from './horneado';
 import { crearEstrellaPuebla } from './estrellaPuebla';
 
 const BASE = `${import.meta.env.BASE_URL || '/'}arda/pabellon/galeria`;
-const VERSION = '1'; // súbelo al volver a hornear
+const VERSION = '2'; // súbelo al volver a hornear
 const OJO = 1.62; const LEJOS = 23; // LEJOS: a cuántos metros se ve el final (el balcón va contigo hasta que llegas)
 const CALIDA = new THREE.Color(1, 0.65, 0.38); const VIOLETA = new THREE.Color(0.40, 0.16, 1); const PAPEL = new THREE.Color(1, 0.74, 0.5);
 const MARCOS = { arte: [0.13, 0.062, 0.034], neon: [0.018, 0.016, 0.02], mia: [0.34, 0.2, 0.075] };
