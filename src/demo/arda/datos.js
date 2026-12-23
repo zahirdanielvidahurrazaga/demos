@@ -926,7 +926,7 @@ export function pagarCuenta(resId, propina = 0, como = '') {
 }
 
 // ── LOS CUATRO MOMENTOS ─────────────────────────────────────────────────────
-// La noche de Andrea contada en cuatro: mueve el reloj y deja todo como estaría a
+// La noche de quien tenga la sesión abierta (Andrea si no hay nadie), contada en cuatro: mueve el reloj y deja todo como estaría a
 // esa hora. Antes de adelantar guarda lo que había; al regresar, queda intacto.
 export const MOMENTOS = ['antes', 'llegar', 'durante', 'despues'];
 export const momentoDe = (e) => e.momento?.m || 'antes';
@@ -953,7 +953,7 @@ function ponerFotos(x, n, cuantas, desde, cada) {
   for (let k = vistas.size; k < cuantas; k += 1) {
     const src = fotoAzar(r, n.tipo, vistas); if (!src) return;
     vistas.add(src); const yo = k === 2;
-    x.fotos.push({ id: `F${n.id}m${k}`, nocheId: n.id, autor: yo ? CLIENTE.nombre : k % 3 ? AMIGAS[k % AMIGAS.length] : nombreAzar(r), tel: yo ? tel(CLIENTE.telefono) : '', src, t: desde + k * cada, r: reaccionesAzar(r, yo ? 1.4 : 0.8), yo: [] });
+    x.fotos.push({ id: `F${n.id}m${k}`, nocheId: n.id, autor: yo ? x.cuentas?.[x.sesion]?.nombre || CLIENTE.nombre : k % 3 ? AMIGAS[k % AMIGAS.length] : nombreAzar(r), tel: yo ? x.sesion : '', src, t: desde + k * cada, r: reaccionesAzar(r, yo ? 1.4 : 0.8), yo: [] });
   }
 }
 export function irAMomento(m) {
@@ -961,11 +961,12 @@ export function irAMomento(m) {
   cambiar((x) => {
     if (va <= MOMENTOS.indexOf(momentoDe(x))) regresar(x);
     if (va <= 0) return x;
-    const suya = x.momento?.r || x.reservas.filter((r) => !r.cancelada && tel(r.telefono) === tel(CLIENTE.telefono)).map((r) => ({ r, n: nochePorId(x, r.nocheId) }))
+    const quien = x.sesion || tel(CLIENTE.telefono); // quien acaba de apartar en el sitio sigue con SU noche
+    const suya = x.momento?.r || x.reservas.filter((r) => !r.cancelada && tel(r.telefono) === quien).map((r) => ({ r, n: nochePorId(x, r.nocheId) }))
       .filter(({ n }) => n && inicioDe(n) > Date.now()).sort((a, b) => inicioDe(a.n) - inicioDe(b.n))[0]?.r.id;
     if (!suya) { va = 0; pudo = false; return x; }
     if (!x.momento) recordar(x);
-    x.sesion ||= tel(CLIENTE.telefono);
+    x.sesion = quien;
     x.momento = { m, r: suya };
     const r = x.reservas.find((y) => y.id === suya); const n = nochePorId(x, r.nocheId); const ini = inicioDe(n);
     const otras = x.reservas.filter((y) => y.nocheId === n.id && y.id !== r.id && !y.cancelada);
