@@ -7,16 +7,18 @@ import Cortina from './Cortina.jsx';
 import Letras from './Letras.jsx';
 import Revista from './Revista.jsx';
 import Editorial from './Editorial.jsx';
+import Adentro from './Adentro.jsx';
 import { calla, despierta } from './sonido';
 import './sitio.css';
 
-// SITIO DE STUDIO ALMA — conceptos para escoger. La vigente: h «Editorial» (el
-// lenguaje de KADE + cine), junto a d, e, f y «El resorte» (a); b, c y g siguen abriendo con ?sitio=b|c|g.
-const CONCEPTOS = [['h', 'Editorial', Editorial], ['d', 'La forma', Forma], ['e', 'La cortina', Cortina], ['f', 'Las letras', Letras], ['a', 'El resorte', Resorte], ['b', 'Respira', Respira], ['c', 'La luz', Luz], ['g', 'La revista', Revista]];
+// SITIO DE STUDIO ALMA — conceptos para escoger. La propuesta nueva y DEFAULT: i «Adentro»
+// (fotos completas, la ventana que se abre, el pasillo de salas), junto a h «Editorial», d, e y f;
+// a, b, c y g siguen abriendo con ?sitio=a|b|c|g.
+const CONCEPTOS = [['i', 'Adentro', Adentro], ['h', 'Editorial', Editorial], ['d', 'La forma', Forma], ['e', 'La cortina', Cortina], ['f', 'Las letras', Letras], ['a', 'El resorte', Resorte], ['b', 'Respira', Respira], ['c', 'La luz', Luz], ['g', 'La revista', Revista]];
 const A_LA_VISTA = CONCEPTOS.slice(0, 5);
 
 export default function SitioAlma({ altoEncabezado, alApp }) {
-  const [cual, setCual] = useState(() => { const q = new URLSearchParams(window.location.search).get('sitio'); return CONCEPTOS.some(([id]) => id === q) ? q : 'h'; });
+  const [cual, setCual] = useState(() => { const q = new URLSearchParams(window.location.search).get('sitio'); return CONCEPTOS.some(([id]) => id === q) ? q : 'i'; });
   const [mudo, setMudo] = useState(false); const Pieza = CONCEPTOS.find(([id]) => id === cual)[2];
   useEffect(() => { const q = new URLSearchParams(window.location.search); q.set('rol', 'sitio'); q.set('sitio', cual); window.history.replaceState(window.history.state, '', `${window.location.pathname}?${q}`); }, [cual]);
   useEffect(() => { calla(mudo); }, [mudo]);
