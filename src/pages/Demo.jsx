@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo, useRef, useLayoutEffect } from 'react';
+import { lazy, Suspense, useEffect, useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
-import { Smartphone, ScanLine, Dumbbell, Coffee, LayoutDashboard, Loader2 } from 'lucide-react';
+import { Globe, Smartphone, ScanLine, Dumbbell, Coffee, LayoutDashboard, Loader2 } from 'lucide-react';
 import BarraDemo from '../demo/kaizen/BarraDemo';
 import { estudioDemo } from '../demo/estudiosDemo';
 import { activarEstudioDemo, restaurarEstudio } from '../config/estudio';
@@ -24,6 +24,9 @@ import { EVENTO_NAVEGAR } from '../demo/navegacionDemo';
 import { recolorearDemo } from '../demo/recolorearDemo';
 import AlmaApp from '../demo/alma/AlmaApp';
 import EquipoAlma from '../demo/alma/staff/Equipo';
+
+// El sitio público (películas y 3D) solo se baja si se abre.
+const SitioAlma = lazy(() => import('../demo/alma/sitio/SitioAlma'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MAQUETA DE VENTA
@@ -71,13 +74,22 @@ const RUTAS = {
   '/cumpleanos': 'cumpleanos',
 };
 
+// Solo los estudios con app propia tienen sitio público.
+const SITIO = { id: 'sitio', etiqueta: 'Sitio', Icon: Globe };
+
 export default function Demo() {
   const { estudio } = useParams();
   const cfg = useMemo(() => estudioDemo(estudio), [estudio]);
-  const [rol, setRol] = useState('clienta');
+  const [rol, setRol] = useState(() => {
+    const pedido = new URLSearchParams(window.location.search).get('rol');
+    if (pedido === 'sitio' && cfg?.appClienta === 'alma') return 'sitio';
+    return ROLES.some((r) => r.id === pedido) ? pedido : 'clienta';
+  });
   // Solo aplica dentro del rol de clienta: la barra de abajo de la app cambia
   // esto, y ya no se duplica arriba.
   const [vista, setVista] = useState('portal');
+  // La clase que se escogió en el sitio: la app abre directo en ella.
+  const [claseSitio, setClaseSitio] = useState(null);
   const [guiaAbierta, setGuiaAbierta] = useState(false);
   // Pedido de la cafetería que regresa a pagar en la pasarela de prueba
   // (/pago-prueba → /demo/<estudio>?pago=<id>). Ver src/demo/PasarelaPrueba.jsx.
@@ -261,7 +273,8 @@ export default function Demo() {
   // Cada rol es una cuenta: si la sesión abierta no es la del rol elegido, se
   // entra con la correcta. Mientras llega su perfil, se enseña un aviso.
   const auth = useAuth();
-  const cuenta = CUENTAS_DEMO[rol];
+  // El sitio enseña el horario real: lee con la cuenta de la clienta.
+  const cuenta = CUENTAS_DEMO[rol === 'sitio' ? 'clienta' : rol];
   const [errorSesion, setErrorSesion] = useState(null);
   const [reiniciando, setReiniciando] = useState(false);
   const esSuCuenta = auth.user?.email === cuenta.correo;
@@ -341,7 +354,7 @@ export default function Demo() {
     medir();
     window.addEventListener('resize', medir);
     return () => window.removeEventListener('resize', medir);
-  }, [cfg]);
+  }, [cfg, rol]);
 
   if (!cfg) return <Navigate to="/" replace />;
 
@@ -351,7 +364,7 @@ export default function Demo() {
     <>
       {/* Estudios con app propia de clienta (cfg.appClienta): Inicio, Clases,
           Progreso y Yo son pantallas nuevas (src/demo/alma/); el resto sigue siendo Be Fit. */}
-      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} />}
+      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} />}
       {rol === 'clienta' && !appPropia && (
         <>
           {vista === 'portal' && <Portal />}
@@ -383,6 +396,7 @@ export default function Demo() {
           baja exactamente lo que ese bloque mide. */}
       <div
         ref={encabezadoRef}
+        className="demo-barra"
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9500,
           // Transparente A PROPÓSITO: si aquí va un color sólido, el cristal de
@@ -392,12 +406,12 @@ export default function Demo() {
       >
         {/* Barra de KaiZen, igual en todas las demos (src/demo/kaizen/BarraDemo.jsx). */}
         <BarraDemo
-          roles={ROLES}
+          roles={cfg.appClienta === 'alma' ? [SITIO, ...ROLES] : ROLES}
           rol={rol}
-          alCambiar={(r) => { setRol(r); setVista('portal'); }}
+          alCambiar={(r) => { setRol(r); setVista('portal'); setClaseSitio(null); window.history.replaceState({}, '', `/demo/${estudio}?rol=${r}`); }}
           guiaAbierta={guiaAbierta}
-          alGuia={() => setGuiaAbierta((a) => !a)}
-          aviso={cfg.esReal
+          alGuia={rol === 'sitio' ? undefined : () => setGuiaAbierta((a) => !a)}
+          aviso={rol === 'sitio' ? null : cfg.esReal
             ? `Maqueta preparada para ${cfg.nombre} por KaiZen · datos de ejemplo`
             : `Demostración con datos de ejemplo · ${cfg.nombre} es un estudio inventado · por KaiZen`}
         />
@@ -407,7 +421,7 @@ export default function Demo() {
         <PasarelaPrueba ordenId={pagoOrden} cfg={cfg} alTerminar={terminarPago} />
       )}
 
-      {guiaAbierta && (
+      {guiaAbierta && rol !== 'sitio' && (
         <GuiaDemo
           cfg={cfg} rol={rol} vista={vista} irA={irA}
           alReiniciar={() => { reiniciar(); setGuiaAbierta(false); }}
@@ -420,7 +434,17 @@ export default function Demo() {
         />
       )}
 
-      <div
+      {rol === 'sitio' && (
+        <Suspense fallback={null}>
+          <SitioAlma altoEncabezado={altoEncabezado} alApp={(c) => {
+            // Viene del sitio: directo a la pantalla, sin la portada de la app.
+            try { sessionStorage.setItem('alma_portada_vista', '1'); } catch { /* sin almacenamiento */ }
+            setClaseSitio(c ? { clase: c.cruda, fecha: c.fecha } : null); setVista('agenda'); setRol('clienta'); window.history.replaceState({}, '', `/demo/${estudio}?rol=clienta`);
+          }} />
+        </Suspense>
+      )}
+
+      {rol !== 'sitio' && <div
         onClickCapture={atraparNavegacion}
         style={{
           // ⚠️ SIN minHeight: 100vh. El panel de administración arma su propio
@@ -447,7 +471,7 @@ export default function Demo() {
             )}
           </div>
         )}
-      </div>
+      </div>}
 
     </AuthContext.Provider>
   );

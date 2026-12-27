@@ -29,8 +29,8 @@ function portadaVista() {
   try { return Boolean(sessionStorage.getItem(CLAVE_PORTADA)); } catch { return false; }
 }
 
-export default function AlmaApp({ cfg, vista, alVista, altoEncabezado }) {
-  const [clase, setClase] = useState(null); // { clase, fecha }
+export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInicial = null }) {
+  const [clase, setClase] = useState(claseInicial); // { clase, fecha }; la inicial llega del sitio
   const [pase, setPase] = useState(false);
   const [portada, setPortada] = useState(() => !portadaVista());
   const [avisos, setAvisos] = useState(false);

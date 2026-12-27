@@ -1,0 +1,32 @@
+import { useEffect, useState } from 'react';
+import Resorte from './Resorte';
+import Respira from './Respira';
+import Luz from './Luz';
+import Forma from './Forma.jsx';
+import Cortina from './Cortina.jsx';
+import Letras from './Letras.jsx';
+import Revista from './Revista.jsx';
+import Editorial from './Editorial.jsx';
+import { calla, despierta } from './sonido';
+import './sitio.css';
+
+// SITIO DE STUDIO ALMA — conceptos para escoger. La vigente: h «Editorial» (el
+// lenguaje de KADE + cine), junto a d, e, f y «El resorte» (a); b, c y g siguen abriendo con ?sitio=b|c|g.
+const CONCEPTOS = [['h', 'Editorial', Editorial], ['d', 'La forma', Forma], ['e', 'La cortina', Cortina], ['f', 'Las letras', Letras], ['a', 'El resorte', Resorte], ['b', 'Respira', Respira], ['c', 'La luz', Luz], ['g', 'La revista', Revista]];
+const A_LA_VISTA = CONCEPTOS.slice(0, 5);
+
+export default function SitioAlma({ altoEncabezado, alApp }) {
+  const [cual, setCual] = useState(() => { const q = new URLSearchParams(window.location.search).get('sitio'); return CONCEPTOS.some(([id]) => id === q) ? q : 'h'; });
+  const [mudo, setMudo] = useState(false); const Pieza = CONCEPTOS.find(([id]) => id === cual)[2];
+  useEffect(() => { const q = new URLSearchParams(window.location.search); q.set('rol', 'sitio'); q.set('sitio', cual); window.history.replaceState(window.history.state, '', `${window.location.pathname}?${q}`); }, [cual]);
+  useEffect(() => { calla(mudo); }, [mudo]);
+  return (
+    <main className="as" style={{ '--arriba': `${altoEncabezado}px` }}>
+      <Pieza key={cual} alApp={alApp} />
+      <div className="as-escoge" role="group" aria-label="Concepto del sitio">
+        {A_LA_VISTA.map(([id, t]) => <button key={id} type="button" aria-pressed={id === cual} onClick={() => setCual(id)}>{t}</button>)}
+        <button type="button" className="as-voz" aria-pressed={!mudo} onClick={() => { despierta(); setMudo((v) => !v); }}>{mudo ? 'Mudo' : 'Sonido'}</button>
+      </div>
+    </main>
+  );
+}
