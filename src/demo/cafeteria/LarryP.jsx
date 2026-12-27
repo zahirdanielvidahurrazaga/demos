@@ -5,6 +5,6 @@ import { larryPincel } from './larryPincel';
 // del equipo. Parpadea y respira (estilos .larryp en barista.css).
 // pose: busto | acostado | asoma · ojos: abiertos | medio | dormido
 export default function LarryP({ id, className = '', style, ...o }) {
-  const svg = useMemo(() => larryPincel({ id, ...o }), [id, o.pose, o.ojos, o.vaso, o.bufanda, o.inclina, o.lana]); // eslint-disable-line react-hooks/exhaustive-deps
+  const svg = useMemo(() => larryPincel({ id, ...o }), [id, o.pose, o.ojos, o.vaso, o.bufanda, o.inclina, o.lana, o.filo]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className={`larryp ${className}`} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 }

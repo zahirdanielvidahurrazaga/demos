@@ -1,12 +1,15 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MODELOS, PROXIMA, SELLOS, SUCURSALES, dinero, filaDe, precioDe, sellosDe, termosDe, useBarista, yo } from './datos';
-import { Isotipo, Wordmark } from './marca';
-import { FirmaKaizen } from './comun';
+import { flushSync } from 'react-dom';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { MODELOS, SELLOS, SUCURSALES, TERMOS, dinero, precioDe, sellosDe, termoDe, useBarista, yo } from './datos';
+import { CodigoPase, Isotipo, TermoPlano, Wordmark } from './marca';
+import { FirmaKaizen, usePantallaCompleta } from './comun';
+import { Maximize2, Minimize2, Moon, Sun } from 'lucide-react';
 import { larryPincel, vasoLarry } from './larryPincel';
 import Unirse from './Unirse';
+import Barras from './Barras';
+import Preguntas from './Preguntas';
 import './pase.css';
 
-const TermoDibujado = lazy(() => import('./TermoDibujado'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SITIO v5 «EL PASE» (15-dic-2026). Zahir rechazó el v3 («genérico») y sintió el
@@ -20,9 +23,16 @@ const TermoDibujado = lazy(() => import('./TermoDibujado'));
 // ─────────────────────────────────────────────────────────────────────────────
 const c01 = (x) => Math.min(1, Math.max(0, x));
 
+const PARADA = '(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100)'; // celular o tableta parada (igual que en pase.css)
+const QUIETO = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function Larry({ id, className = '', ...o }) {
-  const svg = useMemo(() => larryPincel({ id, ...o }), [id, o.pose, o.ojos, o.vaso, o.bufanda, o.inclina, o.lana]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className={`bp-larry ${className}`} dangerouslySetInnerHTML={{ __html: svg }} />;
+  const hierve = !!o.hierve && !QUIETO; // el «hervor» de línea solo donde Larry es protagonista
+  const svg = useMemo(() => larryPincel({ id, ...o, hierve }), [id, o.pose, o.ojos, o.vaso, o.bufanda, o.inclina, o.lana, o.acento, o.largo, hierve]); // eslint-disable-line react-hooks/exhaustive-deps
+  // el SVG se mete UNA vez (y solo si cambia): si React lo reinserta, su animación de
+  // entrada vuelve a empezar y Larry «se baja» solo al hacer scroll o cuando la simulación avanza
+  const caja = useRef(null); const puesto = useRef('');
+  useLayoutEffect(() => { if (caja.current && puesto.current !== svg) { caja.current.innerHTML = svg; puesto.current = svg; } }, [svg]);
+  return <div ref={caja} className={`bp-larry ${className}`} />;
 }
 
 // avance de cada escena fija (--p 0..1) sin re-render de React
@@ -51,16 +61,35 @@ function useEscenas(rollo, alCambiar) {
 // duerme → (toque) remolonea «cinco minutitos más» → (toque) suena la alarma,
 // 7:00, abre los ojos, le llega su café y sorbe → telón de crema que se abre.
 const FRASES = {
-  duerme: <>Toca a Larry<br />para despertarlo</>,
-  remolonea: <>Mmm… cinco<br />minutitos más</>,
-  suena: <>¡Ya son las 7!<br />Ya abrieron</>,
+  duerme: <>Toca a Larry <br />para despertarlo</>,
+  remolonea: <>Mmm… cinco <br />minutitos más</>,
+  suena: <>¡Ya son las 7! <br />Ya abrieron</>,
 };
-function Despierta({ alEntrar }) {
+// Al salir, el telón se desvanece y ESTE Larry vuela (escala y se mueve) justo al lugar
+// del Larry de la portada; al llegar se cambian sin que se note.
+function Despierta({ alSalir, alEntrar, pose }) {
   const [fase, setFase] = useState('duerme'); // duerme → remolonea → suena → sale
   const reloj = useRef([]);
+  const caja = useRef(null);
   useEffect(() => () => reloj.current.forEach(clearTimeout), []);
   const luego = (fn, ms) => { reloj.current.push(setTimeout(fn, ms)); };
-  const salir = () => { setFase('sale'); luego(alEntrar, 1500); };
+  const salir = () => {
+    if (fase === 'sale') return;
+    setFase('sale');
+    const w = caja.current; const svg = w?.querySelector('.bp-larry svg');
+    const meta = document.querySelector('.bp-portada .bp-larry.heroe svg');
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!w || !svg || !meta || quieto) { alSalir(); luego(alEntrar, 600); return; }
+    const C = svg.getBoundingClientRect();
+    w.style.transition = 'none'; w.style.animation = 'none'; w.style.transform = 'none';
+    const W = w.getBoundingClientRect(); const N = svg.getBoundingClientRect(); const H = meta.getBoundingClientRect();
+    w.style.transformOrigin = `${N.left - W.left}px ${N.top - W.top}px`;
+    const a = (R) => `translate(${R.left - N.left}px, ${R.top - N.top}px) scale(${R.width / N.width})`;
+    w.style.transform = a(C);
+    w.animate([{ transform: a(C) }, { transform: a(H) }], { duration: 1200, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'forwards' });
+    luego(alSalir, 350); // las letras de la portada empiezan a subir mientras Larry vuela
+    luego(alEntrar, 1250);
+  };
   const tocar = () => {
     if (fase === 'duerme') setFase('remolonea');
     else if (fase === 'remolonea') { setFase('suena'); luego(salir, 3200); }
@@ -70,13 +99,13 @@ function Despierta({ alEntrar }) {
     <div className={`bp-entrada ${fase}`} onClick={tocar} role="button" tabIndex={0} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') tocar(); }} aria-label="Despierta a Larry para entrar">
       <p className="bp-entrada-hora"><span>{fase === 'suena' || fase === 'sale' ? '7' : '6'}</span><i>:</i><span>{fase === 'suena' || fase === 'sale' ? '00' : '59'}</span><small>am</small></p>
       <p className="bp-entrada-pide" key={fase}>{FRASES[fase] || FRASES.suena}</p>
-      <div className="bp-entrada-larry">
+      <div className="bp-entrada-larry" ref={caja}>
         <span className="bp-z" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
-        <Larry id="ent" ojos={ojos} vaso={fase === 'suena' || fase === 'sale'} />
+        <Larry id="ent" pose={pose} hierve ojos={ojos} vaso={fase === 'suena' || fase === 'sale'} />
       </div>
       {fase === 'remolonea' && <p className="bp-entrada-otra">Tócalo otra vez</p>}
       <button type="button" className="bp-entrada-saltar" onClick={(ev) => { ev.stopPropagation(); salir(); }}>Saltar</button>
-      <p className="bp-entrada-pie">Barista Coffee Club · Puebla</p>
+      <p className="bp-entrada-pie">Barista Coffee Club, Puebla</p>
     </div>
   );
 }
@@ -92,11 +121,11 @@ const PAGINAS = [
   { color: '#FBF8F1', nombre: 'Tus sellos' },
 ];
 const UMBRAL = [0, 0.06, 0.38, 0.7]; // dónde cambia de página con el scroll
-const DESTINO = [0.01, 0.2, 0.52, 0.86]; // a dónde lleva cada puntito
+const DESTINO = [0.03, 0.2, 0.52, 0.86]; // a dónde lleva cada puntito
 
 function Pliego({ n, lado, e, socio, alUnirme }) {
   const americano = precioDe(e, 'americano');
-  const sellos = sellosDe(socio) || 13;
+  const sellos = socio ? sellosDe(socio) : 13; // sin cuenta, uno de muestra
   const sig = SELLOS.premios.find((x) => x.n > sellos);
   const id = `pl${n}${lado}`;
   let dentro = null;
@@ -104,28 +133,31 @@ function Pliego({ n, lado, e, socio, alUnirme }) {
     dentro = (
       <>
         <p className="bp-num" style={{ left: '4cqw', top: '4cqw' }}>01</p>
-        <p className="bp-p1-lema">1 termo<br />1 café<br /><span className="naranja">cada<br />mañana</span></p>
+        <p className="bp-p1-lema">1 termo<br />1 café<br />cada<br />mañana</p>
         <div className="bp-p1-pasos">
           <p className="bp-pag-titulo">Así funciona</p>
           <ol className="bp-pasos">
-            <li><span><b>Te haces socio</b> en la app o en la barra. {dinero(e.club.precio)} al mes.</span></li>
-            <li><span><b>Llegas con tu termo</b> cualquier mañana, a cualquiera de las barras.</span></li>
-            <li><span><b>Lo escaneamos</b> y te servimos tu americano. Gratis. Diario.</span></li>
+            <li><span><b>Te haces socio</b>En la app o en la barra. {dinero(e.club.precio)} al mes.</span></li>
+            <li><span><b>Llegas con tu termo</b>Cualquier mañana, en las {SUCURSALES.length} barras.</span></li>
           </ol>
-          <p className="bp-sticker">Y precio de socio en todo el menú</p>
+          {/* el paso 3 es LA idea: el QR es el pase */}
+          <div className="bp-qr">
+            <span className="bp-qr-codigo"><CodigoPase codigo={socio?.codigo || 'BC-0431'} size={120} /></span>
+            <p><b>Tu QR es el pase</b>Enséñalo desde tu app o tu Wallet y te servimos tu café.</p>
+          </div>
         </div>
         <p className="bp-letras gratis" aria-hidden="true">Gratis</p>
-        <Larry id={id} className="p1" pose="acostado" />
+        <Larry id={id} className="p1" pose="camina" />
       </>
     );
   } else if (n === 2) {
     dentro = (
       <>
         <p className="bp-num claro" style={{ left: '4cqw', top: '4cqw' }}>02</p>
-        <Larry id={id} className="p2" vaso={false} inclina={-4} />
+        <Larry id={id} className="p2" pose="saluda" />
         <p className="bp-letras larry" aria-hidden="true">Larry</p>
         <svg className="bp-p2-popote" viewBox="0 0 1000 685" aria-hidden="true">
-          <path d="M258 404C330 462 470 474 590 432S820 292 868 330C880 342 884 362 884 400" fill="none" stroke="#E8672C" strokeWidth="13" strokeLinecap="round" />
+          <path d="M215 318C290 440 470 474 590 432S820 292 868 330C880 342 884 362 884 400" fill="none" stroke="#E8672C" strokeWidth="13" strokeLinecap="round" />
           <g transform="translate(884 470)" dangerouslySetInnerHTML={{ __html: vasoLarry({ escala: 0.42 }) }} />
         </svg>
         <div className="bp-p2-texto">
@@ -151,8 +183,8 @@ function Pliego({ n, lado, e, socio, alUnirme }) {
               const premio = SELLOS.premios.find((x) => x.n === i + 1);
               const si = i < sellos;
               return (
-                <span key={i} className={`${si ? 'si' : ''} ${premio ? 'premio' : ''}`} style={{ '--g': `${((i * 37) % 23) - 11}deg` }}>
-                  {si ? <Isotipo size={20} color="#151413" /> : <em>{premio ? premio.corto : i + 1}</em>}
+                <span key={i} className={`${si ? 'si' : ''} ${premio ? 'premio' : ''} ${i + 1 === SELLOS.meta ? 'pin' : ''}`} style={{ '--g': `${((i * 37) % 23) - 11}deg` }}>
+                  {si ? <Isotipo size={20} color="#151413" /> : <em>{i + 1 === SELLOS.meta ? 'Pin' : premio ? premio.corto : i + 1}</em>}
                 </span>
               );
             })}
@@ -162,17 +194,17 @@ function Pliego({ n, lado, e, socio, alUnirme }) {
           </ul>
         </div>
         <i className="bp-p3-sol" />
-        <Larry id={id} className="p3" pose="asoma" bufanda={SELLOS.larryDelMes.bufanda} inclina={7} />
-        <p className="bp-globo">{sig ? <>¡Te faltan {sig.n - sellos}<br />para {sig.n === SELLOS.meta ? 'mi pin' : sig.corto.toLowerCase()}!</> : <>¡Ya tienes mi<br />pin de {SELLOS.larryDelMes.mes}!</>}</p>
+        <Larry id={id} className="p3" pose="sella" />
+        <p className="bp-globo">{sig ? <>¡Te {sig.n - sellos === 1 ? 'falta' : 'faltan'} {sig.n - sellos}<br />para {sig.n === SELLOS.meta ? 'mi pin' : sig.corto.toLowerCase()}!</> : <>¡Ya tienes mi<br />pin de {SELLOS.larryDelMes.mes}!</>}</p>
         <div className="bp-pin">
           <div className="bp-pin-disco"><Larry id={`${id}-pin`} pose="asoma" bufanda={SELLOS.larryDelMes.bufanda} /></div>
-          <p><b>Larry de {SELLOS.larryDelMes.mes}</b>Pin coleccionable · uno distinto cada mes</p>
+          <p><b>Larry de {SELLOS.larryDelMes.mes}</b>Pin coleccionable. Uno distinto cada mes.</p>
         </div>
         <div className="bp-p3-cuenta">
           <p className="bp-pag-titulo">Haz la cuenta</p>
           <p className="bp-cuenta"><span>{dinero(americano)} × {e.club.dias} mañanas</span><s>{dinero(americano * e.club.dias)}</s></p>
           <p className="bp-cuenta grande"><span>Tú pagas</span><b className="naranja">{dinero(e.club.precio)}</b></p>
-          <button type="button" className="bp-boton naranja" onClick={alUnirme}>Hazme socio</button>
+          <button type="button" className="bp-boton naranja" onClick={alUnirme}>{socio ? 'Ver mi pase' : 'Hazme socio'}</button>
         </div>
       </>
     );
@@ -185,8 +217,8 @@ function Portadilla() {
     <div className="bp-pliego tapa">
       <Wordmark alto={44} color="#F2EDE2" colorClub="#EDB23B" />
       <p className="bp-pag-gigante">Pase<br />del socio</p>
-      <p className="bp-pag-chica">Nº 0431 · válido todas las mañanas</p>
-      <Larry id="tapa" className="tapa" pose="asoma" inclina={-6} />
+      <p className="bp-pag-chica">Nº 0431 · Tu QR es el pase</p>
+      <Larry id="tapa" className="tapa" pose="calco" />
     </div>
   );
 }
@@ -194,26 +226,82 @@ function Portadilla() {
 export default function SitioPase({ alAbrirApp }) {
   const e = useBarista();
   const socio = yo(e);
+  const completa = usePantallaCompleta();
   const rollo = useRef(null);
   const libro = useRef(null);
   const giro = useRef(null);
   const paseP = useRef(-1);
   const objetivo = useRef(null); // a dónde va (para que dos clics seguidos avancen dos)
-  const [entrada, setEntrada] = useState(() => sessionStorage.getItem('bp_desperto') !== '1');
+  const [entrada, setEntrada] = useState(() => (sessionStorage.getItem('bp_desperto') !== '1' ? 'si' : 'no')); // si → sale → no
+  // Larry de la portada: en compu sentado de cuerpo completo; en cel va detrás de la barra (busto)
+  const [cel, setCel] = useState(() => window.matchMedia(PARADA).matches);
+  useEffect(() => {
+    const m = window.matchMedia(PARADA); const f = () => setCel(m.matches);
+    m.addEventListener('change', f); return () => m.removeEventListener('change', f);
+  }, []);
+  const poseHeroe = cel ? 'busto' : 'sentado';
+  const hiloPath = useRef(null); // el trazo del popote (transición portada → pase)
+  const [llego] = useState(entrada === 'si'); // Larry llegó volando desde la entrada (sin «asomarse» otra vez)
+  const [modo, setModo] = useState(() => (localStorage.getItem('bp_modo') === 'claro' ? 'claro' : 'oscuro'));
+  useEffect(() => { localStorage.setItem('bp_modo', modo); }, [modo]);
+  // el modo nuevo se abre en círculo desde el botón (si el navegador no sabe, cambia de golpe)
+  const cambiarModo = (ev) => {
+    const otro = (m) => (m === 'claro' ? 'oscuro' : 'claro');
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setModo(otro); return; }
+    const b = ev.currentTarget.getBoundingClientRect(); const x = b.left + b.width / 2; const y = b.top + b.height / 2;
+    const raiz = document.documentElement;
+    raiz.style.setProperty('--modo-x', `${x}px`); raiz.style.setProperty('--modo-y', `${y}px`);
+    raiz.style.setProperty('--modo-r', `${Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))}px`);
+    raiz.classList.add('bp-cambia');
+    const t = document.startViewTransition(() => flushSync(() => setModo(otro)));
+    t.finished.finally(() => raiz.classList.remove('bp-cambia'));
+  };
   const [arriba, setArriba] = useState(true);
   const [pagina, setPagina] = useState(0);
+  const centro = useRef(null);
+  // celular: el libro va a tamaño de lectura y se desliza de lado (imán en cada página).
+  // Al cambiar de página regresa a la izquierda; cerrado, centra la tapa.
+  useEffect(() => {
+    const c = centro.current;
+    if (!c || !window.matchMedia('(max-width: 760px)').matches) return;
+    const P = c.querySelector('.bp-iman.a')?.offsetWidth || 0;
+    c.scrollTo({ left: pagina === 0 ? P / 2 : 0, behavior: 'smooth' });
+  }, [pagina]);
   const [moviendo, setMoviendo] = useState(-1);
   const anterior = useRef(0);
-  const [modelo, setModelo] = useState('termo');
-  const [termo, setTermo] = useState(() => termosDe('termo')[0]?.id);
+  const [termo, setTermo] = useState(() => TERMOS[0].id);
   const [nombre, setNombre] = useState('');
   const [uniendo, setUniendo] = useState(false);
 
-  const elegirModelo = (m) => { setModelo(m); setTermo(termosDe(m)[0]?.id); };
+  // disco de termos: el scroll de la sección (de .12 a .92) recorre los termos uno por uno
+  const DISCO = [0.12, 0.92];
+  const irTermo = (i) => {
+    const r = rollo.current; const el = r?.querySelector('#bp-termos'); if (!el) return;
+    const k = Math.max(0, Math.min(TERMOS.length - 1, i));
+    const p = DISCO[0] + (DISCO[1] - DISCO[0]) * (k / (TERMOS.length - 1));
+    r.scrollTo({ top: el.offsetTop + p * (el.offsetHeight - r.clientHeight), behavior: 'smooth' });
+  };
 
   // el scroll decide la página; la vuelta de hoja es una animación (no se arrastra)
   const alCambiar = useCallback((escena, p, el, visible) => {
-    if (escena === 'portada') setArriba(p < 0.02);
+    if (escena === 'portada') {
+      setArriba((rollo.current?.scrollTop ?? 0) < 40);
+      const h = hiloPath.current;
+      if (h) {
+        const punta = c01(p / 0.93); const u = c01((p - 0.93) / 0.065); const cola = u * u;
+        h.style.strokeDasharray = `${Math.max(0, punta - cola).toFixed(4)} 3`;
+        h.style.strokeDashoffset = (-cola).toFixed(4);
+        h.style.visibility = punta - cola > 0.002 ? 'visible' : 'hidden';
+      }
+    }
+    if (escena === 'termos') {
+      // en escalones: se detiene un rato en cada termo y gira al siguiente con ease
+      const u = Math.max(0, Math.min(1, (p - 0.12) / 0.8)) * (TERMOS.length - 1);
+      const base = Math.min(Math.floor(u), TERMOS.length - 2); const f = Math.max(0, Math.min(1, (u - base - 0.35) / 0.65));
+      const k = base + f * f * (3 - 2 * f);
+      el.style.setProperty('--k', k.toFixed(4));
+      setTermo(TERMOS[Math.round(k)].id);
+    }
     if (escena !== 'pase') return;
     paseP.current = visible ? p : -1;
     const n = UMBRAL.filter((u) => p >= u).length - 1;
@@ -274,9 +362,60 @@ export default function SitioPase({ alAbrirApp }) {
     return () => io.disconnect();
   }, []);
 
-  const entrar = () => { sessionStorage.setItem('bp_desperto', '1'); setEntrada(false); };
-  const ir = (id) => { const r = rollo.current; const el = document.getElementById(`bp-${id}`); if (r && el) r.scrollTo({ top: el.offsetTop, behavior: 'smooth' }); };
-  const unirme = () => setUniendo(true);
+  const entrar = () => { sessionStorage.setItem('bp_desperto', '1'); setEntrada('no'); };
+  // medidas para la transición: dónde está el vaso, el sello y el libro (en coordenadas de la portada)
+  const pista = useRef(null);
+  const [hilo, setHilo] = useState(null);
+  useLayoutEffect(() => {
+    const medir = () => {
+      const P = pista.current; const portada = P?.firstElementChild?.tagName === 'SECTION' ? P.firstElementChild : P?.querySelector('section');
+      const fijo = document.querySelector('#bp-pase .bp-fijo');
+      if (!P || !portada || !fijo) return;
+      const fr = fijo.getBoundingClientRect();
+      {
+        // el popote larguísimo de Larry: sale por el fondo de SU vaso, da una vuelta y entra
+        // por la tapa del vaso del Larry de la portada del pase (luego se lo sorbe)
+        const Pr = P.getBoundingClientRect();
+        const hs = portada.querySelector('.bp-larry.heroe svg'); const pop = hs?.querySelector('.lp-popote');
+        const tv = fijo.querySelector('.bp-cara.frente .bp-larry.tapa .lp-vaso');
+        if (!pop || !tv) return;
+        const enPista = (el, x, y) => { const q = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()); return [q.x - Pr.left, q.y - Pr.top]; };
+        const vaso = hs.querySelector('.lp-vaso > :not(.lp-popote)');
+        const cel = !vaso || getComputedStyle(vaso).display === 'none'; // en cel el vaso no se ve: sigue desde la punta del popote
+        const fondo = hs.querySelector('.lp-fondo'); // Larry sentado: marca en el fondo de su vaso
+        const s0 = cel ? enPista(pop, 772, 892) : fondo ? enPista(fondo, 578, 1010) : enPista(pop, 782, 1104);
+        const corre = fr.top - document.getElementById('bp-pase').getBoundingClientRect().top; // si el pase ya está fijo
+        // la punta entra por la tapa del vaso chiquito (medida con su caja real: el libro va en 3D)
+        // (el de la tapa es el Larry «calco»: su .lp-vaso es el cuerpo naranja del vaso; la tapa va justo arriba)
+        const vr = tv.getBoundingClientRect();
+        const e1 = [vr.left + vr.width / 2 - Pr.left, vr.top + vr.height * 0.2 - Pr.top]; // la punta cruza la tapa y se mete en lo naranja
+        const e0 = [e1[0], e1[1] - corre];
+        const W = P.offsetWidth; const H = P.offsetHeight; const dy = e0[1] - s0[1];
+        const pts = [s0, [cel ? Math.min(s0[0] + 4, W - 14) : s0[0], s0[1] + dy * (cel ? 0.19 : 0.1)], [W * 0.3, s0[1] + dy * (cel ? 0.34 : 0.3)], // en cel baja por la orilla: no tacha el precio
+          [W * 0.17, s0[1] + dy * 0.45], [W * 0.08, s0[1] + dy * 0.37],
+          [W * 0.16, s0[1] + dy * 0.29], [W * 0.32, s0[1] + dy * 0.43], [W * 0.72, s0[1] + dy * 0.62],
+          [e0[0] + W * 0.06, e0[1] - dy * 0.14], [e0[0], e0[1] - dy * 0.04], e0];
+        // Catmull-Rom → Bézier
+        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i += 1) {
+          const a = pts[i - 1] || pts[i]; const b = pts[i]; const c = pts[i + 1]; const e = pts[i + 2] || c;
+          const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6]; const c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+          d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
+        }
+        setHilo({ w: W, h: H, d, g: 17 * (hs.getScreenCTM()?.a || 0.6) });
+      }
+    };
+    medir();
+    const t1 = setTimeout(medir, 1500); const t2 = setTimeout(medir, 3000);
+    window.addEventListener('resize', medir);
+    return () => { clearTimeout(t1); clearTimeout(t2); window.removeEventListener('resize', medir); };
+  }, [entrada, poseHeroe]);
+
+  const ir = (id) => {
+    if (id === 'pase') { irPagina(0); return; } // al pase: ya con el libro encendido (sale del negro al entrar)
+    const r = rollo.current; const el = document.getElementById(`bp-${id}`); if (r && el) r.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+  };
+  const unirme = () => { if (socio) alAbrirApp('pase'); else setUniendo(true); }; // si ya es del club, «Mi pase» abre SU pase
 
   // hoja i: frente = página derecha de la doble i (la 0 es la tapa), vuelta = izquierda de la i+1
   const zHoja = (i) => (i === moviendo ? 60 : i < pagina ? 10 + i : 40 - i);
@@ -289,8 +428,8 @@ export default function SitioPase({ alAbrirApp }) {
   const cantoIzq = pagina > 0 ? canto(0, pagina) : null;
 
   return (
-    <div className="bp">
-      {entrada && <Despierta alEntrar={entrar} />}
+    <div className={`bp ${modo === 'claro' ? 'claro' : ''}`}>
+      {entrada !== 'no' && <Despierta pose={poseHeroe} alSalir={() => setEntrada('sale')} alEntrar={entrar} />}
       <div className="bp-rollo" ref={rollo}>
         <header className={`bp-cab ${arriba ? '' : 'solido'}`}>
           <button type="button" className="bp-marca" onClick={() => ir('portada')} aria-label="Inicio"><Isotipo size={42} color="#F2EDE2" fondo="#151413" /></button>
@@ -298,27 +437,59 @@ export default function SitioPase({ alAbrirApp }) {
             <button type="button" onClick={() => ir('pase')}>El pase</button>
             <button type="button" onClick={() => ir('termos')}>Termos</button>
             <button type="button" onClick={() => ir('barras')}>Barras</button>
+            <button type="button" onClick={() => ir('preguntas')}>Preguntas</button>
             <button type="button" onClick={alAbrirApp}>La app</button>
           </nav>
-          <button type="button" className="bp-boton" onClick={unirme}>{socio ? 'Mi pase' : 'Hazte socio'}</button>
+          <div className="bp-cab-der">
+            <button type="button" className="bp-completa bp-modo" onClick={cambiarModo} aria-label={modo === 'claro' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'} title={modo === 'claro' ? 'Modo oscuro' : 'Modo claro'}>
+              {modo === 'claro' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+            {document.fullscreenEnabled && (
+              <button type="button" className="bp-completa" onClick={completa.alternar} aria-label={completa.activa ? 'Salir de pantalla completa' : 'Ver en pantalla completa'} title={completa.activa ? 'Salir de pantalla completa' : 'Ver en pantalla completa'}>
+                {completa.activa ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+              </button>
+            )}
+            <button type="button" className="bp-boton" onClick={unirme}>{socio ? 'Mi pase' : 'Hazte socio'}</button>
+          </div>
         </header>
 
         {/* ── PORTADA ─────────────────────────────────────────────────────── */}
-        <section id="bp-portada" className={`bp-portada ${entrada ? '' : 'listo'}`} data-escena="portada" onPointerMove={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); ev.currentTarget.style.setProperty('--mx', ((ev.clientX - r.left) / r.width - 0.5).toFixed(3)); ev.currentTarget.style.setProperty('--my', ((ev.clientY - r.top) / r.height - 0.5).toFixed(3)); }}>
-          <h1 className="bp-titulo"><span className="naranja"><i>Café gratis</i></span><span><i>todas las</i></span><span><i>mañanas</i></span></h1>
-          <p className="bp-bajada">Un americano cada mañana, en tu termo. En cualquiera de nuestras 4 barras de Puebla. <b>{dinero(e.club.precio)} al mes.</b></p>
-          <div className="bp-portada-acciones">
-            <button type="button" className="bp-boton grande con-flecha" onClick={unirme}>Quiero mi pase <span aria-hidden="true">→</span></button>
-            <button type="button" className="bp-link" onClick={() => ir('pase')}>Ábrelo primero <span className="bp-flechita" aria-hidden="true">↓</span></button>
+        {/* pista: la portada se queda fija mientras bajas y hace la transición al pase
+            (el popote larguísimo de Larry se dibuja con el scroll hasta el vaso del Larry del pase) */}
+        <div id="bp-portada" className="bp-pista" data-escena="portada" ref={pista}>
+        {hilo && (
+          // el popote de Larry sigue: un trazo que se dibuja con el scroll hasta el libro
+          <svg className="bp-hilo" width={hilo.w} height={hilo.h} viewBox={`0 0 ${hilo.w} ${hilo.h}`} aria-hidden="true"><path ref={hiloPath} d={hilo.d} pathLength="1" strokeWidth={hilo.g} /></svg>
+        )}
+        <section className={`bp-portada ${entrada === 'si' ? '' : 'listo'} ${entrada !== 'no' ? 'tapado' : ''} ${llego ? 'llega' : ''}`} onPointerMove={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); ev.currentTarget.style.setProperty('--mx', ((ev.clientX - r.left) / r.width - 0.5).toFixed(3)); ev.currentTarget.style.setProperty('--my', ((ev.clientY - r.top) / r.height - 0.5).toFixed(3)); }}>
+          {/* composición partida (como su referencia): frase arriba a la izquierda,
+              Larry gigante al centro tapándola, remate abajo a la derecha encima de él */}
+          <h1 className="bp-titulo bp-portada-arriba naranja" aria-label="Café gratis todas las mañanas"><span><i>Café</i></span><span><i>gratis</i></span></h1>
+          <Larry id="portada" className="heroe" pose={poseHeroe} hierve />
+          <div className="bp-portada-abajo">
+            <p className="bp-bajada">Un americano cada mañana, en tu termo, en cualquiera de nuestras 4 barras de Puebla. <b>{dinero(e.club.precio)} al mes.</b></p>
+            <p className="bp-titulo bp-portada-remate" aria-hidden="true"><span><i>Todas</i></span><span><i>las</i></span><span><i>mañanas</i></span></p>
           </div>
-          <Larry id="portada" className="heroe" />
+          <div className="bp-portada-acciones">
+            {/* sello redondo: el texto gira alrededor; al centro la flecha */}
+            <button type="button" className="bp-sello" onClick={unirme} aria-label={socio ? 'Ver mi pase' : 'Quiero mi pase'}>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs><path id="bp-sello-aro" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0" /></defs>
+                <text><textPath href="#bp-sello-aro" startOffset="0">{socio ? 'VER MI PASE · YA ERES DEL CLUB · VER MI PASE · ' : `QUIERO MI PASE · ${dinero(e.club.precio)} AL MES · QUIERO MI PASE · `}</textPath></text>
+              </svg>
+              <span className="bp-sello-centro" aria-hidden="true">→</span>
+            </button>
+            <button type="button" className="bp-mini" onClick={() => ir('pase')}>Ábrelo<br />primero <span className="bp-flechita" aria-hidden="true">↓</span></button>
+          </div>
         </section>
+        </div>
 
         {/* ── EL PASE: libro de cartón que se abre y se hojea ─────────────── */}
         <section id="bp-pase" className="bp-pase" data-escena="pase" onPointerMove={inclinar}>
           <div className="bp-fijo">
             <p className="bp-pase-sobre">Esto es lo que te llevas</p>
-            <div className="bp-pase-centro">
+            <div className="bp-pase-centro" ref={centro}>
+              <i className="bp-iman a" aria-hidden="true" /><i className="bp-iman b" aria-hidden="true" />
               <button type="button" className="bp-flecha izq" onClick={() => irPagina((objetivo.current ?? pagina) - 1)} disabled={pagina === 0} aria-label="Página anterior">←</button>
               <div className={`bp-libro ${pagina > 0 ? 'abierto' : ''}`} ref={libro}>
                 <div className="bp-libro-giro" ref={giro}>
@@ -347,62 +518,62 @@ export default function SitioPase({ alAbrirApp }) {
             </div>
             <div className="bp-puntos">
               {PAGINAS.map((p, i) => <button type="button" key={p.nombre} className={pagina === i ? 'si' : ''} style={{ '--c': p.color }} onClick={() => irPagina(i)} aria-label={p.nombre} title={p.nombre} />)}
-              <span>{pagina === 0 ? 'Baja o usa las flechas para abrirlo' : PAGINAS[pagina].nombre}</span>
+              <span className="compu">{pagina === 0 ? 'Baja o usa las flechas para abrirlo' : PAGINAS[pagina].nombre}</span>
+              <span className="cel">{pagina === 0 ? 'Baja para abrirlo' : <>{PAGINAS[pagina].nombre} · desliza ↔</>}</span>
             </div>
           </div>
         </section>
 
         {/* ── TERMOS ──────────────────────────────────────────────────────── */}
-        <section id="bp-termos" className="bp-termos" data-escena="termos">
+        <section id="bp-termos" className="bp-termos" data-escena="termos" style={{ '--n': TERMOS.length }}>
           <div className="bp-fijo">
             <div className="bp-termos-circulo" />
-            <h2 className="bp-titulo chico"><span>Tu termo</span><span className="blanco">es tu pase</span></h2>
-            <div className="bp-termos-3d">
-              <Suspense fallback={null}><TermoDibujado key={modelo} termo={termo} arrastrar encuadre={0.62} /></Suspense>
+            <h2 className="bp-titulo chico"><span>Tu termo</span><span>va incluido</span></h2>
+            {/* el disco: los termos giran alrededor de Larry con el scroll; el de arriba es el tuyo */}
+            <div className="bp-disco" aria-hidden="true">
+              <div className="bp-disco-plato">
+                <div className="bp-disco-letras"><svg viewBox="-100 -100 200 200"><defs><path id="bp-disco-aro" d="M0 -86 A86 86 0 1 1 -.01 -86" /></defs>
+                  <text><textPath href="#bp-disco-aro">ELIGE EL TUYO · VA INCLUIDO EN TU MEMBRESÍA · ELIGE EL TUYO · VA INCLUIDO EN TU MEMBRESÍA ·</textPath></text></svg></div>
+              </div>
+              <div className="bp-disco-rueda">
+                {/* cada uno cuelga de un brazo sin tamaño anclado al CENTRO del disco: así gira
+                    alrededor del disco y no de sí mismo (antes se iban corriendo hacia arriba) */}
+                {TERMOS.map((t, i) => (
+                  <div key={t.id} className="bp-disco-brazo" style={{ '--i': i }}>
+                    <button type="button" className={`bp-disco-item ${t.modelo} ${termo === t.id ? 'si' : ''}`} tabIndex={-1} onClick={() => irTermo(i)} aria-label={t.nombre}>
+                      <TermoPlano color={t.id} size={100} contorno />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
+            <Larry id="termos" className="disco" pose="termo" hierve />
             <div className="bp-termos-panel">
-              <div className="bp-chips">{MODELOS.map((m) => <button type="button" key={m.id} className={modelo === m.id ? 'si' : ''} onClick={() => elegirModelo(m.id)}>{m.corto}</button>)}</div>
-              <div className="bp-colores">{termosDe(modelo).map((t) => <button type="button" key={t.id} title={t.color} aria-label={t.color} className={termo === t.id ? 'si' : ''} style={{ background: t.cuerpo }} onClick={() => setTermo(t.id)} />)}</div>
-              <p className="bp-pag-chica">Arrástralo para girarlo. Lo escaneamos en la barra y listo.</p>
+              <p className="bp-termo-nombre" key={termo}><b>{termoDe(termo).nombre}</b><span>{MODELOS.find((m) => m.id === termoDe(termo).modelo)?.nombre}</span></p>
+              <div className="bp-colores">{TERMOS.map((t, i) => <button type="button" key={t.id} title={t.nombre} aria-label={t.nombre} className={termo === t.id ? 'si' : ''} style={{ background: t.cuerpo }} onClick={() => irTermo(i)} />)}</div>
+              <p className="bp-pag-chica">Viene con tu membresía y ahí te servimos tu café de cada mañana. Baja para girar el disco.</p>
             </div>
-            <Larry id="termos" className="asoma-termos" pose="asoma" inclina={-9} />
+            <div className="bp-disco-flechas">
+              <button type="button" className="bp-flecha" onClick={() => irTermo(TERMOS.findIndex((t) => t.id === termo) - 1)} aria-label="Termo anterior">←</button>
+              <button type="button" className="bp-flecha" onClick={() => irTermo(TERMOS.findIndex((t) => t.id === termo) + 1)} aria-label="Termo siguiente">→</button>
+            </div>
           </div>
         </section>
 
-        {/* ── BARRAS ──────────────────────────────────────────────────────── */}
-        <section id="bp-barras" className="bp-barras" data-revela>
-          <h2 className="bp-titulo chico claro"><span>4 barras</span><span className="mostaza">en Puebla</span></h2>
-          <div className="bp-barras-lista">
-            {SUCURSALES.map((s, i) => {
-              const f = filaDe(e, s.id);
-              return (
-                <article key={s.id} className="bp-barra" style={{ '--giro': `${[-2, 1.5, -1, 2][i]}deg` }}>
-                  <p className="bp-barra-num">0{i + 1}</p>
-                  <h3>{s.nombre}</h3>
-                  <p>{s.zona}</p>
-                  <p className="bp-barra-fila"><i />{f.texto}</p>
-                  <p className="bp-barra-hora">{s.abre}:00 a {s.cierra}:00</p>
-                </article>
-              );
-            })}
-            <article className="bp-barra pronto" style={{ '--giro': '-1.5deg' }}>
-              <p className="bp-barra-num">05</p>
-              <h3>{PROXIMA.nombre}</h3>
-              <p>{PROXIMA.zona}</p>
-            </article>
-          </div>
-        </section>
+        {/* ── BARRAS: carteles que se abren en su lugar ── */}
+        <Barras e={e} rolloRef={rollo} />
+
+        <Preguntas e={e} />
 
         {/* ── CIERRE ──────────────────────────────────────────────────────── */}
         <section className="bp-cierre" data-revela>
-          <h2 className="bp-titulo"><span><i>Mañana</i></span><span className="naranja"><i>otra vez.</i></span></h2>
-          <button type="button" className="bp-boton grande" onClick={unirme}>Quiero mi pase · {dinero(e.club.precio)}</button>
-          <div className="bp-cierre-larry"><span className="bp-z" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span><Larry id="cierre" className="duerme" pose="acostado" ojos="dormido" vaso={false} /></div>
+          <h2 className="bp-titulo"><span><i>Mañana</i></span><span><i>otra vez.</i></span></h2>
+          <button type="button" className="bp-boton grande" onClick={unirme}>{socio ? 'Ver mi pase' : `Quiero mi pase por ${dinero(e.club.precio)}`}</button>
+          <div className="bp-cierre-larry"><span className="bp-z" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span><Larry id="cierre" hierve className="duerme" pose="duerme" /></div>
         </section>
 
         <footer className="bp-pie">
           <Wordmark alto={40} color="#F2EDE2" colorClub="#EDB23B" />
-          <p className="bp-pie-links"><a href="?rol=sitio&sitio=mundo">Versión «Mundo»</a> · <a href="?rol=sitio&sitio=club">Versión «Club»</a> · <a href="?rol=sitio&sitio=3d">Versión 3D</a></p>
           <FirmaKaizen />
         </footer>
       </div>

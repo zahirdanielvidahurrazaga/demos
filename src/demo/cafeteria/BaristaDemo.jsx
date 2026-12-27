@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Calculator, ClipboardList, Coffee, Globe, LayoutDashboard, MessageCircle, RotateCcw, Smartphone, Sun } from 'lucide-react';
+import { Calculator, ClipboardList, Coffee, Globe, LayoutDashboard, MessageCircle, RotateCcw, Smartphone } from 'lucide-react';
 import BarraDemo from '../kaizen/BarraDemo';
 import { KAIZEN } from '../kaizen/marca';
-import { NEGOCIO, reiniciarDemo, simular, simularManana, soyLider, useBarista, volverHoraReal } from './datos';
+import { NEGOCIO, ahoraDe, irAMomento, momentosDe, reiniciarDemo, simular, soyLider, useBarista } from './datos';
 import { Avisos, useAncho, usePantallaCompleta } from './comun';
 import { Larry, Wordmark } from './marca';
 import Iphone from './Iphone';
@@ -18,6 +18,8 @@ const Caja = lazy(() => import('./Caja'));
 const Barra = lazy(() => import('./Barra'));
 const Encargado = lazy(() => import('./Encargado'));
 const Dueno = lazy(() => import('./Dueno'));
+const Voltea = lazy(() => import('./Voltea'));
+const ACOSTADO = '(orientation: landscape) and (min-width: 560px) and (max-height: 500px) and (pointer: coarse)'; // celular de lado (el ancho mínimo evita que salga al abrirse el teclado)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BARISTA COFFEE CLUB — /cafeteria/barista (1-dic-2026)
@@ -41,45 +43,46 @@ const ROLES = [
 
 const GUIA = {
   sitio: [
-    'Entrada: Larry está dormido a las 6:59. Tócalo una vez (cinco minutitos más…) y otra vez: suena la alarma, le llega su vaso y se abre el sitio.',
-    'El pase: baja o usa las flechas ← → y los puntitos. Cada hoja da la vuelta y el libro se mece; cada doble página es una sola escena que cruza el lomo.',
-    'Hoja 03: tus sellos del mes, Larry con bufanda y su pin. "Hazme socio" abre el alta con la tarjeta de prueba.',
-    'Termos: elige modelo y color y arrástralo para girarlo. Es tu pase: lo leen en la barra con el lector.',
-    'Barras: la fila de cada sucursal en vivo.',
+    'Entrada: Larry está dormido a las 6:59. Tócalo dos veces y se abre el sitio.',
+    'El pase: baja o usa las flechas. En la hoja 01 está el QR, que es tu pase.',
+    'Barras: toca una y su letrero crece con su mapa, la fila en vivo, fotos y opiniones de ejemplo. Al cerrar regresa a su lugar.',
+    'Termos: elige modelo y color y arrástralo para girarlo.',
+    'Abajo están las preguntas y respuestas.',
   ],
   app: [
-    'Abre como el sitio: Larry despierta a las 7:00. Las pantallas entran desde la derecha y se regresan arrastrando; las hojas se cierran hacia abajo.',
-    'Entra con Andrea (socia, se renueva sola) o Diego (club vencido), o hazte socio: termo, sucursal, si quieres que se renueve solo, y pago de prueba.',
-    'Inicio: Larry se asoma en tu café de hoy y cambia según tu club (despierto, ya lo tomaste o dormido si venció).',
-    'Yo → Tu membresía: empezó y vence en fecha, días que quedan, renovación automática que se prende y se apaga, Pagos del club y Agregar a Apple Wallet.',
-    'Pedir: agrega tu americano gratis y paga. El pedido aparece en la Barra al instante y te avisa cuando está listo.',
-    'Club: tu pase de sellos del mes con el pin de Larry, bebidas desbloqueadas, retos e invitar a un amigo.',
+    'Entra con la cuenta de Andrea, que tiene su club al día, o con la de Diego, que lo tiene vencido. También puedes hacerte socio con el pago de prueba.',
+    'Regresa arrastrando desde la orilla izquierda, jala hacia abajo para actualizar y desliza un producto del carrito para quitarlo.',
+    'Pasaporte: un pin de Larry por cada barra. Tócalo para voltearlo y usa «Demo: simular que ya compré aquí». Con los 4 sale el premio.',
+    'Pedir: agrega tu café y paga. El pedido avanza solo, o a mano si abres la Barra en otra pestaña.',
+    'Cuando te lo entregan, la app te pregunta cómo estuvo.',
   ],
   caja: [
-    'El flujo del POS de Tito, sin atajos: checar entrada con el gafete → abrir caja contando el fondo → vender → corte.',
-    'Usa los gafetes de prueba (o el lector). El gafete de otra sucursal se rechaza.',
-    'Al vender, lee el termo del socio (pases de prueba): pone precio de socio y, si le toca, su café gratis.',
-    'Vender o renovar membresías también es desde aquí.',
-    'Cancelar un ticket pide el PIN del encargado (sale en la ventana) y queda en la bitácora.',
-    'El corte es CIEGO: cuentas sin ver cuánto debería haber. La diferencia solo la ven el encargado y el dueño.',
+    'Checa con un gafete de prueba → haz la limpieza → abre la caja → vende. Para ir rápido, «Llenar para la demo».',
+    'En la limpieza toca «No se pudo», o escribe 9 en la temperatura del refrigerador: pide qué se hizo y le llega al encargado.',
+    'Al vender, lee el pase de Andrea: le toca su americano y tiene un premio por usar. El de Diego está vencido y se renueva ahí mismo. También puedes escribir el cupón TARO con un taro en la cuenta.',
+    'Otras barras: mira quién te puede prestar un insumo, pídelo y platícalo en el chat.',
+    'Para salir: limpieza, corte sin ver cuánto debería haber y salida. Si no cuadra, al dueño le llega un aviso.',
   ],
   barra: [
-    'Los pedidos llegan solos de la caja, de la app y de la fila de socios. Toca para avanzar: Nuevo → Preparando → Listo.',
-    'Fila de socios: lee el termo con el lector (o los pases de prueba) y se sirve el café gratis sin pasar a caja.',
-    'Si ya lo tomó hoy, venció su club o es fuera de horario, el lector lo dice al momento.',
-    'Al marcar listo un pedido de la app, al socio le llega el aviso en su teléfono.',
+    'Los pedidos llegan solos de la caja, de la app y de la fila de socios. Toca para avanzar.',
+    'Fila de socios: lee un pase de prueba y se sirve el café gratis sin pasar a caja.',
+    'Otras barras: pide lo que te falte sin salir de aquí.',
   ],
   encargado: [
-    'Asistencia de hoy: quién checó, retardos y quién no ha llegado. Abajo, los últimos 14 días.',
-    'Inventario por receta: cada bebida vendida descuenta café, leche, vasos… y dice para cuántos días alcanza.',
-    'Registra merma (con motivo) o recibe mercancía y míralo cambiar.',
-    'Bitácora: cancelaciones autorizadas, fondos que no cuadraron y cortes con su diferencia.',
+    'Hoy junta todo lo pendiente de su barra. «Resolver» te lleva a donde se arregla.',
+    'Limpieza: el plano de la barra dice qué falta, y trae el mes, las temperaturas, la norma y la hoja para imprimir.',
+    'Otras barras → Envíos: Medicina pide leche. Prepárala y mándala: el inventario de las dos se mueve solo.',
+    'Inventario → Compras: recibe la que viene en camino y pide lo que sugiere la demanda. El dueño la autoriza.',
+    'Inventario → Agotados: apaga una bebida y desaparece de la Caja y la App.',
+    'Clientes: cancela un ticket con su motivo y anota un pedido especial con día y hora.',
   ],
   dueno: [
-    'Las 4 sucursales en vivo contra el mismo día de la semana pasada.',
-    'Economía del club: cuánto entra por membresías, cuánto cuesta el café gratis y cuánto gastan de más los socios. Mueve el precio y mira.',
-    'Socios en riesgo: por vencer, que dejaron de venir y vencidos, con su mensaje de WhatsApp listo.',
-    'Menú: cambia un precio y la caja y la app lo cobran al instante.',
+    'Panel: cambia entre hoy, 7 días, 30 días y 12 meses. Arriba eliges una barra o las 4.',
+    'Autorizar: contesta lo que piden los encargados. Una compra autorizada les sale en camino.',
+    'Comparar barras: ventas, equipo y limpieza de las 4 lado a lado.',
+    'Dinero: qué deja cada producto, gastos, qué se paga y cuándo, y todo a Excel.',
+    'Clientes y promos: crea un cupón y úsalo en la Caja.',
+    'El club: mueve el precio, el descuento y el premio del pasaporte, y mira cómo cambia.',
   ],
 };
 
@@ -93,6 +96,9 @@ function useAlto(ref) {
   return alto;
 }
 
+// el reloj del teléfono va con la hora de la demo
+const horaTel = (e) => { const d = new Date(ahoraDe(e)); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
 export default function BaristaDemo() {
   const e = useBarista();
   const [rol, setRol] = useState(() => {
@@ -100,6 +106,7 @@ export default function BaristaDemo() {
     return ROLES.some((x) => x.id === r) ? r : 'sitio';
   });
   const [guia, setGuia] = useState(false);
+  const [limpia, setLimpia] = useState(false); // app en celular: al primer toque se va la barra de KaiZen
   const encabezado = useRef(null);
   const alto = useAlto(encabezado);
   const compu = useAncho(760);
@@ -130,34 +137,42 @@ export default function BaristaDemo() {
     let id;
     const paso = () => { if (!document.hidden && soyLider()) simular(); id = setTimeout(paso, 4000 + Math.random() * 4000); };
     id = setTimeout(paso, 2500);
-    return () => clearTimeout(id);
+    const vuelve = () => { if (!document.hidden) { clearTimeout(id); paso(); } }; // el día siguió aunque nadie viera la pestaña
+    document.addEventListener('visibilitychange', vuelve);
+    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', vuelve); };
   }, []);
 
-  const cambiarRol = (r) => {
-    setRol(r);
+  const [acostado, setAcostado] = useState(() => window.matchMedia(ACOSTADO).matches);
+  useEffect(() => { const m = window.matchMedia(ACOSTADO); const f = () => setAcostado(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+
+  const [alPase, setAlPase] = useState(false); // «Mi pase» en el sitio abre la app en el pase
+  const cambiarRol = (r, pase = false) => {
+    setRol(r); setLimpia(false); setAlPase(pase === true);
     const u = new URL(window.location.href); u.searchParams.set('rol', r); window.history.replaceState(null, '', u);
   };
   const mensaje = 'Hola KaiZen, vi la demo de Barista Coffee Club y me interesa.';
-  const simulando = !!e.desfase;
+  const sola = rol === 'app' && !compu && !app; const oculta = sola && limpia && !guia;
 
   return (
-    <div className={`bc ${app ? 'bc-modo-app' : ''}`} style={{ '--bc-barra': `${app ? 0 : alto}px` }} data-rol={rol}>
+    <div className={`bc ${app ? 'bc-modo-app' : ''}`} style={{ '--bc-barra': `${app || oculta ? 0 : alto}px` }} data-rol={rol}>
       {!app && (
-        <div ref={encabezado} className="bc-barra-demo">
+        <div ref={encabezado} className={`bc-barra-demo ${oculta ? 'oculta' : ''}`} inert={oculta}>
           <BarraDemo roles={ROLES} rol={rol} alCambiar={cambiarRol} guiaAbierta={guia} alGuia={() => setGuia((x) => !x)}
-            aviso="Demostración · propuesta para Barista Coffee Club · por KaiZen" />
+            aviso={compu ? 'Demostración · propuesta para Barista Coffee Club · por KaiZen' : 'Demo de KaiZen para Barista'} />
         </div>
       )}
 
       {guia && (
         <aside className="bc-guia" style={{ top: alto + 6, maxHeight: `calc(100vh - ${alto + 26}px)`, fontFamily: KAIZEN.texto }}>
-          <p className="bc-guia-rol">Guía · {ROLES.find((r) => r.id === rol).etiqueta}</p>
-          <p className="bc-guia-titulo" style={{ fontFamily: KAIZEN.display }}>Qué probar <em>aquí</em></p>
+          <p className="bc-guia-rol">Guía, {ROLES.find((r) => r.id === rol).etiqueta}</p>
+          <p className="bc-guia-titulo" style={{ fontFamily: KAIZEN.display }}>Qué probar aquí</p>
           <ol>{GUIA[rol].map((p, i) => <li key={p}><span>{String(i + 1).padStart(2, '0')}</span>{p}</li>)}</ol>
           <p className="bc-guia-nota">Todo funciona de verdad en este navegador. Abre App y Barra en dos pestañas y se mueven juntas.</p>
-          <button type="button" className={`bc-guia-boton ${simulando ? 'activo' : ''}`} onClick={() => (simulando ? volverHoraReal() : simularManana())}>
-            <Sun size={16} /> {simulando ? 'Volver a la hora real' : 'Simular que son las 8:30 am (café gratis)'}
-          </button>
+          <div className="bc-guia-hora">
+            <b>A qué hora verla</b>
+            <div>{momentosDe().map((m) => <button key={m.id} type="button" className={e.momento === m.id ? 'si' : ''} aria-pressed={e.momento === m.id} onClick={() => irAMomento(m.id)}><b>{m.t}</b><em>{m.d}</em></button>)}</div>
+            <em>Si regresas la hora, el día empieza otra vez. Tus cuentas, precios y promociones se quedan.</em>
+          </div>
           <a className="bc-guia-boton" href={`https://wa.me/${KAIZEN.whatsapp}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
             <MessageCircle size={17} /> Quiero esto para mi cafetería
           </a>
@@ -171,7 +186,7 @@ export default function BaristaDemo() {
         {rol === 'sitio' && (VERSION_SITIO === '3d' ? <Sitio alAbrirApp={() => cambiarRol('app')} />
           : VERSION_SITIO === 'club' ? <SitioClub alAbrirApp={() => cambiarRol('app')} />
           : VERSION_SITIO === 'mundo' ? <SitioMundo alAbrirApp={() => cambiarRol('app')} />
-          : <SitioPase alAbrirApp={() => cambiarRol('app')} />)}
+          : <SitioPase alAbrirApp={(p) => cambiarRol('app', p === 'pase')} />)}
         {rol === 'app' && (compu ? (
           <div className="bc-escenario-app">
             <div className="bc-escenario-texto">
@@ -179,15 +194,21 @@ export default function BaristaDemo() {
               <p>La app del socio</p>
               <span>Misma cuenta que la web. Pídelo antes de llegar, enseña tu pase y desbloquea bebidas.</span>
             </div>
-            <Iphone inclina logico={393}><App marco /></Iphone>
+            <Iphone inclina logico={393} hora={horaTel(e)}><App marco inicio={alPase ? 'pase' : 'inicio'} /></Iphone>
           </div>
-        ) : <div className="bc-app-solo"><App /></div>)}
+        ) : (
+          <div className={`bc-app-solo ${oculta || app ? 'limpia' : ''}`} onClickCapture={() => setLimpia(true)}>
+            <App inicio={alPase ? 'pase' : 'inicio'} />
+          </div>
+        ))}
+        {oculta && <button type="button" className="bc-asa" onClick={() => setLimpia(false)} aria-label="Mostrar la barra de la demo" />}
         {rol === 'caja' && <Caja />}
         {rol === 'barra' && <Barra />}
         {rol === 'encargado' && <Encargado />}
         {rol === 'dueno' && <Dueno />}
+        {acostado && ['sitio', 'app'].includes(rol) && <Voltea />}
       </Suspense>
-      <Avisos />
+      <Avisos equipo={!['sitio', 'app'].includes(rol)} barra={app || oculta ? 0 : alto} />
     </div>
   );
 }

@@ -39,8 +39,7 @@
 
 /* ── ENTRADA: despierta a Larry (2 toques, sin prisa) ─────────────────────── */
 .bp-entrada { position: absolute; z-index: 80; left: 0; right: 0; bottom: 0; top: var(--bc-barra); background: var(--negro); color: var(--hueso); cursor: pointer; overflow: hidden; outline: 0;
-  display: grid; grid-template-rows: auto auto 1fr; justify-items: center; padding-top: clamp(16px, 5vh, 48px); clip-path: circle(150% at 50% 62%); transition: clip-path 1.4s cubic-bezier(.76, 0, .24, 1), background .8s; }
-.bp-entrada.suena, .bp-entrada.sale { background: #1E1A16; }
+  display: grid; grid-template-rows: auto auto 1fr; justify-items: center; padding-top: clamp(16px, 5vh, 48px); clip-path: circle(150% at 50% 62%); transition: clip-path 1.4s cubic-bezier(.76, 0, .24, 1); }
 .bp-entrada.sale { clip-path: circle(0% at 50% 62%); }
 .bp-entrada-hora { font: 400 clamp(70px, 15vh, 150px)/.9 var(--t); color: var(--naranja); display: flex; align-items: baseline; }
 .bp-entrada-hora i { font-style: normal; animation: bp-dospuntos 1s steps(1) infinite; }
@@ -53,6 +52,8 @@
 @keyframes bp-frase { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .bp-entrada-larry { position: relative; align-self: end; width: min(560px, 74vh, 90vw); margin-bottom: -6%; transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.3, 1.5, .5, 1); }
 .bp-entrada.duerme:hover .bp-entrada-larry { transform: rotate(-1.5deg); }
+/* en compu: la frase en un renglón y Larry con aire arriba (al despertar crece y las orejas la tapaban) */
+@media (min-width: 761px) { .bp-entrada-pide br { display: none; } .bp-entrada-larry { width: min(520px, 60vh); margin-top: clamp(48px, 8vh, 68px); } }
 .bp-entrada.remolonea .bp-entrada-larry { animation: bp-remolonea 1.6s ease-in-out; }
 @keyframes bp-remolonea { 15% { transform: rotate(-3deg) scale(1.01, .98); } 35% { transform: rotate(2.5deg); } 55% { transform: rotate(-1deg) scale(1.02, .97); } 100% { transform: none; } }
 .bp-entrada.suena .bp-entrada-larry, .bp-entrada.sale .bp-entrada-larry { transform: translateY(-3%) scale(1.04); }
@@ -68,24 +69,69 @@
 .bp-entrada:not(.duerme) .bp-z { display: none; }
 .bp-entrada-otra { position: absolute; left: 50%; bottom: 52px; translate: -50% 0; padding: 8px 16px; border-radius: 999px; background: var(--naranja); color: var(--negro); font: 400 18px var(--t); text-transform: uppercase; animation: bp-frase .5s .9s both, bp-late 1.2s 1.5s ease-in-out infinite; }
 @keyframes bp-late { 50% { transform: scale(1.06); } }
-.bp-entrada-saltar { position: absolute; right: 18px; bottom: 14px; z-index: 2; font: 600 12px var(--bc-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--hueso); opacity: .5; padding: 8px; }
+/* en compu va entre la frase y las orejas: abajo tapaba el vaso */
+@media (min-width: 761px) { .bp-entrada-otra { bottom: auto; top: calc(clamp(16px, 5vh, 48px) + clamp(70px, 15vh, 150px) * .9 + clamp(24px, 4vh, 38px) + 20px); } }
+.bp-entrada-saltar { position: absolute; right: 14px; bottom: 12px; z-index: 2; font: 600 13px/1 var(--bc-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--hueso); opacity: .75; padding: 14px; }
 .bp-entrada-saltar:hover { opacity: 1; }
-.bp-entrada-pie { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 600 11px var(--bc-texto); letter-spacing: .16em; text-transform: uppercase; opacity: .55; pointer-events: none; }
+.bp-entrada-pie { position: absolute; left: 28px; bottom: 26px; font: 600 13px/1 var(--bc-texto); letter-spacing: .12em; text-transform: uppercase; opacity: .6; pointer-events: none; } /* a la izquierda: en medio la tapaba la lana de Larry */
 
 /* ── PORTADA ──────────────────────────────────────────────────────────────── */
-.bp-portada { position: relative; min-height: calc(100svh - var(--bc-barra)); padding: calc(var(--cab) + 4vh) clamp(20px, 5vw, 80px) 6vh; display: grid; align-content: center; gap: 22px; overflow: hidden; }
+/* composición partida (16-dic, de su referencia), 2ª vuelta con medidas fijas:
+   · CAFÉ GRATIS arriba-izquierda, detrás de Larry
+   · Larry COMPLETO sentado al centro: orejas bajo el menú, cara libre
+   · TODAS / LAS MAÑANAS abajo-derecha, encima solo de su cuerpo; la bajada junto a TODAS
+   · el botón abajo-izquierda, en la misma base que el remate */
+.bp-portada { --lado: clamp(20px, 3.6vw, 64px); --base: clamp(22px, 4.5vh, 44px); --r: clamp(56px, min(10.2vw, 19.5vh), 210px); --aire: clamp(14px, 1.6vw, 30px);
+  position: relative; height: calc(100svh - var(--bc-barra)); min-height: 420px; padding: calc(var(--cab) + 1vh) var(--lado) 0; overflow: hidden; }
 .bp .bp-titulo { position: relative; z-index: 2; font: 400 clamp(56px, min(10vw, 15vh), 170px)/.98 var(--t); text-transform: uppercase; letter-spacing: -.005em; color: var(--negro); }
+.bp .bp-titulo.naranja { color: var(--naranja); }
 .bp-titulo span { display: block; }
 .bp .bp-titulo.chico { font-size: clamp(52px, min(7.4vw, 13vh), 120px); }
 .bp-titulo.claro { color: var(--hueso); }
+.bp .bp-portada .bp-portada-arriba { z-index: 1; font-size: var(--r); line-height: .9; }
+.bp-larry.heroe { position: absolute; z-index: 2; pointer-events: none;
+  /* COMPLETO desde el inicio (orejas → vaso) y anclado abajo. Centrado en el hueco entre GRATIS
+     (2.30 em) y MAÑANAS (3.28 em). Ancho: el menor entre «el cuerpo (78 % del dibujo) cabe en el
+     hueco» y «todo Larry cabe en el alto». Así no se encima en ninguna pantalla. */
+  --w: min(calc((100vw - 2 * var(--lado) - 5.58 * var(--r) - 2 * var(--aire)) / .78), calc((100svh - var(--bc-barra) - var(--cab) + 2vh) / 1.1));
+  left: calc(50% + (2.30 - 3.28) / 2 * var(--r));
+  bottom: -2px; width: var(--w); height: auto; aspect-ratio: 1000 / 1100; }
+.bp-larry.heroe svg { width: 100%; height: auto; }
+.bp-portada-abajo { position: absolute; z-index: 3; right: var(--lado); bottom: var(--base); display: grid; justify-items: end; }
+.bp .bp-portada .bp-portada-remate { grid-row: 1; grid-column: 1; font-size: var(--r); line-height: .9; text-align: right; }
+.bp-portada-remate span + span { margin-top: .04em; }
+.bp-portada-abajo .bp-bajada { grid-row: 1; grid-column: 1; justify-self: end; z-index: 1; margin: calc(var(--r) * 1.0) calc(var(--r) * var(--las, 1.22) + 18px) 0 0; max-width: 236px; font-size: 11.5px; line-height: 1.45; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; text-align: right; color: var(--negro); }
+.bp-portada-abajo .bp-bajada b { color: var(--naranja); }
 .bp-bajada { position: relative; z-index: 2; max-width: 430px; font-size: 17px; line-height: 1.5; }
-.bp-portada-acciones { position: relative; z-index: 2; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-.bp-larry.heroe { position: absolute; right: clamp(-40px, 2vw, 40px); bottom: -2%; height: 96%; width: auto; aspect-ratio: 1000 / 1100; z-index: 1; }
-.bp-larry.heroe svg { height: 100%; width: auto; }
-@media (max-width: 760px) {
-  .bp-portada { align-content: start; padding-bottom: 62vh; }
-  .bp-larry.heroe { height: 58vh; right: 50%; translate: 50% 0; }
+.bp-portada-acciones { position: absolute; z-index: 3; left: var(--lado); bottom: var(--base); display: flex; align-items: center; gap: 18px; }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100) {
+  /* celular (26-dic): la frase en bloque a la izquierda y Larry grande a la derecha, sentado
+     detrás de la franja. Nada va encima de su lana (con el fondo negro el remate se perdía) y
+     TODO cabe en la primera pantalla, aun con las barras del navegador: letra y Larry se miden
+     contra el alto que queda. */
+  .bp-portada { --alto: calc(100svh - var(--bc-barra)); --franja: clamp(104px, calc(var(--alto) * .22), 122px); --r: clamp(56px, min(23vw, calc(var(--alto) * .145)), 132px);
+    height: var(--alto); min-height: 440px; padding: calc(var(--cab) + 4px) 0 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto minmax(0, 1fr) var(--franja); }
+  .bp-portada::before { content: ''; grid-row: 4; grid-column: 1 / -1; z-index: 2; background: var(--negro); }
+  .bp .bp-portada .bp-portada-arriba { grid-row: 1; grid-column: 1 / -1; z-index: 3; justify-self: start; padding: 0 0 0 var(--lado); font-size: var(--r); }
+  .bp-larry.heroe { --w: clamp(262px, min(80vw, calc((var(--alto) - var(--cab) - var(--franja) - 34px) / 1.1)), 600px); left: 75%; bottom: calc(var(--franja) - 3px); }
+  .bp-larry.heroe .lp-vaso > :not(.lp-popote) { display: none; }
+  .bp-portada-abajo { display: contents; }
+  .bp .bp-portada .bp-portada-remate { grid-row: 2; grid-column: 1 / -1; z-index: 3; justify-self: start; padding: .1em 0 0 var(--lado); font-size: calc(var(--r) * .65); text-align: left; } /* del ancho de GRATIS */
+  .bp-portada-remate span:nth-child(-n + 2) { display: inline-block; }
+  .bp-portada-remate span:nth-child(1) { margin-right: .2em; }
+  .bp-portada-acciones { position: relative; left: auto; bottom: auto; grid-row: 4; grid-column: 1; align-self: center; z-index: 3; padding: 0 0 0 var(--lado); }
+  .bp-portada-abajo .bp-bajada { grid-row: 4; grid-column: 2; align-self: center; justify-self: end; z-index: 3; margin: 0; padding: 0 var(--lado) 0 16px; max-width: 290px; color: var(--hueso); font-size: 11.5px; }
+  .bp-portada .bp-sello { width: calc(var(--franja) - 30px); }
+  .bp-portada-acciones .bp-mini { display: none; }
 }
+@media (min-width: 761px) and (max-width: 1100px) and (max-aspect-ratio: 83/100) { /* tableta parada: la composición del celular, más grande */
+  .bp-portada { --r: min(18vw, calc(var(--alto) * .155)); --franja: 138px; }
+  .bp-larry.heroe { --w: min(76vw, calc((var(--alto) - var(--cab) - var(--franja) - 34px) / 1.1)); left: 66%; }
+  .bp-larry.heroe .lp-vaso > :not(.lp-popote) { display: inline; } /* aquí sí cabe su vaso */
+  .bp-portada-abajo .bp-bajada { justify-self: start; max-width: 370px; padding: 0 0 0 22px; font-size: 13.5px; text-align: left; } /* a la izquierda: por la derecha baja el popote */
+  .bp-entrada::after { height: 138px !important; }
+}
+
 
 /* ── EL PASE: libro de cartón ─────────────────────────────────────────────── */
 .bp-pase { position: relative; height: 520vh; background: var(--negro); }
@@ -141,7 +187,7 @@
 .bp-pliego.tapa > * { position: relative; }
 .bp-pliego.tapa svg.bc-wordmark { width: 24cqw; height: auto; }
 .bp-pliego.tapa .bp-pag-gigante { font-size: 8.4cqw; color: var(--mostaza); }
-.bp-larry.tapa { position: absolute; right: -2cqw; bottom: -1cqw; width: 26cqw; }
+.bp-larry.tapa { position: absolute; right: 1cqw; bottom: 0; width: 23cqw; }
 
 /* 01 · mostaza: Larry echado sobre GRATIS, de una página a la otra */
 .bp-p1-lema { left: 4cqw; top: 7.5cqw; margin: 0; font: 400 4.7cqw/.96 var(--t); text-transform: uppercase; }
@@ -153,10 +199,10 @@
 .bp-pasos b { display: block; font: 400 2.1cqw/1 var(--t); text-transform: uppercase; margin-bottom: .3cqw; }
 .bp-sticker { justify-self: start; margin: 0; padding: .7cqw 1.4cqw; border-radius: 999px; background: var(--negro); color: var(--mostaza); font: 400 1.7cqw var(--t); text-transform: uppercase; rotate: -2deg; }
 .bp-letras.gratis { color: var(--hueso); -webkit-text-stroke: .35cqw var(--negro); paint-order: stroke fill; }
-.bp-larry.p1 { left: 23cqw; bottom: 16.5cqw; width: 50cqw; z-index: 2; }
+.bp-larry.p1 { left: 27cqw; bottom: 17cqw; width: 29cqw; z-index: 2; } /* camina sobre GRATIS con su vaso */
 
 /* 02 · teal: Larry detrás de su nombre y su popote larguísimo que cruza al vaso */
-.bp-larry.p2 { left: 5cqw; bottom: 7cqw; width: 39cqw; }
+.bp-larry.p2 { left: 5cqw; bottom: 7cqw; width: 33cqw; } /* saluda; el popote sale de su boca (bp-p2-popote) */
 .bp-letras.larry { color: var(--mostaza); font-size: 29cqw; z-index: 2; }
 .bp-p2-popote { left: 0; top: 0; width: 100cqw; height: 100%; z-index: 3; overflow: visible; pointer-events: none; }
 .bp-p2-texto { left: 55cqw; top: 4cqw; width: 40cqw; display: grid; gap: 1.4cqw; z-index: 4; }
@@ -173,22 +219,23 @@
 .bp-sellos span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(21, 20, 19, .28); display: grid; place-items: center; text-align: center; }
 .bp-sellos span em { font: 400 1.3cqw/1 var(--t); font-style: normal; opacity: .4; text-transform: uppercase; }
 .bp-sellos span.premio { border: 2px solid var(--negro); background: var(--mostaza); }
-.bp-sellos span.premio em { opacity: 1; font-size: 1.05cqw; padding: 0 .3cqw; }
+.bp-sellos span.premio em { opacity: 1; font-size: 1.35cqw; padding: 0 .2cqw; }
+.bp-sellos span.premio.pin em { font-size: 2.2cqw; }
 .bp-sellos span.si { border: 0; background: var(--naranja); rotate: var(--g); box-shadow: inset 0 0 0 .35cqw rgba(21, 20, 19, .12); }
 .bp-sellos span.si svg { width: 68%; height: auto; }
 .bp-premios { margin: 0; padding: 0; display: grid; gap: .6cqw; font-size: max(10px, 1.2cqw); line-height: 1.25; }
 .bp-premios li { list-style: none; display: grid; grid-template-columns: 3cqw 1fr; gap: .8cqw; align-items: center; }
 .bp-premios b { font: 400 2cqw var(--t); text-align: center; border-radius: 50%; background: var(--mostaza); aspect-ratio: 1; display: grid; place-items: center; }
-.bp-premios li.si { text-decoration: line-through; opacity: .5; }
+.bp-premios li.si b { background: var(--teal); color: #F7F2E8; }
 .bp-p3-sol { left: 36cqw; bottom: -12cqw; width: 28cqw; aspect-ratio: 1; border-radius: 50%; background: var(--mostaza); }
-.bp-larry.p3 { left: 37.5cqw; bottom: -1cqw; width: 24cqw; z-index: 2; }
+.bp-larry.p3 { left: 37cqw; bottom: 1cqw; width: 25cqw; z-index: 2; } /* sella */
 .bp-pin { left: 66cqw; top: 46cqw; width: 30cqw; display: flex; align-items: center; gap: 1.6cqw; }
 .bp-pin-disco { flex: none; width: 13cqw; aspect-ratio: 1; border-radius: 50%; background: var(--teal); overflow: hidden; display: grid; align-items: end; box-shadow: 0 0 0 .5cqw var(--negro), 0 0 0 .9cqw var(--mostaza), .5cqw .9cqw 0 .9cqw rgba(21, 20, 19, .18); rotate: -8deg; }
 .bp-pin-disco .bp-larry { width: 116%; margin: 0 -8% -14%; }
 .bp-pin-disco .bp-larry > svg { animation: none; }
 .bp-pin p { margin: 0; font-size: max(10px, 1.2cqw); line-height: 1.25; }
 .bp-pin b { display: block; font: 400 2.3cqw/.95 var(--t); text-transform: uppercase; margin-bottom: .4cqw; }
-.bp-globo { left: 58cqw; top: 33cqw; margin: 0; padding: 1.2cqw 1.6cqw; background: var(--negro); color: var(--hueso); border-radius: 1.6cqw 1.6cqw 1.6cqw .2cqw; font: 400 1.8cqw/1 var(--t); text-transform: uppercase; z-index: 3; rotate: -3deg; }
+.bp-globo { left: 59.5cqw; top: 38cqw; margin: 0; padding: 1.2cqw 1.6cqw; background: var(--negro); color: var(--hueso); border-radius: 1.6cqw 1.6cqw 1.6cqw .2cqw; font: 400 1.8cqw/1 var(--t); text-transform: uppercase; z-index: 3; rotate: -3deg; }
 .bp-p3-cuenta { left: 62cqw; top: 6cqw; width: 34cqw; display: grid; gap: 1.6cqw; }
 .bp-p3-cuenta > p { margin: 0; }
 .bp-cuenta { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; font: 400 2.2cqw var(--t); text-transform: uppercase; border-bottom: 2px solid var(--negro); padding-bottom: 1.2cqw; }
@@ -202,11 +249,7 @@
 .bp-termos-circulo { position: absolute; inset: 0; background: var(--mostaza); clip-path: circle(calc(min(1, var(--p, 0) * 4) * 120%) at 50% 50%); }
 .bp-termos .bp-fijo { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; padding: calc(var(--cab) + 2vh) clamp(20px, 5vw, 80px) 3vh; column-gap: 4vw; }
 .bp-termos .bp-titulo { grid-column: 1; align-self: end; opacity: min(1, calc(var(--p, 0) * 5 - .6)); }
-.bp-termos-3d { z-index: 2; grid-column: 2; grid-row: 1 / span 2; position: relative; min-height: 300px; opacity: min(1, calc(var(--p, 0) * 5 - .8)); }
 .bp-termos-panel { position: relative; z-index: 2; grid-column: 1; align-self: start; display: grid; gap: 16px; max-width: 420px; margin-top: 22px; opacity: min(1, calc(var(--p, 0) * 5 - 1)); }
-.bp-termos-3d .bm-termo3d { position: absolute; inset: 0; }
-.bp-termos-3d .bm-termo3d.arrastrable { cursor: grab; touch-action: pan-y; }
-.bp-termos-3d .bm-termo3d.arrastrable:active { cursor: grabbing; }
 .bp-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .bp-chips button { height: 42px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--negro); font: 400 19px var(--t); text-transform: uppercase; }
 .bp-chips button.si { background: var(--negro); color: var(--mostaza); }
@@ -214,7 +257,8 @@
 .bp-colores button { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px var(--negro); }
 .bp-colores button.si { box-shadow: 0 0 0 2px var(--mostaza), 0 0 0 5px var(--negro); }
 .bp-campo { height: 50px; border-radius: 999px; border: 2px solid var(--negro); background: var(--papel); padding: 0 20px; font: 400 21px var(--t); text-transform: uppercase; }
-.bp-larry.asoma-termos { position: absolute; right: -3vw; bottom: -24vh; width: min(320px, 24vw); rotate: -10deg; translate: 0 calc((1 - min(1, var(--p, 0) * 3)) * 40vh); }
+.bp-larry.asoma-termos { position: absolute; z-index: 1; right: 0; bottom: 0; width: min(430px, 30vw, 52vh); pointer-events: none; translate: 0 calc((1 - min(1, var(--p, 0) * 3)) * 60vh); }
+.bp-larry.asoma-termos svg { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) {
   .bp-termos .bp-fijo { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
   .bp-termos-3d { grid-column: 1; grid-row: 2; }
@@ -223,24 +267,11 @@
 }
 
 /* ── BARRAS ───────────────────────────────────────────────────────────────── */
-.bp-barras { background: var(--negro); padding: 14vh clamp(20px, 5vw, 80px); display: grid; gap: 7vh; }
-.bp-barras-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
-.bp-barra { background: var(--hueso); border-radius: 22px; padding: 24px; display: grid; gap: 6px; align-content: start; rotate: var(--giro); transition: rotate .3s, transform .3s; }
-.bp-barra:hover { rotate: 0deg; transform: translateY(-6px); }
-.bp-barra-num { font: 400 22px var(--t); color: var(--naranja); }
-.bp .bp-barra h3 { font: 400 34px/.95 var(--t); text-transform: uppercase; }
-.bp-barra p { font-size: 14px; }
-.bp-barra-fila { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-top: 10px; }
-.bp-barra-fila i { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(30, 107, 103, .2); }
-.bp-barra-hora { opacity: .6; }
-.bp-barra.pronto { background: transparent; color: var(--hueso); border: 2px dashed rgba(242, 237, 226, .4); }
 
 /* ── CIERRE ───────────────────────────────────────────────────────────────── */
-.bp-cierre { position: relative; min-height: 92vh; padding: 14vh clamp(20px, 5vw, 80px) 0; display: grid; align-content: start; justify-items: center; text-align: center; gap: 30px; overflow: hidden; }
+.bp-cierre { position: relative; min-height: calc(100svh - var(--bc-barra) - 154px); padding: calc(var(--cab) + 5vh) clamp(20px, 5vw, 80px) 0; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; text-align: center; gap: 30px; overflow: hidden; }
 .bp-larry.duerme { width: min(560px, 80vw); margin-top: 2vh; margin-bottom: -18%; }
 .bp-pie { background: var(--negro); color: var(--hueso); padding: 48px clamp(20px, 5vw, 80px) 28px; display: grid; gap: 22px; justify-items: start; }
-.bp-pie-links { font-size: 13px; opacity: .7; }
-.bp-pie-links a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) { .bp-larry > svg, .bp-z i { animation: none; } .bp-libro-cuerpo, .bp-hoja { transition-duration: .01s; } }
 
@@ -253,12 +284,14 @@
 .bp-portada .bp-titulo i, .bp-portada .bp-bajada, .bp-portada-acciones { opacity: 0; }
 .bp-portada.listo .bp-titulo i { animation: bp-sube .9s cubic-bezier(.2, .8, .2, 1) both; }
 .bp-portada.listo .bp-titulo span:nth-child(2) i { animation-delay: .1s; }
+.bp-portada.listo .bp-portada-remate span:nth-child(1) i { animation-delay: .35s; }
+.bp-portada.listo .bp-portada-remate span:nth-child(2) i { animation-delay: .45s; }
 .bp-portada.listo .bp-titulo span:nth-child(3) i { animation-delay: .2s; }
 .bp-portada.listo .bp-bajada { animation: bp-aparece .8s .45s both; }
 .bp-portada.listo .bp-portada-acciones { animation: bp-aparece .8s .6s both; }
 @keyframes bp-sube { from { opacity: 0; transform: translateY(105%); } to { opacity: 1; transform: none; } }
 @keyframes bp-aparece { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.bp-portada .bp-larry.heroe { translate: calc(var(--mx, 0) * -18px) calc(var(--my, 0) * -10px); transition: translate .4s ease-out; }
+.bp-portada .bp-larry.heroe { translate: calc(-50% + var(--mx, 0) * -18px) calc(var(--my, 0) * -10px); transition: translate .4s ease-out; }
 .bp-portada.listo .bp-larry.heroe > svg { animation: bp-asoma 1.1s .15s cubic-bezier(.3, 1.3, .5, 1) both, bp-respira 4.6s 1.3s ease-in-out infinite; }
 @keyframes bp-asoma { from { transform: translateY(40%); } }
 /* «Ábrelo primero ↓»: la flecha brinca y el subrayado se dibuja */
@@ -282,24 +315,399 @@
 @keyframes bp-empuja-i { 40% { translate: -4px 0; } }
 .bp-flecha { transition: background .2s, border-color .2s, opacity .2s, transform .2s; }
 /* barras: caen una por una */
-.bp-barras .bp-titulo, .bp-barra { opacity: 0; }
-.bp-barras.visto .bp-titulo { animation: bp-aparece .8s both; }
-.bp-barras.visto .bp-barra { animation: bp-cae .7s cubic-bezier(.3, 1.4, .5, 1) both; }
-.bp-barras.visto .bp-barra:nth-child(2) { animation-delay: .08s; } .bp-barras.visto .bp-barra:nth-child(3) { animation-delay: .16s; }
-.bp-barras.visto .bp-barra:nth-child(4) { animation-delay: .24s; } .bp-barras.visto .bp-barra:nth-child(5) { animation-delay: .32s; }
-@keyframes bp-cae { from { opacity: 0; transform: translateY(-40px) rotate(6deg); } to { opacity: 1; } }
-.bp-barra-fila i { animation: bp-late-punto 1.8s ease-in-out infinite; }
 @keyframes bp-late-punto { 50% { box-shadow: 0 0 0 7px rgba(30, 107, 103, 0); } }
 /* cierre */
 .bp-cierre .bp-titulo i, .bp-cierre .bp-boton { opacity: 0; }
+@media (min-width: 761px) { .bp .bp-cierre .bp-titulo { display: flex; gap: .24em; font-size: clamp(56px, min(8vw, 12.5vh), 150px); } } /* en un renglón: el cierre y el pie caben juntos en la pantalla */
 .bp-cierre .bp-titulo span > i { display: block; font-style: normal; }
 .bp-cierre.visto .bp-titulo i { animation: bp-sube .9s both; }
 .bp-cierre.visto .bp-titulo span:nth-child(2) i { animation-delay: .12s; }
 .bp-cierre.visto .bp-boton { animation: bp-aparece .7s .35s both; }
-.bp-cierre-larry { position: relative; width: min(640px, 82vw); margin-top: 2vh; margin-bottom: -12%; }
+.bp-cierre-larry { position: relative; width: min(440px, 76vw, 46vh); align-self: end; margin: 40px 0 -8px; }
 .bp-cierre-larry .bp-larry.duerme { width: 100%; margin: 0; }
-.bp-cierre-larry .bp-z { right: auto; left: 34%; top: -8%; }
+.bp-cierre-larry .bp-z { right: auto; left: 37%; top: -15%; }
 @media (prefers-reduced-motion: reduce) {
-  .bp-portada .bp-titulo i, .bp-portada .bp-bajada, .bp-portada-acciones, .bp-barras .bp-titulo, .bp-barra, .bp-cierre .bp-titulo i, .bp-cierre .bp-boton { opacity: 1; animation: none !important; }
+  .bp-portada .bp-titulo i, .bp-portada .bp-bajada, .bp-portada-acciones, .bp-barras .bp-titulo, .bp-cartel-lugar, .bp-cierre .bp-titulo i, .bp-cierre .bp-boton { opacity: 1; animation: none !important; }
   .bp-flechita { animation: none; }
 }
+
+/* ── sello «Quiero mi pase» + «Ábrelo primero» (16-dic) ────────────────────── */
+.bp-sello { position: relative; flex: none; width: clamp(104px, 9.5vw, 136px); aspect-ratio: 1; border-radius: 50%; background: var(--naranja); color: var(--negro); display: grid; place-items: center; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.bp-sello svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: bp-gira 14s linear infinite; }
+.bp-sello text { font: 400 21.5px var(--t); letter-spacing: .09em; fill: currentColor; }
+.bp-sello-centro { width: 42%; aspect-ratio: 1; border-radius: 50%; background: var(--negro); color: var(--hueso); display: grid; place-items: center; font: 400 clamp(22px, 2vw, 30px)/1 var(--t); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.bp-sello:hover { transform: scale(1.06) rotate(-6deg); }
+.bp-sello:hover svg { animation-duration: 4s; }
+.bp-sello:hover .bp-sello-centro { transform: translateX(3px) rotate(6deg); }
+@keyframes bp-gira { to { transform: rotate(360deg); } }
+.bp-mini { font: 700 11.5px/1.45 var(--bc-texto); letter-spacing: .04em; text-transform: uppercase; text-align: left; color: var(--negro); }
+.bp-mini:hover { color: var(--naranja); }
+/* pantalla completa, junto a «Hazte socio» */
+.bp-cab-der { display: flex; align-items: center; gap: 10px; }
+.bp-cab-der .bp-boton { flex: none; white-space: nowrap; }
+.bp-completa { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--negro); box-shadow: inset 0 0 0 2px var(--negro); transition: background .2s, color .2s, transform .2s; }
+.bp-completa:hover { background: var(--negro); color: var(--hueso); transform: rotate(-4deg); }
+.bp-cab.solido .bp-cab-der > .bp-boton { background: var(--naranja) !important; color: var(--negro) !important; }
+.bp-cab.solido .bp-completa { background: rgba(242, 237, 226, .92); }
+@media (prefers-reduced-motion: reduce) { .bp-sello svg { animation: none; } }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100) { .bp-portada-abajo .bp-bajada b { white-space: nowrap; } }
+
+/* ── el pase en celular (16-dic): libro a tamaño de lectura que se desliza ──── */
+.bp-iman, .bp-puntos .cel { display: none; }
+@media (max-width: 760px) {
+  .bp-pase .bp-fijo { padding-left: 0; padding-right: 0; }
+  .bp-pase-centro { --P: calc(100vw - 36px); position: relative; display: block; width: 100vw; overflow-x: auto; overflow-y: hidden; padding: 24px 18px; scroll-padding: 0 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .bp-pase-centro::-webkit-scrollbar { display: none; }
+  .bp-pase-sobre { justify-self: start; align-self: start; padding-left: 24px; } /* al ras del pase: centrado, el popote le cruzaba las últimas letras */
+  .bp-pase-centro:has(.bp-libro.abierto) { scroll-snap-type: x mandatory; }
+  .bp-pase .bp-libro { width: calc(var(--P) * 2); }
+  .bp-pase .bp-flecha { display: none; }
+  .bp-iman { display: block; position: absolute; top: 0; height: 1px; width: var(--P); scroll-snap-align: start; pointer-events: none; }
+  .bp-iman.a { left: 18px; }
+  .bp-iman.b { left: calc(18px + var(--P)); }
+  .bp-puntos .compu { display: none; }
+  .bp-puntos .cel { display: inline; }
+}
+@media (max-width: 760px) {
+  /* al bajar, la cabecera lleva fondo para no encimarse con lo de abajo */
+  .bp-cab { transition: background .3s, box-shadow .3s; }
+  .bp-cab.solido { background: rgba(242, 237, 226, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(21, 20, 19, .08), 0 -1px 0 var(--hueso); } /* la sombra de arriba tapa el pixel por donde se asomaba la sección */
+  .bp-cab.solido .bp-completa { background: transparent; }
+  .bp:not(.claro) .bp-cab.solido { background: var(--negro); box-shadow: 0 1px 0 rgba(242, 237, 226, .14), 0 -1px 0 var(--negro); } /* de noche se queda de noche */
+  .bp:not(.claro) .bp-cab.solido .bp-completa { color: var(--hueso); box-shadow: inset 0 0 0 2px var(--hueso); }
+  .bp-cab { --cab: 64px; }
+}
+
+/* Larry de la portada: sin respirar ni seguir el cursor en vertical (con el filtro
+   de pincel cada cuadro se volvía a dibujar y se sentía trabado); el «hervor» ya le da vida */
+.bp-portada .bp-larry.heroe { translate: calc(-50% + var(--mx, 0) * -14px) 0; will-change: translate; }
+.bp-portada.listo .bp-larry.heroe > svg { animation: bp-asoma 1.1s .15s cubic-bezier(.3, 1.3, .5, 1) both; }
+
+/* Portada (compu): Larry COMPLETO se mide contra el hueco de ABAJO (entre el sello + «Ábrelo
+   primero» y «MAÑANAS», 3.28 em), que es donde es más ancho (92 % del dibujo), con aire a
+   los dos lados, y se centra en ese hueco. Si no cabe por alto, manda el alto. */
+@media (min-width: 1101px), (min-width: 761px) and (min-aspect-ratio: 8301/10000) {
+  .bp-portada { --izq: calc(clamp(104px, 9.5vw, 136px) + 118px); --aire-b: clamp(28px, 3.4vw, 64px);
+    --hueco: calc(100vw - 2 * var(--lado) - var(--izq) - 3.28 * var(--r) - 2 * var(--aire-b)); }
+  .bp-larry.heroe { --w: min(calc(var(--hueco) / .92), calc((100svh - var(--bc-barra) - var(--cab) - 2vh) / 1.1));
+    left: calc(var(--lado) + var(--izq) + var(--aire-b) + var(--hueco) / 2); }
+}
+
+/* ── Termos = DISCO (como los sabores de Natural) ─────────────────────────────
+   Una rueda enorme con el centro abajo, detrás de Larry. Los 6 termos van en su
+   orilla; el scroll (--k, 0..n-1, lo pone SitioPase) la gira y el de arriba al
+   centro es el tuyo: crece, y los demás ruedan por los lados, ladeados. */
+.bp-termos { height: 420vh; }
+.bp-termos .bp-fijo { --H: calc(100svh - var(--bc-barra)); --paso: 36deg; --R: calc(var(--H) * .72); --cy: calc(var(--H) * 1.22); display: block; padding: 0; }
+.bp-termos-circulo { clip-path: circle(calc(min(1, var(--p, 0) * 9) * 120%) at 50% 50%); }
+.bp-termos .bp-titulo { position: absolute; z-index: 3; left: clamp(20px, 3.6vw, 64px); top: calc(var(--cab) + 2vh); font-size: clamp(44px, min(6.4vw, 11vh), 120px); opacity: min(1, calc(var(--p, 0) * 30 - .5)); }
+.bp-disco { position: absolute; left: 50%; top: var(--cy); width: 0; height: 0; z-index: 1; opacity: min(1, calc(var(--p, 0) * 30 - 1)); }
+.bp-disco-plato { position: absolute; left: 0; top: 0; width: calc(var(--R) * 1.5); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--hueso);
+  box-shadow: 0 0 0 calc(var(--H) * .012) var(--negro); }
+/* el texto gira, pero se apaga ARRIBA (detrás de Larry) para que no lo atraviese: la
+   máscara va en una capa que NO gira y el texto gira dentro */
+.bp-disco-letras { position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask-image: conic-gradient(transparent 0 34deg, #000 62deg 298deg, transparent 326deg);
+  mask-image: conic-gradient(transparent 0 34deg, #000 62deg 298deg, transparent 326deg); }
+.bp-disco-letras svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: calc(var(--k, 0) * var(--paso) * -1); }
+.bp-disco-plato text { font: 400 9.6px var(--t); letter-spacing: .9px; fill: var(--negro); }
+.bp-disco-rueda { position: absolute; left: 0; top: 0; rotate: calc(var(--k, 0) * var(--paso) * -1); }
+.bp-disco-brazo { position: absolute; left: 0; top: 0; width: 0; height: 0; rotate: calc(var(--i) * var(--paso)); }
+/* tamaño real por modelo: el vaso es el más chico, el termo mediano, el de 40 oz el más alto.
+   Se paran sobre la orilla (anclados por la base), así todos quedan a la misma altura. */
+.bp-disco-item { --d: max(calc(var(--i) - var(--k, 0)), calc(var(--k, 0) - var(--i))); --tam: 1;
+  position: absolute; left: 0; top: calc(-1 * var(--R)); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  translate: -50% -78%; scale: calc((1 - min(1, var(--d)) * .3) * var(--tam)); transform-origin: 50% 78%; transition: filter .3s;
+  opacity: clamp(0, calc(2.6 - var(--d) * 1.3), 1); }
+.bp-disco-item.vaso { --tam: .78; }
+.bp-disco-item.termo { --tam: .92; }
+.bp-disco-item.jarra { --tam: 1.1; }
+.bp-disco-item svg { display: block; height: calc(var(--H) * .4); width: auto; }
+.bp-disco-item:not(.si):hover { filter: brightness(1.08); }
+.bp-larry.disco { position: absolute; z-index: 2; left: 50%; bottom: -2px; width: calc(var(--H) * .31); translate: -50% 0; pointer-events: none; opacity: min(1, calc(var(--p, 0) * 30 - 1.5)); }
+.bp-termos .bp-termos-panel { position: absolute; z-index: 3; left: clamp(20px, 3.6vw, 64px); bottom: 4vh; max-width: clamp(200px, calc(50vw - .5 * var(--H) - clamp(20px, 3.6vw, 64px) - 24px), 340px); margin: 0; } /* hasta donde empieza el disco */
+.bp-termo-nombre { display: grid; gap: 2px; animation: bp-aparece .45s both; }
+.bp-termo-nombre b { font: 400 clamp(28px, 2.6vw, 44px)/.95 var(--t); text-transform: uppercase; color: var(--negro); }
+.bp-termo-nombre span { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.bp-termos .bp-pag-chica { font-size: 11.5px; line-height: 1.5; }
+.bp-disco-flechas { position: absolute; z-index: 3; right: clamp(20px, 3.6vw, 64px); bottom: 4vh; display: flex; gap: 10px; opacity: min(1, calc(var(--p, 0) * 30 - 2)); }
+.bp-disco-flechas .bp-flecha { position: static; }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100) {
+  /* celular (26-dic): cada cosa en su piso y nada encima del termo: el título en un renglón, el termo,
+     Larry en el disco y, abajo, la franja con su nombre y los colores (la misma de la portada).
+     --y = donde se paran los termos; el disco se mide desde ahí para que no lo pise ni el más alto. */
+  .bp-termos .bp-fijo { --paso: 30deg; --pie: 92px; --h: calc(var(--H) * .31); --tit: min(calc((100vw - 40px) / 7.62), 64px);
+    --y: calc(var(--cab) + 2.4vh + var(--tit) + 16px + var(--h) * .86); --R: calc(var(--H) * .62); --cy: calc(var(--y) + var(--R)); }
+  .bp .bp-termos .bp-titulo { left: 0; right: 0; top: calc(var(--cab) + 2.4vh); display: flex; justify-content: center; gap: .22em; font-size: var(--tit); line-height: 1; white-space: nowrap; }
+  .bp-disco-item svg { height: var(--h); }
+  .bp-disco-plato { width: calc(2 * (var(--R) - var(--h) * .25 - 10px)); }
+  .bp-larry.disco { bottom: calc(var(--pie) - 14px); width: calc((var(--H) - var(--pie) - var(--y) - var(--h) * .25 - 14px) * .74); }
+  .bp-termos .bp-termos-panel { left: 0; right: 0; bottom: 0; height: var(--pie); max-width: none; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--negro); }
+  .bp-termo-nombre { gap: 4px; }
+  .bp-termo-nombre b { font-size: 25px; color: var(--hueso); white-space: nowrap; }
+  .bp-termo-nombre span { font-size: 11.5px; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--hueso); opacity: .78; white-space: nowrap; }
+  .bp-termos .bp-colores { gap: 9px; flex: none; }
+  .bp-termos .bp-colores button { position: relative; width: 25px; height: 25px; box-shadow: 0 0 0 2px var(--hueso); }
+  .bp-termos .bp-colores button::after { content: ''; position: absolute; inset: -12px -4.5px; }
+  .bp-termos .bp-colores button.si { box-shadow: 0 0 0 2.5px var(--negro), 0 0 0 5px var(--mostaza); }
+  .bp-termos .bp-pag-chica, .bp-disco-flechas, .bp-disco-letras { display: none; } /* las letras del disco solo asomaban cortadas en las orillas */
+}
+/* panel y flechas también entran rápido; flechas de tinta sobre mostaza */
+.bp-termos .bp-termos-panel { opacity: min(1, calc(var(--p, 0) * 30 - 2)); }
+.bp-disco-flechas .bp-flecha { border-color: rgba(21, 20, 19, .35); color: var(--negro); }
+.bp-disco-flechas .bp-flecha:hover { background: var(--negro); color: var(--hueso); }
+
+/* ── HERO «NOCHE» (elegido 17-dic): fondo negro como la pared de azulejo de su local ── */
+.bp { --h-fondo: var(--negro); --h-arriba: var(--naranja); --h-abajo: var(--hueso); --h-bajada: var(--hueso); --h-bajada-b: var(--naranja);
+  --h-sello: var(--naranja); --h-sello-txt: var(--negro); --h-centro: var(--hueso); --h-centro-txt: var(--negro); --h-nav: var(--hueso); --h-boton: var(--naranja); --h-boton-txt: var(--negro); }
+.bp-pista, .bp .bp-portada { background: var(--h-fondo); }
+.bp .bp-portada .bp-titulo.bp-portada-arriba { color: var(--h-arriba); }
+.bp .bp-portada .bp-titulo.bp-portada-remate { color: var(--h-abajo); }
+.bp-portada-abajo .bp-bajada { color: var(--h-bajada); }
+.bp-portada-abajo .bp-bajada b { color: var(--h-bajada-b); }
+.bp-portada .bp-sello { background: var(--h-sello); color: var(--h-sello-txt); }
+.bp-portada .bp-sello-centro { background: var(--h-centro); color: var(--h-centro-txt); }
+.bp-portada .bp-mini { color: var(--h-bajada); }
+.bp-cab:not(.solido) .bp-nav button { color: var(--h-nav); }
+.bp-cab:not(.solido) .bp-cab-der > .bp-boton { background: var(--h-boton) !important; color: var(--h-boton-txt) !important; }
+.bp-cab:not(.solido) .bp-completa { color: var(--h-nav); box-shadow: inset 0 0 0 2px var(--h-nav); }
+
+.bp { background: var(--h-fondo); }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100) { .bp-portada::before { background: #2A2724; } }
+
+/* ── TRANSICIÓN portada → pase «el popote» (elegida 18-dic) ──────────────────
+   La pista mide la portada + 150vh. El popote de Larry sale por el fondo de su vaso, da una
+   vuelta y entra por la tapa del vaso del Larry de la portada del pase; al final se lo sorbe.
+   SitioPase mide el trazo (en px de la pista) y lo avanza con el scroll (dasharray). */
+.bp-pista { position: relative; height: calc(100svh - var(--bc-barra) + 150vh); margin-bottom: calc(var(--bc-barra) - 100svh); }
+.bp-pase { background: linear-gradient(transparent 0 calc(100svh - var(--bc-barra)), var(--negro) 0); }
+.bp-hilo { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; overflow: visible; }
+.bp-hilo path { fill: none; stroke: var(--naranja); stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+
+/* ── ENTRADA → PORTADA (18-dic): el telón se desvanece y el mismo Larry vuela a su lugar ── */
+.bp-entrada.sale { clip-path: circle(150% at 50% 62%); background-color: transparent; pointer-events: none; transition: background-color 1s .1s ease; }
+.bp-entrada.sale > :not(.bp-entrada-larry) { opacity: 0; transition: opacity .35s; }
+.bp-portada.tapado .bp-larry.heroe { opacity: 0; }
+.bp-portada.llega .bp-larry.heroe > svg { animation: none; }
+@media (max-width: 760px) { .bp-entrada.sale .lp-vaso > :not(.lp-popote) { opacity: 0; transition: opacity .5s; } }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100) {
+  .bp-entrada-saltar { top: 8px; right: 8px; bottom: auto; padding: 10px; font-size: 12.5px; opacity: .8; } .bp-entrada-pie { display: none; } /* abajo los tapaba la lana */
+  /* la franja de la portada sube primero y Larry vuela por DETRÁS (sin ella se veía cortado recto en el aire) */
+  .bp-entrada::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: clamp(104px, calc((100svh - var(--bc-barra)) * .22), 122px); background: #2A2724; translate: 0 100%; } .bp.claro .bp-entrada::after { background: var(--negro); }
+  .bp-entrada.sale::after { translate: 0 0; transition: translate .3s cubic-bezier(.3, 0, .2, 1); }
+}
+
+/* el cierre va sobre crema en los dos modos (su título es de tinta) */
+.bp-cierre { background: var(--hueso); }
+
+/* ── MODO CLARO (18-dic): el «Noche» es el oscuro; este vuelve al hueso de su papel ── */
+.bp.claro { --h-fondo: var(--hueso); --h-arriba: var(--naranja); --h-abajo: var(--negro); --h-bajada: var(--negro); --h-bajada-b: var(--naranja);
+  --h-sello: var(--naranja); --h-sello-txt: var(--negro); --h-centro: var(--negro); --h-centro-txt: var(--hueso); --h-nav: var(--negro); --h-boton: var(--negro); --h-boton-txt: var(--hueso); }
+.bp.claro .bp-cab:not(.solido) .bp-marca { box-shadow: none; }
+.bp.claro .bp-cab.solido .bp-nav { background: rgba(21, 20, 19, .06); }
+.bp.claro .bp-cab.solido .bp-completa { background: var(--papel); }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 83/100) { .bp.claro .bp-portada::before { background: var(--negro); } .bp.claro { --h-bajada: var(--hueso); --h-centro: var(--hueso); --h-centro-txt: var(--negro); } } /* la franja es negra en los dos modos */
+/* el pase: el libro negro sobre papel */
+.bp.claro .bp-pase { background: var(--hueso); }
+.bp.claro .bp-pista + .bp-pase { background: linear-gradient(transparent 0 calc(100svh - var(--bc-barra)), var(--hueso) 0); }
+.bp.claro .bp-pase .bp-fijo { background: radial-gradient(ellipse at 50% 55%, #FFFDF8, var(--hueso) 70%); }
+.bp.claro :is(.bp-pase-sobre, .bp-puntos span) { color: var(--negro); }
+.bp.claro .bp-pase .bp-flecha { border-color: rgba(21, 20, 19, .3); color: var(--negro); }
+.bp.claro .bp-pase .bp-flecha:hover:not(:disabled) { background: var(--negro); color: var(--hueso); border-color: var(--negro); }
+.bp.claro .bp-puntos button { box-shadow: 0 0 0 1.5px rgba(21, 20, 19, .35); }
+.bp.claro .bp-puntos button.si { box-shadow: 0 0 0 1.5px var(--negro); }
+.bp.claro .bp-libro { filter: drop-shadow(0 24px 30px rgba(21, 20, 19, .22)); }
+/* termos y barras */
+.bp.claro .bp-termos { background: var(--hueso); }
+
+/* ── Larry SENTADO (18-dic, 2ª): en la portada se ve igual que antes (grande, cortado abajo a la
+   altura del busto) y el resto del cuerpo cuelga debajo: al bajar con el popote se descubre ── */
+@media (min-width: 1101px), (min-width: 761px) and (min-aspect-ratio: 8301/10000) {
+  .bp-pista > .bp-portada { overflow: visible; }
+  .bp-larry.heroe { aspect-ratio: 1000 / 1450; bottom: calc(var(--w) * -.35); scale: 1.14; transform-origin: 50% 0; } /* un poco más grande: crece hacia abajo, la cabeza no se mueve */
+  .bp-entrada-larry { margin-bottom: calc(min(560px, 74vh, 90vw) * -.41); }
+  /* el sentado ya trae el vaso en la pata: al despertar solo aparece el popote */
+  .bp-entrada.suena .bp-entrada-larry .lp-vaso { animation: none; }
+}
+
+/* cambio de modo: el nuevo color se abre en círculo desde el botón (View Transitions) */
+html.bp-cambia::view-transition-old(root), html.bp-cambia::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.bp-cambia::view-transition-new(root) { animation: bp-modo .75s cubic-bezier(.7, 0, .2, 1); }
+@keyframes bp-modo { from { clip-path: circle(0 at var(--modo-x) var(--modo-y)); } to { clip-path: circle(var(--modo-r) at var(--modo-x) var(--modo-y)); } }
+
+
+/* ── 25-dic: cabecera centrada de verdad, letras del librito más grandes, el QR como protagonista ── */
+.bp-cab { display: grid; grid-template-columns: 1fr auto 1fr; }
+.bp-cab > .bp-marca { justify-self: start; }
+.bp-cab > .bp-nav { grid-column: 2; }
+.bp-cab > .bp-cab-der { grid-column: 3; justify-self: end; }
+@media (max-width: 1080px) { .bp-nav { gap: 16px; } .bp-nav button { font-size: 17px; } }
+@media (max-width: 860px) { .bp-nav { display: none; } .bp-cab { grid-template-columns: auto auto 1fr; } }
+
+.bp-pliego { font-size: max(11.5px, 1.7cqw); line-height: 1.32; }
+.bp-p1-lema { font-size: 6.5cqw; top: 7.2cqw; }
+.bp-p1-pasos { top: 3.4cqw; gap: 1.4cqw; }
+.bp-p1-pasos .bp-pag-titulo { font-size: 5.6cqw; }
+.bp-pasos { gap: 1.1cqw; }
+.bp-pasos li { grid-template-columns: 4.6cqw 1fr; gap: 1.4cqw; }
+.bp-pasos li::before { width: 4.6cqw; height: 4.6cqw; font-size: 2.8cqw; }
+.bp-pasos b { font-size: 3cqw; margin-bottom: .35cqw; }
+.bp-qr { display: grid; margin-left: 2.6cqw; grid-template-columns: 12.4cqw 1fr; gap: 1.8cqw; align-items: center; padding: 1.1cqw 1.4cqw 1.1cqw 1.1cqw; border-radius: 1.8cqw; background: var(--negro); color: var(--hueso); rotate: -1.5deg; box-shadow: .5cqw .7cqw 0 rgba(21, 20, 19, .2); }
+.bp-qr-codigo { display: block; padding: .5cqw; border-radius: 1cqw; background: #fff; }
+.bp-qr-codigo svg { display: block; width: 100%; height: auto; }
+.bp-qr b { display: block; margin-bottom: .6cqw; font: 400 4.1cqw/.96 var(--t); text-transform: uppercase; color: var(--mostaza); }
+.bp-datos span { font-size: 2.1cqw; }
+.bp-p3-bajada, .bp-premios { font-size: max(12px, 1.62cqw); text-wrap: balance; }
+.bp-p3-bajada { opacity: .85; }
+.bp-pin p { font-size: max(11px, 1.45cqw); }
+.bp-pag-chica { opacity: .85; }
+@media (max-width: 760px) { .bp-pliego { font-size: 13px; } .bp-p3-bajada, .bp-premios, .bp-pin p { font-size: 13px; line-height: 1.25; } .bp-premios { gap: 6px; }
+  .bp-p2-texto { top: 3cqw; gap: 1cqw; } .bp-datos { gap: .45cqw; } .bp-datos li { padding-top: .45cqw; } } /* el popote ya no cruza «100% esponjosa» */
+/* ventana bajita (una laptop con la barra de favoritos): el título baja junto a los puntos y el librito gana ese alto */
+@media (min-width: 761px) and (max-height: 740px) {
+  .bp { --cab: 66px; }
+  .bp-pase .bp-fijo { grid-template: 1fr auto / 1fr auto auto 1fr; gap: 10px 26px; padding: calc(var(--cab) + 2px) 16px 14px; }
+  .bp-pase-centro { grid-area: 1 / 1 / 2 / -1; }
+  .bp-pase-sobre { grid-area: 2 / 2; }
+  .bp-puntos { grid-area: 2 / 3; }
+  .bp-libro { width: min(980px, calc(100vw - 180px), calc((100svh - var(--bc-barra) - var(--cab) - 54px) * 1.46)); }
+  .bp-cierre { min-height: calc(100svh - var(--bc-barra) - 114px); padding-top: calc(var(--cab) + 2.4vh); gap: 18px; } /* el cierre y el pie, juntos en la pantalla */
+  .bp-cierre-larry { width: min(400px, 40vh); margin-top: 20px; }
+  .bp-pie { padding-top: 26px; padding-bottom: 18px; gap: 14px; }
+}
+@media (min-width: 761px) { @container (max-width: 700px) {
+  .bp-pliego { font-size: 12px; line-height: 1.28; }
+  .bp-p2-texto { top: 2.8cqw; gap: 1cqw; } .bp-datos { gap: .4cqw; } .bp-datos li { padding-top: .4cqw; }
+  .bp-sellos { grid-template-columns: repeat(7, 1fr); gap: .8cqw; } .bp-sellos span.premio.pin em { font-size: 1.7cqw; }
+  .bp-premios { gap: 1cqw; } .bp-globo { font-size: 2.3cqw; } .bp-pin { left: 63.5cqw; width: 34cqw; }
+} }
+
+
+.bc-estrellas { display: inline-flex; gap: 2px; color: #C9850F; }
+
+/* ── preguntas y respuestas ── */
+.bp-preg { background: var(--mostaza); color: var(--negro); padding: 13vh clamp(20px, 5vw, 80px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 100px); position: relative; overflow: hidden; }
+.bp-preg-izq { display: grid; align-content: space-between; }
+.bp .bp-preg .bp-titulo { font-size: clamp(50px, min(5.6vw, 11vh), 104px); white-space: nowrap; }
+.bp-preg-larry { width: min(400px, 88%); margin-bottom: -13vh; }
+.bp-preg ol { list-style: none; padding: 0; align-self: start; }
+.bp-preg li { border-top: 2px solid var(--negro); }
+.bp-preg li:last-child { border-bottom: 2px solid var(--negro); }
+.bp-preg li button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; text-align: left; color: var(--negro); font: 400 clamp(23px, 2.5vw, 36px)/1.02 var(--t); text-transform: uppercase; }
+.bp-preg li button span { transition: translate .35s cubic-bezier(.2, .8, .2, 1); }
+.bp-preg li button:hover span { translate: 10px 0; }
+.bp-preg li i { flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--negro); transition: rotate .4s, background .3s; }
+.bp-preg li i::before, .bp-preg li i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 3px; margin: -1.5px 0 0 -8px; border-radius: 2px; background: var(--hueso); transition: rotate .4s; }
+.bp-preg li i::after { rotate: 90deg; }
+.bp-preg li.si i { background: var(--naranja); rotate: 180deg; } .bp-preg li.si i::after { rotate: 0deg; }
+.bp-preg-resp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.3, .8, .2, 1); }
+.bp-preg-resp p { overflow: hidden; max-width: 56ch; font-size: 18px; line-height: 1.5; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .45s; }
+.bp-preg li.si .bp-preg-resp { grid-template-rows: 1fr; }
+.bp-preg li.si .bp-preg-resp p { opacity: 1; visibility: visible; }
+.bp-preg li.si .bp-preg-resp::after { content: ''; height: 22px; }
+@media (max-width: 760px) { .bp-preg { grid-template-columns: 1fr; } .bp-preg-larry { display: none; } .bp-preg-resp p { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .bp-ficha > *, .bp-preg * { transition-duration: .01s !important; } }
+
+/* ── barras: carteles que se abren en su lugar (Barras.jsx; el vuelo lo lleva JS con --ab y transform) ── */
+.bp-barras { position: relative; isolation: isolate; overflow: clip; background: var(--negro); min-height: calc(100svh - var(--bc-barra)); padding: calc(var(--cab) + 1.5vh) clamp(20px, 4.4vw, 72px) 8vh; display: grid; align-content: center; gap: clamp(20px, 4vh, 40px); }
+.bp .bp-barras .bp-titulo { display: flex; flex-wrap: wrap; gap: 0 .165em; font-size: clamp(48px, min(6.4vw, 12vh), 100px); opacity: 0; }
+.bp-barras.visto .bp-titulo { opacity: calc(1 - var(--g, 0)); animation: bp-aparece .8s backwards; }
+.bp-carteles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); max-width: 1500px; width: 100%; justify-self: center; }
+.bp-cartel-lugar { position: relative; aspect-ratio: 5 / 6.75; min-width: 0; }
+.bp-barras:not(.visto) .bp-cartel-lugar { opacity: 0 !important; }
+.bp-barras.visto .bp-cartel-lugar { animation: bp-cartel-entra .75s cubic-bezier(.25, 1.35, .5, 1) backwards; }
+.bp-barras.visto .bp-cartel-lugar:nth-child(2) { animation-delay: .07s; } .bp-barras.visto .bp-cartel-lugar:nth-child(3) { animation-delay: .14s; }
+.bp-barras.visto .bp-cartel-lugar:nth-child(4) { animation-delay: .21s; } .bp-barras.visto .bp-cartel-lugar:nth-child(5) { animation-delay: .28s; }
+@keyframes bp-cartel-entra { from { opacity: 0; translate: 0 70px; } }
+.bp-cartel { container-type: inline-size; position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; padding: 0; border: 0; border-radius: 22px; overflow: hidden; text-align: left; font-family: inherit; color: var(--negro); background: var(--f, transparent);
+  rotate: calc(var(--giro, 0deg) * (1 - var(--ab, 0))); transition: rotate .35s cubic-bezier(.2, .8, .2, 1), translate .35s cubic-bezier(.2, .8, .2, 1); }
+button.bp-cartel { cursor: pointer; }
+.bp-cartel.bravo, .bp-cartel.centro { color: var(--hueso); }
+.bp-cartel-lugar.vuela .bp-cartel { transition: none; will-change: transform; }
+.bp-barras:not([data-abierta]) button.bp-cartel:hover { rotate: 0deg; translate: 0 -8px; }
+.bp-cartel:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 4px; }
+.bp-cartel-arriba { display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; padding: 7cqw 7cqw 0 8cqw; }
+.bp .bp-cartel h3 { font: 400 15.6cqw/.95 var(--t); text-transform: uppercase; letter-spacing: .005em; font-synthesis: none; color: inherit; } .bp .bp-cartel.centro h3 { line-height: 1.07; } /* el acento de «histórico» chocaba con el renglón de arriba */
+.bp-cartel-zona { display: block; padding: 2.4cqw 24cqw 0 8cqw; font-size: max(12px, 5.6cqw); line-height: 1.25; }
+.bp-cartel .bc-larryde { position: absolute; left: 50%; bottom: 0; height: 58%; width: 92%; translate: -50% 0; transition: translate .5s cubic-bezier(.25, 1.35, .5, 1); }
+.bp-barras:not([data-abierta]) button.bp-cartel:hover .bc-larryde { translate: -50% -2.4cqw; }
+.bp-cartel.bravo .bc-larryde { width: 97%; } .bp-cartel .bc-larryde path { stroke: none; }
+/* la rayita de abajo al subir: Larry trae más cuerpo del que se ve */
+.bp-cartel .bc-larryde { bottom: -3cqw; }
+.bp-cartel-mas { flex: none; position: relative; width: 13cqw; height: 13cqw; min-width: 30px; min-height: 30px; border-radius: 50%; background: var(--negro); transition: rotate .45s cubic-bezier(.2, .8, .2, 1); }
+.bp-cartel-mas::before, .bp-cartel-mas::after { content: ''; position: absolute; left: 50%; top: 50%; width: 42%; height: 2.5px; border-radius: 2px; background: var(--hueso); translate: -50% -50%; }
+.bp-cartel-mas::after { rotate: 90deg; }
+.bp-barras:not([data-abierta]) .bp-cartel:hover .bp-cartel-mas { rotate: 90deg; } .bp-cartel.si .bp-cartel-mas { rotate: 135deg; }
+.bp-cartel-fila { position: absolute; left: 6cqw; bottom: 6cqw; display: flex; align-items: center; gap: 2.8cqw; padding: 2.6cqw 5cqw 2.6cqw 4cqw; border-radius: 999px; background: var(--hueso); color: var(--negro); font-size: max(11.5px, 5.4cqw); font-weight: 600; }
+.bp-cartel-fila i { width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: var(--teal); animation: bp-late-punto 1.8s ease-in-out infinite; }
+.bp-cartel.centro { border: 2px dashed rgba(242, 237, 226, .42); }
+.bp:not(.claro) .bp-cartel.centro .bc-larryde { filter: drop-shadow(1.6px 0 0 var(--hueso)) drop-shadow(-1.6px 0 0 var(--hueso)) drop-shadow(0 1.6px 0 var(--hueso)) drop-shadow(0 -1.6px 0 var(--hueso)); }
+.bp-barras[data-abierta] .bp-cartel-lugar { pointer-events: none; } .bp-barras[data-abierta] .bp-cartel.si { pointer-events: auto; }
+.bp-cartel-lugar.pronto { opacity: calc(1 - var(--g, 0)); }
+
+/* la ficha: a un lado del cartel, sobre el mismo fondo (nada de tarjeta encima) */
+.bp-ficha-caja { position: absolute; z-index: 4; color: var(--hueso); pointer-events: none; }
+.bp-ficha-caja.abierta { pointer-events: auto; }
+.bp-ficha { height: 100%; display: grid; grid-template-rows: auto auto minmax(96px, .8fr) minmax(150px, 1fr); gap: clamp(12px, 2vh, 20px); overflow-y: auto; scrollbar-width: none; }
+.bp-ficha > * { opacity: 0; translate: 0 22px; transition: opacity .22s, translate .3s; }
+.bp-ficha-caja.abierta .bp-ficha > * { opacity: 1; translate: 0 0; animation: bp-ficha-entra .6s cubic-bezier(.2, .8, .2, 1) .2s backwards; }
+.bp-ficha-caja.abierta .bp-ficha > :nth-child(2) { animation-delay: .27s; } .bp-ficha-caja.abierta .bp-ficha > :nth-child(3) { animation-delay: .34s; } .bp-ficha-caja.abierta .bp-ficha > :nth-child(4) { animation-delay: .41s; }
+@keyframes bp-ficha-entra { from { opacity: 0; translate: 0 26px; } }
+.bp-ficha-cab { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.bp-ficha-cab > span { margin-right: auto; }
+.bp-ficha-cab button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 999px; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; font: 600 14px var(--bc-texto, inherit); transition: background .2s, color .2s; }
+.bp-ficha-cab .redondo { width: 40px; } .bp-ficha-cab .cerrar { padding: 0 14px 0 18px; }
+.bp-ficha-cab button:hover { background: var(--hueso); color: var(--negro); }
+.bp-ficha button:focus-visible, .bp-ficha a:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
+.bp-ficha-datos { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 20px; font-size: 14px; }
+.bp-ficha-datos li { border-top: 2px solid currentColor; padding-top: 10px; }
+.bp-ficha-datos b { display: block; font: 400 22px/1 var(--t); text-transform: uppercase; margin-bottom: 4px; }
+.bp-ficha-datos .pin { display: flex; align-items: center; gap: 10px; } .bp-ficha-datos .pin .bc-pin { flex: none; margin: -4px 0 -8px; }
+.bp-ficha-fotos { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; min-height: 0; }
+.bp-ficha-fotos figure { position: relative; margin: 0; min-height: 0; border-radius: 16px; overflow: hidden; background: rgba(242, 237, 226, .1); }
+.bp-ficha-fotos figure.falta { background: none; border: 2px dashed rgba(242, 237, 226, .34); }
+.bp-ficha-fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bp-ficha-fotos .larryp { position: absolute; right: 6%; bottom: 0; height: min(78%, 150px); width: 46%; } .bp-ficha-fotos .larryp svg { width: 100%; height: 100%; }
+.bp-ficha-fotos figcaption { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: var(--hueso); color: var(--negro); font-size: 12.5px; font-weight: 600; }
+.bp-ficha-fotos .falta figcaption { left: 14px; top: 12px; padding: 0; background: none; color: inherit; max-width: 52%; font-size: 14px; line-height: 1.25; }
+.bp-ficha-dos { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(18px, 2.4vw, 34px); min-height: 0; }
+.bp-ficha-mapa { position: relative; min-height: 150px; border-radius: 16px; overflow: hidden; background: rgba(242, 237, 226, .12); }
+.bp-ficha-mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.bp-ficha-mapa a { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 999px; background: var(--naranja); color: var(--negro); font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 0 0 3px rgba(21, 20, 19, .9); }
+.bp-ficha-res { display: grid; align-content: start; gap: 10px; min-height: 0; overflow: hidden; }
+.bp-ficha-cal { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.bp-ficha-cal > b { font: 400 40px/.9 var(--t); } .bp-ficha-cal a { margin-left: auto; color: inherit; font-weight: 600; text-underline-offset: 4px; }
+.bp-ficha .bc-estrellas { color: var(--mostaza); }
+.bp-ficha-res ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+.bp-ficha-res li { border-top: 1px solid rgba(242, 237, 226, .24); padding-top: 8px; font-size: 14px; line-height: 1.35; }
+.bp-ficha-res em { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-style: normal; font-weight: 600; font-size: 12.5px; }
+/* de día */
+.bp.claro .bp-barras { background: var(--papel); } .bp.claro .bp-barras .bp-titulo.claro, .bp.claro .bp-ficha-caja, .bp.claro .bp-cartel.centro { color: var(--negro); }
+.bp.claro .bp-cartel.centro { border-color: rgba(21, 20, 19, .35); } .bp.claro .bp-ficha-cab button:hover { background: var(--negro); color: var(--hueso); }
+.bp.claro .bp-ficha .bc-estrellas { color: #A86A00; } .bp.claro .bp-ficha-fotos figure.falta { border-color: rgba(21, 20, 19, .32); } .bp.claro .bp-ficha-res li { border-color: rgba(21, 20, 19, .2); }
+@media (max-width: 1100px) and (min-width: 860px) { .bp-ficha-res ul { grid-template-columns: 1fr; } .bp-ficha-datos { gap: 14px; } }
+/* monitores grandes: la ficha también crece (se quedaba con letra de laptop y media pantalla vacía) */
+@media (min-width: 1500px) and (min-height: 900px) {
+  .bp-ficha { gap: 26px; }
+  .bp-ficha-cab, .bp-ficha-cab button { font-size: 16px; } .bp-ficha-cab button { height: 46px; } .bp-ficha-cab .redondo { width: 46px; }
+  .bp-ficha-datos { font-size: 17px; } .bp-ficha-datos li { padding-top: 14px; } .bp-ficha-datos b { font-size: 30px; }
+  .bp-ficha-fotos { gap: 16px; } .bp-ficha-fotos .falta figcaption { left: 20px; top: 18px; font-size: 17px; } .bp-ficha-fotos .larryp { height: min(80%, 220px); }
+  .bp-ficha-mapa a { padding: 12px 20px; font-size: 16px; }
+  .bp-ficha-res { gap: 18px; } .bp-ficha-cal { gap: 14px; font-size: 16px; } .bp-ficha-cal > b { font-size: 62px; }
+  .bp-ficha-res ul { gap: 20px 30px; } .bp-ficha-res li { padding-top: 14px; font-size: 19px; } .bp-ficha-res em { margin-top: 8px; font-size: 15px; }
+}
+@media (max-width: 1000px) { .bp-carteles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .bp-cartel-lugar.pronto { grid-column: 1 / -1; aspect-ratio: 4.4 / 1; } .bp-cartel-lugar.pronto .bp-cartel { container-type: size; } }
+@media (max-width: 859px) {
+  .bp-barras { align-content: start; padding-top: calc(var(--cab) + 26px); padding-bottom: 64px; }
+  .bp-carteles { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bp-cartel-lugar:not(.pronto) { aspect-ratio: 5 / 7; } .bp-cartel:not(.centro) .bc-larryde { height: 57%; } /* la dirección cabe completa arriba del gorro */
+  .bp-cartel-lugar.pronto { aspect-ratio: 2 / 1; }
+  .bp-ficha { height: auto; grid-template-rows: none; gap: 24px; overflow: visible; }
+  .bp-ficha-datos { grid-template-columns: 1fr 1fr; gap: 18px 16px; } .bp-ficha-datos .pin { grid-column: 1 / -1; }
+  .bp-ficha-fotos { grid-template-columns: repeat(3, 74%); overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px; scroll-padding: 20px; scrollbar-width: none; }
+  .bp-ficha-fotos figure { scroll-snap-align: start; height: 190px; }
+  .bp-ficha-dos { grid-template-columns: 1fr; gap: 26px; } .bp-ficha-mapa { height: 240px; } .bp-ficha-res ul { grid-template-columns: 1fr; gap: 14px; } .bp-ficha-res { gap: 16px; }
+  .bp-ficha-cal { flex-wrap: wrap; } .bp-ficha-cal a { margin-left: 0; }
+}
+/* el de «muy pronto» acostado: el texto a la izquierda y Larry a la derecha */
+@media (max-width: 1000px) { .bp-cartel.centro h3 { font-size: min(9cqw, 30cqh); } .bp-cartel.centro .bp-cartel-arriba { padding: 9cqh 0 0 6cqw; width: 58%; } .bp-cartel.centro .bp-cartel-zona { padding: 5cqh 0 0 6cqw; font-size: 14px; } .bp-cartel.centro .bc-larryde { left: auto; right: 3%; translate: none; width: 40%; height: 88%; bottom: -2px; } }
