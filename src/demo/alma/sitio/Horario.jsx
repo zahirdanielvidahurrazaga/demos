@@ -63,7 +63,7 @@ export default function Horario({ dias: publicados, proxima, ahora, filtro, setF
   return (
     <div className="mk-horario" data-tono="papel">
       <div className="mk-horario-cab">
-        <div className="mk-horario-tit"><h2>Horarios</h2>{proxima && <button type="button" className="mk-pronto" onClick={() => alEscoger(proxima)}><Onda r={ritmoDe(proxima.titulo)} w={34} h={18} grueso={3} /><span><small>La próxima empieza {cuandoTexto(proxima.inicio, ahora)}</small><b>{proxima.titulo}</b></span></button>}</div>
+        <div className="mk-horario-tit"><h2>Horarios</h2></div>
         <div className="mk-vistas" role="radiogroup" aria-label="Cómo ver el horario">{VISTAS.map(([v, t]) => <button key={v} type="button" role="radio" aria-checked={vista === v} onClick={() => cambiaVista(v)}>{t}</button>)}</div>
       </div>
       <div className="mk-barra">
@@ -80,6 +80,7 @@ export default function Horario({ dias: publicados, proxima, ahora, filtro, setF
         {cuadro.map((d, i) => { const x = d.clases.filter(pasa); return <button key={d.fecha} type="button" data-pronto={x[0]?.estado === 'pronto'} aria-pressed={d === hoy} disabled={!x.length} onClick={() => { setDia(d.fecha); setAbre(null); }}><b>{d.num}{(i === 0 || d.num === 1) && d.mes ? <small> {d.mes}</small> : null}</b><span>{RITMOS.map((r) => { const n = x.filter((c) => ritmoDe(c.titulo).id === r.id).length; return n ? <i key={r.id} data-ritmo={r.id} title={`${n} de ${r.nombre.toLowerCase()}`}><Onda r={r} w={22} h={12} grueso={2.4} />{n}</i> : null; })}</span></button>; })}
       </div></div><p className="mk-ayuda">Toca un día para ver sus clases. Las que van en contorno se abren dos semanas antes.</p>
         <h3 className="mk-titdia">{hoy && may(LARGO.format(de(hoy.fecha)))}</h3><Lista key={`${hoy?.fecha}${filtro}`} clases={(hoy?.clases || []).filter(pasa)} {...lista} /></>}
+      <div className="mk-pronto-lugar">{proxima && <button type="button" className="mk-pronto" onClick={() => alEscoger(proxima)}><Onda r={ritmoDe(proxima.titulo)} w={34} h={18} grueso={3} /><span><small>La próxima empieza {cuandoTexto(proxima.inicio, ahora)}</small><b>{proxima.titulo}</b></span></button>}</div>
     </div>
   );
 }

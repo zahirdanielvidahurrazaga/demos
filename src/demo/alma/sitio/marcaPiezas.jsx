@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { descargarIcs } from '../datos';
 import { onda, ritmoDe, orilla } from './marcaRitmos';
 import { letrero, trazo } from './motorMarca';
-import { coachDe } from './marcaTextos';
+import { INTENSIDAD, coachDe } from './marcaTextos';
 
 
 export function Onda({ r, w = 40, h = 20, viva = false, grueso = 2.6, ...p }) {
@@ -40,9 +40,10 @@ export function Boleto({ b, qr, alCerrar, alApp }) {
     <Ventana titulo="Tu boleto" alCerrar={alCerrar} className="mk-entrega">
       <h2>{b.espera ? 'Estás en lista de espera' : 'Tu lugar está apartado'}</h2>
       <button type="button" className="mk-boleto" data-ritmo={r.id} data-reverso={reverso} onClick={() => setReverso((v) => !v)} onPointerMove={mueve} onPointerLeave={(e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); }} aria-label={reverso ? 'Ver el frente del boleto' : 'Ver el QR del boleto'}>
-        <span className="mk-cara"><span className="mk-boleto-arriba"><em>alma</em><small>{c.titulo}</small></span><strong>{r.id}</strong><Onda r={r} w={300} h={64} viva grueso={9} />
-          <span className="mk-boleto-abajo"><span><small>Cuándo</small><b>{c.dia}, {c.hora} {c.sufijo}</b></span><span><small>{b.espera ? 'Estado' : 'Tu lugar'}</small><b>{lugar}</b></span><span><small>Coach</small><b>{c.coach}</b></span></span></span>
-        <span className="mk-cara mk-atras"><span className="mk-qr"><QRCodeSVG value={qr || 'alma'} size={186} fgColor="#17321f" bgColor="transparent" level="M" /></span><b>{b.espera ? 'Te avisamos en la app' : 'Enséñalo en recepción'}</b><small>{b.espera ? 'Si se libera un lugar, es tuyo.' : 'Llega 10 minutos antes, con calcetines antiderrapantes.'}</small></span>
+        <span className="mk-cara"><span className="mk-talon-a"><span className="mk-boleto-arriba"><em>alma</em><small>{INTENSIDAD[r.id].nivel}</small></span><strong>{r.id}</strong><Onda r={r} w={300} h={64} viva grueso={9} /><b className="mk-boleto-clase">{c.titulo}</b></span>
+          <span className="mk-talon-b"><span><small>{c.dia}</small><b>{c.hora} {c.sufijo}</b></span><span><small>{b.espera ? 'Estado' : reformer ? 'Reformer' : 'Lugar'}</small><b>{b.espera ? 'En espera' : b.n + 1}</b></span><span><small>Coach</small><b>{c.coach}</b></span></span></span>
+        <span className="mk-cara mk-atras"><span className="mk-talon-a"><svg className="mk-trama" viewBox="0 0 360 330" preserveAspectRatio="none" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <path key={i} d={onda(r, 380, 54, i * 0.5)} transform={`translate(-10 ${i * 38 - 14})`} fill="none" stroke="currentColor" strokeWidth="9" />)}</svg><span className="mk-qr"><QRCodeSVG value={qr || 'alma'} size={196} fgColor="#2f0b1a" bgColor="#fffaf3" level="M" /></span></span>
+          <span className="mk-talon-b"><span><b>{b.espera ? 'Te avisamos en la app' : 'Enséñalo en recepción'}</b><small>{b.espera ? 'En cuanto se libere un lugar.' : 'Llega 10 minutos antes, con calcetines antiderrapantes.'}</small></span></span></span>
       </button>
       <div className="mk-entrega-botones">
         <button type="button" className="mk-boton" onClick={() => setReverso((v) => !v)}>{reverso ? 'Ver el frente' : 'Ver mi QR'}</button>

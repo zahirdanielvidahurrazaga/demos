@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { lugaresTexto } from './usos';
 import { INTENSIDAD, lista } from './marcaTextos';
 import { Onda } from './marcaPiezas';
 import { RITMO, RITMOS, ocupados } from './marcaRitmos';
@@ -17,7 +16,7 @@ const ORDEN = [4, 9, 3, 8, 0, 7, 2, 6, 1, 5];   // se numeran como se leen: del 
 const FIJAS = new Set(['soltar-v', 'fluir-v', 'activar-v']);   // todavía sin película: se queda la foto (falta hacerla con cuarto.py soltar v)
 
 export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, alHorario, lugar, alLugar, alApartar, enviando, aviso }) {
-  const caja = useRef(null); const capas = useRef({}); const antes = useRef(ritmo); const [ve, setVe] = useState(false); const [sitios, setSitios] = useState([]); const modo = vertical ? 'v' : 'h';
+  const caja = useRef(null); const capas = useRef({}); const antes = useRef(ritmo); const [ve, setVe] = useState(false); const [ver, setVer] = useState(false); const [sitios, setSitios] = useState([]); const modo = vertical ? 'v' : 'h';
   const r = RITMO[ritmo]; const llenos = useMemo(() => ocupados(clase), [clase]); const llena = clase?.lugares === 0; const libre = lugar !== null && !llenos.has(lugar); const palabra = /reformer/i.test(clase?.titulo || '') ? 'reformer' : 'lugar';
 
   // el color que entra trae la orilla de su onda
@@ -31,6 +30,8 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, a
       entra.style.clipPath = `polygon(${d}${haciaDer ? '100% 100%,100% 0%' : '0% 100%,0% 0%'})`; if (k < 1) c = requestAnimationFrame(corre); else fin();
     }; corre(t0); c = requestAnimationFrame(corre); return () => { cancelAnimationFrame(c); fin(); };
   }, [ritmo, quieto]);
+
+  useEffect(() => { if (!ver) return undefined; const f = (e) => { if (e.key === 'Escape') setVer(false); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [ver]);
 
   // solo corre la película del ritmo que se ve
   useEffect(() => { const io = new IntersectionObserver(([q]) => setVe(q.isIntersecting), { rootMargin: '120px' }); io.observe(caja.current); return () => io.disconnect(); }, []);
@@ -52,9 +53,10 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, a
         </div>
       ))}
       <div className="mk-numeros" role="group" aria-label={`Escoge tu ${palabra}`}>{!llena && clase && sitios.map(([x, y], n) => <button key={n} type="button" style={{ left: x, top: y }} disabled={llenos.has(n)} aria-pressed={lugar === n} aria-label={`${palabra} ${n + 1}${llenos.has(n) ? ', ocupado' : ''}`} onClick={() => alLugar(n)}><b>{n + 1}</b></button>)}</div>
+      {ver && <div className="mk-ficha" role="region" aria-label={INTENSIDAD[ritmo].nivel} key={`f${ritmo}`}><button type="button" className="mk-x" aria-label="Cerrar" onClick={() => setVer(false)}>×</button><h4>Qué se hace</h4><p>{INTENSIDAD[ritmo].haces}</p><h4>Qué trabajas</h4><p>{lista(INTENSIDAD[ritmo].trabajas)}.</p><h4>Ideal para</h4><p>{INTENSIDAD[ritmo].para}</p></div>}
       <div className="mk-mando">
-        <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={40} viva={!quieto} grueso={6} /><h3>{INTENSIDAD[ritmo].nivel}</h3><p>{INTENSIDAD[ritmo].haces}</p><dl><dt>Trabajas</dt><dd>{lista(INTENSIDAD[ritmo].trabajas)}</dd><dt>Ideal para</dt><dd>{INTENSIDAD[ritmo].para}</dd></dl></div>
-        {clase ? <div className="mk-cual"><b>{clase.titulo}, {clase.dia.toLowerCase()} {clase.hora} {clase.sufijo}</b><span>Con {clase.coach}. {lugaresTexto(clase)}.</span><button type="button" onClick={alHorario}>Cambiar de horario</button></div> : <p className="mk-cual">No hay clases de {r.id} en los próximos días.</p>}
+        <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={40} viva={!quieto} grueso={6} /><h3>{INTENSIDAD[ritmo].nivel}</h3><button type="button" className="mk-que" aria-expanded={ver} onClick={() => setVer(!ver)}>Qué se hace <i aria-hidden="true">+</i></button></div>
+        {clase ? <p className="mk-cual"><b>{clase.titulo}</b><span>{clase.dia}, {clase.hora} {clase.sufijo}</span><button type="button" onClick={alHorario}>Cambiar</button></p> : <p className="mk-cual">No hay clases de {r.id} en los próximos días.</p>}
         {clase && <button type="button" className="mk-boton mk-aparta" disabled={enviando || (clase.estado === 'libre' && !libre)} onClick={alApartar}>{enviando ? 'Apartando…' : clase.estado === 'mia' ? 'Ya la tienes, verla en la app' : clase.estado === 'espera' ? 'Ya estás formada, verla en la app' : clase.estado === 'oferta' ? 'Se liberó tu lugar, verlo en la app' : llena ? 'Formarme en la lista de espera' : libre ? `Apartar el ${palabra} ${lugar + 1}` : `Escoge tu ${palabra} en la sala`}</button>}
         {aviso && <p className="mk-aviso" role="alert">{aviso}</p>}
       </div>
