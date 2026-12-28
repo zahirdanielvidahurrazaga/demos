@@ -30,7 +30,7 @@ function pieDe(e, d, va) {
 function Hijo({ e, a, min, alCerrar }) {
   const g = grado(a.grado); const d = dia(e, a, min); const tutor = adulto(e, a.tutor);
   const pon = (v, t) => { ponerAsistencia(a.id, v); decir(`${a.nombre}: ${t}.`); alCerrar(); };
-  const ahora = d.falta || d.espera ? 'falta' : d.tarde ? 'tarde' : 'bien';
+  const ahora = d.espera ? '' : d.falta ? 'falta' : d.tarde ? 'tarde' : 'bien';   // si todavía no llega no hay nada marcado
   return (
     <Ventana titulo={completo(a)} alCerrar={alCerrar} ancho={620} className="am-sa-hijo" cabeza={<div className="am-sa-hijo-cab" style={{ background: g.papel, color: g.sobre }}><Figura a={a} /><h2>{a.nombre}<small>{a.apellidos}</small></h2></div>}>
       <fieldset className="am-sa-marca"><legend>Asistencia de hoy</legend>

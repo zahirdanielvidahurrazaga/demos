@@ -22,6 +22,8 @@ const AGUA = '#7FD0CC'; const NIVEL = 1478; const TINTA = [21, 21, 26];
 const CONTORNO = [0.784, 0.364, 0.355, 0.306, 0.258, 0.263, 0.254, 0.228, 0.292, 0.341, 0.321, 0.128, 0.076, 0.048, 0.019, 0.005, 0.003, 0.003, 0.02, 0.045]; const NADA = 0.045; const COLA = 0.065;
 export const LADO = { ajolote: 1, teporingo: 1, armadillo: -1, tlacuache: 1, cacomixtle: 1, mono: -1, jaguar: 1, tecolote: -1, quetzal: 1 };
 
+// cuánto sube al brincar (en anchos): se le guarda ese aire para que las orejas no tapen el menú
+const BRINCA = { teporingo: 0.18 };
 // de dónde se agarra cada quien (−1 a 1 desde su centro): al verlo más chico ese punto no se mueve
 const ANCLA = { teporingo: [0, 1], armadillo: [0, 1], cacomixtle: [0, 0.55], mono: [0.42, -1], jaguar: [0, 1], tecolote: [0, 1] };
 const centro = (n, e) => { const [x, y, w] = SITIOS[n]; const [a, b] = ANCLA[n] || [0, 0]; const h = (w * MEDIDAS[n][1]) / MEDIDAS[n][0]; return [x + (a * w * (1 - e)) / 2, y + (b * h * (1 - e)) / 2, w]; };
@@ -126,8 +128,8 @@ export async function crearMural({ fondo, figuras, alAvanzar, techo = () => 0, t
     }
     const n = GRADOS[Math.max(0, i - 1)].animal; const [x, y, w] = centro(n, E); const h = (w * MEDIDAS[n][1]) / MEDIDAS[n][0];
     const libre = H - cielo; const caja = i === 0 ? (movil ? [W * 0.92, H * 0.5] : [W * 0.5, Math.min(H * 0.78, libre * 0.87)]) : movil ? [W * 0.82, H * 0.375] : [W * 0.385, Math.min(H * 0.71, libre * 0.86)];
-    const z = Math.min(caja[0] / (w * E), caja[1] / (h * E));
-    const sx = movil ? 0 : LADO[n] * W * (i === 0 ? 0.224 : 0.2); const sy = movil ? -H * (i === 0 ? 0.112 : 0.115) : i === 0 ? cielo / 2 : Math.max(H * 0.035, cielo + (h * E * z) / 2 + 6 - H / 2);
+    const salto = movil ? 0 : (BRINCA[n] || 0) * w; const z = Math.min(caja[0] / (w * E), caja[1] / ((h + salto) * E));
+    const sx = movil ? 0 : LADO[n] * W * (i === 0 ? 0.224 : 0.2); const sy = movil ? -H * (i === 0 ? 0.112 : 0.115) : i === 0 ? cielo / 2 : Math.max(H * 0.035, cielo + (h / 2 + salto) * E * z + 6 - H / 2);
     return { x: x - sx / z, y: y - sy / z, z };
   }
   // «Salen volando»: al final el quetzal deja la copa y se va por la derecha

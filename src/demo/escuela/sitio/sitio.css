@@ -50,7 +50,7 @@
   .am-parada h1 { font-size: 16.4vw; } .am-parada h2 { font-size: 11.6vw; } .am-parada.final { padding-right: 22px; padding-top: calc(var(--am-barra) + 68px); } .am-parada.final h2 { font-size: 14vw; margin-bottom: auto; }
   .am-parada.grado > *:not(.am-parada-fija), .am-parada.der > *:not(.am-parada-fija) { width: 100%; }
   .am-parada.portada > p:not(.am-acciones) { margin-top: .9em; } .am-acciones { margin-top: 18px; gap: 14px; }
-  .am-dato { font-size: clamp(.98rem, 2.1vw, 1.3rem); line-height: 1.42; margin-top: .6em; } .am-parada.grado ul { display: none; } .am-frase { margin-top: .4em; }
-  .am-mapa { top: calc(var(--am-barra) + 66px); right: 18px; transform: none; } .am-mapa.on { transform: none; } .am-mapa svg { width: 58px; height: 63px; } .am-mapa-toca { display: none; }
+  .am-dato { font-size: clamp(.98rem, 2.1vw, 1.3rem); line-height: 1.42; margin-top: .6em; } .am-parada.grado ul { display: none; } .am-frase { margin-top: max(.4em, 2.7vw); }   /* en vw como el título: en tableta la «g» y la «j» caían sobre la frase */
+  .am-mapa { top: calc(var(--am-barra) + 12px); right: 74px; transform: none; } .am-mapa.on { transform: none; } .am-mapa svg { width: 38px; height: 41px; }   /* en el renglón del encabezado: abajo se encimaba con los animales */ .am-mapa-toca { display: none; }
   .am-parada-fija, .am-parada.der .am-parada-fija { top: 36%; left: 10vw; right: auto; width: 80vw; height: 34vh; }
 }

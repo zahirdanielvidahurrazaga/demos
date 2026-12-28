@@ -4,7 +4,8 @@ import { Logo } from '../marca';
 // Encabezado. Sobre el árbol va del color de cada parada; después se esconde al bajar y regresa al subir,
 // pintado como la sección que tiene debajo (`data-piso="fondo tinta"` en esa sección; sin él, papel blanco).
 const SECCIONES = [['arbol', 'Grados'], ['un-dia', 'Un día'], ['lugar', 'El lugar'], ['costos', 'Costos'], ['visita', 'Visítanos']];
-const enElArbol = () => document.getElementById('arbol').getBoundingClientRect().bottom >= 90;
+// en cuanto el árbol se despega ya no es «suyo»: si no, el último título le pasa por debajo y se enciman
+const enElArbol = () => document.getElementById('arbol').getBoundingClientRect().bottom >= window.innerHeight - 8;
 const pisoDebajo = () => [...document.querySelectorAll('[data-piso]')].find((x) => { const r = x.getBoundingClientRect(); return r.top < 90 && r.bottom > 90; })?.dataset.piso || '';
 
 export default function Cabecera({ tinta, alVisita, ir, grado }) {

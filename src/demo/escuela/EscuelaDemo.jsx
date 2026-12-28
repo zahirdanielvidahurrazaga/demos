@@ -48,7 +48,7 @@ const GUIA = {
     'Manda un aviso y míralo llegar en Familia.',
   ],
   familia: [
-    'Con las opciones de la izquierda haz que pase algo en la puerta. En celular están arriba.',
+    'Con las opciones de la izquierda haz que pase algo en la puerta. En celular están hasta abajo, en Hoy.',
     'Cuando llegue Raúl, contéstale a la escuela desde el teléfono: «Sí, solo hoy» o «No».',
     'En Recoger toca «Que hoy recoja alguien más». Ese pase sirve una sola vez y se lee en Puerta.',
     'Toca «Hoy no va» y revisa cómo lo ve su maestra en Salón.',
