@@ -1,0 +1,31 @@
+/* K · A TU RITMO (prefijo mk-). Una sola familia: Mona Sans, de delgada a gruesa y de angosta a ancha. */
+.mk { --marca: #ffd23f; --bosque: #17321f; --papel: #fffaf3; --lado: clamp(18px, 3.2vw, 60px); --curva: cubic-bezier(.2, .75, .2, 1); background: #16180f; color: var(--papel); }
+.as section.mk { touch-action: auto; } .as .mk, .as .mk :is(button, p, h2, h3, span, b, small, li, a, input) { font-family: 'Mona Sans', 'Manrope', system-ui, sans-serif; }
+.mk-rollo { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: none; outline: none; scrollbar-width: none; } .mk-rollo::-webkit-scrollbar { display: none; }
+.mk-escena { position: relative; height: 205vh; } .mk-fija { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.mk-video, .mk-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .as .mk .mk-video { object-fit: cover; object-position: 100% 40%; } .mk-lienzo { pointer-events: none; }
+.mk-luz { position: absolute; inset: 0; background: radial-gradient(60% 62% at 0 100%, rgba(18, 20, 12, .74), transparent 72%), linear-gradient(180deg, rgba(18, 20, 12, .5), transparent 24%); }
+.mk-caja { position: absolute; right: var(--lado); bottom: 58px; width: min(34.5vw, 68vh); aspect-ratio: 1560 / 1331; }
+.mk-cab, .mk-dicho, .mk-sello { opacity: 0; transition: opacity .7s, transform 1s var(--curva); } .mk[data-entro='true'] :is(.mk-cab, .mk-dicho, .mk-sello) { opacity: calc(1 - var(--p, 0) * 7); transform: none; }
+.mk-cab { position: absolute; inset: 0 0 auto; padding: calc(var(--arriba) + 8px) var(--lado) 0; display: flex; justify-content: space-between; align-items: center; transform: translateY(-20px); } .mk-cab > * { display: flex; align-items: center; gap: clamp(14px, 2vw, 34px); }
+.as .mk-cab button { min-height: 46px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; } .as .mk button.mk-boton { padding: 0 24px; border-radius: 999px; background: var(--marca); color: var(--bosque); font-weight: 700; transition: transform .3s, background .3s; } .as .mk button.mk-boton:hover { background: var(--papel); } .as .mk button.mk-boton:active { transform: scale(.96); }
+.mk-dicho { position: absolute; left: var(--lado); bottom: 58px; display: grid; justify-items: start; gap: 22px; transform: translateY(24px); }
+.as .mk .mk-dicho p { font-size: clamp(28px, 2.75vw, 54px); font-weight: 800; font-stretch: 112%; letter-spacing: -.035em; word-spacing: .05em; line-height: .98; }
+.as .mk button.mk-prox { display: flex; align-items: center; gap: 16px; text-align: left; } .mk-prox small { display: block; font-size: 14px; font-weight: 500; opacity: .86; } .mk-prox b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.mk-prox i { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; background: var(--papel); color: var(--bosque); font: 400 27px/1 'Mona Sans', sans-serif; transition: transform .5s var(--curva), background .3s; } .mk-prox:hover i { transform: rotate(90deg); background: var(--marca); }
+.as .mk button.mk-sello { position: absolute; right: calc(var(--lado) + 1vw); bottom: calc(58px + min(34.5vw, 68vh) * .47); width: min(9.4vw, 18.5vh); min-width: 96px; aspect-ratio: 1; display: grid; place-content: center; color: var(--bosque); } .mk:not([data-entro='true']) .mk-sello { transform: scale(.3) rotate(-50deg); }
+.mk-sello svg { position: absolute; inset: 0; } .mk-sello path { fill: #ffc4d3; } .mk-sello defs path { fill: none; } .mk-sello text { font: 700 18.5px 'Mona Sans', sans-serif; font-stretch: 100%; fill: currentColor; } .mk-sello-gira { transform-origin: 100px 100px; animation: mk-gira 26s linear infinite; } @keyframes mk-gira { to { transform: rotate(360deg); } }
+.mk-sello b { position: relative; font-size: min(2.3vw, 4.6vh); font-weight: 800; letter-spacing: -.05em; rotate: -8deg; }
+
+/* a dónde llega la cámara: adentro de la letra */
+.mk-sigue { position: relative; min-height: 100vh; min-height: 100dvh; background: var(--marca); color: var(--bosque); padding: 9vh var(--lado) 12vh; }
+.as .mk .mk-sigue h2 { font-size: clamp(52px, 10.4vw, 210px); font-weight: 900; font-stretch: 116%; letter-spacing: -.055em; line-height: .84; text-wrap: balance; }
+
+@media (max-aspect-ratio: 4/5) {
+  .as .mk .mk-video { height: 82%; object-position: 50% 0; mask-image: linear-gradient(#000 80%, transparent); } .mk-luz { background: linear-gradient(0deg, #16180f 12%, transparent 44%), linear-gradient(180deg, rgba(18, 20, 12, .55), transparent 18%); }
+  .mk-caja { left: var(--lado); right: var(--lado); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: 52vh; aspect-ratio: 2380 / 729; }
+  .mk-cab nav { display: none; } .mk-cab { justify-content: flex-end; } .mk-dicho { right: var(--lado); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; align-items: center; } .as .mk .mk-dicho p { font-size: 20px; line-height: 1; } .mk-prox b { font-size: 15.5px; } .mk-prox small { font-size: 12.5px; } .as .mk button.mk-prox { gap: 12px; }
+  .as .mk button.mk-sello { width: 86px; min-width: 0; right: auto; left: calc(var(--lado) - 4px); bottom: auto; top: calc(var(--arriba) + 4px); } .mk-sello b { font-size: 21px; }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { .as .mk .mk-video { object-position: 62% 40%; } }
+@media (prefers-reduced-motion: reduce) { .mk *, .mk *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
