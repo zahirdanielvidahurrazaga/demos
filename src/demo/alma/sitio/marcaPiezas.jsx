@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { descargarIcs } from '../datos';
+import { onda, ritmoDe, orilla } from './marcaRitmos';
+import { letrero, trazo } from './motorMarca';
+
+
+export function Onda({ r, w = 40, h = 20, viva = false, grueso = 2.6, ...p }) {
+  const ref = useRef(null);
+  useEffect(() => { if (!viva) return undefined; let c = 0; const corre = (t) => { ref.current?.setAttribute('d', onda(r, w, h, (-t / 1000) * 2.6 * r.vel)); c = requestAnimationFrame(corre); }; c = requestAnimationFrame(corre); return () => cancelAnimationFrame(c); }, [r, w, h, viva]);
+  return <svg className="mk-onda" viewBox={`-2 -1 ${w + 4} ${h + 2}`} aria-hidden="true" {...p}><path ref={ref} d={onda(r, w, h)} fill="none" stroke="currentColor" strokeWidth={grueso} strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+
+/** «alma» viva, en un renglón y del ancho de su caja. */
+export function AlmaViva({ quieto, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; const ctx = el.getContext('2d'); let c = 0; let ve = false;
+    const pinta = (t) => { const D = Math.min(2, window.devicePixelRatio || 1); const W = el.clientWidth; const H = el.clientHeight; if (el.width !== Math.round(W * D) || el.height !== Math.round(H * D)) { el.width = Math.round(W * D); el.height = Math.round(H * D); } ctx.setTransform(D, 0, 0, D, 0, 0); ctx.clearRect(0, 0, W, H); const L = letrero({ w: W }, t / 1000, false, quieto ? 0 : 1); ctx.fillStyle = getComputedStyle(el).color; ctx.beginPath(); L.letras.forEach((q) => trazo(ctx, q.l, q.k, q.x, q.y, L.s)); ctx.fill(); if (ve && !quieto) c = requestAnimationFrame(pinta); };
+    const io = new IntersectionObserver(([q]) => { ve = q.isIntersecting; cancelAnimationFrame(c); if (ve) c = requestAnimationFrame(pinta); }); io.observe(el); return () => { cancelAnimationFrame(c); io.disconnect(); };
+  }, [quieto]);
+  return <canvas ref={ref} className={`mk-viva ${className}`} aria-hidden="true" />;
+}
+
+/** Ventana que sube desde abajo. */
+export function Ventana({ titulo, alCerrar, className = '', children }) {
+  const ref = useRef(null);
+  useEffect(() => { const t = (e) => e.key === 'Escape' && alCerrar(); window.addEventListener('keydown', t); ref.current?.focus(); return () => window.removeEventListener('keydown', t); }, [alCerrar]);
+  return <div className="mk-velo" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.target === e.currentTarget && alCerrar()}><div className={`mk-ventana ${className}`} ref={ref} tabIndex={-1}><button type="button" className="mk-x" onClick={alCerrar} aria-label="Cerrar">×</button>{children}</div></div>;
+}
+
+/** El boleto: del color y con la onda de tu ritmo. Se voltea y enseña el QR que lee el mostrador. */
+export function Boleto({ b, qr, alCerrar, alApp }) {
+  const [reverso, setReverso] = useState(false); const c = b.clase; const r = ritmoDe(c.titulo); const reformer = /reformer/i.test(c.titulo); const lugar = b.espera ? 'En lista de espera' : `${reformer ? 'Reformer' : 'Lugar'} ${b.n + 1}`;
+  const mueve = (e) => { if (e.pointerType !== 'mouse') return; const q = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--rx', `${((e.clientY - q.top) / q.height - 0.5) * -10}deg`); e.currentTarget.style.setProperty('--ry', `${((e.clientX - q.left) / q.width - 0.5) * 14}deg`); };
+  return (
+    <Ventana titulo="Tu boleto" alCerrar={alCerrar} className="mk-entrega">
+      <h2>{b.espera ? 'Ya estás formada' : `Vas a ${r.id}`}</h2>
+      <button type="button" className="mk-boleto" data-ritmo={r.id} data-reverso={reverso} onClick={() => setReverso((v) => !v)} onPointerMove={mueve} onPointerLeave={(e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); }} aria-label={reverso ? 'Ver el frente del boleto' : 'Ver el QR del boleto'}>
+        <span className="mk-cara"><span className="mk-boleto-arriba"><em>alma</em><small>{c.titulo}</small></span><strong>{r.id}</strong><Onda r={r} w={300} h={64} viva grueso={9} />
+          <span className="mk-boleto-abajo"><span><small>Cuándo</small><b>{c.dia}, {c.hora} {c.sufijo}</b></span><span><small>{b.espera ? 'Estado' : 'Tu lugar'}</small><b>{lugar}</b></span><span><small>Coach</small><b>{c.coach}</b></span></span></span>
+        <span className="mk-cara mk-atras"><span className="mk-qr"><QRCodeSVG value={qr || 'alma'} size={186} fgColor="#17321f" bgColor="transparent" level="M" /></span><b>{b.espera ? 'Te avisamos en la app' : 'Enséñalo en recepción'}</b><small>{b.espera ? 'Si se libera un lugar, es tuyo.' : 'Llega 10 minutos antes, con calcetines antiderrapantes.'}</small></span>
+      </button>
+      <div className="mk-entrega-botones">
+        <button type="button" className="mk-boton" onClick={() => setReverso((v) => !v)}>{reverso ? 'Ver el frente' : 'Ver mi QR'}</button>
+        {!b.espera && <button type="button" className="mk-boton fino" onClick={() => descargarIcs({ titulo: `${c.titulo} en Studio Alma`, inicio: c.inicio, lugar: 'Studio Alma', notas: `Con ${c.coach}. ${lugar}.` })}>Guardar en mi calendario</button>}
+        <button type="button" className="mk-boton fino" onClick={() => alApp(c)}>Verla en la app</button>
+      </div>
+    </Ventana>
+  );
+}
+
+/** Una estampa que se despega y se pega donde quieras. */
+export function Estampa({ x, y, giro, color, tinta, lobulos, children }) {
+  const ref = useRef(null); const m = useRef({ x: 0, y: 0, de: null });
+  const baja = (e) => { m.current.de = [e.clientX - m.current.x, e.clientY - m.current.y]; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.arriba = 'true'; };
+  const mueve = (e) => { if (!m.current.de) return; m.current.x = e.clientX - m.current.de[0]; m.current.y = e.clientY - m.current.de[1]; ref.current.style.translate = `${m.current.x}px ${m.current.y}px`; }; const suelta = (e) => { m.current.de = null; delete e.currentTarget.dataset.arriba; };
+  return <div ref={ref} className="mk-estampa" style={{ left: x, top: y, '--giro': `${giro}deg`, color: tinta }} onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta}><svg viewBox="0 0 200 200" aria-hidden="true"><path d={orilla(lobulos, lobulos < 10 ? 9 : 4.6, lobulos < 10 ? 88 : 94)} fill={color} /></svg><span>{children}</span></div>;
+}
