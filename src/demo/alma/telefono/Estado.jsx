@@ -15,7 +15,7 @@ const fondoDe = (x, y) => {
   return { r: 255, g: 250, b: 243, a: 1 };
 };
 // lo que se está deslizando ahora: la pantalla de encima o la pestaña abierta
-const rollo = () => document.querySelector('.ak-encima:not([inert]) [data-rollo]') || document.querySelector('.ak-tab[data-on="true"] [data-rollo]');
+const rollo = () => { const e = [...document.querySelectorAll('.ak-encima:not([inert])')].at(-1); return e?.querySelector('.ak-tab[data-on="true"] [data-rollo]') || e?.querySelector('[data-rollo]') || document.querySelector('.ak-tab[data-on="true"] [data-rollo]'); };
 const hora = () => new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/[^\d:]/g, '');
 
 export default function Estado() {

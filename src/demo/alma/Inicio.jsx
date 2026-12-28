@@ -5,13 +5,14 @@ import { toLocalDateStr } from '../../lib/dates';
 import { Avatar, Deslizar } from './piezas';
 import { FilaClase, TiraDias } from './Horario';
 import { BotonAvisos } from './Avisos';
+import { ESTADOS } from './cafe/datos';
 import { ritmoDe } from './sitio/marcaRitmos';
 import { clasesDelDia, coachDe, diaTexto, estadoDeClase, faltaTexto, hora, ilimitado, inicioDeClase, nombreCoach, proximosDias, reservasProximas } from './datos';
 
 const saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };
 const medio = (q) => window.matchMedia(q).matches;
 
-export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPlanes }) {
+export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPlanes, pedido }) {
   const { profileName, avatarUrl, myReservations, globalClasses, coaches, classesRemaining } = useAuth();
   const [fecha, setFecha] = useState(() => toLocalDateStr()); const [lado, setLado] = useState(null); const elegir = (f) => { setLado(f > fecha ? 'der' : 'izq'); setFecha(f); };
   const proximas = reservasProximas(myReservations, globalClasses);
@@ -20,7 +21,7 @@ export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPl
   const vivas = (f) => clasesDelDia(globalClasses, f).filter((c) => estadoDeClase(c, myReservations, f).tipo !== 'paso');
   const delDia = vivas(fecha); const dias = proximosDias(14); const dia = dias.find((d) => d.fecha === fecha);
   const libre = !prox && dias.flatMap((d) => vivas(d.fecha).map((c) => ({ c, f: d.fecha }))).find((x) => estadoDeClase(x.c, myReservations, x.f).tipo === 'libre');
-  const extras = [['cafeteria', cfg.nombreCafeteria || 'Cafetería', 'Pide antes de tu clase', Coffee, { 'data-ritmo': 'soltar' }], ['eventos', 'Eventos', 'Talleres y retiros', Ticket, { 'data-ritmo': 'fluir' }], ['cumpleanos', 'Cumpleaños', 'Celebra en el estudio', CakeSlice, { 'data-ritmo': 'activar' }], ['nutricion', cfg.nombreNutricion || 'Nutrición', 'Recetas y tu plan', Salad, { className: 'arena' }]].filter(([id]) => cfg.modulos?.[id] !== false);
+  const extras = [['cafeteria', cfg.nombreCafeteria || 'Cafetería', pedido ? `Tu pedido: ${ESTADOS[pedido.status].corto.toLowerCase()}` : 'Pide antes de tu clase', Coffee, { 'data-ritmo': 'soltar' }], ['eventos', 'Eventos', 'Talleres y retiros', Ticket, { 'data-ritmo': 'fluir' }], ['cumpleanos', 'Cumpleaños', 'Celebra en el estudio', CakeSlice, { 'data-ritmo': 'activar' }], ['nutricion', cfg.nombreNutricion || 'Nutrición', 'Recetas y tu plan', Salad, { className: 'arena' }]].filter(([id]) => cfg.modulos?.[id] !== false);
 
   return (
     <>

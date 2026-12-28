@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Award, BarChart3, Cake, CalendarDays, ClipboardCheck, Coffee, DollarSign, History, LayoutDashboard, ListChecks,
+  Award, BarChart3, Cake, CalendarDays, ClipboardCheck, Coffee, DollarSign, Gift, History, LayoutDashboard, ListChecks,
   QrCode, Salad, Scale, ScanLine, Share2, Sparkles, Tag, Ticket, TrendingUp, UserCog,
 } from 'lucide-react';
 import Panel from './Panel';
@@ -36,6 +36,7 @@ const PANELES = {
     nombre: 'Barra',
     secciones: [
       { id: 'pedidos', texto: 'Pedidos', Icono: Coffee },
+      { id: 'puntos', texto: 'Puntos', Icono: Gift },
       { id: 'historial', texto: 'Historial', Icono: History },
     ],
     Contenido: Barra,

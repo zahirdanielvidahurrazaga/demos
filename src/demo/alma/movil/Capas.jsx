@@ -59,14 +59,14 @@ function BoletoAbierto({ abierta, alFin, alCerrar, titulo, frente, reverso, chil
   );
 }
 
-/** Pantalla completa encima de la app. «zoom» nace de `origen`; «lado» entra por la derecha. Se regresa deslizando. */
-export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titulo, className = '', children, ...p }) {
+/** Pantalla completa encima de la app (o de `sobre`). `libre`: trae sus propias pestañas adentro. «zoom» nace de `origen`; «lado» entra por la derecha. Se regresa deslizando. */
+export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titulo, className = '', sobre = '.ak-fondo', libre = false, children, ...p }) {
   const caja = useRef(null);
-  useMotor((q) => crearPantalla(caja.current, { modo, origen, debajo: document.querySelector('.ak-fondo'), ...q }), abierta, alCerrar, alFin);
+  useMotor((q) => crearPantalla(caja.current, { modo, origen, debajo: document.querySelector(sobre), ...q }), abierta, alCerrar, alFin);
   useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
   return (
     <section ref={caja} className={`ak-encima ${className}`} data-modo={modo} role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} {...p}>
-      <div className="ak-capa"><div className="ak-rollo" data-rollo data-hule={modo === 'zoom' ? '' : undefined}>{modo === 'zoom' ? <div className="ak-goma"><Congela viva={abierta}>{children}</Congela></div> : <Congela viva={abierta}>{children}</Congela>}</div></div>
+      <div className="ak-capa">{libre ? children : <div className="ak-rollo" data-rollo data-hule={modo === 'zoom' ? '' : undefined}>{modo === 'zoom' ? <div className="ak-goma"><Congela viva={abierta}>{children}</Congela></div> : <Congela viva={abierta}>{children}</Congela>}</div>}</div>
     </section>
   );
 }

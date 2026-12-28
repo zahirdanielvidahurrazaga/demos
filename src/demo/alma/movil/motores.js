@@ -6,7 +6,7 @@ const mezcla = (a, b, p) => a + (b - a) * p;
 const tope01 = (n) => Math.max(0, Math.min(1, n));
 
 // ── las cuatro pestañas, una junto a la otra ──
-export function crearPaginas(el, { inicial, alMover, alCambiar }) {
+export function crearPaginas(el, { inicial, sale = false, alMover, alCambiar }) {
   const hojas = [...el.children]; const N = hojas.length; let pos = inicial; let meta = inicial; let lugar = hojas.map((_, i) => i); let parar = null; let ini = 0;
   const pon = (n) => {
     pos = n; hojas.forEach((h, k) => { const x = lugar[k] - n; h.style.transform = `translate3d(${(x * 100).toFixed(3)}%, 0, 0)`; h.style.visibility = Math.abs(x) < 0.999 ? '' : 'hidden'; });
@@ -22,7 +22,7 @@ export function crearPaginas(el, { inicial, alMover, alCambiar }) {
   const inicia = () => { parar?.(); parar = null; ini = pos; };
   const mueve = (d) => { const p = ini - d / el.clientWidth; pon(p < 0 ? -liga(-p * 300, 90) / 300 : p > N - 1 ? N - 1 + liga((p - N + 1) * 300, 90) / 300 : p); };
   const libre = () => lugar.every((l, i) => l === i);
-  const quita = arrastre(el, { eje: 'x', puede: (d, b) => libre() && !enCarrusel(b, el), inicia, mueve, suelta });
+  const quita = arrastre(el, { eje: 'x', puede: (d, b) => libre() && !enCarrusel(b, el) && !(sale && d > 0 && meta === 0 && Math.abs(pos) < 0.03), inicia, mueve, suelta });
   pon(inicial);
   return { ir, inicia, mueve, suelta, libre, fin() { parar?.(); quita(); } };
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Coffee } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
+import { Avatar, Aviso } from '../piezas';
 import { Encabezado } from './Panel';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -69,6 +70,7 @@ export default function Barra({ seccion }) {
   const activos = porEstado.paid.length + porEstado.preparing.length + porEstado.ready.length;
   const historial = (pedidos || []).filter((o) => o.status === 'completed' || o.status === 'cancelled');
 
+  if (seccion === 'puntos') return <Puntos />;
   if (seccion === 'historial') {
     return (
       <>
@@ -101,5 +103,29 @@ function Pedido({ p, ahora, alAvanzar }) {
       {p.gift_message && <blockquote>«{p.gift_message}»</blockquote>}
       <footer><b>${p.total}</b>{col && alAvanzar ? <button type="button" className="ak-boton" onClick={alAvanzar}>{col.accion}</button> : <span className="ak-pas">{p.status === 'cancelled' ? 'Cancelado' : 'Entregado'}</span>}</footer>
     </article>
+  );
+}
+
+/** Puntos de una clienta y canje de su regalo (lo mismo que «Buscar clienta» en Barista.jsx de Be Fit; el canje lo hace la base). */
+function Puntos() {
+  const [texto, setTexto] = useState(''); const [lista, setLista] = useState(null); const [canje, setCanje] = useState(null); const [enviando, setEnviando] = useState(false); const [aviso, setAviso] = useState(null);
+  const buscar = async (t = texto) => {
+    if (!t.trim()) return;
+    const { data } = await supabase.from('users').select('id, full_name').eq('role', 'CLIENT').ilike('full_name', `%${t.trim()}%`).limit(10); const ids = (data || []).map((u) => u.id);
+    const { data: p } = ids.length ? await supabase.from('cafe_loyalty').select('*').in('user_id', ids) : { data: [] }; const de = new Map((p || []).map((x) => [x.user_id, x]));
+    setLista((data || []).map((u) => ({ ...u, tiene: de.get(u.id)?.stamps || 0, regalos: de.get(u.id)?.gifts_available || 0 })));
+  };
+  const entregar = async () => {
+    setEnviando(true); const { error } = await supabase.rpc('redeem_cafe_gift', { p_user_id: canje.id }); setEnviando(false);
+    setAviso(error ? ['error', error.message || 'No se pudo canjear el regalo.'] : ['ok', `Regalo entregado a ${canje.full_name}.`]); setCanje(null); if (!error) buscar();
+  };
+  return (
+    <>
+      <Encabezado titulo="Puntos" sub="Busca a la clienta para ver sus puntos y entregarle su regalo." />
+      <form className="ak-campo" style={{ maxWidth: 520, margin: '0 0 22px' }} onSubmit={(e) => { e.preventDefault(); setAviso(null); buscar(); }}><label htmlFor="barra-clienta">Nombre de la clienta</label><span className="ak-pareja"><input id="barra-clienta" value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off" style={{ flex: 3 }} /><button type="submit" className="ak-boton">Buscar</button></span></form>
+      {aviso && <div style={{ maxWidth: 520, marginBottom: 18 }}><Aviso tono={aviso[0]}>{aviso[1]}</Aviso></div>}
+      {lista?.length === 0 && <div className="ak-vacio"><b>No hay clientas con ese nombre</b></div>}
+      {lista?.length > 0 && <div className="ak-lista" style={{ maxWidth: 720 }}>{lista.map((u) => <div key={u.id} className="ak-opcion"><div><Avatar nombre={u.full_name} tam={52} /></div><span><b>{u.full_name}</b><small>{u.tiene} de 12 puntos{u.regalos ? `, ${u.regalos === 1 ? 'un regalo' : `${u.regalos} regalos`} por entregar` : ''}</small></span>{u.regalos > 0 && (canje?.id === u.id ? <div className="ak-pareja"><button type="button" className="ak-boton chico" style={{ whiteSpace: 'nowrap' }} disabled={enviando} onClick={entregar}>Sí, ya se lo di</button><button type="button" className="ak-boton fino chico" onClick={() => setCanje(null)}>No</button></div> : <button type="button" className="ak-boton marca chico" onClick={() => { setAviso(null); setCanje(u); }}>Canjear regalo</button>)}</div>)}</div>}
+    </>
   );
 }

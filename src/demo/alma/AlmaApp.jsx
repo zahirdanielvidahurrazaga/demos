@@ -17,6 +17,8 @@ import { HojaAvisos, InsigniaNueva } from './Avisos';
 import { crearRollos, Movil, PESTANAS, toque } from './movil/gestos';
 import { Paginas, Pestana } from './movil/Paginas';
 import { PantallaBeFit } from './movil/Capas';
+import Cafe from './cafe/Cafe';
+import { usePedidos } from './cafe/datos';
 import Nota from './movil/Nota';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,8 +26,8 @@ import Nota from './movil/Nota';
 // Tu próxima clase pinta la pantalla de su intensidad: soltar rosa, fluir azul y
 // activar vino. Todo usa los datos y funciones REALES (useAuth): reservar,
 // cancelar, lista de espera y ofertas pasan por las mismas reglas y la misma
-// base que en Be Fit. Cafetería, eventos, cumpleaños y nutrición siguen siendo
-// las pantallas de Be Fit con esta marca (`pantallaDe`, abren encima).
+// base que en Be Fit. La cafetería es propia (cafe/). Eventos, cumpleaños y nutrición
+// siguen siendo las pantallas de Be Fit con esta marca (`pantallaDe`, abren encima).
 // Siempre se ve de teléfono: en compu va adentro del marco (telefono/). Cómo se
 // mueve todo (dedo, resortes, hojas) está en movil/.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -35,7 +37,7 @@ const CLAVE_TEMA = 'alma_tema';
 const portadaVista = () => { try { return Boolean(sessionStorage.getItem(CLAVE_PORTADA)); } catch { return false; } };
 
 export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInicial = null, pase, alPase: setPase, pantallaDe }) {
-  useLetra(); const { refreshUserData, fetchGlobalClasses } = useAuth();
+  useLetra(); const { user, refreshUserData, fetchGlobalClasses } = useAuth(); const misPedidos = usePedidos(user?.id);
   const raiz = useRef(null);
   const [clase, setClase] = useState(claseInicial); // { clase, fecha, origen }; la inicial llega del sitio
   const [portada, setPortada] = useState(() => !portadaVista());
@@ -65,7 +67,7 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
 
   useEffect(() => { const h = document.documentElement; h.classList.add('en-app'); return () => h.classList.remove('en-app'); }, []);
   // ── deslizar con rebote y jalar para actualizar ──
-  const actualiza = useEffectEvent(async () => { toque(12); await Promise.all([Promise.resolve(fetchGlobalClasses?.('cliente')).catch(() => {}), Promise.resolve(refreshUserData?.()).catch(() => {}), new Promise((r) => { setTimeout(r, 900); })]); toque(); });
+  const actualiza = useEffectEvent(async () => { toque(12); await Promise.all([Promise.resolve(fetchGlobalClasses?.('cliente')).catch(() => {}), Promise.resolve(refreshUserData?.()).catch(() => {}), misPedidos.recarga().catch(() => {}), new Promise((r) => { setTimeout(r, 900); })]); toque(); });
   useEffect(() => crearRollos(raiz.current, { alJalar: () => actualiza() }), []);
 
   const tab = (id, titulo, hijo, op = {}) => <Pestana key={id} on={base === id} titulo={titulo} alRodar={setChica} {...op}>{(todas || base === id) && hijo}</Pestana>;
@@ -74,14 +76,15 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
       <div ref={raiz} className="alma-app ak ak-movil" data-tema={tema} style={{ '--alto': `${altoEncabezado}px` }} onClickCapture={(e) => { if (e.target.closest('button, a, [role="button"], .nav-item')) toque(6); }}>
         <div className="ak-mundo" inert={portada && !seFue}>
           <div className="ak-fondo">
-            <Paginas vista={base} alIr={alVista} alPase={() => setPase(true)} chica={chica} alRodar={setChica}>
-              {tab('portal', null, <Inicio cfg={cfg} alAbrirClase={abrirClase} alPase={() => setPase(true)} alIr={alVista} alAvisos={() => setAvisos(true)} alPlanes={() => setPlanes(true)} />, { actualiza: true })}
+            <Paginas vista={base} alIr={alVista} alMedio={() => setPase(true)} chica={chica} alRodar={setChica}>
+              {tab('portal', null, <Inicio cfg={cfg} alAbrirClase={abrirClase} alPase={() => setPase(true)} alIr={alVista} alAvisos={() => setAvisos(true)} alPlanes={() => setPlanes(true)} pedido={misPedidos.activos[0]} />, { actualiza: true })}
               {tab('agenda', 'Clases', <Clases alAbrirClase={abrirClase} />, { actualiza: true })}
               {tab('evolucion', 'Progreso', <Progreso ve={base === 'evolucion'} />)}
               {tab('yo', 'Yo', <Yo cfg={cfg} alAbrirClase={abrirClase} alPlanes={() => setPlanes(true)} tema={tema} alTema={setTema} />)}
             </Paginas>
           </div>
-          {encima && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
+          {encima === 'cafeteria' && <Cafe cfg={cfg} abierta={!deTab} misPedidos={misPedidos} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
+          {encima && encima !== 'cafeteria' && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
           <HojaClase dato={clase} cfg={cfg} alCerrar={() => setClase(null)} alPlanes={() => setPlanes(true)} alVerPase={() => setPase(true)} />
           <div id="alma-pantallas" />
         </div>
