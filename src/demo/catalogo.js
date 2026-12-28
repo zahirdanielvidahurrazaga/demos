@@ -200,14 +200,14 @@ export const SECTORES = [
   {
     id: 'educacion',
     titulo: 'Escuelas',
-    descripcion: 'Sitio con inscripciones, credenciales para imprimir, entrada y salida con lector, avisos a las familias, colegiaturas y boletas.',
+    descripcion: 'Sitio con inscripciones, credenciales para imprimir, entrada y salida con lector, recados entre la casa y la maestra, colegiaturas y evaluación.',
     demos: [
       {
         tipo: 'escuelas',
-        clave: 'amate',
-        nombre: 'Colegio Amate',
-        detalle: 'Kínder y primaria · San Andrés Cholula',
-        nota: 'escuela de ejemplo',
+        clave: 'cri-cri',
+        nombre: 'Cri Cri',
+        detalle: 'Kínder y primaria · Apizaco',
+        nota: 'propuesta para Cri Cri',
       },
     ],
   },

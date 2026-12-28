@@ -19,6 +19,6 @@ export default function Imprenta({ pagina = 'letter', children, alTerminar }) {
     return () => { vivo = false; };
   }, []);
   return createPortal(
-    <div ref={ref} className="am-capa am-imprenta" aria-hidden="true"><style>{`@page { size: ${pagina}; margin: 0 }`}</style>{children}</div>, document.body,
+    <div ref={ref} className="cc-capa cc-imprenta" aria-hidden="true"><style>{`@page { size: ${pagina}; margin: 0 }`}</style>{children}</div>, document.body,
   );
 }

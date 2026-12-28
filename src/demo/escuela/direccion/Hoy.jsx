@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowRight, Siren } from 'lucide-react';
 import { GRADOS, adulto, adeudo, alumno, alumnosDe, bitacora, conteo, credencial, delGrupo, deClave, dia, fechaCorta, grado, hora, momentoDe, plural, HOY_K, proximos } from '../datos';
-import { Animal, Retrato } from '../marca';
+import { Amigo, Retrato } from '../marca';
 import Momento from './Momento';
+import Simulacro from './Simulacro';
 
 const estadoDe = (d) => (d.falta || d.aviso ? 'falta' : d.salio !== null ? 'salio' : d.entro !== null ? (d.llamado ? 'dentro llamado' : d.tarde ? 'dentro tarde' : 'dentro') : 'espera');
 const DICE = { dentro: 'adentro', 'dentro tarde': 'adentro, llegó tarde', 'dentro llamado': 'lo están recogiendo', falta: 'no viene', salio: 'ya salió', espera: 'por llegar' };
@@ -10,13 +11,13 @@ const DICE = { dentro: 'adentro', 'dentro tarde': 'adentro, llegó tarde', 'dent
 function Fila({ e, g, min, alAbrir }) {
   const l = delGrupo(e, g.id); const c = conteo(e, l, min);
   return (
-    <li className="am-tab-fila" style={{ '--p': g.papel, '--s': g.sobre }}>
-      <span className="am-tab-animal"><Animal de={g.animal} /></span>
-      <span className="am-tab-nom"><b>{g.nombre}</b><small>{g.plural}</small></span>
-      <span className="am-tab-caras">
-        {l.map((a) => { const d = dia(e, a, min); const s = estadoDe(d); return <button key={a.id} type="button" className={`am-cara ${s}`} onClick={() => alAbrir(a.id)} title={`${a.nombre}: ${DICE[s]}${d.entro !== null && s.startsWith('dentro') ? ` desde las ${hora(d.entro)}` : ''}`} aria-label={`${a.nombre}, ${DICE[s]}`}><span><Retrato a={a} chico alt="" /></span></button>; })}
+    <li className="cc-tab-fila" style={{ '--p': g.claro }}>
+      <span className="cc-tab-animal"><Amigo de={g.animal} cara /></span>
+      <span className="cc-tab-nom"><b>{g.nombre}</b><small>{g.plural}</small></span>
+      <span className="cc-tab-caras">
+        {l.map((a) => { const d = dia(e, a, min); const s = estadoDe(d); return <button key={a.id} type="button" className={`cc-cara ${s}`} onClick={() => alAbrir(a.id)} title={`${a.nombre}: ${DICE[s]}${d.entro !== null && s.startsWith('dentro') ? ` desde las ${hora(d.entro)}` : ''}`} aria-label={`${a.nombre}, ${DICE[s]}`}><span><Retrato a={a} chico alt="" /></span></button>; })}
       </span>
-      <span className="am-tab-cuenta" aria-label={`${c.adentro} de ${l.length} adentro`}><b>{c.adentro}</b><small>/{l.length}</small></span>
+      <span className="cc-tab-cuenta" aria-label={`${c.adentro} de ${l.length} adentro`}><b>{c.adentro}</b><small>/{l.length}</small></span>
     </li>
   );
 }
@@ -31,6 +32,7 @@ const VERBO = { entro: 'Entró', tarde: 'Llegó tarde', salio: 'Salió' };
 const DE_FUERA = { rechazo: () => 'no está autorizado, no se entregó', equipo: () => 'registró su entrada', visita: (x) => `vino a ${x.motivo?.toLowerCase() || 'visita'}` };
 
 export default function Hoy({ e, min, alAbrir, ir, alRol }) {
+  const [sale, setSale] = useState(false);
   const todos = useMemo(() => alumnosDe(e), [e]); const c = conteo(e, todos, min); const m = momentoDe(min); const [n, que, y] = titular(c, m);
   const listas = todos.filter((a) => credencial(e, a).estado === 'lista').length; const sinFoto = todos.filter((a) => !a.foto).length;
   const vencidas = todos.filter((a) => adeudo(e, a).some((x) => x.vencido)).length;
@@ -49,36 +51,37 @@ export default function Hoy({ e, min, alAbrir, ir, alRol }) {
   const pasa = bitacora(e, min, 9);
 
   return (
-    <div className="am-hoy">
-      <header className="am-p-cab">
-        <h1 className="am-hoy-titulo"><b key={n}>{n}</b> <span>{que}</span></h1>
-        <Momento min={min} />
+    <div className="cc-hoy">
+      <header className="cc-p-cab">
+        <h1 className="cc-hoy-titulo"><b key={n}>{n}</b> <span>{que}</span></h1>
+        <div className="cc-hoy-der"><button type="button" className="cc-boton claro chico" onClick={() => setSale(true)}><Siren size={18} /> Si hay que salir</button><Momento min={min} /></div>
       </header>
-      <div className="am-hoy-cuerpo">
-        <section className="am-tablero" aria-label="La escuela, grupo por grupo">
+      <div className="cc-hoy-cuerpo">
+        <section className="cc-tablero" aria-label="La escuela, grupo por grupo">
           <ul>{[...GRADOS].reverse().map((g) => <Fila key={g.id} e={e} g={g} min={min} alAbrir={alAbrir} />)}</ul>
-          <p className="am-tab-pie"><span>{y}.</span><span className="am-tab-claves"><i className="dentro" />adentro<i className="tarde" />llegó tarde<i className="espera" />{m === 'entrada' ? 'por llegar' : 'afuera'}<i className="falta" />no viene</span></p>
+          <p className="cc-tab-pie"><span>{y}.</span><span className="cc-tab-claves"><i className="dentro" />adentro<i className="tarde" />llegó tarde<i className="espera" />{m === 'entrada' ? 'por llegar' : 'afuera'}<i className="falta" />no viene</span></p>
         </section>
-        <div className="am-hoy-lado">
+        <div className="cc-hoy-lado">
           <section>
             <h2>Lo que te toca</h2>
-            <ul className="am-toca">{toca.map((t) => <li key={t.id}><button type="button" className={t.mal ? 'mal' : ''} onClick={t.hace}><span><b>{t.t}</b><small>{t.s}</small></span><ArrowRight size={18} /></button></li>)}</ul>
+            <ul className="cc-toca">{toca.map((t) => <li key={t.id}><button type="button" className={t.mal ? 'mal' : ''} onClick={t.hace}><span><b>{t.t}</b><small>{t.s}</small></span><ArrowRight size={18} /></button></li>)}</ul>
           </section>
           <section>
-            <h2>En la puerta <button type="button" className="am-enlace" onClick={() => alRol('puerta')}>Abrirla</button></h2>
-            <ul className="am-bita">
+            <h2>En la puerta <button type="button" className="cc-enlace" onClick={() => alRol('puerta')}>Abrirla</button></h2>
+            <ul className="cc-bita">
               {pasa.map((x) => { const a = x.a; const quien = x.con && x.con !== 'solo' ? adulto(e, x.con) : null; return (
                 <li key={x.id} className={x.tipo}>
                   <time>{hora(x.t)}</time>
-                  {a ? <span className="am-bita-cara" style={{ background: grado(a.grado).papel }}><Retrato a={a} chico alt="" /></span> : <span className="am-bita-cara vacia" />}
+                  {a ? <span className="cc-bita-cara" style={{ background: grado(a.grado).claro }}><Retrato a={a} chico alt="" /></span> : <span className="cc-bita-cara vacia" />}
                   <p><b>{a ? a.nombre : x.nombre}</b> {a ? <>{VERBO[x.tipo].toLowerCase()}{x.tipo === 'salio' ? (quien ? ` con ${quien.corto || quien.nombre.split(' ')[0]}` : ' por su cuenta') : ''}</> : DE_FUERA[x.tipo]?.(x)}</p>
                 </li>
               ); })}
             </ul>
           </section>
-          {sigue && <button type="button" className="am-sigue" onClick={() => ir('calendario')}><b>{fechaCorta(deClave(sigue.f))}</b><span>{sigue.t}</span></button>}
+          {sigue && <button type="button" className="cc-sigue" onClick={() => ir('calendario')}><b>{fechaCorta(deClave(sigue.f))}</b><span>{sigue.t}</span></button>}
         </div>
       </div>
+      {sale && <Simulacro e={e} min={min} alCerrar={() => setSale(false)} />}
     </div>
   );
 }

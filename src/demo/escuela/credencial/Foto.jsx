@@ -49,32 +49,32 @@ export default function Foto({ a, alCerrar }) {
 
   return (
     <Ventana titulo={`Foto de ${a.nombre}`} sub={`${completo(a)}, ${g.nombre}`} alCerrar={alCerrar} ancho={760}>
-      <div className="am-foto">
-        <div className="am-foto-marco" style={{ '--p': g.papel }} onPointerDown={arrastra} onPointerMove={mueve} onPointerUp={() => { jala.current = null; }}>
+      <div className="cc-foto">
+        <div className="cc-foto-marco" style={{ '--p': g.suave }} onPointerDown={arrastra} onPointerMove={mueve} onPointerUp={() => { jala.current = null; }}>
           {camara === 'viva' && <video ref={video} playsInline muted />}
           {img && <canvas ref={lienzo} width={W} height={H} />}
-          {!img && <svg viewBox="0 0 460 500" className="am-foto-guia" aria-hidden="true"><path d="M230 78c62 0 98 48 98 118 0 76-44 138-98 138s-98-62-98-138c0-70 36-118 98-118ZM28 500c8-92 70-130 140-142M432 500c-8-92-70-130-140-142" fill="none" stroke={camara === 'viva' ? '#fff' : g.sobre} strokeWidth="5" strokeDasharray="3 15" strokeLinecap="round" opacity=".85" /></svg>}
+          {!img && <svg viewBox="0 0 460 500" className="cc-foto-guia" aria-hidden="true"><path d="M230 78c62 0 98 48 98 118 0 76-44 138-98 138s-98-62-98-138c0-70 36-118 98-118ZM28 500c8-92 70-130 140-142M432 500c-8-92-70-130-140-142" fill="none" stroke={camara === 'viva' ? '#fff' : g.tinta} strokeWidth="5" strokeDasharray="3 15" strokeLinecap="round" opacity=".85" /></svg>}
           {!img && camara !== 'viva' && a.foto && <img src={FOTO(a.foto)} alt="" />}
         </div>
-        <div className="am-foto-lado">
+        <div className="cc-foto-lado">
           {img ? (
             <>
               <p>Arrástrala para centrar la cara en la credencial.</p>
-              <label className="am-campo">Acercar<input type="range" min="1" max="3" step="0.02" value={ver.z} onChange={(ev) => setVer((v) => ({ ...v, z: Number(ev.target.value), x: 0, y: 0 }))} /></label>
+              <label className="cc-campo">Acercar<input type="range" min="1" max="3" step="0.02" value={ver.z} onChange={(ev) => setVer((v) => ({ ...v, z: Number(ev.target.value), x: 0, y: 0 }))} /></label>
               <Interruptor prendido={sin} alCambiar={setSin} nota="Funciona con una pared lisa. La foto no sale de esta compu.">Quitar el fondo</Interruptor>
-              {aviso && <p className="am-foto-aviso">{aviso}</p>}
-              <button type="button" className="am-boton" onClick={guarda} disabled={!final}>Usar esta foto</button>
-              <button type="button" className="am-enlace" onClick={() => { setImg(null); setFinal(null); }}><RotateCcw size={16} /> Repetir</button>
+              {aviso && <p className="cc-foto-aviso">{aviso}</p>}
+              <button type="button" className="cc-boton" onClick={guarda} disabled={!final}>Usar esta foto</button>
+              <button type="button" className="cc-enlace" onClick={() => { setImg(null); setFinal(null); }}><RotateCcw size={16} /> Repetir</button>
             </>
           ) : camara === 'viva' ? (
-            <><p>Que la cara llene el óvalo, de frente y con luz pareja.</p><button type="button" className="am-boton" onClick={toma}><Camera size={19} /> Tomar</button><button type="button" className="am-enlace" onClick={() => { apaga(); setCamara('no'); }}>Apagar la cámara</button></>
+            <><p>Que la cara llene el óvalo, de frente y con luz pareja.</p><button type="button" className="cc-boton" onClick={toma}><Camera size={19} /> Tomar</button><button type="button" className="cc-enlace" onClick={() => { apaga(); setCamara('no'); }}>Apagar la cámara</button></>
           ) : (
             <>
               <p>Con la cámara de esta compu o con una foto que ya tengas. De frente, con una pared lisa atrás.</p>
-              {camara === 'negada' && <p className="am-foto-aviso">No hay cámara o el navegador no dio permiso. Puedes subir una foto.</p>}
-              <button type="button" className="am-boton" onClick={prende} disabled={camara === 'pidiendo'}><Camera size={19} /> {camara === 'pidiendo' ? 'Prendiendo…' : 'Prender la cámara'}</button>
-              <button type="button" className="am-boton claro" onClick={() => archivo.current.click()}><ImageUp size={19} /> Subir una foto</button>
-              {tieneEjemplo && <button type="button" className="am-enlace" onClick={ejemplo}>Usar una foto de ejemplo</button>}
+              {camara === 'negada' && <p className="cc-foto-aviso">No hay cámara o el navegador no dio permiso. Puedes subir una foto.</p>}
+              <button type="button" className="cc-boton" onClick={prende} disabled={camara === 'pidiendo'}><Camera size={19} /> {camara === 'pidiendo' ? 'Prendiendo…' : 'Prender la cámara'}</button>
+              <button type="button" className="cc-boton claro" onClick={() => archivo.current.click()}><ImageUp size={19} /> Subir una foto</button>
+              {tieneEjemplo && <button type="button" className="cc-enlace" onClick={ejemplo}>Usar una foto de ejemplo</button>}
               <input ref={archivo} type="file" accept="image/*" hidden onChange={(ev) => abre(ev.target.files[0])} />
             </>
           )}

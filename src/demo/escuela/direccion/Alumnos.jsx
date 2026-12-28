@@ -3,7 +3,7 @@ import { Download, Plus, Search } from 'lucide-react';
 import { ESCUELA, GRADOS, NIVELES, adulto, alumnosDe, completo, dia, diasDeClase, edadHoy, gradoPara, grado, historial, hora, inscribir, plural, solicitar } from '../datos';
 import { bajarArchivo, decir, useALaVista } from '../util';
 import { Ventana } from '../comun';
-import { Animal, Retrato } from '../marca';
+import { Amigo, Retrato } from '../marca';
 
 const llano = (t) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const DIAS = diasDeClase(20);
@@ -21,14 +21,14 @@ function Nuevo({ alCerrar, alAbrir }) {
   const pon = (k) => (ev) => setF({ ...f, [k]: ev.target.value }); const g = gradoPara(f.nac, 2026);
   const falta = { nombre: !f.nombre.trim(), apellidos: !f.apellidos.trim(), nac: !g?.grado, adulto: !f.adulto.trim(), tel: f.tel.replace(/\D/g, '').length < 10 };
   const manda = (ev) => { ev.preventDefault(); setTocado(true); if (Object.values(falta).some(Boolean)) return; const id = inscribir(solicitar({ nino: f.nombre.trim(), apellidos: f.apellidos.trim(), nacimiento: f.nac, grado: g.grado.id, adulto: f.adulto.trim(), tel: f.tel, etapa: 'papeles', papeles: [] })); decir(`${f.nombre.trim()} ya está en la lista de ${g.grado.nombre}.`); alCerrar(); alAbrir(id); };
-  const c = (k, t, extra = {}) => <label className={`am-campo ${tocado && falta[k] ? 'mal' : ''}`}>{t}<input value={f[k]} onChange={pon(k)} {...extra} />{tocado && falta[k] && <span className="falla">{k === 'nac' ? 'Falta la fecha, o la edad no es de kínder ni primaria.' : k === 'tel' ? 'Van 10 números.' : 'Falta este dato.'}</span>}</label>;
+  const c = (k, t, extra = {}) => <label className={`cc-campo ${tocado && falta[k] ? 'mal' : ''}`}>{t}<input value={f[k]} onChange={pon(k)} {...extra} />{tocado && falta[k] && <span className="falla">{k === 'nac' ? 'Falta la fecha, o la edad no es de kínder ni primaria.' : k === 'tel' ? 'Van 10 números.' : 'Falta este dato.'}</span>}</label>;
   return (
     <Ventana titulo="Nuevo alumno" sub="Con esto queda en su grupo, con matrícula y credencial." alCerrar={alCerrar} ancho={600}>
-      <form className="am-pila" onSubmit={manda} noValidate>
-        <div className="am-dos">{c('nombre', 'Nombre', { 'data-foco': true })}{c('apellidos', 'Apellidos')}</div>
-        <div className="am-dos am-nuevo-nac">{c('nac', 'Nació el', { type: 'date', max: '2023-12-31', min: '2013-01-01' })}{g?.grado ? <p className="am-nuevo-grado" style={{ '--p': g.grado.papel, '--s': g.grado.sobre }}><Animal de={g.grado.animal} /><span><b>{g.grado.nombre}</b>{g.grado.plural}</span></p> : <p className="am-nuevo-nota">El grado sale solo de la fecha: edad cumplida al 31 de diciembre.</p>}</div>
-        <div className="am-dos">{c('adulto', 'Mamá, papá o tutor')}{c('tel', 'Su WhatsApp', { inputMode: 'tel', placeholder: '222 000 0000' })}</div>
-        <button type="submit" className="am-boton">Dar de alta</button>
+      <form className="cc-pila" onSubmit={manda} noValidate>
+        <div className="cc-dos">{c('nombre', 'Nombre', { 'data-foco': true })}{c('apellidos', 'Apellidos')}</div>
+        <div className="cc-dos cc-nuevo-nac">{c('nac', 'Nació el', { type: 'date', max: '2023-12-31', min: '2013-01-01' })}{g?.grado ? <p className="cc-nuevo-grado" style={{ '--p': g.grado.claro }}><Amigo de={g.grado.animal} /><span><b>{g.grado.nombre}</b>{g.grado.plural}</span></p> : <p className="cc-nuevo-nota">El grado sale solo de la fecha: edad cumplida al 31 de diciembre.</p>}</div>
+        <div className="cc-dos">{c('adulto', 'Mamá, papá o tutor')}{c('tel', 'Su WhatsApp', { inputMode: 'tel', placeholder: '241 000 0000' })}</div>
+        <button type="submit" className="cc-boton">Dar de alta</button>
       </form>
     </Ventana>
   );
@@ -45,31 +45,31 @@ export default function Alumnos({ e, min, alAbrir, busca }) {
     decir(`Se bajó la lista de ${plural(lista.length, 'alumno', 'alumnos')} para Excel.`);
   };
   return (
-    <div className="am-al">
-      <header className="am-p-cab"><h1>Alumnos</h1><div className="am-p-acc"><button type="button" className="am-boton claro" onClick={excel}><Download size={18} /> Excel</button><button type="button" className="am-boton" onClick={() => setNuevo(true)}><Plus size={19} /> Nuevo alumno</button></div></header>
-      <div className="am-al-filtros">
-        <label className="am-busca"><Search size={19} /><input value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Nombre, matrícula o quien recoge" aria-label="Buscar" /></label>
-        <div className="am-al-solo" role="group" aria-label="Ver solo">{[['salud', 'Con cuidados'], ['foto', 'Sin foto'], ['solo', 'Salen solos']].map(([id, t]) => <button key={id} type="button" aria-pressed={solo === id} onClick={() => setSolo(solo === id ? '' : id)}>{t}</button>)}</div>
+    <div className="cc-al">
+      <header className="cc-p-cab"><h1>Alumnos</h1><div className="cc-p-acc"><button type="button" className="cc-boton claro" onClick={excel}><Download size={18} /> Excel</button><button type="button" className="cc-boton" onClick={() => setNuevo(true)}><Plus size={19} /> Nuevo alumno</button></div></header>
+      <div className="cc-al-filtros">
+        <label className="cc-busca"><Search size={19} /><input value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Nombre, matrícula o quien recoge" aria-label="Buscar" /></label>
+        <div className="cc-al-solo" role="group" aria-label="Ver solo">{[['salud', 'Con cuidados'], ['foto', 'Sin foto'], ['solo', 'Salen solos']].map(([id, t]) => <button key={id} type="button" aria-pressed={solo === id} onClick={() => setSolo(solo === id ? '' : id)}>{t}</button>)}</div>
       </div>
-      <div className="am-al-grados" role="group" aria-label="Grado" ref={tira}><button type="button" className="todos" aria-pressed={!g} onClick={() => setG('')}>Todos</button>{GRADOS.map((x) => <button key={x.id} type="button" aria-pressed={g === x.id} onClick={() => setG(g === x.id ? '' : x.id)} style={{ '--p': x.papel, '--s': x.sobre }} title={`${x.nombre}, ${x.plural}`}><Animal de={x.animal} alt={x.nombre} /><span><b>{x.n}°</b> {NIVELES[x.nivel].toLowerCase()}</span></button>)}</div>
-      {lista.length === 0 ? <p className="am-vacio">Nadie con eso. <button type="button" className="am-enlace" onClick={() => { setQ(''); setG(''); setSolo(''); }}>Ver a todos</button></p> : (
-        <ul className="am-al-lista am-caja">
+      <div className="cc-al-grados" role="group" aria-label="Grado" ref={tira}><button type="button" className="todos" aria-pressed={!g} onClick={() => setG('')}>Todos</button>{GRADOS.map((x) => <button key={x.id} type="button" aria-pressed={g === x.id} onClick={() => setG(g === x.id ? '' : x.id)} style={{ '--p': x.claro }} title={`${x.nombre}, ${x.plural}`}><Amigo de={x.animal} alt={x.nombre} /><span><b>{x.n}°</b> {NIVELES[x.nivel].toLowerCase()}</span></button>)}</div>
+      {lista.length === 0 ? <p className="cc-vacio">Nadie con eso. <button type="button" className="cc-enlace" onClick={() => { setQ(''); setG(''); setSolo(''); }}>Ver a todos</button></p> : (
+        <ul className="cc-al-lista cc-caja">
           {lista.map((a) => {
             const x = grado(a.grado); const [est, uno, dos] = hoyDice(e, a, min); const h = historial(a, DIAS); const fue = h.filter((y) => y.v === 'A' || y.v === 'R').length;
             return (
               <li key={a.id}><button type="button" onClick={() => alAbrir(a.id)}>
-                <span className="am-al-cara" style={{ background: x.papel }}><Retrato a={a} chico alt="" /></span>
-                <span className="am-al-nom"><b>{completo(a)}</b><small className="am-mono">{a.matricula}</small></span>
-                <span className="am-al-gr"><i style={{ background: x.papel }} />{x.nombre}</span>
-                <span className={`am-al-hoy ${est}`}><b>{uno}</b><small>{dos}</small></span>
-                <span className="am-al-asis" title="Últimos 20 días de clase"><span aria-hidden="true">{h.map((y) => <i key={y.k} className={y.v} />)}</span><small>{a.alta ? 'nuevo' : `${Math.round((fue / h.length) * 100)} %`}</small></span>
-                <span className="am-al-salud">{a.salud}</span>
+                <span className="cc-al-cara" style={{ background: x.claro }}><Retrato a={a} chico alt="" /></span>
+                <span className="cc-al-nom"><b>{completo(a)}</b><small className="cc-mono">{a.matricula}</small></span>
+                <span className="cc-al-gr"><i style={{ background: x.papel }} />{x.nombre}</span>
+                <span className={`cc-al-hoy ${est}`}><b>{uno}</b><small>{dos}</small></span>
+                <span className="cc-al-asis" title="Últimos 20 días de clase"><span aria-hidden="true">{h.map((y) => <i key={y.k} className={y.v} />)}</span><small>{a.alta ? 'nuevo' : `${Math.round((fue / h.length) * 100)} %`}</small></span>
+                <span className="cc-al-salud">{a.salud}</span>
               </button></li>
             );
           })}
         </ul>
       )}
-      <p className="am-al-pie">{plural(lista.length, 'alumno', 'alumnos')}{g ? ` en ${grado(g).nombre}` : ''}. {ESCUELA.porGrupo} lugares por grupo.</p>
+      <p className="cc-al-pie">{plural(lista.length, 'alumno', 'alumnos')}{g ? ` en ${grado(g).nombre}` : ''}. {ESCUELA.porGrupo} lugares por grupo.</p>
       {nuevo && <Nuevo alCerrar={() => setNuevo(false)} alAbrir={alAbrir} />}
     </div>
   );

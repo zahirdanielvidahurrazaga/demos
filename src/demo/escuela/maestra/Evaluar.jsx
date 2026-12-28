@@ -14,7 +14,7 @@ const FRASES = {
 
 function Enviar({ e, g, de, faltan }) {
   const ya = e.avisos.some((a) => a.boleta === `${g.id}.${P}`);
-  return <button type="button" className="am-boton" disabled={faltan > 0 || ya} onClick={() => { publicar({ para: g.id, de, titulo: 'Ya está la evaluación de marzo', texto: 'La encuentran en Escuela, dentro de la app. Cualquier duda, me escriben.', pide: true, boleta: `${g.id}.${P}` }); decir('Las 12 familias ya pueden verla.'); }}>{ya ? 'Ya la tienen las familias' : faltan ? `Faltan ${faltan}` : 'Enviar a las familias'}</button>;
+  return <button type="button" className="cc-boton" disabled={faltan > 0 || ya} onClick={() => { publicar({ para: g.id, de, titulo: 'Ya está la evaluación de marzo', texto: 'La encuentran en Escuela, dentro de la app. Cualquier duda, me escriben.', pide: true, boleta: `${g.id}.${P}` }); decir('Las 12 familias ya pueden verla.'); }}>{ya ? 'Ya la tienen las familias' : faltan ? `Faltan ${faltan}` : 'Enviar a las familias'}</button>;
 }
 
 // Primaria: números. Se escribe el número y el cursor baja solo al siguiente.
@@ -31,13 +31,13 @@ function Numeros({ e, g, de }) {
   const media = (c, p) => { const v = l.map((a) => val(a, c, p)).filter((x) => x > 1); return v.length ? (v.reduce((s, x) => s + x, 0) / v.length).toFixed(1) : ''; };
   return (
     <>
-      <div className="am-ev-cab"><p><b>{total - faltan} de {total}</b> calificaciones de marzo. Escribe el número y el cursor baja solo.</p><i style={{ '--v': (total - faltan) / total }} /><Enviar e={e} g={g} de={de} faltan={faltan} /></div>
-      {chico && <Opciones nombre="Campo formativo" className="am-ev-campos" valor={campo} alCambiar={setCampo} opciones={CAMPOS.map((c) => ({ id: c.id, nombre: c.nombre.split(',')[0].split(' y ')[0] }))} />}
-      <table className="am-ev" ref={tabla}>
-        <thead><tr><th scope="col"><span className="am-oculto">Alumno</span></th>{cols.map((c) => <th scope="col" key={c.id}>{c.nombre}</th>)}</tr></thead>
+      <div className="cc-ev-cab"><p><b>{total - faltan} de {total}</b> calificaciones de marzo. Escribe el número y el cursor baja solo.</p><i style={{ '--v': (total - faltan) / total }} /><Enviar e={e} g={g} de={de} faltan={faltan} /></div>
+      {chico && <Opciones nombre="Campo formativo" className="cc-ev-campos" valor={campo} alCambiar={setCampo} opciones={CAMPOS.map((c) => ({ id: c.id, nombre: c.nombre.split(',')[0].split(' y ')[0] }))} />}
+      <table className="cc-ev" ref={tabla}>
+        <thead><tr><th scope="col"><span className="cc-oculto">Alumno</span></th>{cols.map((c) => <th scope="col" key={c.id}>{c.nombre}</th>)}</tr></thead>
         <tbody>
           {l.map((a, f) => (
-            <tr key={a.id}><th scope="row"><span style={{ background: g.papel }}><Retrato a={a} chico alt="" /></span>{a.nombre}</th>
+            <tr key={a.id}><th scope="row"><span style={{ background: g.claro }}><Retrato a={a} chico alt="" /></span>{a.nombre}</th>
               {cols.map((c, k) => { const v = evaluacion(e, a, c.id, P); const n = val(a, c, 0); return (
                 <td key={c.id}><input data-c={`${f}-${k}`} inputMode="numeric" value={v || ''} onChange={(ev) => escribe(a, c, f, k, ev.target.value)} onKeyDown={(ev) => flecha(ev, f, k)} onFocus={(ev) => ev.target.select()} aria-label={`${a.nombre}, ${c.nombre}. En noviembre: ${n}`} /><small className={Number(v) > 1 && Number(v) < n ? 'baja' : ''}>{n} en nov</small></td>
               ); })}
@@ -57,10 +57,10 @@ function Notas({ e, g, de }) {
   const i = l.indexOf(a); const sigue = l[(i + 1) % l.length];
   return (
     <>
-      <div className="am-ev-cab"><p><b>En kínder no hay calificaciones.</b> Escribe qué ya puede hacer cada quien. {faltan ? `Faltan ${plural(faltan, 'nota', 'notas')}.` : 'Todo listo.'}</p><i style={{ '--v': 1 - faltan / (l.length * 4) }} /><Enviar e={e} g={g} de={de} faltan={faltan} /></div>
-      <div className="am-nt">
-        <ul className="am-nt-caras">{l.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}><span style={{ background: g.papel }}><Retrato a={x} chico alt="" /></span><b>{x.nombre}</b><small>{listas(x)} de 4</small></button></li>)}</ul>
-        <div className="am-nt-hoja" key={id}>
+      <div className="cc-ev-cab"><p><b>En kínder no hay calificaciones.</b> Escribe qué ya puede hacer cada quien. {faltan ? `Faltan ${plural(faltan, 'nota', 'notas')}.` : 'Todo listo.'}</p><i style={{ '--v': 1 - faltan / (l.length * 4) }} /><Enviar e={e} g={g} de={de} faltan={faltan} /></div>
+      <div className="cc-nt">
+        <ul className="cc-nt-caras">{l.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)}><span style={{ background: g.claro }}><Retrato a={x} chico alt="" /></span><b>{x.nombre}</b><small>{listas(x)} de 4</small></button></li>)}</ul>
+        <div className="cc-nt-hoja" key={id}>
           <h2>{a.nombre}</h2>
           {CAMPOS.map((c) => { const v = String(evaluacion(e, a, c.id, P)); const pon = (t) => ponerEval(a.id, c.id, P, t); return (
             <section key={c.id}><label htmlFor={`nt-${c.id}`}>{c.nombre}</label><p>En noviembre: {evaluacion(e, a, c.id, 0)}</p>
@@ -68,7 +68,7 @@ function Notas({ e, g, de }) {
               {!v && <div>{FRASES[c.id].map((f) => <button key={f} type="button" onClick={() => pon(f)}>{f}</button>)}</div>}
             </section>
           ); })}
-          <button type="button" className="am-boton claro" onClick={() => { setId(sigue.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Seguir con {sigue.nombre}</button>
+          <button type="button" className="cc-boton claro" onClick={() => { setId(sigue.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Seguir con {sigue.nombre}</button>
         </div>
       </div>
     </>

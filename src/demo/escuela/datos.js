@@ -1,79 +1,61 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// COLEGIO AMATE — datos y lógica (sin base de datos) · 23-dic-2026
+// CRI CRI — la lógica de la escuela (sin base de datos) · 28-dic-2026
+// Los datos que son de la escuela (nombre, dirección, costos, equipo, logo) están
+// en laescuela.js. Todo vive en localStorage y las pestañas se ven en vivo por el
+// evento `storage`: lo que se lee en la Puerta aparece en Dirección, en el salón y
+// en el teléfono de la familia.
 //
-// Escuela GENÉRICA (kínder + primaria, Puebla) para enseñarla a cualquier
-// colegio y luego pintarla con su marca. Todo vive en localStorage y las
-// pestañas se ven en vivo por el evento `storage`: lo que se lee en la Puerta
-// aparece en Dirección, en el salón y en el teléfono de la familia.
-//
-// La idea que amarra todo: cada grado es un animal mexicano y un color. Ese par
-// es lo que identifica al grupo en la credencial, en la puerta y en el salón.
+// La idea que amarra todo: cada niño es un ladrillo del castillo. El color es el
+// de su grado, y cada grado tiene un amigo del grillo con su instrumento. Ese par
+// identifica al grupo en la credencial, en la puerta y en el salón.
 //
 // El día: la demo corre SIEMPRE en un día de clases (hoy si lo hay; si es fin de
 // semana, puente o vacaciones, el siguiente) con su propio reloj, que avanza más
 // rápido que el real. `momento` lo pone en Entrada, Clases o Salida.
 //
-// INVENTADO: escuela, personas, CCT, precios y retratos (hechos con Codex).
+// INVENTADO: personas, CCT, precios y retratos (hechos con Codex).
 // REAL: calendario SEP 2026–2027, campos formativos, la regla de edad al 31 dic.
 // ─────────────────────────────────────────────────────────────────────────────
+import { COLEGIATURA, EQUIPO, ESCUELA, HORARIO, INSCRIPCION } from './laescuela';
 
-export const ESCUELA = {
-  nombre: 'Colegio Amate',
-  corto: 'Amate',
-  nivel: 'Kínder y primaria',
-  ciudad: 'San Andrés Cholula, Puebla',
-  direccion: 'Calle del Amate 14, San Andrés Cholula, Puebla',
-  telefono: '222 555 0190',
-  correo: 'hola@colegioamate.mx',
-  cct: { kinder: '21PJN0000X', primaria: '21PPR0000X' },
-  ciclo: '2026–2027',
-  siguiente: '2027–2028',
-  porGrupo: 12,
-};
+export { COLEGIATURA, EQUIPO, ESCUELA, HORARIO, INSCRIPCION };
 
 // ── los nueve grados ────────────────────────────────────────────────────────
-// `papel` = el color de fondo del grupo (credencial, puerta, tablero); `sobre` = la tinta que se lee encima;
-// `color` = el animal; `hondo` = el mismo tono para letra sobre blanco. `dato` es cierto en todos.
+// `suave` = el color del grupo en superficies grandes, con `tinta` encima; `papel` = el mismo, fuerte, solo para acentos chicos,
+// con `sobre` encima; `hondo` = para letra sobre blanco. `hace` = qué se hace en ese grado, en una frase.
+// `claro` = el suave en renglones y cuadros chicos (solo cambia en sexto, que de grande es azul noche).
 // Los grados van con «°» y no con «º»: la letra de los títulos no trae la «º» volada.
+const TINTA = '#1B2559'; const CREMA = '#FFF8EA';
 export const GRADOS = [
-  { id: 'k1', nivel: 'kinder', n: 1, nombre: '1° de kínder', edad: 3, animal: 'ajolote', singular: 'Ajolote', plural: 'Ajolotes', papel: '#7FD0CC', sobre: '#15151A', color: '#FF8FA8', hondo: '#B83C61', lugar: 'El agua',
-    frase: 'Aquí nadie los apura.',
-    dato: 'El ajolote crece a su ritmo y vuelve a formar lo que perdió. A los tres pasa algo parecido: se aprende a decir adiós en la puerta y a volver a empezar.',
-    aprende: ['Dos semanas de adaptación, con mamá o papá adentro', 'Jugar junto a otros, y luego con otros', 'Ponerle nombre a lo que sienten'] },
-  { id: 'k2', nivel: 'kinder', n: 2, nombre: '2° de kínder', edad: 4, animal: 'teporingo', singular: 'Teporingo', plural: 'Teporingos', papel: '#6CB374', sobre: '#15151A', color: '#FCB72C', hondo: '#8A5A00', lugar: 'El zacate',
-    frase: 'Todo se brinca, todo se pregunta.',
-    dato: 'El teporingo solo vive en unos cuantos volcanes del centro de México, y dos se ven desde nuestro patio. En segundo salimos a buscar lo que hay cerca: hojas, bichos, nubes, porqués.',
-    aprende: ['Huerto propio, de la semilla a la ensalada', 'Contar, ordenar y comparar con las manos', 'Inglés cantado, todos los días'] },
-  { id: 'k3', nivel: 'kinder', n: 3, nombre: '3° de kínder', edad: 5, animal: 'armadillo', singular: 'Armadillo', plural: 'Armadillos', papel: '#F7DC7A', sobre: '#15151A', color: '#C98153', hondo: '#7F4A22', lugar: 'La tierra',
-    frase: 'Escarban hasta entender.',
-    dato: 'Los armadillos nacen de cuatro en cuatro. En tercero también trabajamos en mesas de cuatro: se discute, se reparte y se resuelve juntos.',
-    aprende: ['Escribir su nombre y leer el de los demás', 'Proyectos de una semana que terminan en algo', 'Listos para primaria sin planas eternas'] },
-  { id: 'p1', nivel: 'primaria', n: 1, nombre: '1° de primaria', edad: 6, animal: 'tlacuache', singular: 'Tlacuache', plural: 'Tlacuaches', papel: '#BF4F33', sobre: '#FFFFFF', color: '#B49DE8', hondo: '#5F44A8', lugar: 'La raíz',
-    frase: 'Este año traen el fuego.',
-    dato: 'En los cuentos de aquí, el tlacuache fue quien les trajo el fuego a los demás. En primero traen algo parecido a la casa: ya saben leer.',
-    aprende: ['Lectura diaria de veinte minutos en voz alta', 'Sumas y restas con cosas de verdad', 'Primer cuaderno de ciencias'] },
-  { id: 'p2', nivel: 'primaria', n: 2, nombre: '2° de primaria', edad: 7, animal: 'cacomixtle', singular: 'Cacomixtle', plural: 'Cacomixtles', papel: '#F4B6C2', sobre: '#15151A', color: '#B7C437', hondo: '#5F6C08', lugar: 'El tronco',
-    frase: 'Ya trepan solos.',
-    dato: 'Cacomixtle quiere decir «medio puma» en náhuatl. A los siete ya se sienten puma completo: hacen su mochila, su tarea y sus propias reglas.',
-    aprende: ['Escribir para alguien: cartas, recetas, avisos', 'Tablas del 2 al 5, entendidas antes que memorizadas', 'Ajedrez una vez por semana'] },
-  { id: 'p3', nivel: 'primaria', n: 3, nombre: '3° de primaria', edad: 8, animal: 'mono', singular: 'Mono araña', plural: 'Monos araña', papel: '#BFE3C0', sobre: '#15151A', color: '#E8452F', hondo: '#A82A17', lugar: 'La rama',
-    frase: 'Se sueltan de una para agarrar otra.',
-    dato: 'El mono araña usa la cola como quinta mano. En tercero todo sirve para resolver: un dibujo, una tabla, los dedos o la idea de la compañera.',
-    aprende: ['Multiplicar y dividir problemas de la vida diaria', 'Un experimento por mes, con bitácora', 'Mitad de las clases de arte en inglés'] },
-  { id: 'p4', nivel: 'primaria', n: 4, nombre: '4° de primaria', edad: 9, animal: 'jaguar', singular: 'Jaguar', plural: 'Jaguares', papel: '#1F6B4A', sobre: '#FFFFFF', color: '#F58B1E', hondo: '#9A4C00', lugar: 'La rama alta',
-    frase: 'Piensan antes de saltar.',
-    dato: 'No hay dos jaguares con las mismas manchas. En cuarto cada quien va encontrando lo suyo: el que dibuja, la que arma, el que pregunta de más.',
-    aprende: ['Talleres a elegir: robótica, teatro o huerto', 'Fracciones, mapas y líneas del tiempo', 'Hablar enfrente de todos, sin leer'] },
-  { id: 'p5', nivel: 'primaria', n: 5, nombre: '5° de primaria', edad: 10, animal: 'tecolote', singular: 'Tecolote', plural: 'Tecolotes', papel: '#2B2F5E', sobre: '#FFFFFF', color: '#62BFE0', hondo: '#17688A', lugar: 'La copa',
+  { id: 'k1', nivel: 'kinder', n: 1, nombre: '1° de kínder', edad: 3, animal: 'caracol', singular: 'Caracol', plural: 'Caracoles', toca: 'el corno', papel: '#F8B4C6', suave: '#FBDCE4', claro: '#FBDCE4', tinta: TINTA, sobre: TINTA, hondo: '#A8375C',
+    frase: 'Cada quien a su paso.',
+    hace: 'Juegan, cantan y aprenden a decir lo que sienten. Las primeras dos semanas puedes quedarte un rato con ellos.' },
+  { id: 'k2', nivel: 'kinder', n: 2, nombre: '2° de kínder', edad: 4, animal: 'catarina', singular: 'Catarina', plural: 'Catarinas', toca: 'el tambor', papel: '#8ED2F7', suave: '#CFEBFB', claro: '#CFEBFB', tinta: TINTA, sobre: TINTA, hondo: '#1B6FA8',
+    frase: 'Todo lo quieren ver de cerca.',
+    hace: 'Cuidan su propio huerto, cuentan con las manos y cantan en inglés todos los días.' },
+  { id: 'k3', nivel: 'kinder', n: 3, nombre: '3° de kínder', edad: 5, animal: 'mariposa', singular: 'Mariposa', plural: 'Mariposas', toca: 'el pandero', papel: '#C9B6F2', suave: '#E7DFFB', claro: '#E7DFFB', tinta: TINTA, sobre: TINTA, hondo: '#5A3BA8',
+    frase: 'Este año les salen alas.',
+    hace: 'Escriben su nombre, terminan proyectos de una semana y salen listos para primaria.' },
+  { id: 'p1', nivel: 'primaria', n: 1, nombre: '1° de primaria', edad: 6, animal: 'abeja', singular: 'Abeja', plural: 'Abejas', toca: 'las maracas', papel: '#58BE6A', suave: '#CDEBD0', claro: '#CDEBD0', tinta: TINTA, sobre: TINTA, hondo: '#1C7237',
+    frase: 'Ya leen solos.',
+    hace: 'Leen en voz alta veinte minutos diarios y empiezan a sumar y restar.' },
+  { id: 'p2', nivel: 'primaria', n: 2, nombre: '2° de primaria', edad: 7, animal: 'camaleon', singular: 'Camaleón', plural: 'Camaleones', toca: 'el xilófono', papel: '#FFC629', suave: '#FFE9AC', claro: '#FFE9AC', tinta: TINTA, sobre: TINTA, hondo: '#855A00',
+    frase: 'Se fijan en todo.',
+    hace: 'Escriben cartas y recetas, aprenden las tablas del 2 al 5 y juegan ajedrez.' },
+  { id: 'p3', nivel: 'primaria', n: 3, nombre: '3° de primaria', edad: 8, animal: 'colibri', singular: 'Colibrí', plural: 'Colibríes', toca: 'la flauta', papel: '#FF9A3D', suave: '#FFD8B5', claro: '#FFD8B5', tinta: TINTA, sobre: TINTA, hondo: '#A04700',
+    frase: 'No paran.',
+    hace: 'Multiplican, dividen y hacen un experimento cada mes.' },
+  { id: 'p4', nivel: 'primaria', n: 4, nombre: '4° de primaria', edad: 9, animal: 'escarabajo', singular: 'Escarabajo', plural: 'Escarabajos', toca: 'la guitarra', papel: '#33C6B4', suave: '#C3ECE6', claro: '#C3ECE6', tinta: TINTA, sobre: TINTA, hondo: '#0A6F63',
+    frase: 'Pueden con más de lo que parece.',
+    hace: 'Ven fracciones y mapas, y escogen taller: robótica, teatro o huerto.' },
+  { id: 'p5', nivel: 'primaria', n: 5, nombre: '5° de primaria', edad: 10, animal: 'murcielago', singular: 'Murciélago', plural: 'Murciélagos', toca: 'las mezclas', papel: '#DF3E2D', suave: '#FACBC4', claro: '#FACBC4', tinta: TINTA, sobre: '#FFFFFF', hondo: '#B02A1C',
     frase: 'Primero escuchan, luego opinan.',
-    dato: 'El tecolote gira la cabeza tres cuartos de vuelta. En quinto aprenden a ver un tema por todos lados antes de decir qué piensan.',
-    aprende: ['Debate cada quince días', 'Porcentajes, volumen y un presupuesto real', 'Periódico escolar: lo escriben y lo imprimen'] },
-  { id: 'p6', nivel: 'primaria', n: 6, nombre: '6° de primaria', edad: 11, animal: 'quetzal', singular: 'Quetzal', plural: 'Quetzales', papel: '#FFA76B', sobre: '#15151A', color: '#109B6C', hondo: '#08593E', lugar: 'El cielo',
-    frase: 'Salen volando.',
-    dato: 'Dicen que el quetzal no aguanta la jaula. En sexto los preparamos para eso: para irse bien, sabiendo quiénes son.',
-    aprende: ['Proyecto de egreso que resuelve algo del barrio', 'Inglés certificado', 'Un año acompañando a un ajolote de kínder'] },
+    hace: 'Debaten cada quince días y hacen el periódico de la escuela.' },
+  { id: 'p6', nivel: 'primaria', n: 6, nombre: '6° de primaria', edad: 11, animal: 'luciernaga', singular: 'Luciérnaga', plural: 'Luciérnagas', toca: 'el micrófono', papel: '#1B2559', suave: '#1B2559', claro: '#D9DEF5', tinta: CREMA, sobre: CREMA, hondo: '#1B2559',
+    frase: 'Ya tienen luz propia.',
+    hace: 'Preparan el examen de secundaria y terminan con un proyecto para su colonia.' },
 ];
 export const grado = (id) => GRADOS.find((g) => g.id === id) || GRADOS[0];
 export const NIVELES = { kinder: 'Kínder', primaria: 'Primaria' };
@@ -84,7 +66,7 @@ export const clave = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padSt
 export const deClave = (k) => { const [a, m, d] = k.split('-').map(Number); return D(a, m, d); };
 export const mas = (f, dias) => { const x = new Date(f); x.setDate(x.getDate() + dias); return x; };
 
-// Calendario oficial SEP 2026–2027 (preescolar y primaria) + lo del colegio (inventado).
+// Calendario oficial SEP 2026–2027 (preescolar y primaria) + lo de la escuela (inventado).
 const SIN_CLASES = ['2026-09-16', '2026-09-25', '2026-10-30', '2026-11-02', '2026-11-16', '2026-11-27', '2027-01-29', '2027-02-01', '2027-02-26', '2027-03-15', '2027-04-30', '2027-05-05', '2027-05-28', '2027-06-25'];
 const VACACIONES = [['2026-12-21', '2027-01-06'], ['2027-03-22', '2027-04-02'], ['2027-07-10', '2027-08-29']];
 export const hayClases = (f) => {
@@ -123,7 +105,7 @@ export const EVENTOS = [
   { f: '2027-05-28', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
   { f: '2027-06-18', t: 'Festival de fin de año', tipo: 'colegio' },
   { f: '2027-06-25', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
-  { f: '2027-07-08', t: 'Vuelo de quetzales: graduación de 6°', tipo: 'colegio' },
+  { f: '2027-07-08', t: 'Noche de luciérnagas: graduación de 6°', tipo: 'colegio' },
   { f: '2027-07-09', t: 'Último día de clases', tipo: 'sep' },
 ];
 export const proximos = (n = 4) => EVENTOS.filter((x) => (x.a || x.f) >= HOY_K).slice(0, n);
@@ -165,23 +147,25 @@ const SANGRE = ['O+', 'O+', 'O+', 'O+', 'O+', 'A+', 'A+', 'B+', 'O−', 'A−'];
 const SALUD = { 'k2-0': 'Alergia a la nuez', 'k1-5': 'Alergia al huevo', 'k3-6': 'Intolerante a la lactosa', 'p1-3': 'Asma, inhalador en dirección', 'p2-6': 'Alergia a la penicilina', 'p3-8': 'Alergia a picadura de abeja', 'p4-10': 'Diabetes tipo 1', 'p5-5': 'Alergia al cacahuate', 'p6-0': 'Epilepsia, protocolo en su ficha' };
 const SIN_FOTO = ['k1-3', 'k1-8', 'k3-11', 'p2-3', 'p3-5', 'p5-8', 'p6-11'];
 const SALE_SOLO = ['p6-1', 'p6-4', 'p6-5', 'p6-9'];
+const SIN_PERMISO = ['k1-6', 'k2-7', 'p1-9', 'p2-1', 'p3-7', 'p5-10'];   // su familia pidió que no salgan en las fotos de la escuela
+const CUMPLE = 'p4-1';                                                    // siempre hay un cumpleaños hoy: el de Mateo
 
 const familiaDe = (id) => { const h = HERMANOS.find((p) => p.includes(id)); return h ? h[0] : id; };
 
 // Adultos con retrato (los de la historia que se cuenta en la demo)
 export const ADULTOS = {
-  'a-mariana': { nombre: 'Mariana Rivera Solís', corto: 'Mariana', parentesco: 'Mamá', tel: '222 555 0142', foto: 'adultos-00' },
-  'a-andres': { nombre: 'Andrés Cuautle Lima', corto: 'Andrés', parentesco: 'Papá', tel: '222 555 0143', foto: 'adultos-01' },
-  'a-socorro': { nombre: 'Socorro Solís Mora', corto: 'Socorro', parentesco: 'Abuela', tel: '222 555 0118', foto: 'adultos-02' },
-  'a-ernesto': { nombre: 'Ernesto Toxqui Vera', corto: 'Ernesto', parentesco: 'Abuelo', tel: '222 555 0126', foto: 'adultos-03' },
-  'a-itzel': { nombre: 'Brenda Romero Sosa', corto: 'Brenda', parentesco: 'Mamá', tel: '222 555 0127', foto: 'adultos-04' },
-  'a-omar': { nombre: 'Omar Toxqui Blanco', corto: 'Omar', parentesco: 'Papá', tel: '222 555 0128', foto: 'adultos-05' },
-  'a-lucia': { nombre: 'Lucía Rivera Solís', corto: 'Lucía', parentesco: 'Tía', tel: '222 555 0151', foto: 'adultos-06', viene: ['k2-0', 'p4-1'] },
-  'a-raul': { nombre: 'Raúl Cuautle Lima', corto: 'Raúl', parentesco: 'Tío', tel: '222 555 0164', foto: 'adultos-07', viene: ['k2-0', 'p4-1'] },
-  'a-teresa': { nombre: 'Teresa Limón Arce', corto: 'Teresa', parentesco: 'Mamá', tel: '222 555 0170', foto: 'adultos-08' },
-  'a-chelo': { nombre: 'Consuelo Pérez Rosas', corto: 'Chelo', parentesco: 'Nana', tel: '222 555 0171', foto: 'adultos-09' },
-  'a-julio': { nombre: 'Julio Huerta Campos', corto: 'Julio', parentesco: 'Papá', tel: '222 555 0172', foto: 'adultos-10' },
-  'a-sara': { nombre: 'Sara Huerta Limón', corto: 'Sara', parentesco: 'Hermana', tel: '222 555 0173', foto: 'adultos-11' },
+  'a-mariana': { nombre: 'Mariana Rivera Solís', corto: 'Mariana', parentesco: 'Mamá', tel: '241 555 0142', foto: 'adultos-00' },
+  'a-andres': { nombre: 'Andrés Cuautle Lima', corto: 'Andrés', parentesco: 'Papá', tel: '241 555 0143', foto: 'adultos-01' },
+  'a-socorro': { nombre: 'Socorro Solís Mora', corto: 'Socorro', parentesco: 'Abuela', tel: '241 555 0118', foto: 'adultos-02' },
+  'a-ernesto': { nombre: 'Ernesto Toxqui Vera', corto: 'Ernesto', parentesco: 'Abuelo', tel: '241 555 0126', foto: 'adultos-03' },
+  'a-itzel': { nombre: 'Brenda Romero Sosa', corto: 'Brenda', parentesco: 'Mamá', tel: '241 555 0127', foto: 'adultos-04' },
+  'a-omar': { nombre: 'Omar Toxqui Blanco', corto: 'Omar', parentesco: 'Papá', tel: '241 555 0128', foto: 'adultos-05' },
+  'a-lucia': { nombre: 'Lucía Rivera Solís', corto: 'Lucía', parentesco: 'Tía', tel: '241 555 0151', foto: 'adultos-06', viene: ['k2-0', 'p4-1'] },
+  'a-raul': { nombre: 'Raúl Cuautle Lima', corto: 'Raúl', parentesco: 'Tío', tel: '241 555 0164', foto: 'adultos-07', viene: ['k2-0', 'p4-1'] },
+  'a-teresa': { nombre: 'Teresa Limón Arce', corto: 'Teresa', parentesco: 'Mamá', tel: '241 555 0170', foto: 'adultos-08' },
+  'a-chelo': { nombre: 'Consuelo Pérez Rosas', corto: 'Chelo', parentesco: 'Nana', tel: '241 555 0171', foto: 'adultos-09' },
+  'a-julio': { nombre: 'Julio Huerta Campos', corto: 'Julio', parentesco: 'Papá', tel: '241 555 0172', foto: 'adultos-10' },
+  'a-sara': { nombre: 'Sara Huerta Limón', corto: 'Sara', parentesco: 'Hermana', tel: '241 555 0173', foto: 'adultos-11' },
 };
 // familias con retratos: apellidos y quién puede recoger
 const FAMILIAS = {
@@ -190,20 +174,6 @@ const FAMILIAS = {
   'k1-2': { ap: ['Toxqui', 'Romero'], papas: ['a-itzel', 'a-omar'], recogen: ['a-itzel', 'a-omar', 'a-ernesto'] },
 };
 
-export const EQUIPO = [
-  { id: 'e-dir', nombre: 'Beatriz Téllez Haro', corto: 'Directora Téllez', puesto: 'Dirección', foto: 'equipo-00' },
-  { id: 'e-k1', nombre: 'Paola Rendón Vega', corto: 'Miss Paola', puesto: 'Titular de 1° de kínder', grado: 'k1', foto: 'equipo-01' },
-  { id: 'e-k2', nombre: 'Maribel Osorio Luna', corto: 'Miss Maribel', puesto: 'Titular de 2° de kínder', grado: 'k2', foto: 'equipo-02' },
-  { id: 'e-k3', nombre: 'Iván Cuéllar Prado', corto: 'Profe Iván', puesto: 'Titular de 3° de kínder', grado: 'k3', foto: 'equipo-03' },
-  { id: 'e-p1', nombre: 'Rosalba Nieto Cruz', corto: 'Miss Rosalba', puesto: 'Titular de 1° de primaria', grado: 'p1', foto: 'equipo-04' },
-  { id: 'e-p2', nombre: 'Gustavo Lara Peña', corto: 'Profe Gustavo', puesto: 'Titular de 2° de primaria', grado: 'p2', foto: 'equipo-05' },
-  { id: 'e-p3', nombre: 'Ximena Badillo Ríos', corto: 'Miss Ximena', puesto: 'Titular de 3° de primaria', grado: 'p3', foto: 'equipo-06' },
-  { id: 'e-p4', nombre: 'Daniel Arroyo Meza', corto: 'Profe Daniel', puesto: 'Titular de 4° de primaria', grado: 'p4', foto: 'equipo-07' },
-  { id: 'e-p5', nombre: 'Silvia Camacho Ruiz', corto: 'Miss Silvia', puesto: 'Titular de 5° de primaria', grado: 'p5', foto: 'equipo-08' },
-  { id: 'e-p6', nombre: 'Fátima Corona Jiménez', corto: 'Miss Fátima', puesto: 'Titular de 6° de primaria', grado: 'p6', foto: 'equipo-09' },
-  { id: 'e-rec', nombre: 'Guadalupe Carreón Díaz', corto: 'Lupita', puesto: 'Recepción', foto: 'equipo-10' },
-  { id: 'e-pta', nombre: 'Jesús Olmos Bravo', corto: 'Don Jesús', puesto: 'Puerta', foto: 'equipo-11' },
-];
 export const titular = (g) => EQUIPO.find((x) => x.grado === g);
 export const conQuien = (m) => (m.corto.startsWith('Profe') ? `el ${m.corto}` : m.corto);
 
@@ -215,18 +185,18 @@ const ALUMNOS = (() => {
     const ap = f ? f.ap : [PATERNOS[(base * 7 + 3) % PATERNOS.length], PATERNOS[(base * 11 + 17) % PATERNOS.length]];
     if (ap[0] === ap[1]) ap[1] = 'Sosa';
     // edad cumplida al 31 de diciembre de 2026 (la regla de la SEP)
-    const mes = 1 + Math.floor(azarDe(`${id}m`) * 12); const dia = 1 + Math.floor(azarDe(`${id}d`) * 28);
+    const cumple = id === CUMPLE ? HOY_K.slice(5) : ''; const mes = cumple ? Number(cumple.slice(0, 2)) : 1 + Math.floor(azarDe(`${id}m`) * 12); const dia = cumple ? Number(cumple.slice(3)) : 1 + Math.floor(azarDe(`${id}d`) * 28);
     folio += 1 + Math.floor(azarDe(`${id}f`) * 3);
     l.push({
       id, grado: g.id, n: i, nombre, apellidos: ap.join(' '), sexo: i % 2 ? 'M' : 'F',
       nacimiento: `${2026 - g.edad}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`,
-      matricula: `AM${String(26 - gi).padStart(2, '0')}${String(folio).padStart(4, '0')}`, sangre: elige(`${id}s`, SANGRE), salud: SALUD[id] || '', familia: fam,
-      foto: SIN_FOTO.includes(id) ? '' : `${g.id}-${String(i).padStart(2, '0')}`, solo: SALE_SOLO.includes(id),
+      matricula: `CC${String(26 - gi).padStart(2, '0')}${String(folio).padStart(4, '0')}`, sangre: elige(`${id}s`, SANGRE), salud: SALUD[id] || '', familia: fam,
+      foto: SIN_FOTO.includes(id) ? '' : `${g.id}-${String(i).padStart(2, '0')}`, solo: SALE_SOLO.includes(id), fotos: !SIN_PERMISO.includes(id),
       recogen: f ? f.recogen : [`${fam}-ma`, `${fam}-pa`], tutor: f ? f.papas[0] : `${fam}-ma`,
     });
     if (!f && !ADULTOS[`${fam}-ma`]) {
-      ADULTOS[`${fam}-ma`] = { nombre: `${elige(`${fam}ma`, MAMAS)} ${ap[1]} ${elige(`${fam}mb`, PATERNOS)}`, parentesco: 'Mamá', tel: `222 555 ${1000 + Math.floor(azarDe(`${fam}t`) * 8999)}`, foto: '' };
-      ADULTOS[`${fam}-pa`] = { nombre: `${elige(`${fam}pa`, PAPAS)} ${ap[0]} ${elige(`${fam}pb`, PATERNOS)}`, parentesco: 'Papá', tel: `222 555 ${1000 + Math.floor(azarDe(`${fam}u`) * 8999)}`, foto: '' };
+      ADULTOS[`${fam}-ma`] = { nombre: `${elige(`${fam}ma`, MAMAS)} ${ap[1]} ${elige(`${fam}mb`, PATERNOS)}`, parentesco: 'Mamá', tel: `241 555 ${1000 + Math.floor(azarDe(`${fam}t`) * 8999)}`, foto: '' };
+      ADULTOS[`${fam}-pa`] = { nombre: `${elige(`${fam}pa`, PAPAS)} ${ap[0]} ${elige(`${fam}pb`, PATERNOS)}`, parentesco: 'Papá', tel: `241 555 ${1000 + Math.floor(azarDe(`${fam}u`) * 8999)}`, foto: '' };
     }
   }));
   return l;
@@ -240,6 +210,7 @@ export const completo = (a) => `${a.nombre} ${a.apellidos}`;
 export const iniciales = (n) => n.split(' ').slice(0, 2).map((x) => x[0]).join('');
 export const delGrupo = (e, g) => alumnosDe(e).filter((a) => a.grado === g);
 export const hermanosDe = (e, a) => alumnosDe(e).filter((x) => x.familia === a.familia);
+export const cumpleHoy = (a) => a.nacimiento.slice(5) === HOY_K.slice(5);
 export const edadHoy = (n) => { const f = deClave(n); let x = HOY.getFullYear() - f.getFullYear(); if (HOY < D(HOY.getFullYear(), f.getMonth() + 1, f.getDate())) x -= 1; return x; };
 // a quiénes puede recoger un adulto
 export const recogeA = (e, ad) => alumnosDe(e).filter((a) => a.recogen.includes(ad) || (e.pases || []).some((p) => p.id === ad && p.alumnos.includes(a.id) && !p.usado));
@@ -263,19 +234,19 @@ export const lugaresEn = (e, g) => Math.max(0, LUGARES[g] - e.solicitudes.filter
 // ── credenciales ────────────────────────────────────────────────────────────
 // El QR lleva quién es, qué versión de su credencial y una firma corta. Si se
 // pierde, la reposición sube la versión y la anterior deja de abrir.
-const firma = (t) => Math.floor(azarDe(`amate/${t}`) * 46655).toString(36).toUpperCase().padStart(3, '0');
-export const codigoQR = (id, v = 1) => `AM1.${id}.${v}.${firma(`${id}.${v}`)}`;
+const firma = (t) => Math.floor(azarDe(`cricri/${t}`) * 46655).toString(36).toUpperCase().padStart(3, '0');
+export const codigoQR = (id, v = 1) => `CC1.${id}.${v}.${firma(`${id}.${v}`)}`;
 export function leerQR(t) {
-  const m = /^AM1\.([a-z0-9-]+)\.(\d+)\.([A-Z0-9]{3})$/i.exec(String(t || '').trim());
+  const m = /^CC1\.([a-z0-9-]+)\.(\d+)\.([A-Z0-9]{3})$/i.exec(String(t || '').trim());
   if (!m) return null;
   const [, id, v, f] = m; const pid = id.toLowerCase();
   return f.toUpperCase() === firma(`${pid}.${v}`) ? { id: pid, v: Number(v) } : { falsa: true };
 }
 export const ESTADOS_CRED = {
-  foto: { nombre: 'Falta foto', color: '#D6402B' },
-  lista: { nombre: 'Lista para imprimir', color: '#2342D6' },
-  impresa: { nombre: 'Impresa', color: '#A86F00' },
-  entregada: { nombre: 'Entregada', color: '#0A6446' },
+  foto: { nombre: 'Falta foto', color: '#E5402F' },
+  lista: { nombre: 'Por imprimir', color: '#2F5FDB' },
+  impresa: { nombre: 'Impresa', color: '#E5A400' },
+  entregada: { nombre: 'Entregada', color: '#2FA84F' },
 };
 const CRED_INICIAL = { k1: 'entregada', k2: 'entregada', k3: 'entregada', p1: 'impresa', p2: 'impresa', p3: 'lista', p4: 'lista', p5: 'lista', p6: 'lista' };
 export const versionDe = (e, id) => e.cred[id]?.v || (id === 'p2-6' ? 2 : 1);   // Sofía repuso la suya: su credencial vieja sirve de ejemplo
@@ -288,16 +259,16 @@ export const VIGENCIA = '9 jul 2027';
 
 // ── el reloj de la demo ─────────────────────────────────────────────────────
 export const MOMENTOS = [
-  { id: 'entrada', nombre: 'Entrada', min: 7 * 60 + 41 },
+  { id: 'entrada', nombre: 'Entrada', min: 8 * 60 + 11 },
   { id: 'clases', nombre: 'En clases', min: 10 * 60 + 35 },
   { id: 'salida', nombre: 'Salida', min: 14 * 60 + 6 },
 ];
-export const CAMPANA = 8 * 60;             // después de esto es retardo
+export const CAMPANA = HORARIO.campana;    // después de esto es retardo
 export const TOLERANCIA = 10;              // minutos antes de marcarlo
 const VELOCIDAD = 4;                       // 1 min real = 4 de la escuela
 const TOPE = 15 * 60 + 5;
 export const ahoraMin = (e) => Math.min(TOPE, e.reloj.min + ((Date.now() - e.reloj.desde) / 60000) * VELOCIDAD);
-export const momentoDe = (min) => (min < 9 * 60 ? 'entrada' : min < 13 * 60 + 50 ? 'clases' : 'salida');
+export const momentoDe = (min) => (min < 9 * 60 + 30 ? 'entrada' : min < 13 * 60 + 50 ? 'clases' : 'salida');
 
 export function useReloj(cada = 5000) {
   const e = useEscuela();
@@ -308,12 +279,12 @@ export function useReloj(cada = 5000) {
 
 // Lo que haría cada quien hoy si nadie toca nada (los demás niños se mueven solos)
 const FALTAN = { 'k1-9': 'Gripa', 'k3-3': '', 'p2-10': 'Cita médica', 'p5-3': '' };
-const TARDE = { 'k1-4': 8 * 60 + 14, 'p3-9': 8 * 60 + 17, 'p6-7': 8 * 60 + 21 };
+const TARDE = { 'k1-4': 8 * 60 + 44, 'p3-9': 8 * 60 + 47, 'p6-7': 8 * 60 + 51 };
 const EN_MANO = ['k2-0', 'p4-1'];          // Emilia y Mateo esperan a que TÚ leas su credencial
 function plan(a) {
   if (a.id in FALTAN) return { llega: null, motivo: FALTAN[a.id] };
-  const llega = TARDE[a.id] || 7 * 60 + 18 + Math.floor((azarDe(`${a.id}e`) + azarDe(`${a.id}g`)) * 24);
-  return { llega: EN_MANO.includes(a.id) ? 7 * 60 + 52 : llega, sale: 14 * 60 + Math.floor((azarDe(`${a.id}x`) + azarDe(`${a.id}y`)) * 26) };
+  const llega = TARDE[a.id] || 7 * 60 + 48 + Math.floor((azarDe(`${a.id}e`) + azarDe(`${a.id}g`)) * 24);
+  return { llega: EN_MANO.includes(a.id) ? 8 * 60 + 22 : llega, sale: 14 * 60 + Math.floor((azarDe(`${a.id}x`) + azarDe(`${a.id}y`)) * 26) };
 }
 
 // Estado de un alumno hoy: { entro, salio, tarde, falta, motivo, con, llamado }
@@ -321,7 +292,7 @@ export function dia(e, a, min) {
   const m = e.hoy[a.id] || {}; const p = plan(a);
   const enMano = EN_MANO.includes(a.id);
   let entro = m.entro ?? null;
-  if (entro === null && !m.falta && p.llega !== null && p.llega <= min && (!enMano || min > 9 * 60)) entro = p.llega;
+  if (entro === null && !m.falta && p.llega !== null && p.llega <= min && (!enMano || min > 9 * 60 + 30)) entro = p.llega;
   if (m.falta) entro = null;
   let salio = m.salio ?? null; let con = m.con ?? null;
   if (entro !== null && salio === null && !enMano && p.sale && p.sale <= min && !m.llamado) { salio = p.sale; con = a.solo ? 'solo' : a.recogen[Math.floor(azarDe(`${a.id}q`) * Math.min(2, a.recogen.length))]; }
@@ -329,8 +300,8 @@ export function dia(e, a, min) {
   return {
     entro, salio, con, llamado: m.llamado || null, va: m.va || null,
     tarde: entro !== null && entro > CAMPANA + TOLERANCIA,
-    falta: entro === null && (!!aviso?.motivo || min > 9 * 60) && !!aviso, motivo: aviso?.motivo || '', aviso: !!aviso?.motivo,
-    espera: entro === null && !(aviso && (aviso.motivo || min > 9 * 60)),
+    falta: entro === null && (!!aviso?.motivo || min > 9 * 60 + 30) && !!aviso, motivo: aviso?.motivo || '', aviso: !!aviso?.motivo,
+    espera: entro === null && !(aviso && (aviso.motivo || min > 9 * 60 + 30)),
   };
 }
 export const conteo = (e, lista, min) => lista.reduce((c, a) => {
@@ -394,9 +365,29 @@ export function evaluacion(e, a, campo, periodo = 0) {
 }
 export const promedio = (e, a, p = 0) => { const v = CAMPOS.map((c) => Number(evaluacion(e, a, c.id, p))).filter((x) => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0; };
 
+// ── cómo le fue hoy ─────────────────────────────────────────────────────────
+// Lo llena la maestra en unos toques desde el Salón y la familia lo ve en su teléfono a la salida.
+export const ANIMOS = [{ id: 'feliz', F: 'Contenta', M: 'Contento' }, { id: 'calma', F: 'Tranquila', M: 'Tranquilo' }, { id: 'sueno', F: 'Con sueño', M: 'Con sueño' }, { id: 'triste', F: 'Extrañó su casa', M: 'Extrañó su casa' }];
+export const COMIDAS = [{ id: 'todo', t: 'Se lo acabó' }, { id: 'mitad', t: 'La mitad' }, { id: 'poco', t: 'Casi nada' }];
+const HICIERON = {
+  k1: 'Jugaron con masa y le pusieron nombre a lo que sintieron.', k2: 'Trasplantaron las lechugas y regaron las de todos.', k3: 'Escribieron su nombre con gis en el patio.',
+  p1: 'Leyeron en voz alta por parejas.', p2: 'Escribieron una carta y la mandaron de verdad.', p3: 'Midieron el patio con pasos y luego con metro.', p4: 'Terminaron el mapa de los volcanes.', p5: 'Debatieron si debe haber tarea los viernes.', p6: 'Entrevistaron a tres vecinos para su proyecto.',
+};
+export const hicieron = (e, g) => e.diario[`g.${g}`] ?? HICIERON[g];
+export function diarioDe(e, a, min) {
+  const x = e.diario[a.id]; if (x || momentoDe(min) !== 'salida' || dia(e, a, min).entro === null || (a.n % 4 === 3 && !EN_MANO.includes(a.id))) return x || null;   // a la salida ya va casi todo lleno; faltan unos para terminarlo
+  return { animo: EN_MANO.includes(a.id) ? 'feliz' : elige(`${a.id}an`, ['feliz', 'feliz', 'calma', 'calma', 'sueno']), comio: EN_MANO.includes(a.id) ? 'todo' : elige(`${a.id}co`, ['todo', 'todo', 'todo', 'mitad', 'poco']), nota: '' };
+}
+export const ponerDiario = (ids, d) => cambiar((e) => ({ ...e, diario: ids.reduce((s, id) => ({ ...s, [id]: { ...(diarioDe(e, alumno(e, id) || {}, ahoraMin(e)) || {}), ...d } }), e.diario) }));
+export const ponerHicieron = (g, t) => cambiar((e) => ({ ...e, diario: { ...e.diario, [`g.${g}`]: t } }));
+
+// ── recados de la casa a la maestra ── cortos y del día; la familia ve cuándo los leyó
+const recadosIniciales = () => [{ id: 'rc1', a: 'k2-3', texto: 'Durmió poquito. Si lo ves cansado, avísame por favor.', t: 7 * 60 + 52, leido: null }, { id: 'rc2', a: 'p4-6', texto: 'Hoy sale con su abuela, ya está en la lista.', t: 7 * 60 + 40, leido: null }];
+export const recadosDe = (e, g) => e.recados.filter((r) => alumno(e, r.a)?.grado === g);
+export const mandarRecado = (a, texto) => cambiar((e) => ({ ...e, recados: [{ id: nuevoId('rc'), a, texto, t: ahoraMin(e), leido: null }, ...e.recados].slice(0, 20) }));
+export const leerRecado = (id) => cambiar((e) => { const r = e.recados.find((x) => x.id === id); if (!r || r.leido) return e; const a = alumno(e, r.a); const n = { ...e, recados: e.recados.map((x) => (x.id === id ? { ...x, leido: ahoraMin(e) } : x)) }; return FAMILIA.hijos.includes(r.a) ? notifica(n, { a: r.a, titulo: `${titular(a.grado).corto} ya leyó tu recado`, texto: r.texto }) : n; });
+
 // ── colegiaturas ────────────────────────────────────────────────────────────
-export const COLEGIATURA = { kinder: 3900, primaria: 4600 };
-export const INSCRIPCION = 4800;   // una vez por ciclo
 export const MESES_CICLO = [[2026, 9], [2026, 10], [2026, 11], [2026, 12], [2027, 1], [2027, 2], [2027, 3], [2027, 4], [2027, 5], [2027, 6], [2027, 7]];
 export const nombreMes = ([a, m], largo = false) => mayus(D(a, m, 1).toLocaleDateString('es-MX', { month: largo ? 'long' : 'short' }).replace('.', ''));
 export const claveMes = ([a, m]) => `${a}-${String(m).padStart(2, '0')}`;
@@ -436,27 +427,27 @@ export const ETAPAS = [
 export const PAPELES = ['Acta de nacimiento', 'CURP', 'Cartilla de vacunación', 'Comprobante de domicilio', 'Boleta anterior', 'Fotos (o se la tomamos)'];
 export const horasVisita = [9, 11, 13, 16];
 const solicitudesIniciales = () => [
-  { id: 's1', nino: 'Olivia', apellidos: 'Mena Duarte', nacimiento: '2024-05-14', grado: 'k1', adulto: 'Fernanda Duarte', tel: '222 555 0181', etapa: 'nueva', hace: 'Hace 40 min', nota: 'Preguntó por horario extendido.' },
-  { id: 's2', nino: 'Santino', apellidos: 'Pineda Rosas', nacimiento: '2022-02-02', grado: 'k3', adulto: 'Álvaro Pineda', tel: '222 555 0182', etapa: 'visita', cita: `${clave(siguienteClase(HOY))} 11`, hace: 'Ayer', nota: 'Vienen los dos papás.' },
-  { id: 's3', nino: 'Renata', apellidos: 'Galindo Ochoa', nacimiento: '2020-09-20', grado: 'p2', adulto: 'Mónica Ochoa', tel: '222 555 0183', etapa: 'papeles', papeles: [0, 1, 2], hace: 'Hace 4 días', nota: 'Viene de otra escuela, falta la boleta.' },
-  { id: 's4', nino: 'Leo', apellidos: 'Aranda Vela', nacimiento: '2021-11-08', grado: 'p1', adulto: 'Sofía Vela', tel: '222 555 0184', etapa: 'papeles', papeles: [0, 1, 2, 3, 4, 5], hace: 'Hace 6 días', nota: 'Completo. Listo para inscribir.' },
+  { id: 's1', nino: 'Olivia', apellidos: 'Mena Duarte', nacimiento: '2024-05-14', grado: 'k1', adulto: 'Fernanda Duarte', tel: '241 555 0181', etapa: 'nueva', hace: 'Hace 40 min', nota: 'Preguntó por horario extendido.' },
+  { id: 's2', nino: 'Santino', apellidos: 'Pineda Rosas', nacimiento: '2022-02-02', grado: 'k3', adulto: 'Álvaro Pineda', tel: '241 555 0182', etapa: 'visita', cita: `${clave(siguienteClase(HOY))} 11`, hace: 'Ayer', nota: 'Vienen los dos papás.' },
+  { id: 's3', nino: 'Renata', apellidos: 'Galindo Ochoa', nacimiento: '2020-09-20', grado: 'p2', adulto: 'Mónica Ochoa', tel: '241 555 0183', etapa: 'papeles', papeles: [0, 1, 2], hace: 'Hace 4 días', nota: 'Viene de otra escuela, falta la boleta.' },
+  { id: 's4', nino: 'Leo', apellidos: 'Aranda Vela', nacimiento: '2021-11-08', grado: 'p1', adulto: 'Sofía Vela', tel: '241 555 0184', etapa: 'papeles', papeles: [0, 1, 2, 3, 4, 5], hace: 'Hace 6 días', nota: 'Completo. Listo para inscribir.' },
 ];
 
 // ── almacén ─────────────────────────────────────────────────────────────────
-const LLAVE = 'demo_escuela_v1'; const USO = 'demo_escuela_uso';
+const LLAVE = 'demo_cricri_v1'; const USO = 'demo_cricri_uso';
 const FECHA = clave(new Date());           // el día real en que se abrió: cada día amanece limpia, también en vacaciones
 const RATO = 40 * 60000;                   // sin tocarla este tiempo, el día de la escuela vuelve a empezar
 const inicial = () => ({
   v: 1, dia: HOY_K, abierta: FECHA, reloj: { momento: 'entrada', min: MOMENTOS[0].min, desde: Date.now() },
   hoy: {}, puerta: [], cred: {}, cambios: {}, altas: [], adultos: {}, pases: [], eval: {}, pagos: {}, avisos: avisosIniciales(), enterado: {}, solicitudes: solicitudesIniciales(),
-  diseno: { plantilla: 'asomado', sangre: true, tel: true, salud: false },
-  notif: [], visitas: [], permiso: null,
+  diseno: { plantilla: 'castillo', sangre: true, tel: true, salud: false },
+  notif: [], visitas: [], permiso: null, diario: {}, recados: recadosIniciales(),
 });
 let actual = null; const oyentes = new Set();
 const avisar = () => oyentes.forEach((f) => f());
 const leer = () => { try { const e = JSON.parse(localStorage.getItem(LLAVE) || 'null'); if (e && e.v === 1 && e.dia === HOY_K && e.abierta === FECHA) return e; } catch { /* sin almacenamiento */ } return null; };
 // Empezar el día en un momento borra lo de la puerta (nadie puede haber entrado «más tarde»), no lo que se haya capturado.
-const empezarEn = (e, id) => { const m = MOMENTOS.find((x) => x.id === id) || MOMENTOS[0]; return { ...e, hoy: Object.fromEntries(Object.entries(e.hoy).filter(([, v]) => v.falta).map(([k, v]) => [k, { falta: v.falta }])), puerta: [], notif: [], permiso: null, pases: e.pases.filter((p) => !p.deUltima).map((p) => ({ ...p, usado: false })), reloj: { momento: m.id, min: m.min, desde: Date.now() } }; };
+const empezarEn = (e, id) => { const m = MOMENTOS.find((x) => x.id === id) || MOMENTOS[0]; return { ...e, hoy: Object.fromEntries(Object.entries(e.hoy).filter(([, v]) => v.falta).map(([k, v]) => [k, { falta: v.falta }])), puerta: [], notif: [], permiso: null, diario: {}, recados: e.recados, pases: e.pases.filter((p) => !p.deUltima).map((p) => ({ ...p, usado: false })), reloj: { momento: m.id, min: m.min, desde: Date.now() } }; };
 const ultimoUso = () => { try { return Number(localStorage.getItem(USO)) || 0; } catch { return 0; } };
 const olvidada = (e) => Date.now() - Math.max(e.reloj.desde, ultimoUso()) > RATO;
 const escribir = (e) => { try { localStorage.setItem(LLAVE, JSON.stringify(e)); } catch { /* lleno: sigue en memoria */ } };
@@ -577,7 +568,7 @@ export function inscribir(id) {
   cambiar((e) => {
     const s = e.solicitudes.find((x) => x.id === id); if (!s || s.alumno) return e;
     const g = grado(s.grado); nuevo = `${g.id}-${20 + e.altas.length}`; const ad = `${nuevo}-tu`;
-    const a = { id: nuevo, grado: g.id, n: 12 + e.altas.length, nombre: s.nino, apellidos: s.apellidos || '', sexo: '', nacimiento: s.nacimiento, matricula: `AM26${String(400 + e.altas.length)}`.padEnd(8, '0'), sangre: '', salud: '', familia: nuevo, foto: '', solo: false, recogen: [ad], tutor: ad, alta: true };
+    const a = { id: nuevo, grado: g.id, n: 12 + e.altas.length, nombre: s.nino, apellidos: s.apellidos || '', sexo: '', nacimiento: s.nacimiento, matricula: `CC26${String(400 + e.altas.length)}`.padEnd(8, '0'), sangre: '', salud: '', familia: nuevo, foto: '', solo: false, recogen: [ad], tutor: ad, alta: true };
     return { ...e, altas: [...e.altas, a], adultos: { ...e.adultos, [ad]: { nombre: s.adulto, corto: s.adulto.split(' ')[0], parentesco: 'Tutor', tel: s.tel, foto: '' } }, solicitudes: e.solicitudes.map((x) => (x.id === id ? { ...x, etapa: 'inscrita', alumno: nuevo, nueva: false } : x)) };
   });
   return nuevo;

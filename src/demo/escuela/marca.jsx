@@ -1,53 +1,56 @@
+import { useMemo } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { FOTO, grado, iniciales } from './datos';
-import { HOJA, HOJAS } from './hojas';
+import { ESCUELA, FOTO, grado, iniciales } from './datos';
+import { CREMA, LADRILLOS, pared } from './ladrillos';
 import { MEDIDAS } from './medidas';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Piezas de la marca: el logo (nueve hojas, una por grado, que arman la A de
-// Amate), los animales calcados y los retratos recortados.
+// Piezas de la marca: el nombre de la escuela, el grillo y sus amigos, los
+// ladrillitos y los retratos recortados.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function Hojas({ size = 28, color = 'currentColor', colores, className, style, titulo }) {
-  return (
-    <svg viewBox="4 0 92 100" width={size * 0.92} height={size} className={className} style={style} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : true}>
-      {HOJAS.map(([x, y, r], i) => <path key={i} d={HOJA} transform={`translate(${x} ${y}) rotate(${r})`} fill={colores ? colores[i] : color} stroke={size < 60 ? (colores ? colores[i] : color) : undefined} strokeWidth={size < 60 ? 3.2 : undefined} strokeLinejoin="round" style={{ '--i': i }} />)}
-    </svg>
-  );
+// EL ÚNICO LUGAR DEL LOGO. Mientras `ESCUELA.logo` esté vacío se escribe el nombre con la letra de la demo; en cuanto manden
+// el suyo se pone la ruta en laescuela.js y sale aquí en la cabecera, las credenciales, los papeles y la app.
+export function Logo({ size = 26, className = '', abajo = false, color }) {
+  if (ESCUELA.logo) return <img src={ESCUELA.logo} alt={ESCUELA.nombre} className={`cc-logo ${className}`} style={{ height: size * 1.5, width: 'auto' }} />;
+  return <span className={`cc-logo ${abajo ? 'abajo' : ''} ${className}`} style={{ fontSize: size, color }}><b>{ESCUELA.nombre}</b>{abajo && <small>{ESCUELA.nivel}</small>}</span>;
 }
 
-export function Logo({ size = 26, className = '', corto = false }) {
-  return (
-    <span className={`am-logo ${className}`} style={{ fontSize: size * 0.62 }}>
-      <Hojas size={size} />
-      <b>{corto ? 'Amate' : 'Colegio Amate'}</b>
-    </span>
-  );
+// Un personaje. `cara`: solo la cabeza, para lo chico · `vivo`: parpadea y se mueve
+export function Amigo({ de, cara = false, vivo = false, className = '', style, alt = '' }) {
+  const [w, h] = cara ? [1, 1] : MEDIDAS[de] || [1, 1];
+  return <img src={`/cricri/amigos/${de}${cara ? '-cara' : vivo ? '-vivo' : ''}.svg`} alt={alt} width={Math.round(cara ? 120 : w)} height={Math.round(cara ? 120 : h)} className={className} style={style} draggable="false" decoding="async" />;
+}
+export const Grillo = (p) => <Amigo de="grillo" {...p} />;
+
+// Tira de ladrillitos: orilla de ventanas, encabezados y papeles
+export function Tira({ filas = 1, ancho = 600, alto = 15, semilla = 3, almenas = false, className = '', style, colores = LADRILLOS, fondo = 'none' }) {
+  const l = useMemo(() => pared({ x: 0, y: almenas ? alto : 0, w: ancho, h: filas * alto, alto, semilla, almenas, hueco: Math.min(2, alto * 0.12) }), [filas, ancho, alto, semilla, almenas]);
+  return <svg viewBox={`0 0 ${ancho} ${(filas + (almenas ? 1 : 0)) * alto}`} preserveAspectRatio="xMidYMin slice" className={`cc-tira ${className}`} style={style} aria-hidden="true"><rect width="100%" height="100%" fill={fondo} />{l.map((q, i) => <rect key={i} x={q.x} y={q.y} width={q.w} height={q.h} rx={Math.min(3, alto * 0.16)} fill={colores[q.c % colores.length]} />)}</svg>;
 }
 
-// `capa`: '' completo · '-c' solo color · '-t' solo tinta
-export function Animal({ de, capa = '', className = '', style, alt = '' }) {
-  const [w, h] = MEDIDAS[de] || [1, 1];
-  return <img src={`/escuela/animales/${de}${capa}.svg`} alt={alt} width={Math.round(w / 6)} height={Math.round(h / 6)} className={className} style={style} draggable="false" decoding="async" />;
-}
-
-// Retrato recortado. Sin foto: la silueta del animal de su grupo, nunca un hueco gris.
+// Retrato recortado. Sin foto: la cara del amigo de su grupo, nunca un hueco gris.
 export function Retrato({ a, chico = false, className = '', style, alt }) {
   if (!a) return null;
   if (!a.foto) {
     return a.grado
-      ? <Animal de={grado(a.grado).animal} capa={chico ? '' : '-t'} className={`am-sinfoto ${chico ? 'chico' : ''} ${className}`} style={style} />
-      : <span className={`am-iniciales ${className}`} style={style} aria-hidden="true">{iniciales(a.nombre)}</span>;
+      ? <Amigo de={grado(a.grado).animal} cara={chico} className={`cc-sinfoto ${chico ? 'chico' : ''} ${className}`} style={style} />
+      : <span className={`cc-iniciales ${className}`} style={style} aria-hidden="true">{iniciales(a.nombre)}</span>;
   }
-  const f = FOTO(a.foto); const conFondo = f.startsWith('data:image/jpeg');   // tomada sin pared lisa: va en forma de hoja
-  return <img src={chico && !f.startsWith('data:') ? f.replace('/retratos/', '/retratos/chico/') : f} alt={alt ?? a.nombre} className={`${className} ${conFondo ? 'am-confondo' : ''}`} style={style} draggable="false" decoding="async" loading={chico ? 'lazy' : undefined} />;
+  const f = FOTO(a.foto); const conFondo = f.startsWith('data:image/jpeg');   // tomada sin pared lisa: va en forma de portón
+  return <img src={chico && !f.startsWith('data:') ? f.replace('/retratos/', '/retratos/chico/') : f} alt={alt ?? a.nombre} className={`${className} ${conFondo ? 'cc-confondo' : ''}`} style={style} draggable="false" decoding="async" loading={chico ? 'lazy' : undefined} />;
 }
 
-export const QR = ({ valor, className, style, color = '#15151A' }) => <QRCodeSVG value={valor} level="M" marginSize={0} fgColor={color} bgColor="transparent" className={className} style={style} />;
+export const QR = ({ valor, className, style, color = '#1B2559' }) => <QRCodeSVG value={valor} level="M" marginSize={0} fgColor={color} bgColor="transparent" className={className} style={style} />;
 
-// El niño con su animal asomándose atrás, como en su credencial. Se mide en cqw: sirve de cualquier tamaño.
+// El niño con el amigo de su grado asomándose atrás, como en su credencial. Se mide en cqw: sirve de cualquier tamaño.
 export const Figura = ({ a, className = '' }) => (
-  <span className={`am-figura ${className}`}><span><Animal de={grado(a.grado).animal} className={`am-c-asoma ${grado(a.grado).animal}`} />{a.foto && <Retrato a={a} className="am-c-retrato" alt="" />}</span></span>
+  <span className={`cc-figura ${className}`}><span><Amigo de={grado(a.grado).animal} className={`cc-c-asoma ${grado(a.grado).animal}`} />{a.foto && <Retrato a={a} className="cc-c-retrato" alt="" />}</span></span>
+);
+
+// Quien no tiene foto (un adulto sin registrar): silueta de crayón, sin cara de nadie
+export const Silueta = ({ color = CREMA, className = '', style }) => (
+  <svg viewBox="0 0 200 208" className={className} style={style} fill={color} aria-hidden="true"><path d="M100 14c34 0 54 25 54 58s-21 62-54 62-54-29-54-62 20-58 54-58ZM12 208c2-46 30-68 88-68s86 22 88 68Z" /></svg>
 );
 
 // Firma de la directora (inventada), a pluma

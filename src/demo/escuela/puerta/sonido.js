@@ -1,7 +1,7 @@
 // Sonidos de la puerta, hechos con Web Audio (sin archivos). Cada grado tiene su nota, de grave a aguda conforme
-// suben por el árbol: dos hermanos suenan juntos.
-const NOTAS = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784];
-const LLAVE = 'demo_escuela_silencio';
+// van creciendo: dos hermanos suenan juntos.
+const NOTAS = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880];
+const LLAVE = 'demo_cricri_silencio';
 let ctx = null; let sale = null;
 export const enSilencio = () => { try { return localStorage.getItem(LLAVE) === '1'; } catch { return false; } };
 export const ponerSilencio = (si) => { try { localStorage.setItem(LLAVE, si ? '1' : '0'); } catch { /* sin almacenamiento */ } };
@@ -26,6 +26,7 @@ export function sonar(que, grados = [4]) {
   if (!listo()) return;
   const t = ctx.currentTime + 0.01;
   if (que === 'lee') { tecla(1568, t, 0.22, 0.12); return; }
+  if (que === 'nota') { tecla(NOTAS[grados[0]] || 440, t, 0.8, 1.1); return; }
   if (que === 'no') { tecla(174.6, t, 0.9, 0.5); tecla(164.8, t + 0.2, 0.9, 0.7); return; }
   if (que === 'llama') { tecla(523.3, t, 0.6); tecla(659.3, t + 0.13, 0.6); tecla(523.3, t + 0.26, 0.6); return; }
   grados.forEach((g, i) => {

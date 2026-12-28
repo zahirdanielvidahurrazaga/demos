@@ -98,7 +98,7 @@ export default function AppDemos() {
                 <Route path="/safari/:negocio" element={<SafariDemo />} />
                 {/* Casa Arda (prospecto real): reservas, invitación que abre la puerta, anfitrión y dueño, sin base de datos. */}
                 <Route path="/eventos/:negocio" element={<ArdaDemo />} />
-                {/* Colegio Amate (escuela de ejemplo): sitio, credenciales, puerta, salón y familias, sin base de datos. */}
+                {/* Cri Cri, kínder y primaria en Apizaco (prospecto real): sitio, credenciales, puerta, salón y familias, sin base de datos. */}
                 <Route path="/escuelas/:negocio" element={<EscuelaDemo />} />
                 {/* Cualquier otra dirección regresa al índice: si una prospecta borra
                     el path del link, aterriza en algo tuyo y no en otra marca. */}

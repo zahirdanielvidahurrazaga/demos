@@ -1,2 +1,2 @@
-// GENERADO por scripts/escuela/calcar.py: [ancho, alto] de cada animal.
-export const MEDIDAS = {"ajolote": [3105, 3093], "teporingo": [2952, 2560], "armadillo": [3338, 2302], "tlacuache": [2535, 3197], "cacomixtle": [2044, 3264], "mono": [2424, 3406], "jaguar": [3004, 2783], "tecolote": [2774, 3211], "quetzal": [3371, 3297]};
+// GENERADO por scripts/cricri/amigos.mjs: [ancho, alto] de cada personaje.
+export const MEDIDAS = {"grillo":[400,470],"caracol":[400,400],"catarina":[400,400],"mariposa":[420,400],"abeja":[420,420],"camaleon":[440,420],"colibri":[460,420],"escarabajo":[440,460],"murcielago":[480,430],"luciernaga":[420,500]};

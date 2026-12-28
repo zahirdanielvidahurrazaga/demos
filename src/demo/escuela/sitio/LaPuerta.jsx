@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GRADOS, adulto, alumno, delGrupo, grado, hora } from '../datos';
 import { Figura, Logo, Retrato } from '../marca';
 import { Credencial } from '../credencial/Credencial';
-import Arbol from '../puerta/Arbol';
+import Muro from '../puerta/Muro';
 import { QUIETO } from '../util';
 
 // Nadie sale con cualquiera: la salida, para probarla aquí mismo. Se arrastra la credencial de Mariana al lector
@@ -23,7 +23,7 @@ export default function LaPuerta({ e, alRol }) {
   const hijos = HIJOS.map((id) => alumno(e, id)); const raul = adulto(e, 'a-raul'); const abre = ['sale', 'si'].includes(paso);
   const grupos = GRADOS.map((g) => delGrupo(e, g.id).map((a) => ({ a, estado: paso === 'fue' && HIJOS.includes(a.id) ? 'salio' : 'dentro' })));
   useEffect(() => () => clearTimeout(espera.current), []);
-  // al rato la pantalla vuelve al árbol, y las dos hojas se van volando
+  // al rato la pantalla vuelve al castillo y sus dos ladrillos se despintan
   const va = (p) => { clearTimeout(espera.current); setPaso(p); if (p === 'espera') setGlobo(''); if (['sale', 'si', 'no', 'pregunta'].includes(p)) setGlobo(p); if (p === 'sale' || p === 'si') espera.current = setTimeout(() => setPaso('fue'), 5200); };
   const pon = (x, y, giro, ms = 0) => { const t = tarjeta.current; t.style.transition = ms ? `transform ${ms}ms cubic-bezier(.16, .84, .24, 1)` : 'none'; t.style.transform = x === null ? '' : `translate(${x}px, ${y}px) rotate(${giro}deg)`; };
   const leer = () => { va('lee'); espera.current = setTimeout(() => { va('sale'); pon(null, 0, 0, 700); }, QUIETO ? 60 : 520); };
@@ -38,33 +38,33 @@ export default function LaPuerta({ e, alRol }) {
   const conRaul = () => { pon(null, 0, 0, 500); va('pregunta'); };
   const [t, s] = DICE[paso]; const h = hora(846);
   return (
-    <section id="la-puerta" className="am-lp" data-piso="#FFA76B #15151A">
-      <div className="am-lp-dice"><h2>Nadie sale con cualquiera</h2><p>Cada quien que recoge tiene credencial con foto. Si llega alguien que no está en tu lista, te preguntamos a ti antes de abrir.</p></div>
-      <div className="am-lp-escena">
-        <div className="am-lp-mano">
-          <button type="button" ref={tarjeta} className="am-lp-tarjeta" onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alLector(); } }} aria-label="Acercar la credencial de Mariana al lector"><Credencial e={e} tipo="adulto" de="a-mariana" /></button>
+    <section id="la-puerta" className="cc-lp" data-piso="#CDEBD0 #1B2559">
+      <div className="cc-lp-dice"><h2>Nadie se los lleva sin tu permiso</h2><p>Quien recoge tiene credencial con foto. Si llega alguien que no está en tu lista, te preguntamos a ti antes de abrir.</p></div>
+      <div className="cc-lp-escena">
+        <div className="cc-lp-mano">
+          <button type="button" ref={tarjeta} className="cc-lp-tarjeta" onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alLector(); } }} aria-label="Acercar la credencial de Mariana al lector"><Credencial e={e} tipo="adulto" de="a-mariana" /></button>
           <p>Arrástrala a la pantalla</p>
         </div>
-        <div ref={tableta} className={`am-lp-tableta ${paso}`} role="status" aria-live="polite">
-          <div className="am-lp-pantalla">
-            <div className="am-lp-reposo" aria-hidden={abre || paso === 'pregunta' || paso === 'no'}><Arbol grupos={grupos} /><div key={paso === 'fue' ? 'f' : 'e'}><b>{paso === 'fue' ? t : DICE.espera[0]}</b><span>{paso === 'fue' ? s : DICE.espera[1]}</span></div></div>
-            {(paso === 'pregunta' || paso === 'no') && <div className="am-lp-quieta" key={paso}><Retrato a={raul} className="am-lp-raul" /><b>{t}</b><span>{s}</span></div>}
-            {abre && <div className="am-lp-hijos">{hijos.map((a) => { const g = grado(a.grado); return <div key={a.id} style={{ '--p': g.papel, '--s': g.sobre, '--k': g.color }}><b>{a.nombre}</b><span>{g.nombre}</span><Figura a={a} /></div>; })}<p><b>{t}</b><span>{s}</span></p></div>}
+        <div ref={tableta} className={`cc-lp-tableta ${paso}`} role="status" aria-live="polite">
+          <div className="cc-lp-pantalla">
+            <div className="cc-lp-reposo" aria-hidden={abre || paso === 'pregunta' || paso === 'no'}><Muro grupos={grupos} abierto={abre} /><div key={paso === 'fue' ? 'f' : 'e'}><b>{paso === 'fue' ? t : DICE.espera[0]}</b><span>{paso === 'fue' ? s : DICE.espera[1]}</span></div></div>
+            {(paso === 'pregunta' || paso === 'no') && <div className="cc-lp-quieta" key={paso}><Retrato a={raul} className="cc-lp-raul" /><b>{t}</b><span>{s}</span></div>}
+            {abre && <div className="cc-lp-hijos">{hijos.map((a) => { const g = grado(a.grado); return <div key={a.id} style={{ '--p': g.suave, '--s': g.tinta }}><b>{a.nombre}</b><span>{g.nombre}</span><Figura a={a} /></div>; })}<p><b>{t}</b><span>{s}</span></p></div>}
           </div>
         </div>
-        <div className="am-lp-tel" aria-live="polite">
+        <div className="cc-lp-tel" aria-live="polite">
           <p>En el teléfono de Mariana</p>
-          {!globo ? <div className="am-lp-globo vacio"><span>Aquí le va a llegar</span></div> : (
-            <div className="am-lp-globo" key={globo}>
-              <header><Logo size={20} corto /><time>{h}</time></header>
-              {globo === 'pregunta' ? <><div className="am-lp-pide"><Retrato a={raul} chico /><p><b>Raúl quiere recoger a Emilia y a Mateo</b>Está en la puerta. No está en tu lista.</p></div><div className="am-lp-si"><button type="button" onClick={() => va('no')}>No</button><button type="button" onClick={() => va('si')}>Sí, solo hoy</button></div></>
+          {!globo ? <div className="cc-lp-globo vacio"><span>Aquí le va a llegar</span></div> : (
+            <div className="cc-lp-globo" key={globo}>
+              <header><Logo size={20} /><time>{h}</time></header>
+              {globo === 'pregunta' ? <><div className="cc-lp-pide"><Retrato a={raul} chico /><p><b>Raúl quiere recoger a Emilia y a Mateo</b>Está en la puerta. No está en tu lista.</p></div><div className="cc-lp-si"><button type="button" className="cc-boton chico claro" onClick={() => va('no')}>No</button><button type="button" className="cc-boton chico verde" onClick={() => va('si')}>Sí, solo hoy</button></div></>
                 : <p><b>{globo === 'sale' ? 'Emilia y Mateo van contigo' : globo === 'si' ? 'Emilia y Mateo van con Raúl' : 'Siguen en la escuela'}</b>{globo === 'sale' ? `Salieron a las ${h}. Buen camino.` : globo === 'si' ? `Salieron a las ${h}. El permiso ya se acabó.` : 'Raúl se fue sin ellos y quedó anotado.'}</p>}
             </div>
           )}
-          <div className="am-lp-otros">
-            {['', 'sale'].includes(globo) && <button type="button" className="am-enlace" onClick={conRaul}>¿Y si llega el tío Raúl?</button>}
-            {globo && globo !== 'pregunta' && <button type="button" className="am-enlace" onClick={() => va('espera')}>Empezar otra vez</button>}
-            <button type="button" className="am-enlace" onClick={() => alRol('puerta')}>Ver la puerta completa</button>
+          <div className="cc-lp-otros">
+            {['', 'sale'].includes(globo) && <button type="button" className="cc-enlace" onClick={conRaul}>¿Y si llega el tío Raúl?</button>}
+            {globo && globo !== 'pregunta' && <button type="button" className="cc-enlace" onClick={() => va('espera')}>Empezar otra vez</button>}
+            <button type="button" className="cc-enlace" onClick={() => alRol('puerta')}>Ver la puerta completa</button>
           </div>
         </div>
       </div>

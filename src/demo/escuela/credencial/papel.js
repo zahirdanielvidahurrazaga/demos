@@ -15,8 +15,5 @@ export const listaDe = (e, grupo) => {
   if (grupo === 'familias') return [...new Set(alumnosDe(e).flatMap((a) => a.recogen))].filter((id) => adulto(e, id)?.foto).map((id) => deAdulto(e, id));
   return alumnosDe(e).filter((a) => a.grado === grupo).map((a) => deAlumno(e, a));
 };
-export const colorDe = (e, x) => {
-  if (x.tipo === 'alumno') return grado(x.de.grado).papel;
-  if (x.tipo === 'personal') return '#2342D6';
-  return grado(alumnosDe(e).find((a) => a.recogen.includes(x.de))?.grado || 'k1').papel;
-};
+// los colores de la orilla que se corta: el fondo del frente y la franja de abajo (reverso y «sencilla»)
+export const orillaDe = (x) => { const g = x.tipo === 'alumno' && grado(x.de.grado); return { '--f': g ? g.suave : x.tipo === 'personal' ? '#D6EEDB' : '#FFF8EA', '--p': g ? g.papel : '#2B9A48' }; };

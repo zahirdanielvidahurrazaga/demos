@@ -18,7 +18,7 @@ export function useDialogo(alCerrar) {
   useEffect(() => { cerrar.current = alCerrar; });
   useEffect(() => {
     const antes = document.activeElement; const el = ref.current;
-    if (abiertas === 0) { document.documentElement.style.setProperty('--am-barra-scroll', `${window.innerWidth - document.documentElement.clientWidth}px`); document.documentElement.classList.add('am-sin-scroll'); }
+    if (abiertas === 0) { document.documentElement.style.setProperty('--cc-barra-scroll', `${window.innerWidth - document.documentElement.clientWidth}px`); document.documentElement.classList.add('cc-sin-scroll'); }
     abiertas += 1; const mio = abiertas;
     if (el && !el.contains(document.activeElement)) (el.querySelector('[data-foco]') || el).focus({ preventScroll: true });
     const tecla = (ev) => {
@@ -30,7 +30,7 @@ export function useDialogo(alCerrar) {
       if (ev.shiftKey && (document.activeElement === l[0] || document.activeElement === el)) { ev.preventDefault(); l[l.length - 1].focus(); } else if (!ev.shiftKey && document.activeElement === l[l.length - 1]) { ev.preventDefault(); l[0].focus(); }
     };
     document.addEventListener('keydown', tecla, true);
-    return () => { document.removeEventListener('keydown', tecla, true); abiertas -= 1; if (abiertas === 0) document.documentElement.classList.remove('am-sin-scroll'); antes?.focus?.({ preventScroll: true }); };
+    return () => { document.removeEventListener('keydown', tecla, true); abiertas -= 1; if (abiertas === 0) document.documentElement.classList.remove('cc-sin-scroll'); antes?.focus?.({ preventScroll: true }); };
   }, []);
   return ref;
 }
@@ -63,7 +63,7 @@ export function useLector(alLeer, activo = true) {
 
 // Pantalla completa: se queda solo la escuela, sin la barra de KaiZen (en iPhone el navegador no deja: el botón no sale)
 export const PUEDE_GRANDE = typeof document !== 'undefined' && !!document.documentElement.requestFullscreen;
-const oyeGrande = (f) => { const g = () => { document.documentElement.classList.toggle('am-grande', !!document.fullscreenElement); f(); }; document.addEventListener('fullscreenchange', g); return () => document.removeEventListener('fullscreenchange', g); };
+const oyeGrande = (f) => { const g = () => { document.documentElement.classList.toggle('cc-grande', !!document.fullscreenElement); f(); }; document.addEventListener('fullscreenchange', g); return () => document.removeEventListener('fullscreenchange', g); };
 export const useGrande = () => useSyncExternalStore(oyeGrande, () => !!document.fullscreenElement);
 export const alternarGrande = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 
