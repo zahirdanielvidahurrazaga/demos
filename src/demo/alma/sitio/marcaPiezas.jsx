@@ -28,7 +28,8 @@ export function AlmaViva({ quieto, className = '' }) {
 export function Ventana({ titulo, alCerrar, className = '', children }) {
   const ref = useRef(null);
   useEffect(() => { const t = (e) => e.key === 'Escape' && alCerrar(); window.addEventListener('keydown', t); ref.current?.focus({ preventScroll: true }); return () => window.removeEventListener('keydown', t); }, [alCerrar]);
-  return <div className="mk-velo" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.target === e.currentTarget && alCerrar()}><div className={`mk-ventana ${className}`} ref={ref} tabIndex={-1}><button type="button" className="mk-x" onClick={alCerrar} aria-label="Cerrar">×</button>{children}</div></div>;
+  const x = <button type="button" className="mk-x" onClick={alCerrar} aria-label="Cerrar">×</button>; const suelta = className === 'mk-entrega';   // en el boleto va fuera de la ventana: si no, se mueve con ella al entrar
+  return <div className="mk-velo" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.target === e.currentTarget && alCerrar()}><div className={`mk-ventana ${className}`} ref={ref} tabIndex={-1}>{!suelta && x}{children}</div>{suelta && x}</div>;
 }
 
 /** El boleto: del color y con la onda de tu ritmo. Se voltea y enseña el QR que lee el mostrador. */
