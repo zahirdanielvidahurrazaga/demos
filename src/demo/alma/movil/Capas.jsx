@@ -64,9 +64,15 @@ export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titu
   const caja = useRef(null);
   useMotor((q) => crearPantalla(caja.current, { modo, origen, debajo: document.querySelector(sobre), ...q }), abierta, alCerrar, alFin);
   useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
+  // al bajar en una ficha, arriba queda una franja lisa para que el botón de cerrar nunca tape texto
+  useEffect(() => {
+    const e = caja.current; const r = e.querySelector('.ak-rollo'); const cab = e.querySelector('.ak-ficha-cab'); const x = e.querySelector('.ak-x.fija'); if (!r || !cab || !x) return undefined;
+    const mira = () => { e.dataset.baja = String(cab.getBoundingClientRect().bottom < x.getBoundingClientRect().bottom + 6); };
+    r.addEventListener('scroll', mira, { passive: true }); return () => r.removeEventListener('scroll', mira);
+  }, []);
   return (
     <section ref={caja} className={`ak-encima ${className}`} data-modo={modo} role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} {...p}>
-      <div className="ak-capa">{libre ? children : <div className="ak-rollo" data-rollo data-hule={modo === 'zoom' ? '' : undefined}>{modo === 'zoom' ? <div className="ak-goma"><Congela viva={abierta}>{children}</Congela></div> : <Congela viva={abierta}>{children}</Congela>}</div>}</div>
+      <div className="ak-capa">{libre ? children : <div className="ak-rollo" data-rollo data-hule={modo === 'zoom' ? '' : undefined}>{modo === 'zoom' ? <div className="ak-goma"><Congela viva={abierta}>{children}</Congela></div> : <Congela viva={abierta}>{children}</Congela>}</div>}{/\bclase\b/.test(className) && <button type="button" className="ak-x fija" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>}</div>
     </section>
   );
 }

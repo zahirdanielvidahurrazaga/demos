@@ -119,7 +119,7 @@ export default function Progreso({ ve = true }) {
       {fotosAhi && document.getElementById('alma-pantallas') && createPortal(
         <Pantalla abierta={fotos} alCerrar={() => setFotos(false)} alFin={() => setFotosAhi(false)} titulo="Fotos de progreso">
           <div className="ak-barra-arriba"><button type="button" className="ak-ico" aria-label="Regresar" onClick={() => setFotos(false)}><ChevronLeft size={27} strokeWidth={2.4} /></button><h2 className="ak-h2">Fotos de progreso</h2><button type="button" className="ak-boton chico" onClick={() => setFotos(false)}>Listo</button></div>
-          <div className="ajena" style={{ padding: '0 12px 30px' }}><Piel /><ProgressPhotos userId={user?.id} /></div>
+          <div className="ajena ak-fotosp" data-ritmo="fluir" style={{ padding: '8px 20px 30px' }}><Piel /><ProgressPhotos userId={user?.id} /></div>
         </Pantalla>,
         document.getElementById('alma-pantallas'),
       )}

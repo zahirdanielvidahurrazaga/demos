@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Check, Loader2, X } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { addClassToCalendar } from '../../hooks/useCalendar';
@@ -115,7 +115,7 @@ function Ficha({ clase: claseAbierta, fecha, origen, cfg, abierta, alFin, alCerr
 
   return (
     <Pantalla modo="zoom" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo={clase.title} className="clase" data-ritmo={r.id}>
-      <div className="ak-ficha-cab" data-ritmo={r.id}><button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
+      <div className="ak-ficha-cab" data-ritmo={r.id}>
         <p className="ak-ficha-cuando">{diaTexto(inicio)}, {h.texto} {h.sufijo} <span>{estado.tipo === 'paso' ? '' : faltaTexto(inicio)}</span></p>
         <h2 className="ak-hoja-t">{clase.title}</h2>
         <Onda r={r} w={330} h={46} viva grueso={8} />

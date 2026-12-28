@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { Pantalla } from '../movil/Capas';
 import { quieto } from '../movil/gestos';
@@ -26,7 +26,6 @@ function Vista({ id, origen, pedidos, productos, abierta, alFin, alCerrar }) {
   return (
     <Pantalla modo="zoom" sobre=".ak-encima.cafe .ak-fondo" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo="Tu pedido" className="clase cf-sigue" data-ritmo={e.ritmo}>
       <div className="ak-ficha-cab" data-ritmo={e.ritmo}>
-        <button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
         <p className="ak-ficha-cuando">Pedido {String(id).slice(0, 4)}</p>
         <h2 className="ak-hoja-t" key={e.titulo} role="status">{e.titulo}</h2>
         <div className="cf-vaso-caja">{o.status === 'ready' && <Fiesta />}<Inclina ref={vaso}>{!p ? <div className="cf-vaso" /> : listo || o.status === 'cancelled' ? <Foto key="ya" p={p} viva /> : bebida ? <Vaso i={e.i} de={bebida} /> : <div className="cf-pinta" style={{ '--h': `${[24, 70][e.i] ?? 100}%` }}><Foto p={p} /><Foto p={p} /></div>}</Inclina></div>

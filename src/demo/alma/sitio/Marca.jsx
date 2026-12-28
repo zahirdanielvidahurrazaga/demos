@@ -77,8 +77,9 @@ export default function Marca({ alApp }) {
       if (intro > 0.62 && !dentro) { dentro = true; setEntro(true); }
       const r = escena.current.getBoundingClientRect(); const arr = el.getBoundingClientRect().top; const y = arr - r.top; const meta = limita(y / Math.max(1, r.height - el.clientHeight)); p = quieto ? meta : p + (meta - p) * 0.16; if (Math.abs(meta - p) < 0.0005) p = meta;
       if (r.bottom > arr - 40) {
-        const q = caja.current.getBoundingClientRect(); const e = lienzo.current.getBoundingClientRect(); const baja = suave(limita(p / 0.93)); const zoom = Math.max(1 - (1 - (1 - intro) ** 3), baja); const css = getComputedStyle(raiz.current);
-        m.pinta({ caja: { x: q.left - e.left, y: q.top - e.top, w: q.width }, t: t / 1000, dos: !vertical, zoom, color: mezcla(css.getPropertyValue('--marca').trim(), css.getPropertyValue('--fondo').trim(), baja), fuerza: quieto ? 0 : 1 }); escena.current.style.setProperty('--p', p.toFixed(4)); raiz.current.style.setProperty('--p', p.toFixed(4));
+        const q = caja.current.getBoundingClientRect(); const e = lienzo.current.getBoundingClientRect(); const baja = suave(limita(p / (vertical ? 0.76 : 0.93))); const pinta = suave(limita(p / (vertical ? 0.5 : 0.57)));   // el color ya es el de la sección cuando ella asoma por abajo
+        const zoom = Math.max(1 - (1 - (1 - intro) ** 3), baja); const css = getComputedStyle(raiz.current);
+        m.pinta({ caja: { x: q.left - e.left, y: q.top - e.top, w: q.width }, t: t / 1000, dos: !vertical, zoom, color: mezcla(css.getPropertyValue('--marca').trim(), css.getPropertyValue('--fondo').trim(), pinta), fuerza: quieto ? 0 : 1 }); escena.current.style.setProperty('--p', p.toFixed(4)); raiz.current.style.setProperty('--p', p.toFixed(4));
       }
       const a = y < 30; if (a !== alto) { alto = a; setArriba(a); }
       if (p > 0.96 && !v.paused) v.pause(); else if (p <= 0.96 && v.paused && !quieto) v.play().catch(() => {});
@@ -111,7 +112,7 @@ export default function Marca({ alApp }) {
             <Sello onClick={() => escoge(todas.find((c) => c.titulo === 'Reformer Basics' && c.lugares > 0 && c.estado === 'libre'))} />
             <div className="mk-dicho">
               <p>Pilates reformer<br />en Puebla</p>
-              {proxima && <button type="button" className="mk-prox" onClick={() => escoge(proxima)}><span><small>Próxima clase con lugar</small><b>{proxima.dia}, {proxima.hora} {proxima.sufijo}</b></span><i aria-hidden="true">+</i></button>}
+              {proxima && <button type="button" className="mk-prox" onClick={() => escoge(proxima)}><span><small>Próxima clase<span> con lugar</span></small><b>{proxima.dia}, {proxima.hora} {proxima.sufijo}</b></span><i aria-hidden="true">+</i></button>}
             </div>
           </div>
         </div>

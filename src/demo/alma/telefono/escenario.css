@@ -22,6 +22,7 @@
   .et { --lado: 30px; --tf: min(calc((var(--alto) - 30px) / 2.0815), 47vw, 420px); --radio: calc(var(--tf) * .86); grid-template-columns: minmax(0, 1fr) var(--tf); grid-template-rows: auto auto; align-content: center; gap: 24px 26px; padding-right: var(--lado); overflow: hidden; overflow: clip; }
   .et .tf { grid-column: 2; grid-row: 1 / span 2; } .et-sello { left: calc(100% - var(--lado) - var(--tf) / 2); }
   .et h1 { grid-column: 1; align-self: end; padding-right: 0; font-size: clamp(36px, 5.6vw, 58px); max-width: none; } .et ol { grid-column: 1; align-self: start; justify-self: start; padding: 0 0 0 var(--lado); width: auto; }
+  @media (max-width: 960px) { .et ol > li { max-width: 25vw; } }
   .et.con-guia .tf { grid-column: 1; margin-left: var(--lado); } .et.con-guia { grid-template-columns: calc(var(--tf) + var(--lado)) 1fr; } .et.con-guia :is(h1, ol) { display: none; } .et.con-guia .et-sello { left: calc(var(--lado) + var(--tf) / 2); }
 }
 @media (prefers-reduced-motion: reduce) { .et-sello { animation: none; } .et * { transition: none !important; } }

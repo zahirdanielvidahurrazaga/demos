@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import './cumple.css';
 import { useAuth } from '../../../context/AuthContext';
 import { supabase } from '../../../lib/supabase';
@@ -84,7 +84,6 @@ function MesAbierto({ m: inicial, origen, abierta, alFin, alCerrar, year, porMes
   return (
     <Pantalla modo="zoom" sobre=".ak-encima.cumple .ak-fondo" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo={MESES[m]} className="clase cu-mes" data-ritmo={ritmoMes(m)}>
       <div className="ak-ficha-cab" data-ritmo={ritmoMes(m)}>
-        <button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
         <h2 key={m} className="ak-hoja-t ak-paso" data-lado={lado}>{MESES[m]}</h2>
         <div className="cu-pasa"><p>{cuantos(l.length)}</p><button type="button" aria-label="Mes anterior" disabled={m === 0} onClick={() => va(-1)}><ChevronLeft size={24} strokeWidth={2.4} /></button><button type="button" aria-label="Mes siguiente" disabled={m === 11} onClick={() => va(1)}><ChevronRight size={24} strokeWidth={2.4} /></button></div>
       </div>

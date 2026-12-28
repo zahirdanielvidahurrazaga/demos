@@ -13,8 +13,6 @@ const LUGARES = {
 };
 const ORDEN = [4, 9, 3, 8, 0, 7, 2, 6, 1, 5];   // se numeran como se leen: del fondo hacia acá, de izquierda a derecha
 
-const FIJAS = new Set(['soltar-v', 'fluir-v', 'activar-v']);   // todavía sin película: se queda la foto (falta hacerla con cuarto.py soltar v)
-
 export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, alHorario, lugar, alLugar, alApartar, enviando, aviso }) {
   const caja = useRef(null); const capas = useRef({}); const antes = useRef(ritmo); const [ve, setVe] = useState(false); const [ver, setVer] = useState(false); const [sitios, setSitios] = useState([]); const modo = vertical ? 'v' : 'h';
   const r = RITMO[ritmo]; const llenos = useMemo(() => ocupados(clase), [clase]); const llena = clase?.lugares === 0; const libre = lugar !== null && !llenos.has(lugar); const palabra = /reformer/i.test(clase?.titulo || '') ? 'reformer' : 'lugar';
@@ -43,19 +41,22 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, a
     f(); const ro = new ResizeObserver(f); ro.observe(caja.current); return () => ro.disconnect();
   }, [vertical, modo]);
 
+  // en pantallas bajitas la sala es más alta que la pantalla: al escoger, lo que sigue (apartar o la ficha) queda a la vista
+  const aLaVista = () => { const abajo = caja.current.getBoundingClientRect().bottom - window.innerHeight; if (abajo > 4) caja.current.closest('.mk-rollo')?.scrollBy({ top: abajo, behavior: quieto ? 'auto' : 'smooth' }); };
+
   // en celular también se cambia deslizando
   const dedo = useRef(null); const paso = (d) => { const i = RITMOS.findIndex((q) => q.id === ritmo) + d; if (RITMOS[i]) alCambiar(RITMOS[i].id); };
   return (
     <div className="mk-sala" ref={caja} onPointerDown={(e) => { if (!e.target.closest('button')) dedo.current = [e.clientX, e.clientY]; }} onPointerUp={(e) => { if (!dedo.current) return; const dx = e.clientX - dedo.current[0]; const dy = e.clientY - dedo.current[1]; dedo.current = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) paso(dx < 0 ? 1 : -1); }} onPointerCancel={() => { dedo.current = null; }}>
       {RITMOS.map((q) => (
         <div key={q.id} className="mk-capa" data-ritmo={q.id} ref={(el) => { if (el) capas.current[q.id] = el; }} style={{ zIndex: q.id === ritmo ? 2 : 1 }}>
-          <video key={modo} src={FIJAS.has(`${q.id}-${modo}`) ? undefined : `/alma/marca/sala-${q.id}-${modo}.mp4`} poster={`/alma/marca/sala-${q.id}-${modo}.webp`} muted loop playsInline preload="metadata" aria-hidden="true" /><i />
+          <video key={modo} src={`/alma/marca/sala-${q.id}-${modo}.mp4`} poster={`/alma/marca/sala-${q.id}-${modo}.webp`} muted loop playsInline preload="metadata" aria-hidden="true" /><i />
         </div>
       ))}
-      <div className="mk-numeros" role="group" aria-label={`Escoge tu ${palabra}`}>{!llena && clase && sitios.map(([x, y], n) => <button key={n} type="button" style={{ left: x, top: y }} disabled={llenos.has(n)} aria-pressed={lugar === n} aria-label={`${palabra} ${n + 1}${llenos.has(n) ? ', ocupado' : ''}`} onClick={() => alLugar(n)}><b>{n + 1}</b></button>)}</div>
+      <div className="mk-numeros" role="group" aria-label={`Escoge tu ${palabra}`}>{!llena && clase && sitios.map(([x, y], n) => <button key={n} type="button" style={{ left: x, top: y }} disabled={llenos.has(n)} aria-pressed={lugar === n} aria-label={`${palabra} ${n + 1}${llenos.has(n) ? ', ocupado' : ''}`} onClick={() => { alLugar(n); aLaVista(); }}><b>{n + 1}</b></button>)}</div>
       {ver && <div className="mk-ficha" role="region" aria-label={INTENSIDAD[ritmo].nivel} key={`f${ritmo}`}><button type="button" className="mk-x" aria-label="Cerrar" onClick={() => setVer(false)}>×</button><h4>Qué se hace</h4><p>{INTENSIDAD[ritmo].haces}</p><h4>Qué trabajas</h4><p>{lista(INTENSIDAD[ritmo].trabajas)}.</p><h4>Ideal para</h4><p>{INTENSIDAD[ritmo].para}</p></div>}
       <div className="mk-mando">
-        <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={40} viva={!quieto} grueso={6} /><h3>{INTENSIDAD[ritmo].nivel}</h3><button type="button" className="mk-que" aria-expanded={ver} onClick={() => setVer(!ver)}>Qué se hace <i aria-hidden="true">+</i></button></div>
+        <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={40} viva={!quieto} grueso={6} /><h3>{INTENSIDAD[ritmo].nivel}</h3><button type="button" className="mk-que" aria-expanded={ver} onClick={() => { setVer(!ver); if (!ver) aLaVista(); }}>Qué se hace <i aria-hidden="true">+</i></button></div>
         {clase ? <p className="mk-cual"><b>{clase.titulo}</b><span>{clase.dia}, {clase.hora} {clase.sufijo}</span><button type="button" onClick={alHorario}>Cambiar</button></p> : <p className="mk-cual">No hay clases de {r.id} en los próximos días.</p>}
         {clase && <button type="button" className="mk-boton mk-aparta" disabled={enviando || (clase.estado === 'libre' && !libre)} onClick={alApartar}>{enviando ? 'Apartando…' : clase.estado === 'mia' ? 'Ya la tienes, verla en la app' : clase.estado === 'espera' ? 'Ya estás formada, verla en la app' : clase.estado === 'oferta' ? 'Se liberó tu lugar, verlo en la app' : llena ? 'Formarme en la lista de espera' : libre ? `Apartar el ${palabra} ${lugar + 1}` : `Escoge tu ${palabra} en la sala`}</button>}
         {aviso && <p className="mk-aviso" role="alert">{aviso}</p>}

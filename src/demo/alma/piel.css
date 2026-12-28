@@ -18,11 +18,15 @@ html.alma-piel .nav-qr-button { background: #ffa4b9 !important; color: #551022 !
 .alma-admin .admin-incrustado .admin-main-content { margin-left: 0 !important; padding: 0 0 20px !important; background: transparent !important; min-height: 0 !important; }
 .alma-admin .admin-incrustado .admin-content-area { padding: 0 !important; max-width: none !important; }
 .alma-admin { color: var(--t); --surface-container-lowest: #fff; }
-.alma-admin h1, .alma-admin h2, .alma-admin h3, .alma-admin h4 { color: var(--t) !important; }
+.alma-admin :is(h1, h2, h3, h4):not([style*='color: white'], [style*='color: rgb(255, 255, 255)']) { color: var(--t) !important; }
 .alma-admin .admin-content-area > * > :is(h1, h2):first-child, .alma-admin .admin-content-area h2:first-of-type { font-size: clamp(28px, 2.6vw, 38px) !important; }
 .alma-admin [data-alma-caja] { background: var(--ar) !important; border: 0 !important; box-shadow: none !important; border-radius: 28px !important; color: var(--t); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .alma-admin [data-alma-caja] [data-alma-caja] { background: var(--p) !important; border-radius: 22px !important; }
 .alma-admin :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea) { border-radius: 18px !important; border: 0 !important; background-color: var(--tj) !important; box-shadow: inset 0 0 0 1.5px var(--r) !important; color: var(--t) !important; }
-.alma-admin button { box-shadow: none !important; }
+.alma-admin button { box-shadow: none !important; } .alma-admin div[style*='display: grid'] > * { min-width: 0; } .alma-admin div[style*='grid-template-columns: 1fr 1fr 1fr'] { grid-template-columns: repeat(3, minmax(min-content, 1fr)) !important; gap: 6px !important; } .alma-admin div[style*='grid-template-columns: 1fr 1fr 1fr'] > div[style*='cursor: pointer'] { padding-inline: 7px !important; letter-spacing: -.01em; }
+@media (max-width: 1199px) { .alma-admin button:not([role='switch']) { min-height: 38px; min-width: 38px; } .alma-admin .admin-content-area { line-height: 1.4; } }
 /* el generador de historias de Be Fit (Dirección → Clases → Horarios), versión oscura: el azul no se lee sobre la tinta, va en rosa */
 html.alma-piel [style*='linear-gradient(165deg, rgb(47, 11, 26)'] [style*='color: rgb(79, 98, 238)'] { color: #ffa4b9 !important; }
+
+/* la hoja de Compartir horarios no se mete debajo de la barra de demos */
+html.alma-piel body > div[style*='max-height: 92vh'] { max-height: calc(100dvh - 118px) !important; }

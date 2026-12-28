@@ -1,5 +1,5 @@
 /* EVENTOS (prefijo ev-). Colores y piezas de app.css; movimientos de movil/movil.css. */
-.ak-movil .ev-hoy.ak-hoy { min-height: max(640px, calc(100svh - 74px)); } .ak .ev-hoy.ak-hoy > picture img { mask-image: linear-gradient(#000 60%, transparent 82%); } .ak .ev-hoy.ak-hoy::before { background: linear-gradient(180deg, var(--fondo) calc(var(--alto) - 24px), transparent calc(var(--alto) + 40px)); }
+.ak-movil .ev-hoy.ak-hoy { --escena: 80vw; min-height: max(640px, calc(100svh - 74px)); } .ak .ev-hoy.ak-hoy > picture img { mask-image: linear-gradient(#000 60%, transparent 82%); } .ak .ev-hoy.ak-hoy::before { background: linear-gradient(180deg, var(--fondo) calc(var(--alto) - 24px), transparent calc(var(--alto) + 40px)); }
 .ak .ev-hoy .ak-hoy-txt h1 { font-size: clamp(38px, 11.4vw, 50px); text-wrap: balance; } .ak .ev-hoy .ak-hoy-dato { margin: 2px 0 6px; }
 .ak .ev-falta { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; margin: 4px 0 18px; } .ak .ev-falta li { display: grid; gap: 4px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, currentColor 34%, transparent); } .ak .ev-falta li:first-child { padding-left: 0; border: 0; } .ak .ev-falta b { font-size: 42px; font-weight: 900; letter-spacing: -.07em; line-height: .9; } .ak .ev-falta small { font-weight: 650; }
 

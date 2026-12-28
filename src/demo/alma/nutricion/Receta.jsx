@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, Heart, Loader2, Utensils, X } from 'lucide-react';
+import { Check, Heart, Loader2, Utensils } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { Pantalla } from '../movil/Capas';
 import { avisa } from '../movil/avisa';
@@ -21,7 +21,7 @@ function Ficha({ r, origen, esFav, alFav, abierta, alFin, alCerrar }) {
   return (
     <Pantalla modo="zoom" sobre=".ak-encima.nutricion .ak-fondo" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo={r.title} className="clase cf-producto nu-ficha" data-ritmo={ritmo}>
       <div className="ak-ficha-cab" data-ritmo={ritmo}>
-        <button type="button" className="ak-x ev-comparte" aria-pressed={fav} aria-label={fav ? 'Quitar de favoritas' : 'Guardar en favoritas'} onClick={() => alFav(r)}><Heart size={21} strokeWidth={2.4} fill={fav ? 'currentColor' : 'none'} /></button><button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
+        <button type="button" className="ak-x ev-comparte" aria-pressed={fav} aria-label={fav ? 'Quitar de favoritas' : 'Guardar en favoritas'} onClick={() => alFav(r)}><Heart size={21} strokeWidth={2.4} fill={fav ? 'currentColor' : 'none'} /></button>
         <Inclina ref={plato}><FotoReceta r={r} /></Inclina>
         <h2 className="ak-hoja-t">{r.title}</h2><p>{[r.time, r.time_prep, r.kcal && `${kcal(r.kcal)} calorías`].filter(Boolean).join(', ')}</p>
       </div>

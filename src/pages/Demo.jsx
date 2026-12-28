@@ -382,7 +382,16 @@ export default function Demo() {
     const medir = () => setAltoEncabezado(EN_TELEFONO ? ALTO_ESTADO : encabezadoRef.current?.offsetHeight ?? 56);
     medir();
     window.addEventListener('resize', medir);
-    return () => window.removeEventListener('resize', medir);
+    // El letrero puede pasar de uno a dos renglones cuando carga la letra, y el iPhone suma su zona segura: se vuelve a medir solo.
+    const ro = new ResizeObserver(medir); if (encabezadoRef.current) ro.observe(encabezadoRef.current);
+    return () => { window.removeEventListener('resize', medir); ro.disconnect(); };
+  }, [cfg, rol]);
+
+  // Alma trae seis vistas: en el celular, la que está abierta se corre para que su nombre no quede cortado.
+  useEffect(() => {
+    if (cfg?.appClienta !== 'alma') return;
+    const b = encabezadoRef.current?.querySelector('[role="group"] [aria-pressed="true"]');
+    if (b) b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2;
   }, [cfg, rol]);
 
   if (!cfg) return <Navigate to="/" replace />;

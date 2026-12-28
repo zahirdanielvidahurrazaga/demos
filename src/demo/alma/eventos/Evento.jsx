@@ -29,7 +29,7 @@ function Ficha({ e, origen, datos, abierta, alFin, alCerrar }) {
     <>
       <Pantalla modo="zoom" sobre=".ak-encima.eventos .ak-fondo" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo={e.title} className="clase ev-ficha" data-ritmo={e.ritmo}>
         <div className="ak-ficha-cab" data-ritmo={e.ritmo}>
-          <button type="button" className="ak-x ev-comparte" aria-label="Compartir" onClick={comparte}><Share2 size={20} strokeWidth={2.4} /></button><button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
+          <button type="button" className="ak-x ev-comparte" aria-label="Compartir" onClick={comparte}><Share2 size={20} strokeWidth={2.4} /></button>
           {c && <p className="ev-fecha"><b>{c.num}</b><span>{c.dia}<br />{c.mes}</span></p>}
           <h2 className="ak-hoja-t">{e.title}</h2>
           {sinFoto ? <Onda r={RITMO[e.ritmo]} w={330} h={46} viva grueso={8} /> : <Flyer src={e.image_url} alt={e.title} alVer={(ev) => setFoto({ src: e.image_url, origen: ev.currentTarget, k: Date.now() })} />}

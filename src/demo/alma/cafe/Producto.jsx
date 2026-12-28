@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, Minus, Plus, X } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
 import { Pantalla } from '../movil/Capas';
 import { toque } from '../movil/gestos';
 import { gruposDe, pesos, ritmoCafe } from './datos';
@@ -24,7 +24,6 @@ function Ficha({ p, origen, grupos, abierta, alFin, alCerrar, alAgregar }) {
   return (
     <Pantalla modo="zoom" sobre=".ak-encima.cafe .ak-fondo" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo={p.name} className="clase cf-producto" data-ritmo={ritmoCafe(p)}>
       <div className="ak-ficha-cab" data-ritmo={ritmoCafe(p)}>
-        <button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
         <Inclina ref={foto}><Foto p={p} viva /></Inclina>
         <h2 className="ak-hoja-t">{p.name}</h2>
         {p.description && <p>{p.description}</p>}

@@ -71,7 +71,7 @@ export default function Equipo({ rol, altoEncabezado }) {
   const secciones = p.secciones.filter((x) => !x.modulo || moduloActivo(x.modulo));
   const [seccion, setSeccion] = useState(secciones[0].id);
   return (
-    <Panel rol={p.nombre} secciones={secciones} activa={seccion} alCambiar={(id) => { setSeccion(id); window.scrollTo({ top: 0 }); }} altoEncabezado={altoEncabezado}>
+    <Panel claro={rol === 'admin' || rol === 'recepcion'} rol={p.nombre} secciones={secciones} activa={seccion} alCambiar={(id) => { setSeccion(id); window.scrollTo({ top: 0 }); }} altoEncabezado={altoEncabezado}>
       <p.Contenido seccion={seccion} />
     </Panel>
   );

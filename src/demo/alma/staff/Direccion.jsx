@@ -4,6 +4,7 @@ import { supabase } from '../../../lib/supabase';
 import { mexicoTodayStr } from '../../../lib/dates';
 import Admin from '../../../pages/Admin';
 import Piel from '../Piel';
+import { ESTUDIO } from '../../../config/estudio';
 import { Avatar, Hora, Simbolo } from '../piezas';
 import { fechaLarga, hora } from '../datos';
 import { Cupo, Encabezado } from './Panel';
@@ -23,7 +24,13 @@ export default function Direccion({ seccion, recepcion }) {
   return <SeccionBeFit seccion={seccion} recepcion={recepcion} />;
 }
 
+// Los links de eventos y boletos que enseña Dirección son del estudio inventado (como sus correos), no los de Be Fit.
+const ENLACES = { sitio: 'https://demo.studioalma.mx', dominio: 'demo.studioalma.mx' };
+let deBeFit = null;
+function ponEnlaces() { const e = ESTUDIO.enlaces; deBeFit ??= { sitio: e.sitio, dominio: e.dominio }; Object.assign(e, ENLACES); return () => { Object.assign(e, deBeFit); }; }
+
 export function SeccionBeFit({ seccion, recepcion }) {
+  useState(ponEnlaces); useEffect(() => ponEnlaces(), []);
   const ref = useCajasAdmin();
   return (
     <div ref={ref} className="alma-admin ajena">
@@ -80,7 +87,7 @@ function Hoy() {
       <div className="ak-dos">
         <div className="ak-col">
           <section className="ak-bloque" data-ritmo="fluir"><h2 className="ak-h2">Ventas del mes</h2><p className="ak-cifra ak-dinero"><b>{datos ? pesos(datos.mes) : '…'}</b></p><p style={{ fontSize: 18, fontWeight: 700 }}>{datos ? `${datos.ventasMes} ${datos.ventasMes === 1 ? 'venta' : 'ventas'} en el mes. Hoy van ${pesos(datos.hoy)}.` : 'Cargando…'}</p></section>
-          <ul className="ak-numeros" style={{ marginTop: 0 }}><li><b>{datos?.activas ?? '…'}</b>clientas activas</li><li><b>{ocupacion}%</b>de lugares ocupados hoy, {ocupados} de {cupo}</li><li><b>{datos?.entradas ?? '…'}</b>entradas registradas hoy</li></ul>
+          <ul className="ak-numeros" style={{ marginTop: 0 }}><li><b>{datos?.activas ?? '…'}</b>clientas activas</li><li><b>{ocupacion}%</b>de lugares ocupados hoy</li><li><b>{datos?.entradas ?? '…'}</b>entradas registradas hoy</li></ul>
           <section className="ak-caja"><h2>Clases de hoy</h2>{!hoy.length && <p>Hoy no hay clases.</p>}
             <ul className="ak-gentes">{hoy.map(({ c }) => { const total = c.max_spots ?? 0; const dentro = Math.max(0, total - (c.spots ?? 0)); return <li key={c.id}><span style={{ width: 86 }}><Hora h={hora(c.time)} /></span><Simbolo titulo={c.title} /><span className="n"><b>{c.title}</b><small>{c.instructor}</small></span><span className="solo-compu"><Cupo total={total} dentro={dentro} /></span><span className="d">{dentro} de {total}</span></li>; })}</ul></section>
         </div>
