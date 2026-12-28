@@ -135,7 +135,7 @@ export default function Marca({ alApp }) {
 
         {/* horarios */}
         <div className="mk-horario" data-tono="papel">
-          <div className="mk-horario-cab"><h2>Horarios</h2>
+          <div className="mk-horario-cab"><div className="mk-horario-tit"><h2>Horarios</h2>{proxima && <button type="button" className="mk-pronto" data-ritmo={ritmoDe(proxima.titulo).id} onClick={() => escoge(proxima)}><Onda r={ritmoDe(proxima.titulo)} w={34} h={18} grueso={3} /><span><small>Empieza {cuandoTexto(proxima.inicio, ahora)}</small><b>{proxima.titulo}</b></span></button>}</div>
             <div className="mk-filtro" role="group" aria-label="Filtrar por ritmo"><button type="button" aria-pressed={filtro === 'todas'} onClick={() => setFiltro('todas')}>Todas</button>{RITMOS.map((r) => <button key={r.id} type="button" data-ritmo={r.id} aria-pressed={filtro === r.id} onClick={() => { cambia(r.id); }}><Onda r={r} w={30} h={16} grueso={2.6} />{r.nombre}</button>)}</div></div>
           <div className="mk-dias" role="group" aria-label="Día">{dias.map((d) => <button key={d.fecha} type="button" aria-pressed={d === hoy} onClick={() => setDia(d.fecha)}><span>{d.i === 0 ? 'Hoy' : d.dia}</span><b>{d.num}</b></button>)}</div>
           <ul className="mk-lista" key={`${hoy?.fecha}${filtro}`}>
@@ -165,8 +165,6 @@ export default function Marca({ alApp }) {
           <div className="mk-pie-abajo"><span>Studio Alma, Puebla. Demostración con datos de ejemplo.</span><a href="https://kaizenstudiomx.com" target="_blank" rel="noreferrer">Developed by <KaizenWordmark height={11} /></a></div>
         </footer>
       </div>
-
-      {proxima && <button type="button" className="mk-pronto" data-ve={!cab.ve && cab.tono === 'papel' && !boleto && !ventana} data-ritmo={ritmoDe(proxima.titulo).id} onClick={() => escoge(proxima)}><Onda r={ritmoDe(proxima.titulo)} w={34} h={18} grueso={3} /><span><small>Empieza {cuandoTexto(proxima.inicio, ahora)}</small><b>{proxima.titulo}</b></span></button>}
 
       {ventana === 'precios' && plan && (
         <Ventana titulo="Precios" alCerrar={cierraVentana}>
