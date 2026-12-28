@@ -186,11 +186,11 @@ Desde el 13-oct-2026 **todo el sitio, índice incluido, está cerrado**: sin có
 
 ## Pendientes
 
-### Cri Cri · dónde retomar (publicada en main el 28-dic-2026; main anterior: `00b7588`)
+### Cri Cri · dónde retomar (publicada en main el 28-dic-2026)
 
-En main está la versión de 108 niños (`fc0081c`). **En la rama `escuela` está la ajustada a una escuela de unos 50** (28-dic, tarde), lista para que Zahir la vea. No pasarla a main hasta que él diga que sí. La versión anterior (Colegio Amate) está en `9af1cf6`.
+En main está la versión para una escuela de unos 50 niños (Zahir la vio y pidió subirla el 28-dic; main anterior: `cbf46be`, con la de 108 niños). Para cambios grandes, trabajar en la rama `escuela` y juntar a main cuando él lo diga. La versión anterior (Colegio Amate) está en `9af1cf6`.
 
-1. **Hecho en `escuela`:** entrega con foto desde un celular, con el lector igual que antes; permiso por llamada; familias sin app con aviso impreso; lista del día impresa; 48 niños, 8 personas y cuatro secciones en Dirección. Revisado en 1433 × 614, 1180 × 820, 820 × 1180, 390 × 844 y 360 × 640.
+1. **Hecho:** entrega con foto desde un celular, con el lector igual que antes; permiso por llamada; familias sin app con aviso impreso; lista del día impresa; 48 niños, 8 personas y cuatro secciones en Dirección. Revisado en 1433 × 614, 1180 × 820, 820 × 1180, 390 × 844 y 360 × 640.
 2. **Falta de la escuela:** logo en buena calidad, teléfono, costos, nombres del personal, horario de salida, cuántos grupos y maestras son, y qué papel piden para no entregarle un niño a su papá o mamá (hoy son de ejemplo).
 3. **Quedó fuera a propósito:** que un niño se vaya con otra familia o en transporte escolar de manera fija, y pasar al sistema la hora exacta de lo que se anotó a mano en la lista impresa.
 4. **Pruebas que solo puede hacer Zahir:** iPhone y iPad reales, una hoja de credenciales impresa al 100 % leída con el lector USB, y pantalla completa y sonido en Puerta.
