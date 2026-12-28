@@ -126,28 +126,30 @@ export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const azarDe = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 const elige = (s, l) => l[Math.floor(azarDe(s) * l.length)];
 
-// ── alumnos: 9 grupos de 12, siempre niña, niño, niña, niño… (así van los retratos) ──
-const NOMBRES = {
-  k1: ['Zoé', 'Ian', 'Abril', 'Tadeo', 'Lucía', 'Bruno', 'Julieta', 'Gael', 'Aitana', 'Elías', 'Inés', 'Noé'],
-  k2: ['Emilia', 'Leonardo', 'Renata', 'Iker', 'Citlali', 'Emiliano', 'Paula', 'Matías', 'Romina', 'Lucas', 'Violeta', 'Nicolás'],
-  k3: ['Camila', 'Santiago', 'Frida', 'Martín', 'Elena', 'Damián', 'Regina', 'Samuel', 'Paloma', 'Joaquín', 'Itzel', 'Hugo'],
-  p1: ['Ximena', 'Diego', 'Natalia', 'Julián', 'Amanda', 'Axel', 'Constanza', 'Rafael', 'Danna', 'Patricio', 'Miranda', 'Ulises'],
-  p2: ['Valentina', 'Rodrigo', 'Ana Paula', 'Sebastián', 'Luciana', 'Tonatiuh', 'Sofía', 'Alonso', 'Montserrat', 'Fabián', 'Rebeca', 'Pablo'],
-  p3: ['Fernanda', 'Andrés', 'Xóchitl', 'Daniel', 'Victoria', 'Óscar', 'Mariana', 'Ángel', 'Tamara', 'Cristóbal', 'Jimena', 'Saúl'],
-  p4: ['Carolina', 'Mateo', 'Isabella', 'Héctor', 'Galilea', 'Emilio', 'Andrea', 'Adrián', 'Leonor', 'Maximiliano', 'Nayeli', 'Esteban'],
-  p5: ['Daniela', 'Gabriel', 'María José', 'Ricardo', 'Estefanía', 'David', 'Catalina', 'Marco', 'Samantha', 'Ismael', 'Noemí', 'Fernando'],
-  p6: ['Alejandra', 'Gerardo', 'Bárbara', 'Luis', 'Marisol', 'Manuel', 'Ivanna', 'Jorge', 'Adriana', 'Alexander', 'Vanessa', 'Aarón'],
+// ── los niños ───────────────────────────────────────────────────────────────
+// Una escuela chica: 48 en nueve grados, de cinco o seis cada uno. El número es el de su retrato (pares niña, nones niño) y con
+// él se arma su id. Hay retratos del 0 al 11 en cada grado: para agregar a alguien basta con ponerlo aquí y todo lo demás se ajusta.
+const NINOS = {
+  k1: { 2: 'Abril', 3: 'Tadeo', 4: 'Lucía', 5: 'Bruno', 9: 'Elías' },
+  k2: { 0: 'Emilia', 1: 'Leonardo', 2: 'Renata', 3: 'Iker', 4: 'Citlali', 7: 'Matías' },
+  k3: { 0: 'Camila', 1: 'Santiago', 2: 'Frida', 5: 'Damián', 6: 'Regina' },
+  p1: { 1: 'Diego', 2: 'Natalia', 3: 'Julián', 4: 'Amanda', 9: 'Patricio' },
+  p2: { 0: 'Valentina', 1: 'Rodrigo', 3: 'Sebastián', 4: 'Luciana', 6: 'Sofía', 11: 'Pablo' },
+  p3: { 1: 'Andrés', 2: 'Xóchitl', 4: 'Victoria', 8: 'Tamara', 9: 'Cristóbal' },
+  p4: { 0: 'Carolina', 1: 'Mateo', 2: 'Isabella', 3: 'Héctor', 6: 'Andrea', 7: 'Adrián' },
+  p5: { 1: 'Gabriel', 2: 'María José', 3: 'Ricardo', 5: 'David', 6: 'Catalina' },
+  p6: { 0: 'Alejandra', 1: 'Gerardo', 3: 'Luis', 4: 'Marisol', 7: 'Jorge' },
 };
 const PATERNOS = ['Cuautle', 'Toxqui', 'Rivera', 'Hernández', 'Flores', 'Romero', 'Sánchez', 'Tlapa', 'Zepeda', 'Coyotl', 'Morales', 'Juárez', 'Ramírez', 'Tecuatl', 'Cabrera', 'Domínguez', 'Rojas', 'Popoca', 'Vázquez', 'Méndez', 'Cortés', 'Téllez', 'Luna', 'Bautista', 'Carrillo', 'Xicale', 'Limón', 'Huerta', 'Serrano', 'Aguilar', 'Mendoza', 'Ortega', 'Castillo', 'Reyes', 'Guzmán', 'Salazar', 'Ponce', 'Varela', 'Montiel', 'Barranco'];
 // hermanos: comparten apellidos, papás y quién recoge. [el chico, el grande]
-const HERMANOS = [['k2-0', 'p4-1'], ['k3-0', 'p5-1'], ['k1-2', 'p2-0'], ['k1-7', 'k3-5'], ['p1-4', 'p6-3'], ['k2-7', 'p3-4'], ['p1-9', 'p4-6'], ['k3-8', 'p2-9'], ['p3-1', 'p6-8'], ['k1-10', 'p1-1'], ['p2-5', 'p5-4']];
+const HERMANOS = [['k2-0', 'p4-1'], ['k3-0', 'p5-1'], ['k1-2', 'p2-0'], ['p1-4', 'p6-3'], ['k2-7', 'p3-4'], ['p1-9', 'p4-6']];
 const MAMAS = ['Laura', 'Gabriela', 'Patricia', 'Claudia', 'Verónica', 'Alejandra', 'Mónica', 'Sandra', 'Leticia', 'Rocío', 'Araceli', 'Norma', 'Elizabeth', 'Diana', 'Paola', 'Lorena', 'Irma', 'Karla'];
 const PAPAS = ['José Luis', 'Arturo', 'Miguel', 'Roberto', 'Francisco', 'Eduardo', 'Javier', 'Raymundo', 'Víctor', 'Enrique', 'Alfonso', 'Iván', 'Carlos', 'Gustavo', 'Armando', 'Felipe'];
 const SANGRE = ['O+', 'O+', 'O+', 'O+', 'O+', 'A+', 'A+', 'B+', 'O−', 'A−'];
-const SALUD = { 'k2-0': 'Alergia a la nuez', 'k1-5': 'Alergia al huevo', 'k3-6': 'Intolerante a la lactosa', 'p1-3': 'Asma, inhalador en dirección', 'p2-6': 'Alergia a la penicilina', 'p3-8': 'Alergia a picadura de abeja', 'p4-10': 'Diabetes tipo 1', 'p5-5': 'Alergia al cacahuate', 'p6-0': 'Epilepsia, protocolo en su ficha' };
-const SIN_FOTO = ['k1-3', 'k1-8', 'k3-11', 'p2-3', 'p3-5', 'p5-8', 'p6-11'];
-const SALE_SOLO = ['p6-1', 'p6-4', 'p6-5', 'p6-9'];
-const SIN_PERMISO = ['k1-6', 'k2-7', 'p1-9', 'p2-1', 'p3-7', 'p5-10'];   // su familia pidió que no salgan en las fotos de la escuela
+const SALUD = { 'k2-0': 'Alergia a la nuez', 'k1-5': 'Alergia al huevo', 'k3-6': 'Intolerante a la lactosa', 'p1-3': 'Asma, inhalador en dirección', 'p2-6': 'Alergia a la penicilina', 'p3-8': 'Alergia a picadura de abeja', 'p5-5': 'Alergia al cacahuate', 'p6-0': 'Epilepsia, protocolo en su ficha' };
+const SIN_FOTO = ['k1-3', 'p2-3'];
+const SALE_SOLO = ['p6-1', 'p6-4'];
+const SIN_PERMISO = ['k2-7', 'p1-9', 'p2-1'];                             // su familia pidió que no salgan en las fotos de la escuela
 const CUMPLE = 'p4-1';                                                    // siempre hay un cumpleaños hoy: el de Mateo
 
 const familiaDe = (id) => { const h = HERMANOS.find((p) => p.includes(id)); return h ? h[0] : id; };
@@ -166,21 +168,35 @@ export const ADULTOS = {
   'a-chelo': { nombre: 'Consuelo Pérez Rosas', corto: 'Chelo', parentesco: 'Nana', tel: '241 555 0171', foto: 'adultos-09' },
   'a-julio': { nombre: 'Julio Huerta Campos', corto: 'Julio', parentesco: 'Papá', tel: '241 555 0172', foto: 'adultos-10' },
   'a-sara': { nombre: 'Sara Huerta Limón', corto: 'Sara', parentesco: 'Hermana', tel: '241 555 0173', foto: 'adultos-11' },
+  'a-chuy': { nombre: 'Jesús Juárez Olmos', corto: 'Don Jesús', parentesco: 'Abuelo', tel: '241 555 0180', foto: 'equipo-11' },
+  'a-nora': { nombre: 'Nora Juárez Méndez', corto: 'Nora', parentesco: 'Tía', tel: '241 555 0185', foto: 'equipo-09' },
+  'a-nadia': { nombre: 'Nadia Barranco Luna', corto: 'Nadia', parentesco: 'Mamá', tel: '241 555 0186', foto: 'equipo-06' },
+  'a-memo': { nombre: 'Guillermo Serrano Paz', corto: 'Guillermo', parentesco: 'Papá', tel: '241 555 0187', foto: 'equipo-05' },
 };
 // familias con retratos: apellidos y quién puede recoger
 const FAMILIAS = {
   'k2-0': { ap: ['Cuautle', 'Rivera'], papas: ['a-mariana', 'a-andres'], recogen: ['a-mariana', 'a-andres', 'a-socorro'] },
   'k3-0': { ap: ['Huerta', 'Limón'], papas: ['a-teresa', 'a-julio'], recogen: ['a-teresa', 'a-julio', 'a-chelo', 'a-sara'] },
   'k1-2': { ap: ['Toxqui', 'Romero'], papas: ['a-itzel', 'a-omar'], recogen: ['a-itzel', 'a-omar', 'a-ernesto'] },
+  'k2-1': { ap: ['Juárez', 'Méndez'], papas: ['a-chuy', 'a-nora'], recogen: ['a-chuy', 'a-nora'] },
+  'p2-11': { ap: ['Serrano', 'Barranco'], papas: ['a-nadia'], recogen: ['a-nadia'] },
 };
+// A quién NO se le entrega, aunque sea de la familia. La escuela lo hace solo con un papel del juzgado: por eso `nota`.
+const NO_ENTREGAR = { 'p2-11': [{ id: 'a-memo', nota: 'Hay una orden del juzgado en su expediente.' }] };
 
-export const titular = (g) => EQUIPO.find((x) => x.grado === g);
+// Cómo se entera cada familia: 'app', 'papel' (hoja en la mochila) o 'llamada'. Aquí, las que no usan la app.
+export const CANALES = [{ id: 'app', nombre: 'Por la app' }, { id: 'papel', nombre: 'En papel' }, { id: 'llamada', nombre: 'Por llamada' }];
+const CANAL = { 'k2-1': 'papel', 'p1-2': 'papel', 'p3-8': 'papel', 'p6-0': 'papel', 'k1-5': 'llamada', 'p4-3': 'llamada' };
+export const canalDe = (e, a) => e.canales[a.familia] || CANAL[a.familia] || 'app';
+export const ponerCanal = (familia, canal) => cambiar((e) => ({ ...e, canales: { ...e.canales, [familia]: canal } }));
+
+export const titular = (g) => EQUIPO.find((x) => x.grados?.includes(g));
 export const conQuien = (m) => (m.corto.startsWith('Profe') ? `el ${m.corto}` : m.corto);
 
 const ALUMNOS = (() => {
   const l = []; let folio = 118;
-  GRADOS.forEach((g, gi) => NOMBRES[g.id].forEach((nombre, i) => {
-    const id = `${g.id}-${i}`; const fam = familiaDe(id); const f = FAMILIAS[fam];
+  GRADOS.forEach((g, gi) => Object.entries(NINOS[g.id]).forEach(([r, nombre], n) => {
+    const i = Number(r); const id = `${g.id}-${i}`; const fam = familiaDe(id); const f = FAMILIAS[fam];
     const [fg, fi] = fam.split('-'); const base = GRADOS.findIndex((x) => x.id === fg) * 12 + Number(fi);
     const ap = f ? f.ap : [PATERNOS[(base * 7 + 3) % PATERNOS.length], PATERNOS[(base * 11 + 17) % PATERNOS.length]];
     if (ap[0] === ap[1]) ap[1] = 'Sosa';
@@ -188,15 +204,16 @@ const ALUMNOS = (() => {
     const cumple = id === CUMPLE ? HOY_K.slice(5) : ''; const mes = cumple ? Number(cumple.slice(0, 2)) : 1 + Math.floor(azarDe(`${id}m`) * 12); const dia = cumple ? Number(cumple.slice(3)) : 1 + Math.floor(azarDe(`${id}d`) * 28);
     folio += 1 + Math.floor(azarDe(`${id}f`) * 3);
     l.push({
-      id, grado: g.id, n: i, nombre, apellidos: ap.join(' '), sexo: i % 2 ? 'M' : 'F',
+      id, grado: g.id, n, nombre, apellidos: ap.join(' '), sexo: i % 2 ? 'M' : 'F',
       nacimiento: `${2026 - g.edad}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`,
       matricula: `CC${String(26 - gi).padStart(2, '0')}${String(folio).padStart(4, '0')}`, sangre: elige(`${id}s`, SANGRE), salud: SALUD[id] || '', familia: fam,
       foto: SIN_FOTO.includes(id) ? '' : `${g.id}-${String(i).padStart(2, '0')}`, solo: SALE_SOLO.includes(id), fotos: !SIN_PERMISO.includes(id),
-      recogen: f ? f.recogen : [`${fam}-ma`, `${fam}-pa`], tutor: f ? f.papas[0] : `${fam}-ma`,
+      recogen: f ? f.recogen : [`${fam}-ma`, `${fam}-pa`], tutor: f ? f.papas[0] : `${fam}-ma`, no: NO_ENTREGAR[id] || [],
     });
     if (!f && !ADULTOS[`${fam}-ma`]) {
-      ADULTOS[`${fam}-ma`] = { nombre: `${elige(`${fam}ma`, MAMAS)} ${ap[1]} ${elige(`${fam}mb`, PATERNOS)}`, parentesco: 'Mamá', tel: `241 555 ${1000 + Math.floor(azarDe(`${fam}t`) * 8999)}`, foto: '' };
-      ADULTOS[`${fam}-pa`] = { nombre: `${elige(`${fam}pa`, PAPAS)} ${ap[0]} ${elige(`${fam}pb`, PATERNOS)}`, parentesco: 'Papá', tel: `241 555 ${1000 + Math.floor(azarDe(`${fam}u`) * 8999)}`, foto: '' };
+      const ma = elige(`${fam}ma`, MAMAS); const pa = elige(`${fam}pa`, PAPAS);
+      ADULTOS[`${fam}-ma`] = { nombre: `${ma} ${ap[1]} ${elige(`${fam}mb`, PATERNOS)}`, corto: ma, parentesco: 'Mamá', tel: `241 555 ${1000 + Math.floor(azarDe(`${fam}t`) * 8999)}`, foto: '' };
+      ADULTOS[`${fam}-pa`] = { nombre: `${pa} ${ap[0]} ${elige(`${fam}pb`, PATERNOS)}`, corto: pa, parentesco: 'Papá', tel: `241 555 ${1000 + Math.floor(azarDe(`${fam}u`) * 8999)}`, foto: '' };
     }
   }));
   return l;
@@ -227,9 +244,12 @@ export function gradoPara(nac, anio = 2027) {
   return { grado: GRADOS.find((g) => g.edad === edad), edad };
 }
 
-// Lugares para el ciclo que viene (ejemplo). En primero de kínder entra el grupo completo; en los demás, los que se liberan.
-const LUGARES = { k1: 12, k2: 2, k3: 3, p1: 4, p2: 1, p3: 3, p4: 2, p5: 2, p6: 1 };
-export const lugaresEn = (e, g) => Math.max(0, LUGARES[g] - e.solicitudes.filter((s) => s.grado === g && s.etapa === 'inscrita').length);
+// Lugares para el ciclo que viene: todos suben un grado, así que en cada uno caben los que falten para llenarlo. Lo dicen igual el
+// sitio y Dirección. A 1° de kínder entra un grupo completo.
+export const lugaresEn = (e, g) => {
+  const i = GRADOS.findIndex((x) => x.id === g); const suben = i ? delGrupo(e, GRADOS[i - 1].id).filter((a) => !a.alta).length : 0;
+  return Math.max(0, ESCUELA.porGrupo - suben - e.solicitudes.filter((s) => s.grado === g && s.etapa === 'inscrita').length);
+};
 
 // ── credenciales ────────────────────────────────────────────────────────────
 // El QR lleva quién es, qué versión de su credencial y una firma corta. Si se
@@ -263,6 +283,8 @@ export const MOMENTOS = [
   { id: 'clases', nombre: 'En clases', min: 10 * 60 + 35 },
   { id: 'salida', nombre: 'Salida', min: 14 * 60 + 6 },
 ];
+export const AL_FINAL = { id: 'final', min: 14 * 60 + 38 };   // ya casi todos se fueron: para enseñar qué pasa con quien sigue esperando
+export const YA_ES_TARDE = HORARIO.sale + 30;                // desde aquí, a quien siga adentro se le llama a su casa
 export const CAMPANA = HORARIO.campana;    // después de esto es retardo
 export const TOLERANCIA = 10;              // minutos antes de marcarlo
 const VELOCIDAD = 4;                       // 1 min real = 4 de la escuela
@@ -278,13 +300,13 @@ export function useReloj(cada = 5000) {
 }
 
 // Lo que haría cada quien hoy si nadie toca nada (los demás niños se mueven solos)
-const FALTAN = { 'k1-9': 'Gripa', 'k3-3': '', 'p2-10': 'Cita médica', 'p5-3': '' };
+const FALTAN = { 'k1-9': 'Gripa', 'p5-3': '' };
 const TARDE = { 'k1-4': 8 * 60 + 44, 'p3-9': 8 * 60 + 47, 'p6-7': 8 * 60 + 51 };
 const EN_MANO = ['k2-0', 'p4-1'];          // Emilia y Mateo esperan a que TÚ leas su credencial
 function plan(a) {
   if (a.id in FALTAN) return { llega: null, motivo: FALTAN[a.id] };
   const llega = TARDE[a.id] || 7 * 60 + 48 + Math.floor((azarDe(`${a.id}e`) + azarDe(`${a.id}g`)) * 24);
-  return { llega: EN_MANO.includes(a.id) ? 8 * 60 + 22 : llega, sale: 14 * 60 + Math.floor((azarDe(`${a.id}x`) + azarDe(`${a.id}y`)) * 26) };
+  return { llega: EN_MANO.includes(a.id) ? 8 * 60 + 22 : llega, sale: 14 * 60 + Math.floor((azarDe(`${a.id}x`) + azarDe(`${a.id}y`)) * 17) };
 }
 
 // Estado de un alumno hoy: { entro, salio, tarde, falta, motivo, con, llamado }
@@ -295,10 +317,10 @@ export function dia(e, a, min) {
   if (entro === null && !m.falta && p.llega !== null && p.llega <= min && (!enMano || min > 9 * 60 + 30)) entro = p.llega;
   if (m.falta) entro = null;
   let salio = m.salio ?? null; let con = m.con ?? null;
-  if (entro !== null && salio === null && !enMano && p.sale && p.sale <= min && !m.llamado) { salio = p.sale; con = a.solo ? 'solo' : a.recogen[Math.floor(azarDe(`${a.id}q`) * Math.min(2, a.recogen.length))]; }
+  if (entro !== null && salio === null && !enMano && p.sale && p.sale <= min && !m.llamado && !m.aparte) { salio = p.sale; con = a.solo ? 'solo' : a.recogen[Math.floor(azarDe(`${a.id}q`) * Math.min(2, a.recogen.length))]; }
   const aviso = m.falta || (p.llega === null ? { motivo: p.motivo } : null);
   return {
-    entro, salio, con, llamado: m.llamado || null, va: m.va || null,
+    entro, salio, con, llamado: m.llamado || null, va: m.va || null, casa: m.casa || null,
     tarde: entro !== null && entro > CAMPANA + TOLERANCIA,
     falta: entro === null && (!!aviso?.motivo || min > 9 * 60 + 30) && !!aviso, motivo: aviso?.motivo || '', aviso: !!aviso?.motivo,
     espera: entro === null && !(aviso && (aviso.motivo || min > 9 * 60 + 30)),
@@ -358,7 +380,7 @@ export function evaluacion(e, a, campo, periodo = 0) {
   const g = e.eval[`${a.id}.${campo}.${periodo}`]; const kinder = grado(a.grado).nivel === 'kinder';
   if (g !== undefined) return g;
   if (periodo > 1 || a.alta) return '';
-  if (periodo === 1 && (kinder ? (a.n === 0 && (campo === 'eti' || campo === 'hum')) || (a.n === 6 && campo === 'hum') : campo === 'hum')) return '';
+  if (periodo === 1 && (kinder ? (a.n === 0 && (campo === 'eti' || campo === 'hum')) || (a.n === 3 && campo === 'hum') : campo === 'hum')) return '';
   if (kinder) return elige(`${a.id}${campo}`, (periodo ? NOTAS_MARZO : NOTAS_KINDER)[campo]);
   const nov = Math.min(10, 7 + Math.floor((azarDe(`${a.id}${campo}n`) * 0.6 + azarDe(`${a.id}n`) * 0.5) * 4));
   return periodo ? Math.max(6, Math.min(10, nov + [0, 1, 0, -1, 1][Math.floor(azarDe(`${a.id}${campo}m`) * 5)])) : nov;
@@ -393,7 +415,7 @@ export const nombreMes = ([a, m], largo = false) => mayus(D(a, m, 1).toLocaleDat
 export const claveMes = ([a, m]) => `${a}-${String(m).padStart(2, '0')}`;
 export const MES_ACTUAL = MESES_CICLO.find((m) => claveMes(m) === HOY_K.slice(0, 7)) || MESES_CICLO[4];
 export const MESES = MESES_CICLO.slice(0, MESES_CICLO.indexOf(MES_ACTUAL) + 1);
-const DEBEN_ANTES = ['k3-9', 'p2-4', 'p3-10', 'p5-6', 'p6-2'];
+const DEBEN_ANTES = ['k3-5', 'p2-4', 'p5-6'];
 export const cuotaDe = (e, a) => { const base = COLEGIATURA[grado(a.grado).nivel]; const h = hermanosDe(e, a); return h.length > 1 && h[0].id === a.id ? Math.round(base * 0.9) : base; };
 export function pagoDe(e, a, mes) {
   const k = `${a.id}.${claveMes(mes)}`;
@@ -411,11 +433,23 @@ export const folioRecibo = (a, mes) => `R-${claveMes(mes).replace('-', '')}-${a.
 const avisosIniciales = () => {
   const sig = siguienteClase(HOY); const libre = EVENTOS.find((x) => x.tipo === 'libre' && x.f > HOY_K);
   return [
-    { id: 'av3', para: 'k2', de: 'Miss Maribel', titulo: 'Mañana toca huerto', texto: `El ${fechaLarga(sig)} trasplantamos las lechugas. Que venga con ropa que se pueda ensuciar y una botella de agua.`, hace: 'Hoy, 7:10 am', foto: 'huerto', leido: 9, total: 12, pide: true },
-    { id: 'av2', para: 'todos', de: 'Dirección', titulo: !libre ? 'Fechas del mes' : libre.a ? libre.t : `${mayus(fechaLarga(deClave(libre.f)))}: no hay clases`, texto: `${libre ? `${libre.a ? `Del ${fechaLarga(deClave(libre.f))} al ${fechaLarga(deClave(libre.a))}` : libre.t.split(',')[0]}. ` : ''}Queda marcado en el calendario. Si necesitas que alguien se quede con los chicos ese día, escríbenos y vemos opciones.`, hace: 'Ayer', leido: 81, total: 97, pide: true },
-    { id: 'av1', para: 'p4', de: 'Profe Daniel', titulo: 'Exponen el mapa de los volcanes', texto: 'Cada equipo pasa cinco minutos. No necesitan imprimir nada: el material se queda en el salón.', hace: 'Lunes', leido: 12, total: 12, pide: false },
+    { id: 'av3', para: 'k2', de: 'Miss Maribel', titulo: 'Mañana toca huerto', texto: `El ${fechaLarga(sig)} trasplantamos las lechugas. Que venga con ropa que se pueda ensuciar y una botella de agua.`, hace: 'Hoy, 7:10 am', foto: 'huerto', leido: 4, pide: true },
+    { id: 'av2', para: 'todos', de: 'Dirección', titulo: !libre ? 'Fechas del mes' : libre.a ? libre.t : `${mayus(fechaLarga(deClave(libre.f)))}: no hay clases`, texto: `${libre ? `${libre.a ? `Del ${fechaLarga(deClave(libre.f))} al ${fechaLarga(deClave(libre.a))}` : libre.t.split(',')[0]}. ` : ''}Queda marcado en el calendario. Si necesitas que alguien se quede con los chicos ese día, escríbenos y vemos opciones.`, hace: 'Ayer', leido: 31, pide: true },
+    { id: 'av1', para: 'p4', de: 'Profe Daniel', titulo: 'Exponen el mapa de los volcanes', texto: 'Cada equipo pasa cinco minutos. No necesitan imprimir nada: el material se queda en el salón.', hace: 'Lunes', leido: 5, pide: false },
   ];
 };
+
+// Lo que ya se hizo con las hojas y las llamadas de esos avisos: `<aviso>.<familia>` = 'impresa' (va en la mochila) o 'enterada'
+const entregasIniciales = () => ({ 'av3.k2-1': 'impresa', 'av2.k2-1': 'enterada', 'av2.p1-2': 'enterada', 'av2.p3-8': 'impresa', 'av2.p6-0': 'enterada', 'av2.k1-5': 'enterada', 'av2.p4-3': 'enterada', 'av1.p4-3': 'enterada' });
+// las familias a las que les toca un aviso, con sus niños y cómo se enteran
+export const familiasDe = (e, para) => { const m = new Map(); alumnosDe(e).filter((a) => meToca({ para }, [a])).forEach((a) => m.set(a.familia, [...(m.get(a.familia) || []), a])); return [...m].map(([familia, ninos]) => ({ familia, ninos, canal: canalDe(e, ninos[0]), tutor: adulto(e, ninos[0].tutor) })); };
+// Cuántas ya se enteraron: las de la app van leyendo solas; las demás cuentan cuando regresa la hoja firmada o contestan la llamada
+export function cuentaAviso(e, av) {
+  const l = familiasDe(e, av.para).map((f) => (av.hoy && f.canal === 'papel' ? { ...f, canal: 'llamada' } : f)); const porApp = l.filter((f) => f.canal === 'app').length; const sin = l.filter((f) => f.canal !== 'app').map((f) => ({ ...f, estado: e.entregas[`${av.id}.${f.familia}`] || '' }));
+  const app = Math.min(porApp, av.leido + (av.nuevo ? Math.floor(((Date.now() - av.nuevo) / 1000) * (porApp / 45)) : 0) + (e.enterado[av.id] && !av.nuevo ? 1 : 0));
+  return { total: l.length, porApp, app, sin, n: app + sin.filter((f) => f.estado === 'enterada').length };
+}
+export const marcarEntrega = (av, familias, estado) => cambiar((e) => ({ ...e, entregas: familias.reduce((s, f) => ({ ...s, [`${av}.${f}`]: estado }), e.entregas) }));
 
 // ── inscripciones ───────────────────────────────────────────────────────────
 export const ETAPAS = [
@@ -434,20 +468,21 @@ const solicitudesIniciales = () => [
 ];
 
 // ── almacén ─────────────────────────────────────────────────────────────────
-const LLAVE = 'demo_cricri_v1'; const USO = 'demo_cricri_uso';
+const LLAVE = 'demo_cricri_v2'; const V = 2;   // subirlos juntos si cambia la siembra
+const USO = 'demo_cricri_uso';
 const FECHA = clave(new Date());           // el día real en que se abrió: cada día amanece limpia, también en vacaciones
 const RATO = 40 * 60000;                   // sin tocarla este tiempo, el día de la escuela vuelve a empezar
 const inicial = () => ({
-  v: 1, dia: HOY_K, abierta: FECHA, reloj: { momento: 'entrada', min: MOMENTOS[0].min, desde: Date.now() },
+  v: V, dia: HOY_K, abierta: FECHA, reloj: { momento: 'entrada', min: MOMENTOS[0].min, desde: Date.now() },
   hoy: {}, puerta: [], cred: {}, cambios: {}, altas: [], adultos: {}, pases: [], eval: {}, pagos: {}, avisos: avisosIniciales(), enterado: {}, solicitudes: solicitudesIniciales(),
   diseno: { plantilla: 'castillo', sangre: true, tel: true, salud: false },
-  notif: [], visitas: [], permiso: null, diario: {}, recados: recadosIniciales(),
+  notif: [], visitas: [], permiso: null, diario: {}, recados: recadosIniciales(), canales: {}, entregas: entregasIniciales(), turno: 'e-rec',
 });
 let actual = null; const oyentes = new Set();
 const avisar = () => oyentes.forEach((f) => f());
-const leer = () => { try { const e = JSON.parse(localStorage.getItem(LLAVE) || 'null'); if (e && e.v === 1 && e.dia === HOY_K && e.abierta === FECHA) return e; } catch { /* sin almacenamiento */ } return null; };
+const leer = () => { try { const e = JSON.parse(localStorage.getItem(LLAVE) || 'null'); if (e && e.v === V && e.dia === HOY_K && e.abierta === FECHA) return e; } catch { /* sin almacenamiento */ } return null; };
 // Empezar el día en un momento borra lo de la puerta (nadie puede haber entrado «más tarde»), no lo que se haya capturado.
-const empezarEn = (e, id) => { const m = MOMENTOS.find((x) => x.id === id) || MOMENTOS[0]; return { ...e, hoy: Object.fromEntries(Object.entries(e.hoy).filter(([, v]) => v.falta).map(([k, v]) => [k, { falta: v.falta }])), puerta: [], notif: [], permiso: null, diario: {}, recados: e.recados, pases: e.pases.filter((p) => !p.deUltima).map((p) => ({ ...p, usado: false })), reloj: { momento: m.id, min: m.min, desde: Date.now() } }; };
+const empezarEn = (e, id) => { const m = [...MOMENTOS, AL_FINAL].find((x) => x.id === id) || MOMENTOS[0]; return { ...e, hoy: Object.fromEntries(Object.entries(e.hoy).filter(([, v]) => v.falta).map(([k, v]) => [k, { falta: v.falta }])), puerta: [], notif: [], permiso: null, diario: {}, recados: e.recados, pases: e.pases.filter((p) => !p.deUltima).map((p) => ({ ...p, usado: false })), reloj: { momento: m.id, min: m.min, desde: Date.now() } }; };
 const ultimoUso = () => { try { return Number(localStorage.getItem(USO)) || 0; } catch { return 0; } };
 const olvidada = (e) => Date.now() - Math.max(e.reloj.desde, ultimoUso()) > RATO;
 const escribir = (e) => { try { localStorage.setItem(LLAVE, JSON.stringify(e)); } catch { /* lleno: sigue en memoria */ } };
@@ -494,8 +529,9 @@ export const registrarEntrada = (id) => cambiar((e) => {
   const a = alumno(e, id); const min = ahoraMin(e); const n = conHoy(e, id, { entro: Math.floor(min), salio: null, falta: null });
   return FAMILIA.hijos.includes(id) ? notifica(n, { a: id, titulo: `${a.nombre} ya entró`, texto: `${horaAmPm(min)} · ${grado(a.grado).nombre}` }) : n;
 });
-// Salida: se llama al salón, la maestra manda al niño y en la puerta se entrega
-export const llamar = (ids, con) => cambiar((e) => ids.reduce((s, id) => conHoy(s, id, { entro: dia(e, alumno(e, id), ahoraMin(e)).entro ?? Math.floor(ahoraMin(e)), llamado: { con, t: ahoraMin(e) }, va: null }), e));
+// Salida: se llama al salón, la maestra manda al niño y en la puerta se entrega. Sin `con` = lo vieron llegar desde la banqueta y
+// todavía no se escoge quién se lo lleva.
+export const llamar = (ids, con = null) => cambiar((e) => ids.reduce((s, id) => conHoy(s, id, { entro: dia(e, alumno(e, id), ahoraMin(e)).entro ?? Math.floor(ahoraMin(e)), llamado: { con, t: ahoraMin(e) }, va: null }), e));
 export const yaVa = (id) => cambiar((e) => conHoy(e, id, { va: ahoraMin(e) }));
 export const entregar = (ids, con) => cambiar((e) => {
   const min = Math.floor(ahoraMin(e)); const quien = con === 'solo' ? null : adulto(e, con);
@@ -505,6 +541,12 @@ export const entregar = (ids, con) => cambiar((e) => {
   if (mios.length) n = notifica(n, { a: mios[0], titulo: `${mios.map((i) => alumno(e, i).nombre).join(' y ')} ya ${mios.length > 1 ? 'salieron' : 'salió'}`, texto: `${horaAmPm(min)} · ${quien ? `con ${quien.nombre}` : 'por su cuenta, autorizado'}` });
   return n;
 });
+// Se tocó la foto que no era: vuelve a como estaba antes. `antes` = el estado que había al entregar
+export const deshacer = (ids, antes) => cambiar((e) => ({ ...e, hoy: { ...e.hoy, ...Object.fromEntries(ids.map((id) => [id, { ...(antes.hoy[id] || {}), aparte: true }])) }, pases: antes.pases, notif: antes.notif }));
+// Ya lo están atendiendo en la puerta: que no se vaya «solo» como los demás niños de la demo
+export const apartar = (ids) => cambiar((e) => (ids.every((id) => e.hoy[id]?.aparte) ? e : ids.reduce((s, id) => conHoy(s, id, { aparte: true }), e)));
+// Se hizo tarde y nadie ha venido: qué dijeron en su casa. `que`: 'viene' | 'nadie'
+export const avisoDeCasa = (ids, { que, dio, recibio }) => cambiar((e) => { const t = ahoraMin(e); const x = { t, que, dio: cortoDeAdulto(e, dio), recibio: cortoDeEquipo(recibio) }; return anota(ids.reduce((s, id) => conHoy(s, id, { casa: x }), e), { tipo: 'casa', alumnos: ids, ...x }); });
 // Para que el Salón se mueva aunque nadie esté usando la Puerta: de vez en cuando llega un papá, y solo se entrega a los suyos
 export const vieneAlguien = (g) => cambiar((e) => {
   const min = ahoraMin(e); const l = delGrupo(e, g).filter((a) => { const d = dia(e, a, min); return !EN_MANO.includes(a.id) && !a.solo && d.entro !== null && d.salio === null && !d.llamado; });
@@ -515,11 +557,26 @@ export const vieneAlguien = (g) => cambiar((e) => {
 export const cerrarAutos = () => { const e = obtener(); const min = ahoraMin(e); Object.entries(e.hoy).forEach(([id, v]) => { if (v.llamado?.auto && v.va && min - v.va > 0.5) entregar([id], v.llamado.con); }); };
 // Alguien que no está en la lista pide recoger: a la familia le llega la pregunta y contesta desde su teléfono.
 // { id, quien, nombre, parentesco, alumnos, t, estado: 'espera' | 'si' | 'no' }
+const cortoDeAdulto = (e, id) => { const x = adulto(e, id); return x ? x.corto || x.nombre.split(' ')[0] : ''; };
+const cortoDeEquipo = (id) => EQUIPO.find((x) => x.id === id)?.corto || '';
+const conAdulto = (e, quien, x) => (adulto(e, quien) ? e : { ...e, adultos: { ...e.adultos, [quien]: { nombre: x.nombre, corto: x.nombre.split(' ')[0], parentesco: x.parentesco || 'Conocido', tel: '', foto: '' } } });
+const idSuelto = () => `t-${Math.floor(1000 + Math.random() * 8999)}`;
+const nombresDeIds = (e, ids) => juntos(ids.map((i) => alumno(e, i).nombre));
 export const pedirPermiso = (x) => {
-  const id = nuevoId('pm'); const quien = x.quien || `t-${Math.floor(1000 + Math.random() * 8999)}`; const corto = x.nombre.split(' ')[0];
+  const id = nuevoId('pm'); const quien = x.quien || idSuelto(); const corto = x.nombre.split(' ')[0];
+  cambiar((e) => notifica({ ...conAdulto(e, quien, x), permiso: { id, t: ahoraMin(e), estado: 'espera', ...x, quien } }, { a: x.alumnos[0], alerta: true, permiso: id, titulo: `${corto} quiere recoger a ${nombresDeIds(e, x.alumnos)}`, texto: 'No está en tu lista. ¿Se lo permites?' }));
+  return quien;
+};
+// Lo mismo, por teléfono: para quien no usa la app o no contesta ahí. Queda quién dio el permiso (`dio`), a qué hora y quién tomó la
+// llamada (`recibio`). `lista` = ya estaba autorizado y solo faltaba saber que sí era: no necesita pase. A la familia le llega igual el
+// aviso si tiene la app, por si alguien contestó por ella.
+export const permisoPorLlamada = (x) => {
+  const id = nuevoId('pm'); const quien = x.quien || idSuelto(); const corto = x.nombre.split(' ')[0];
   cambiar((e) => {
-    const con = adulto(e, quien) ? e : { ...e, adultos: { ...e.adultos, [quien]: { nombre: x.nombre, corto, parentesco: x.parentesco || 'Conocido', tel: '', foto: '' } } };
-    return notifica({ ...con, permiso: { id, t: ahoraMin(e), estado: 'espera', ...x, quien } }, { a: x.alumnos[0], alerta: true, permiso: id, titulo: `${corto} quiere recoger a ${x.alumnos.map((i) => alumno(e, i).nombre).join(' y ')}`, texto: 'No está en tu lista. ¿Se lo permites?' });
+    const t = ahoraMin(e); const dio = cortoDeAdulto(e, x.dio); const recibio = cortoDeEquipo(x.recibio); const via = { via: 'llamada', dio, recibio, t };
+    const base = { ...conAdulto(e, quien, x), turno: x.recibio, permiso: { id, estado: x.si ? 'si' : 'no', contesto: t, nombre: x.nombre, parentesco: x.parentesco, alumnos: x.alumnos, lista: x.lista, quien, ...via } };
+    const n = notifica(anota(base, { tipo: x.si ? 'permiso' : 'rechazo', nombre: corto, alumnos: x.alumnos, ...via }), { a: x.alumnos[0], titulo: x.si ? `${corto} puede recoger a ${nombresDeIds(e, x.alumnos)}` : `No se le entregó a ${corto}`, texto: `${dio} lo dijo por teléfono, ${horaAmPm(t)}. Tomó la llamada ${recibio}.` });
+    return x.si && !x.lista ? { ...n, pases: [{ id: quien, alumnos: x.alumnos, nombre: x.nombre, parentesco: x.parentesco, clave: id.slice(-4).toUpperCase(), usado: false, deUltima: true, ...via }, ...e.pases.filter((p) => p.id !== quien)] } : n;
   });
   return quien;
 };
@@ -530,7 +587,7 @@ export const contestarPermiso = (si) => cambiar((e) => {
   return { ...n, pases: [{ id: p.quien, alumnos: p.alumnos, nombre: p.nombre, parentesco: p.parentesco, clave: p.id.slice(-4).toUpperCase(), usado: false, deUltima: true }, ...e.pases.filter((q) => q.id !== p.quien)] };
 });
 // No se entregó y ni siquiera se preguntó: queda anotado, y la familia se entera.
-export const rechazo = (x) => cambiar((e) => notifica(anota(e, { tipo: 'rechazo', nombre: x.nombre, alumnos: x.alumnos }), { a: x.alumnos[0], alerta: true, titulo: `${x.nombre.split(' ')[0]} quiso recoger a ${x.alumnos.map((i) => alumno(e, i).nombre).join(' y ')}`, texto: 'No está en tu lista. No se entregó.' }));
+export const rechazo = (x) => cambiar((e) => notifica(anota(e, { tipo: 'rechazo', nombre: x.nombre, alumnos: x.alumnos, vetado: x.vetado }), { a: x.alumnos[0], alerta: true, titulo: `${x.nombre.split(' ')[0]} quiso recoger a ${nombresDeIds(e, x.alumnos)}`, texto: x.vetado ? 'Tiene orden de no entregárselo. No se entregó.' : 'No está en tu lista. No se entregó.' }));
 export const olvidarPermiso = () => cambiar((e) => (e.permiso ? { ...e, permiso: null } : e));
 export const registrarEquipo = (id) => cambiar((e) => { const p = EQUIPO.find((x) => x.id === id); return anota(e, { tipo: 'equipo', nombre: p.corto }); });
 export const registrarVisita = (v) => { const id = nuevoId('v'); cambiar((e) => anota({ ...e, visitas: [{ id, t: Math.floor(ahoraMin(e)), ...v }, ...e.visitas] }, { tipo: 'visita', nombre: v.nombre, motivo: v.motivo })); return id; };
@@ -554,10 +611,8 @@ export const ponerDiseno = (d) => cambiar((e) => ({ ...e, diseno: { ...e.diseno,
 export const ponerEval = (id, campo, periodo, v) => cambiar((e) => ({ ...e, eval: { ...e.eval, [`${id}.${campo}.${periodo}`]: v } }));
 export const pagar = (id, mes, forma) => cambiar((e) => ({ ...e, pagos: { ...e.pagos, [`${id}.${claveMes(mes)}`]: { forma, dia: HOY.getDate(), hoy: true } } }));
 // Cada boleta se avisa una sola vez, aunque le den dos clics o haya otra pestaña abierta
-export const publicar = (av) => cambiar((e) => (av.boleta && e.avisos.some((x) => x.boleta === av.boleta) ? e : { ...e, avisos: [{ id: nuevoId('av'), hace: 'Ahora', leido: 0, nuevo: Date.now(), total: av.para === 'todos' ? 97 : NIVELES[av.para] ? (av.para === 'kinder' ? 36 : 72) : 12, ...av }, ...e.avisos] }));
+export const publicar = (av) => cambiar((e) => (av.boleta && e.avisos.some((x) => x.boleta === av.boleta) ? e : { ...e, avisos: [{ id: nuevoId('av'), hace: 'Ahora', leido: 0, nuevo: Date.now(), ...av }, ...e.avisos] }));
 export const enterarse = (id) => cambiar((e) => (e.enterado[id] ? e : { ...e, enterado: { ...e.enterado, [id]: true } }));
-// los demás papás van leyendo solos
-export const leidos = (a, e) => Math.min(a.total, a.leido + (a.nuevo ? Math.floor(((Date.now() - a.nuevo) / 1000) * (a.total / 60)) : 0) + (e.enterado[a.id] && !a.nuevo && a.leido < a.total ? 1 : 0));
 export const meToca = (av, hijos) => av.para === 'todos' || hijos.some((h) => h.grado === av.para || grado(h.grado).nivel === av.para);
 
 export const solicitar = (s) => { const id = nuevoId('s'); cambiar((e) => ({ ...e, solicitudes: [{ id, etapa: s.cita ? 'visita' : 'nueva', hace: 'Ahora', nueva: true, papeles: [], nota: '', ...s }, ...e.solicitudes] })); return id; };

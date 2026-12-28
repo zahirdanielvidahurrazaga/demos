@@ -1,4 +1,4 @@
-import { CAMPANA, EQUIPO, TOLERANCIA, adulto, alumno, codigoQR, dia, hora, juntos, leerQR, momentoDe, recogeA, versionDe } from '../datos';
+import { CAMPANA, EQUIPO, TOLERANCIA, adulto, alumno, alumnosDe, codigoQR, dia, hora, juntos, leerQR, momentoDe, recogeA, versionDe } from '../datos';
 
 // Qué significa lo que leyó el lector. No cambia nada: solo dice qué pantalla toca.
 export function interpreta(e, texto, min) {
@@ -28,8 +28,14 @@ export function delAlumno(e, a, min) {
 export const vaEn = (d) => (d.salio !== null ? 'salio' : d.entro === null ? (d.falta ? 'falta' : 'espera') : d.llamado ? (d.va ? 'viene' : 'llamado') : 'salon');
 export { juntos };
 export const nombresDe = (l) => juntos(l.map((a) => a.nombre));
-export const cortoDe = (ad) => ad.corto || ad.nombre.split(' ')[0];
+export const cortoDe = (ad) => (ad ? ad.corto || ad.nombre.split(' ')[0] : '');
 export const quienFue = (e, d) => { const c = d.con && d.con !== 'solo' ? adulto(e, d.con) : null; return `Salió a las ${hora(d.salio)}${c ? ` con ${cortoDe(c)}` : ''}`; };
+
+// A quién se le marca: primero el responsable, luego mamá o papá, y si no hay más, los demás de su lista. Nunca a quien está en la puerta.
+export const contactosDe = (e, a, menos) => {
+  const l = [...new Set([a.tutor, ...a.recogen])].filter((id) => id !== menos && adulto(e, id)?.tel); const papas = l.filter((id) => id === a.tutor || ['Mamá', 'Papá'].includes(adulto(e, id).parentesco));
+  return (papas.length ? papas : l).slice(0, 3);
+};
 
 // Las credenciales que están sobre la mesa para probar sin lector, según la hora
 export function pasesDe(e, min) {
@@ -40,7 +46,7 @@ export function pasesDe(e, min) {
   const falsa = { id: 'otra', tipo: 'otra', nombre: 'De otra escuela', nota: '', texto: 'https://otra-escuela.mx/alumno/4417' };
   const raul = { id: 'a-raul', tipo: 'sin', de: adulto(e, 'a-raul'), nombre: 'Raúl', nota: 'Tío, no trae', noesta: { quien: 'a-raul', alumnos: adulto(e, 'a-raul').viene } };
   if (m === 'entrada') return [A('k2-0', '2° de kínder'), A('p4-1', '4° de primaria'), A('k1-4', '1° de kínder'), A('p6-7', '6° de primaria'), P('e-k2'), A('p2-6', 'La que perdió', 1), falsa];
-  const solo = ['p6-1', 'p6-4', 'p6-5', 'p6-9'].find((id) => dia(e, alumno(e, id), min).salio === null);
+  const solo = alumnosDe(e).find((a) => a.solo && dia(e, a, min).salio === null)?.id;
   const pase = e.pases.find((p) => !p.usado && !p.deUltima);
   return [R('a-mariana', 'Mamá de dos'), raul, ...(m === 'salida' && solo ? [A(solo, 'Sale solo')] : []), A('p4-1', 'Quiere salir'), ...(pase ? [{ ...R(pase.id, 'Pase por hoy') }] : [R('a-itzel', 'Mamá de dos')]), P('e-rec'), falsa];
 }

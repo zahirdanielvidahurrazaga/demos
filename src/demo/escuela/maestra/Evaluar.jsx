@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CAMPOS, delGrupo, evaluacion, plural, ponerEval, publicar } from '../datos';
+import { CAMPOS, delGrupo, evaluacion, familiasDe, plural, ponerEval, publicar } from '../datos';
 import { Retrato } from '../marca';
 import { Opciones } from '../comun';
 import { decir, useMedia } from '../util';
@@ -13,8 +13,8 @@ const FRASES = {
 };
 
 function Enviar({ e, g, de, faltan }) {
-  const ya = e.avisos.some((a) => a.boleta === `${g.id}.${P}`);
-  return <button type="button" className="cc-boton" disabled={faltan > 0 || ya} onClick={() => { publicar({ para: g.id, de, titulo: 'Ya está la evaluación de marzo', texto: 'La encuentran en Escuela, dentro de la app. Cualquier duda, me escriben.', pide: true, boleta: `${g.id}.${P}` }); decir('Las 12 familias ya pueden verla.'); }}>{ya ? 'Ya la tienen las familias' : faltan ? `Faltan ${faltan}` : 'Enviar a las familias'}</button>;
+  const ya = e.avisos.some((a) => a.boleta === `${g.id}.${P}`); const papel = familiasDe(e, g.id).filter((f) => f.canal !== 'app').length;
+  return <button type="button" className="cc-boton" disabled={faltan > 0 || ya} onClick={() => { publicar({ para: g.id, de, titulo: 'Ya está la evaluación de marzo', texto: 'La encuentran en Escuela, dentro de la app. Cualquier duda, me escriben.', pide: true, boleta: `${g.id}.${P}` }); decir(papel ? `Enviada. ${plural(papel, 'familia la recibe', 'familias la reciben')} sin app: imprímela en Avisos.` : 'Las familias ya pueden verla.'); }}>{ya ? 'Ya la tienen las familias' : faltan ? `Faltan ${faltan}` : 'Enviar a las familias'}</button>;
 }
 
 // Primaria: números. Se escribe el número y el cursor baja solo al siguiente.

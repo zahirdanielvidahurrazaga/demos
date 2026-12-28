@@ -1,7 +1,8 @@
-import { HOY, cumpleHoy, edadHoy, grado, hora, siguienteClase, titular } from '../datos';
+import { HOY, adulto, cumpleHoy, edadHoy, grado, hora, siguienteClase, titular } from '../datos';
 import { LADRILLOS } from '../ladrillos';
 import { Amigo, Figura, Retrato, Silueta } from '../marca';
 import { Credencial } from '../credencial/Credencial';
+import { contactosDe, cortoDe } from './lectura';
 
 // Las pantallas que contestan una lectura. Los datos de salud NO salen aquí: esta pantalla la ve toda la fila.
 
@@ -85,6 +86,17 @@ export function Vencido({ ad, alCerrar }) {
     <Aviso titulo={`El pase de ${ad.corto || ad.nombre.split(' ')[0]} ya se usó`} dibujo={ad.foto ? <Retrato a={ad} /> : <Silueta color="#C9CEE4" />}
       botones={<button type="button" className="cc-boton" onClick={alCerrar}>Cerrar</button>}>
       <p>Era para una sola vez. Si viene de nuevo, la familia le manda otro desde su teléfono.</p>
+    </Aviso>
+  );
+}
+
+// Alguien a quien la escuela no puede entregarle, aunque sea de la familia. Sin sonido ni letrero grande: no tiene que enterarse la fila.
+export function Vetado({ e, v, alAnotar, alCerrar }) {
+  const ad = adulto(e, v.id); const c = cortoDe(ad); const t = adulto(e, contactosDe(e, v.a, v.id)[0]);
+  return (
+    <Aviso titulo={`A ${c} no se le entrega`} color="#ECE6D8" dibujo={ad.foto ? <Retrato a={ad} /> : <Silueta color="#C9CEE4" />}
+      botones={<><button type="button" className="cc-boton" onClick={alAnotar}>Anotar que vino</button>{t && <a className="cc-boton claro" href={`tel:${t.tel.replace(/\s/g, '')}`}>Llamar a {cortoDe(t)}</a>}<button type="button" className="cc-enlace" onClick={alCerrar}>Cerrar</button></>}>
+      <p>Es su {ad.parentesco.toLowerCase()}. {v.nota} {v.a.nombre} se queda adentro hasta que venga alguien de su lista.</p>
     </Aviso>
   );
 }
