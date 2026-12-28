@@ -71,18 +71,6 @@ export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titu
   );
 }
 
-/** Las pantallas de Be Fit (café, eventos…) creen que se desliza la ventana. Mientras están abiertas, la ventana es su propia capa. */
-export function PantallaBeFit(p) {
-  const marca = useRef(null);
-  useLayoutEffect(() => {
-    const r = marca.current.closest('[data-rollo]'); const ir = window.scrollTo; const de = Object.getOwnPropertyDescriptor(window, 'scrollY');
-    window.scrollTo = (...a) => r.scrollTo(...a); if (de?.configurable) Object.defineProperty(window, 'scrollY', { configurable: true, get: () => r.scrollTop });
-    const f = () => window.dispatchEvent(new Event('scroll')); r.addEventListener('scroll', f, { passive: true });
-    return () => { window.scrollTo = ir; if (de?.configurable) Object.defineProperty(window, 'scrollY', de); r.removeEventListener('scroll', f); };
-  }, []);
-  return <Pantalla {...p} className="befit ajena"><i ref={marca} hidden />{p.children}</Pantalla>;
-}
-
 /** Un renglón que se jala a la izquierda para enseñar su acción (como en Mail). */
 export function RenglonConAccion({ accion, alAccion, children }) {
   const caja = useRef(null); const x = useRef(0); const ini = useRef(0); const ANCHO = 112;

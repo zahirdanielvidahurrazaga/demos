@@ -388,14 +388,12 @@ export default function Demo() {
   if (!cfg) return <Navigate to="/" replace />;
 
   const appPropia = cfg.appClienta === 'alma';
-  // Lo que la app propia no tiene sigue siendo de Be Fit; ella lo abre encima, como otra pantalla.
-  const pantallaDe = (v) => ({ nutricion: <Nutricion />, cafeteria: <Cafeteria />, eventos: <Eventos />, cumpleanos: <Cumpleanos /> })[v] || null;
 
   const contenido = (
     <>
       {/* Estudios con app propia de clienta (cfg.appClienta): Inicio, Clases,
-          Progreso y Yo son pantallas nuevas (src/demo/alma/); el resto sigue siendo Be Fit. */}
-      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} pase={pase} alPase={setPase} pantallaDe={pantallaDe} />}
+          Progreso, Yo, cafetería, eventos, cumpleaños y nutrición son pantallas propias (src/demo/alma/). */}
+      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} pase={pase} alPase={setPase} />}
       {rol === 'clienta' && !appPropia && (
         <>
           {vista === 'portal' && <Portal />}

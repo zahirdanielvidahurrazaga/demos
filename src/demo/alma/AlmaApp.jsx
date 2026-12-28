@@ -12,14 +12,13 @@ import Progreso from './Progreso';
 import HojaClase from './HojaClase';
 import Pase from './Pase';
 import Planes from './Planes';
-import Piel from './Piel';
 import { HojaAvisos, InsigniaNueva } from './Avisos';
 import { crearRollos, Movil, PESTANAS, toque } from './movil/gestos';
 import { Paginas, Pestana } from './movil/Paginas';
-import { PantallaBeFit } from './movil/Capas';
 import Cafe from './cafe/Cafe';
 import Eventos from './eventos/Eventos';
 import Cumple from './cumple/Cumple';
+import Nutri from './nutricion/Nutri';
 import { usePedidos } from './cafe/datos';
 import Nota from './movil/Nota';
 
@@ -28,8 +27,8 @@ import Nota from './movil/Nota';
 // Tu próxima clase pinta la pantalla de su intensidad: soltar rosa, fluir azul y
 // activar vino. Todo usa los datos y funciones REALES (useAuth): reservar,
 // cancelar, lista de espera y ofertas pasan por las mismas reglas y la misma
-// base que en Be Fit. La cafetería es propia (cafe/). Eventos, cumpleaños y nutrición
-// siguen siendo las pantallas de Be Fit con esta marca (`pantallaDe`, abren encima).
+// base que en Be Fit. La cafetería, eventos, cumpleaños y nutrición también son
+// propias (cafe/, eventos/, cumple/, nutricion/) y se abren encima.
 // Siempre se ve de teléfono: en compu va adentro del marco (telefono/). Cómo se
 // mueve todo (dedo, resortes, hojas) está en movil/.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -38,7 +37,7 @@ const CLAVE_PORTADA = 'alma_portada_vista';
 const CLAVE_TEMA = 'alma_tema';
 const portadaVista = () => { try { return Boolean(sessionStorage.getItem(CLAVE_PORTADA)); } catch { return false; } };
 
-export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInicial = null, pase, alPase: setPase, pantallaDe }) {
+export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInicial = null, pase, alPase: setPase }) {
   useLetra(); const { user, refreshUserData, fetchGlobalClasses } = useAuth(); const misPedidos = usePedidos(user?.id);
   const raiz = useRef(null);
   const [clase, setClase] = useState(claseInicial); // { clase, fecha, origen }; la inicial llega del sitio
@@ -88,7 +87,7 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
           {encima === 'cafeteria' && <Cafe cfg={cfg} abierta={!deTab} misPedidos={misPedidos} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
           {encima === 'eventos' && <Eventos abierta={!deTab} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
           {encima === 'cumpleanos' && <Cumple abierta={!deTab} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
-          {encima && !['cafeteria', 'eventos', 'cumpleanos'].includes(encima) && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
+          {encima === 'nutricion' && <Nutri cfg={cfg} abierta={!deTab} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} alPlanes={() => setPlanes(true)} />}
           <HojaClase dato={clase} cfg={cfg} alCerrar={() => setClase(null)} alPlanes={() => setPlanes(true)} alVerPase={() => setPase(true)} />
           <div id="alma-pantallas" />
         </div>

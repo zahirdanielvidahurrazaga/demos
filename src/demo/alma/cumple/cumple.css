@@ -16,3 +16,4 @@
 .ak .cu-nadie { margin-top: 30px; color: var(--s); font-size: 17px; text-align: center; }
 .ak .cu-dia ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 18px; margin: 26px 0 28px; } .ak .cu-dia li { flex: 1 1 120px; max-width: 200px; display: grid; justify-items: center; align-content: start; gap: 12px; text-align: center; } .ak .cu-dia li > b { font-size: 21px; font-weight: 850; letter-spacing: -.04em; line-height: 1.05; } .ak .cu-dia .ak-cara { animation: ak-sello .7s var(--curva) both; }
 @media (prefers-reduced-motion: reduce) { .ak .cu-pastel .luz[data-si='true'] { animation: none; } }
+.ak[data-tema='oscuro'] .cu-mini[data-ritmo='activar']:not([data-ahora='true']) em[data-n='si']::before { background: #cf6277; }

@@ -12,6 +12,9 @@ const BULTO = { 'Latte de vainilla': 'latte', 'Matcha latte': 'matcha', 'Cold br
 const SIEMBRA = /78e62e8b|6ab0b874|48550983|c688f9e2|4728bc9e|97867ce2|990ab1c2|6b0ddff7|fdd68ef7/;   // las fotos con las que nace la demo (02_demo_reset.sql)
 export function fotoDe(p) { const subida = p?.image_url; const b = BULTO[p?.name]; return b && (!subida || SIEMBRA.test(subida)) ? { src: `/alma/cafe/${b}.webp`, bulto: true } : { src: subida || resolveCafeImage(p), bulto: false }; }
 
+// La demo sembraba el matcha «con leche de almendra», pero la leche se escoge (y la de almendra cuesta más). Ya está corregido en 02_demo_reset.sql.
+const MATCHA = ['Matcha ceremonial con leche de almendra.', 'Matcha ceremonial con la leche que elijas.'];
+
 export const CATEGORIAS = [{ id: 'temporada', nombre: 'Especiales', ritmo: 'activar' }, { id: 'coffee', nombre: 'Café', ritmo: 'soltar' }, { id: 'smoothie', nombre: 'Smoothies y bowls', ritmo: 'fluir' }];
 export const ritmoCafe = (p) => CATEGORIAS.find((c) => c.id === p?.category)?.ritmo || 'soltar';
 export const pesos = (n) => `$${Number(n || 0).toLocaleString('es-MX')}`;
@@ -70,11 +73,13 @@ export function useCatalogo(cafeProducts) {
     const canal = supabase.channel('alma-novedades').on('postgres_changes', { event: '*', schema: 'public', table: 'cafe_covers' }, lee).subscribe();
     return () => { vivo = false; supabase.removeChannel(canal); };
   }, []);
-  const productos = useMemo(() => (cafeProducts || []).filter((p) => p.available !== false), [cafeProducts]);
+  const productos = useMemo(() => (cafeProducts || []).filter((p) => p.available !== false).map((p) => (p.description === MATCHA[0] ? { ...p, description: MATCHA[1] } : p)), [cafeProducts]);
   const secciones = useMemo(() => CATEGORIAS.map((c) => ({ ...c, items: productos.filter((p) => p.category === c.id) })).filter((c) => c.items.length), [productos]);
   return { portadas, grupos, productos, secciones };
 }
-export const gruposDe = (grupos, p) => (grupos || []).filter((g) => !g.applies_to?.length || g.applies_to.includes(p.category))
+// Si el producto ya dice qué leche lleva («con leche de avena»), no se vuelve a preguntar.
+const yaTrae = (g, p) => /leche/i.test(g.name) && /leche de \w+/i.test(p.description || '');
+export const gruposDe = (grupos, p) => (grupos || []).filter((g) => (!g.applies_to?.length || g.applies_to.includes(p.category)) && !yaTrae(g, p))
   .map((g) => ({ ...g, opciones: (g.cafe_options || g.options || []).filter((o) => o.available !== false).sort((a, b) => a.sort_order - b.sort_order) })).filter((g) => g.opciones.length).sort((a, b) => a.sort_order - b.sort_order);
 
 // ── carrito: vive en el teléfono, con la misma llave de siempre ──
