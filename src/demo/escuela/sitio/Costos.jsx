@@ -11,6 +11,7 @@ const PREGUNTAS = [
   ['¿Cómo es la entrada a primero de kínder?', 'Dos semanas de adaptación con mamá o papá adentro. El primer día dura una hora y va creciendo.'],
   ['¿Qué hacen si tiene una alergia?', 'Su maestra la ve cada mañana en la lista del salón y en la cocina la tienen a la vista. Si ustedes quieren, también va impresa en su credencial.'],
   ['¿Quién puede recogerlos?', 'Las personas que ustedes registren, con foto. Si un día va alguien más, le hacen un pase desde el teléfono que sirve una sola vez.'],
+  ['¿Tengo que usar la app?', 'No. Para recoger basta con estar en la lista: en la puerta los reconocemos por su foto. Los avisos también van en papel, en la mochila, o les llamamos.'],
   ['¿Qué papeles piden?', `${PAPELES.slice(0, -1).map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ').replace('cURP', 'CURP')}. La foto se la tomamos aquí.`],
 ];
 

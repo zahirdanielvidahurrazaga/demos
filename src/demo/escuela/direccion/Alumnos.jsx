@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Download, Plus, Search } from 'lucide-react';
-import { ESCUELA, GRADOS, NIVELES, adulto, alumnosDe, completo, dia, diasDeClase, edadHoy, gradoPara, grado, historial, hora, inscribir, plural, solicitar } from '../datos';
+import { ESCUELA, GRADOS, NIVELES, adulto, alumnosDe, canalDe, completo, dia, diasDeClase, edadHoy, gradoPara, grado, historial, hora, inscribir, plural, solicitar } from '../datos';
 import { bajarArchivo, decir, useALaVista } from '../util';
 import { Ventana } from '../comun';
 import { Amigo, Retrato } from '../marca';
@@ -37,7 +37,7 @@ function Nuevo({ alCerrar, alAbrir }) {
 export default function Alumnos({ e, min, alAbrir, busca }) {
   const [q, setQ] = useState(busca || ''); const [g, setG] = useState(''); const tira = useALaVista(g); const [solo, setSolo] = useState(''); const [nuevo, setNuevo] = useState(false);
   const todos = useMemo(() => alumnosDe(e), [e]);
-  const lista = useMemo(() => { const t = llano(q.trim()); return todos.filter((a) => (!g || a.grado === g) && (!t || llano(`${completo(a)} ${a.matricula} ${a.recogen.map((id) => adulto(e, id)?.nombre).join(' ')}`).includes(t)) && (!solo || (solo === 'salud' ? a.salud : solo === 'foto' ? !a.foto : a.solo))); }, [todos, q, g, solo, e]);
+  const lista = useMemo(() => { const t = llano(q.trim()); return todos.filter((a) => (!g || a.grado === g) && (!t || llano(`${completo(a)} ${a.matricula} ${a.recogen.map((id) => adulto(e, id)?.nombre).join(' ')}`).includes(t)) && (!solo || (solo === 'salud' ? a.salud : solo === 'foto' ? !a.foto : solo === 'app' ? canalDe(e, a) !== 'app' : a.solo))); }, [todos, q, g, solo, e]);
   const excel = () => {
     const c = (t) => { const x = String(t ?? ''); return `"${(/^[=+\-@]/.test(x) ? `'${x}` : x).replace(/"/g, '""')}"`; };
     const filas = lista.map((a) => { const h = historial(a, DIAS); const t = adulto(e, a.tutor); return [a.matricula, a.nombre, a.apellidos, grado(a.grado).nombre, a.nacimiento, edadHoy(a.nacimiento), a.sangre, a.salud, t?.nombre, t?.tel, h.filter((x) => x.v === 'F').length, h.filter((x) => x.v === 'R').length].map(c).join(','); });
@@ -49,7 +49,7 @@ export default function Alumnos({ e, min, alAbrir, busca }) {
       <header className="cc-p-cab"><h1>Alumnos</h1><div className="cc-p-acc"><button type="button" className="cc-boton claro" onClick={excel}><Download size={18} /> Excel</button><button type="button" className="cc-boton" onClick={() => setNuevo(true)}><Plus size={19} /> Nuevo alumno</button></div></header>
       <div className="cc-al-filtros">
         <label className="cc-busca"><Search size={19} /><input value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Nombre, matrícula o quien recoge" aria-label="Buscar" /></label>
-        <div className="cc-al-solo" role="group" aria-label="Ver solo">{[['salud', 'Con cuidados'], ['foto', 'Sin foto'], ['solo', 'Salen solos']].map(([id, t]) => <button key={id} type="button" aria-pressed={solo === id} onClick={() => setSolo(solo === id ? '' : id)}>{t}</button>)}</div>
+        <div className="cc-al-solo" role="group" aria-label="Ver solo">{[['salud', 'Con cuidados'], ['foto', 'Sin foto'], ['app', 'Sin app'], ['solo', 'Salen solos']].map(([id, t]) => <button key={id} type="button" aria-pressed={solo === id} onClick={() => setSolo(solo === id ? '' : id)}>{t}</button>)}</div>
       </div>
       <div className="cc-al-grados" role="group" aria-label="Grado" ref={tira}><button type="button" className="todos" aria-pressed={!g} onClick={() => setG('')}>Todos</button>{GRADOS.map((x) => <button key={x.id} type="button" aria-pressed={g === x.id} onClick={() => setG(g === x.id ? '' : x.id)} style={{ '--p': x.claro }} title={`${x.nombre}, ${x.plural}`}><Amigo de={x.animal} alt={x.nombre} /><span><b>{x.n}°</b> {NIVELES[x.nivel].toLowerCase()}</span></button>)}</div>
       {lista.length === 0 ? <p className="cc-vacio">Nadie con eso. <button type="button" className="cc-enlace" onClick={() => { setQ(''); setG(''); setSolo(''); }}>Ver a todos</button></p> : (
@@ -63,7 +63,7 @@ export default function Alumnos({ e, min, alAbrir, busca }) {
                 <span className="cc-al-gr"><i style={{ background: x.papel }} />{x.nombre}</span>
                 <span className={`cc-al-hoy ${est}`}><b>{uno}</b><small>{dos}</small></span>
                 <span className="cc-al-asis" title="Últimos 20 días de clase"><span aria-hidden="true">{h.map((y) => <i key={y.k} className={y.v} />)}</span><small>{a.alta ? 'nuevo' : `${Math.round((fue / h.length) * 100)} %`}</small></span>
-                <span className="cc-al-salud">{a.salud}</span>
+                <span className="cc-al-salud">{solo === 'app' ? <i>{canalDe(e, a) === 'papel' ? 'Avisos en papel' : 'Avisos por llamada'}</i> : a.salud}</span>
               </button></li>
             );
           })}

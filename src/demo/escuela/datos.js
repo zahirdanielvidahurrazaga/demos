@@ -350,8 +350,9 @@ export function bitacora(e, min, n = 30) {
 }
 
 // Asistencia de días pasados: siempre igual, sale de la semilla. '·' vino, 'R' retardo, 'F' falta, 'J' justificada
+const FALTAN_SEGUIDO = ['p2-1', 'p5-3'];
 export function historial(a, dias) {
-  const floja = azarDe(`${a.id}z`) < 0.09;
+  const floja = FALTAN_SEGUIDO.includes(a.id);
   return dias.map((k) => { const r = azarDe(`${a.id}${k}`); const f = floja ? 0.2 : 0.035; return { k, v: r < f ? (azarDe(`${k}${a.id}`) < 0.5 ? 'J' : 'F') : r < f + (floja ? 0.12 : 0.04) ? 'R' : 'A' }; });
 }
 
@@ -482,7 +483,7 @@ let actual = null; const oyentes = new Set();
 const avisar = () => oyentes.forEach((f) => f());
 const leer = () => { try { const e = JSON.parse(localStorage.getItem(LLAVE) || 'null'); if (e && e.v === V && e.dia === HOY_K && e.abierta === FECHA) return e; } catch { /* sin almacenamiento */ } return null; };
 // Empezar el día en un momento borra lo de la puerta (nadie puede haber entrado «más tarde»), no lo que se haya capturado.
-const empezarEn = (e, id) => { const m = [...MOMENTOS, AL_FINAL].find((x) => x.id === id) || MOMENTOS[0]; return { ...e, hoy: Object.fromEntries(Object.entries(e.hoy).filter(([, v]) => v.falta).map(([k, v]) => [k, { falta: v.falta }])), puerta: [], notif: [], permiso: null, diario: {}, recados: e.recados, pases: e.pases.filter((p) => !p.deUltima).map((p) => ({ ...p, usado: false })), reloj: { momento: m.id, min: m.min, desde: Date.now() } }; };
+const empezarEn = (e, id) => { const m = [...MOMENTOS, AL_FINAL].find((x) => x.id === id) || MOMENTOS[0]; return { ...e, hoy: Object.fromEntries(Object.entries(e.hoy).filter(([, v]) => v.falta).map(([k, v]) => [k, { falta: v.falta }])), puerta: [], notif: [], permiso: null, lista: null, diario: {}, recados: e.recados, pases: e.pases.filter((p) => !p.deUltima).map((p) => ({ ...p, usado: false })), reloj: { momento: m.id, min: m.min, desde: Date.now() } }; };
 const ultimoUso = () => { try { return Number(localStorage.getItem(USO)) || 0; } catch { return 0; } };
 const olvidada = (e) => Date.now() - Math.max(e.reloj.desde, ultimoUso()) > RATO;
 const escribir = (e) => { try { localStorage.setItem(LLAVE, JSON.stringify(e)); } catch { /* lleno: sigue en memoria */ } };
@@ -574,7 +575,7 @@ export const permisoPorLlamada = (x) => {
   const id = nuevoId('pm'); const quien = x.quien || idSuelto(); const corto = x.nombre.split(' ')[0];
   cambiar((e) => {
     const t = ahoraMin(e); const dio = cortoDeAdulto(e, x.dio); const recibio = cortoDeEquipo(x.recibio); const via = { via: 'llamada', dio, recibio, t };
-    const base = { ...conAdulto(e, quien, x), turno: x.recibio, permiso: { id, estado: x.si ? 'si' : 'no', contesto: t, nombre: x.nombre, parentesco: x.parentesco, alumnos: x.alumnos, lista: x.lista, quien, ...via } };
+    const base = { ...conAdulto(e, quien, x), notif: e.notif.map((y) => (y.permiso && y.permiso === e.permiso?.id ? { ...y, alerta: false, texto: `Se arregló por teléfono: ${dio} dijo que ${x.si ? 'sí' : 'no'}.` } : y)), turno: x.recibio, permiso: { id, estado: x.si ? 'si' : 'no', contesto: t, nombre: x.nombre, parentesco: x.parentesco, alumnos: x.alumnos, lista: x.lista, quien, ...via } };
     const n = notifica(anota(base, { tipo: x.si ? 'permiso' : 'rechazo', nombre: corto, alumnos: x.alumnos, ...via }), { a: x.alumnos[0], titulo: x.si ? `${corto} puede recoger a ${nombresDeIds(e, x.alumnos)}` : `No se le entregó a ${corto}`, texto: `${dio} lo dijo por teléfono, ${horaAmPm(t)}. Tomó la llamada ${recibio}.` });
     return x.si && !x.lista ? { ...n, pases: [{ id: quien, alumnos: x.alumnos, nombre: x.nombre, parentesco: x.parentesco, clave: id.slice(-4).toUpperCase(), usado: false, deUltima: true, ...via }, ...e.pases.filter((p) => p.id !== quien)] } : n;
   });
@@ -589,6 +590,8 @@ export const contestarPermiso = (si) => cambiar((e) => {
 // No se entregó y ni siquiera se preguntó: queda anotado, y la familia se entera.
 export const rechazo = (x) => cambiar((e) => notifica(anota(e, { tipo: 'rechazo', nombre: x.nombre, alumnos: x.alumnos, vetado: x.vetado }), { a: x.alumnos[0], alerta: true, titulo: `${x.nombre.split(' ')[0]} quiso recoger a ${nombresDeIds(e, x.alumnos)}`, texto: x.vetado ? 'Tiene orden de no entregárselo. No se entregó.' : 'No está en tu lista. No se entregó.' }));
 export const olvidarPermiso = () => cambiar((e) => (e.permiso ? { ...e, permiso: null } : e));
+// a qué hora se imprimió la lista del día
+export const marcarLista = () => cambiar((e) => ({ ...e, lista: Math.floor(ahoraMin(e)) }));
 export const registrarEquipo = (id) => cambiar((e) => { const p = EQUIPO.find((x) => x.id === id); return anota(e, { tipo: 'equipo', nombre: p.corto }); });
 export const registrarVisita = (v) => { const id = nuevoId('v'); cambiar((e) => anota({ ...e, visitas: [{ id, t: Math.floor(ahoraMin(e)), ...v }, ...e.visitas] }, { tipo: 'visita', nombre: v.nombre, motivo: v.motivo })); return id; };
 

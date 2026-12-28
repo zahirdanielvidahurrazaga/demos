@@ -29,29 +29,30 @@ const GUIA = {
     'Agenda una visita y toca «Ver cómo le llega a la escuela».',
   ],
   direccion: [
-    'Toca «Si hay que salir». Cuenta a los que están adentro en este momento y puedes imprimir la lista con teléfonos y alergias.',
-    'En Credenciales imprime un grupo: salen nueve por hoja carta, por los dos lados, o una por una en tarjeta de PVC.',
-    'Abre una sin foto y tómasela con la cámara de la compu. Se recorta sola y la credencial queda lista.',
-    'Toca «La perdió» en cualquiera. Se cancela la anterior y ya no abre la puerta.',
-    'En Inscripciones inscribe a Leo. Aparece en su grupo, en la puerta y en credenciales, sin volver a capturarlo.',
-    'En Colegiaturas cobra una e imprime el recibo.',
+    'Imprime la «Lista del día»: cada niño con su foto y quién se lo puede llevar. Se queda en la puerta por si se va la luz o el internet.',
+    'En Avisos toca «Está lloviendo». Te dice a cuántas familias les llega por la app y a cuáles hay que llamarles.',
+    'En un aviso, imprime las hojas de quien no usa la app: salen con su talón para firmar.',
+    'Toca «Si hay que salir». Cuenta a los que están adentro en este momento.',
+    'Alumnos, Credenciales: imprime un grupo, o toca «La perdió» y la anterior deja de abrir la puerta.',
+    'Alumnos, Inscripciones: inscribe a Leo. Aparece en su grupo y en la puerta sin volver a capturarlo.',
   ],
   puerta: [
-    'Toma una credencial de abajo y pásala por el lector: se pinta su ladrillo en el castillo. Con un lector USB también lee las que imprimas.',
-    'Pasa la de Mateo, que hoy cumple años.',
-    'Arriba cambia a «Salida» y pasa la de Mariana. Salen sus dos hijos y le avisa a cada maestra.',
-    'Pasa la de Raúl, que no está en la lista. La pregunta le llega al teléfono de Mariana.',
-    'Ponla en pantalla completa: así se vería en la tableta de la entrada.',
+    'Cambia a «Salida» y escoge «Con su foto». Toca a Emilia y luego a Mariana: salen ella y su hermano Mateo.',
+    '¿Papá con prisa? Toca la foto y «Que vayan saliendo». Cuando lleguen a la puerta, tocas con quién se van.',
+    'Toca a Leonardo o a Iker y luego «Otra persona»: se pide permiso por la app o por teléfono, y queda anotado quién lo dio.',
+    'Toca a Pablo: su papá no puede recogerlo y aquí se ve por qué.',
+    'Con lector: toma una credencial de abajo y pásala. Un lector USB también lee las que imprimas.',
+    'Hasta abajo de las fotos, adelanta la demo a las 2:38 para ver qué pasa si nadie viene por alguien.',
   ],
   maestra: [
-    'El grupo se llena solo con lo que se lee en la puerta. Si alguien trae un recado de su casa, sale arriba de su cara: tócalo.',
+    'El grupo se llena solo con lo que pasa en la puerta. Si alguien trae un recado de su casa, sale arriba de su cara: tócalo.',
     'En «Su día» toca «Todos bien y comieron todo» y cambia solo a quien le fue distinto. Las familias lo ven en su teléfono.',
     'Cambia a «Salida». Aquí aparece por quién ya vinieron: toca «Ya va».',
-    'En Evaluación termina las notas y mándalas a las familias.',
+    'En Evaluación termina las notas y mándalas a las familias. A quien no usa la app le sale en papel.',
   ],
   familia: [
+    'La app es opcional: la escuela funciona igual con las familias que no la usan.',
     'Con las opciones de la izquierda haz que pase algo en la puerta. En celular están hasta abajo, en Hoy.',
-    'Mándale un recado a la maestra y ábrelo en Salón. Cuando lo lee, aquí te avisa.',
     'Cuando llegue Raúl, contéstale a la escuela desde el teléfono: «Sí, solo hoy» o «No».',
     'En Recoger dale permiso por hoy a alguien más. Ese pase sirve una sola vez y se lee en Puerta.',
     'En Escuela están las colegiaturas, la evaluación, los permisos y el calendario.',
@@ -92,7 +93,7 @@ export default function EscuelaDemo() {
       )}
       {rol === 'sitio' && <Sitio alRol={irRol} />}
       {rol === 'direccion' && <Direccion alRol={irRol} empieza={sec} />}
-      {rol === 'puerta' && <Puerta key={vuelta} />}
+      {rol === 'puerta' && <Puerta key={vuelta} empieza={sec} />}
       {rol === 'maestra' && <Maestra />}
       {rol === 'familia' && <Familia />}
       <AvisoListo />

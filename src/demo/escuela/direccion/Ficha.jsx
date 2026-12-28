@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { FileText, IdCard, MessageCircle, Phone, Plus, X } from 'lucide-react';
-import { CAMPOS, ESTADOS_CRED, MESES, NIVELES, PERIODOS, adulto, alumno, completo, credencial, cuotaDe, deClave, dia, diasDeClase, edadHoy, editarAlumno, evaluacion, fechaCorta, grado, hermanosDe, historial, hora, iniciales, nombreMes, nuevoId, pagoDe, peso, ponerEval, promedio, cambiar, titular } from '../datos';
+import { Ban, FileText, IdCard, MessageCircle, Phone, Plus, X } from 'lucide-react';
+import { CAMPOS, CANALES, ESTADOS_CRED, MESES, NIVELES, PERIODOS, adulto, alumno, canalDe, completo, credencial, cuotaDe, deClave, dia, diasDeClase, edadHoy, editarAlumno, evaluacion, fechaCorta, grado, hermanosDe, historial, hora, iniciales, nombreMes, nuevoId, pagoDe, peso, ponerCanal, ponerEval, promedio, cambiar, titular } from '../datos';
 import { decir, whats } from '../util';
 import { Interruptor, Opciones, Ventana } from '../comun';
 import { Amigo, Retrato } from '../marca';
@@ -9,6 +9,25 @@ import Constancia from './Constancia';
 
 const DIAS = diasDeClase(40);
 const PESTANAS = [{ id: 'datos', nombre: 'Datos' }, { id: 'recoge', nombre: 'Quién recoge' }, { id: 'asistencia', nombre: 'Asistencia' }, { id: 'evaluacion', nombre: 'Evaluación' }, { id: 'pagos', nombre: 'Pagos' }];
+
+// A quién no se le entrega. Que mamá o papá no puedan recoger no lo decide la escuela: se anota con el papel del juzgado a la vista.
+function NoEntregar({ e, a }) {
+  const [abre, setAbre] = useState(false); const [f, setF] = useState({ nombre: '', parentesco: 'Papá', papel: false }); const no = a.no || [];
+  const pon = (ev) => { ev.preventDefault(); const n = f.nombre.trim(); if (!n || !f.papel) return; const id = nuevoId('n'); cambiar((x) => ({ ...x, adultos: { ...x.adultos, [id]: { nombre: n, corto: n.split(' ')[0], parentesco: f.parentesco, tel: '', foto: '' } } })); editarAlumno(a.id, { no: [...no, { id, nota: 'Hay una orden del juzgado en su expediente.' }], recogen: a.recogen.filter((i) => adulto(e, i)?.nombre !== n) }); setAbre(false); setF({ nombre: '', parentesco: 'Papá', papel: false }); decir(`En la puerta ya sale que no se le entrega a ${n.split(' ')[0]}.`); };
+  return (
+    <div className="cc-rec-no">
+      {no.map((n) => { const x = adulto(e, n.id); return <p key={n.id}><Ban size={19} /><span><b>No entregar a {x.nombre}</b>{x.parentesco}. {n.nota}</span><button type="button" className="cc-redondo" aria-label={`Quitar a ${x.nombre} de la lista de no entregar`} onClick={() => { editarAlumno(a.id, { no: no.filter((y) => y.id !== n.id) }); decir(`Se quitó el aviso de ${x.corto || x.nombre}.`, { texto: 'Deshacer', hacer: () => editarAlumno(a.id, { no }) }); }}><X size={18} /></button></p>; })}
+      {abre ? (
+        <form className="cc-pila cc-rec-nuevo" onSubmit={pon}>
+          <label className="cc-campo">¿A quién no se le entrega?<input data-foco autoFocus value={f.nombre} onChange={(ev) => setF({ ...f, nombre: ev.target.value })} placeholder="Nombre completo" /></label>
+          <label className="cc-campo">Parentesco<select value={f.parentesco} onChange={(ev) => setF({ ...f, parentesco: ev.target.value })}>{['Papá', 'Mamá', 'Tío', 'Tía', 'Abuelo', 'Abuela', 'Otro'].map((x) => <option key={x}>{x}</option>)}</select></label>
+          <Interruptor prendido={f.papel} alCambiar={(x) => setF({ ...f, papel: x })} nota="Sin ese papel no se puede negar la entrega a mamá o papá.">Ya vi el papel del juzgado</Interruptor>
+          <div className="cc-fila"><button type="submit" className="cc-boton chico" disabled={!f.nombre.trim() || !f.papel}>Guardar</button><button type="button" className="cc-enlace" onClick={() => setAbre(false)}>Cancelar</button></div>
+        </form>
+      ) : <button type="button" className="cc-enlace" onClick={() => setAbre(true)}>Agregar a quien no se le debe entregar</button>}
+    </div>
+  );
+}
 
 function Recoge({ e, a }) {
   const [abre, setAbre] = useState(false); const [f, setF] = useState({ nombre: '', parentesco: 'Tía', tel: '' });
@@ -31,6 +50,7 @@ function Recoge({ e, a }) {
           <div className="cc-fila"><button type="submit" className="cc-boton chico" disabled={!f.nombre.trim()}>Autorizar</button><button type="button" className="cc-enlace" onClick={() => setAbre(false)}>Cancelar</button></div>
         </form>
       ) : <button type="button" className="cc-boton claro ancho" onClick={() => setAbre(true)}><Plus size={18} /> Autorizar a alguien más</button>}
+      <NoEntregar e={e} a={a} />
     </>
   );
 }
@@ -83,6 +103,7 @@ export default function Ficha({ e, id, min, alCerrar, alCredencial, alAbrir }) {
           <>
             <dl className="cc-fi-datos"><div><dt>Matrícula</dt><dd className="cc-mono">{a.matricula}</dd></div><div><dt>Nació</dt><dd>{fechaCorta(deClave(a.nacimiento))} de {a.nacimiento.slice(0, 4)}, {`${edadHoy(a.nacimiento)}\u00a0años`}</dd></div><div><dt>Nivel</dt><dd>{NIVELES[g.nivel]}</dd></div><div><dt>Credencial</dt><dd><i style={{ background: ESTADOS_CRED[cred.estado].color }} />{ESTADOS_CRED[cred.estado].nombre}</dd></div></dl>
             <div className="cc-dos"><label className="cc-campo">Tipo de sangre<select value={a.sangre} onChange={edita('sangre')}><option value="">Por capturar</option>{['O+', 'O−', 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−'].map((x) => <option key={x}>{x}</option>)}</select></label><label className="cc-campo">Salud y cuidados<input value={a.salud} onChange={edita('salud')} placeholder="Alergias, medicinas" /></label></div>
+            <div className="cc-fi-canal"><p>¿Cómo le avisamos a su familia?</p><Opciones nombre="Cómo le avisamos a su familia" valor={canalDe(e, a)} alCambiar={(c) => { ponerCanal(a.familia, c); decir({ app: 'Sus avisos le llegan al teléfono.', papel: 'Sus avisos salen impresos para la mochila.', llamada: 'Sus avisos se dan por llamada.' }[c]); }} opciones={CANALES} /></div>
             <Interruptor prendido={a.fotos !== false} alCambiar={(x) => { editarAlumno(a.id, { fotos: x }); decir(x ? `${a.nombre} ya puede salir en fotos.` : `Su maestra ya ve que ${a.nombre} no sale en fotos.`); }} nota="Lo decide su familia. Su maestra lo ve en el Salón.">Puede salir en fotos de la escuela</Interruptor>
             {h.length > 0 && <div className="cc-fi-herm"><p>En la escuela también {h.length > 1 ? 'están' : 'está'}</p>{h.map((x) => <button key={x.id} type="button" onClick={() => alAbrir(x.id)}><span style={{ background: grado(x.grado).claro }}><Retrato a={x} chico alt="" /></span><b>{x.nombre}</b>{grado(x.grado).nombre}</button>)}</div>}
           </>

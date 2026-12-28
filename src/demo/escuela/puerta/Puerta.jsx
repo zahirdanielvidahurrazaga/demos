@@ -40,12 +40,12 @@ const TEXTO = {
   salida: { t: 'Hora de salir', p: 'Acerca tu credencial al lector. Si no la traes, con su foto también se entrega.', b: 'Entregar con su foto' },
 };
 
-export default function Puerta() {
+export default function Puerta({ empieza = '' }) {
   const e = useEscuela(); const min = useReloj(1000); const m = momentoDe(min); const grande = useGrande();
   const muro = useRef(null); const mesa = useRef(null);
   const [p, setP] = useState(null); const [cierra, setCierra] = useState(false); const [antes, setAntes] = useState(BLANCO);
   // en un celular lo natural es tocar fotos; en la tableta de la entrada, el castillo y el lector
-  const chico = useMedia('(max-width: 820px)'); const [modo, setModo] = useState(() => new URLSearchParams(window.location.search).get('con')); const fotos = (modo || (chico ? 'fotos' : 'lector')) === 'fotos';
+  const chico = useMedia('(max-width: 820px)'); const [modo, setModo] = useState(() => empieza || new URLSearchParams(window.location.search).get('con')); const fotos = (modo || (chico ? 'fotos' : 'lector')) === 'fotos';
   const [ventana, setVentana] = useState(null); const [mira, setMira] = useState(null); const [mudo, setMudo] = useState(enSilencio); const [lee, setLee] = useState(null);
 
   // ── abrir y cerrar pantallas ──

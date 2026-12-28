@@ -5,7 +5,7 @@ import { Amigo, Retrato } from '../marca';
 import { decir } from '../util';
 
 // SU DÍA — lo que cada familia pregunta a la salida: cómo estuvo, si comió y qué hizo. Se pone a todos igual de un toque
-// y luego se cambia solo a quien le fue distinto; así un grupo de doce toma menos de un minuto.
+// y luego se cambia solo a quien le fue distinto; así todo el grupo toma menos de un minuto.
 const CARA = { feliz: Laugh, calma: Smile, sueno: Moon, triste: Frown }; const COMIO = { todo: 'Todo', mitad: 'La mitad', poco: 'Casi nada' };
 
 function Nino({ a, x, g }) {

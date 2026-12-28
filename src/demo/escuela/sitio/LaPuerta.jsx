@@ -39,7 +39,7 @@ export default function LaPuerta({ e, alRol }) {
   const [t, s] = DICE[paso]; const h = hora(846);
   return (
     <section id="la-puerta" className="cc-lp" data-piso="#CDEBD0 #1B2559">
-      <div className="cc-lp-dice"><h2>Nadie se los lleva sin tu permiso</h2><p>Quien recoge tiene credencial con foto. Si llega alguien que no está en tu lista, te preguntamos a ti antes de abrir.</p></div>
+      <div className="cc-lp-dice"><h2>Nadie se los lleva sin tu permiso</h2><p>En la puerta revisamos quién viene, con su credencial o con su foto. Si llega alguien que no está en tu lista, te preguntamos antes de abrir.</p></div>
       <div className="cc-lp-escena">
         <div className="cc-lp-mano">
           <button type="button" ref={tarjeta} className="cc-lp-tarjeta" onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alLector(); } }} aria-label="Acercar la credencial de Mariana al lector"><Credencial e={e} tipo="adulto" de="a-mariana" /></button>

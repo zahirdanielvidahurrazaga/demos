@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Phone, Printer } from 'lucide-react';
 import { GRADOS, NIVELES, cuentaAviso, familiasDe, grado, juntos, marcarEntrega, plural, publicar } from '../datos';
-import { decir } from '../util';
+import { QUIETO, decir } from '../util';
 import { Interruptor } from '../comun';
 import { Amigo, Retrato } from '../marca';
 import Imprenta from '../imprenta';
@@ -23,7 +23,7 @@ function SinApp({ e, av, sin }) {
   const ya = (f) => { marcarEntrega(av.id, [f.familia], 'enterada'); decir(`Anotado: la familia de ${juntos(f.ninos.map((a) => a.nombre))} ya se enteró.`, { texto: 'Deshacer', hacer: () => marcarEntrega(av.id, [f.familia], f.estado) }); };
   return (
     <div className="cc-av-sin">
-      <p><b>{plural(sin.length, 'familia', 'familias')} sin app</b>{faltan.length ? (van ? `. ${van} ya ${van === 1 ? 'se enteró' : 'se enteraron'}.` : '.') : '. Ya se enteraron todas.'}{porImprimir.length > 0 && <button type="button" className="cc-boton claro chico" disabled={!!papel} onClick={() => setPapel(porImprimir)}><Printer size={16} /> Imprimir {plural(porImprimir.length, 'hoja', 'hojas')}</button>}</p>
+      <p><span><b>{plural(sin.length, 'familia', 'familias')} sin app</b>{faltan.length ? (van ? `. ${van} ya ${van === 1 ? 'se enteró' : 'se enteraron'}.` : '') : sin.length > 1 ? '. Ya se enteraron todas.' : '. Ya se enteró.'}</span>{porImprimir.length > 0 && <button type="button" className="cc-boton claro chico" disabled={!!papel} onClick={() => setPapel(porImprimir)}><Printer size={16} /> Imprimir {plural(porImprimir.length, 'hoja', 'hojas')}</button>}</p>
       {faltan.length > 0 && <ul>{faltan.map((f) => (
         <li key={f.familia}><span className="cc-al-cara" style={{ background: grado(f.ninos[0].grado).claro }}><Retrato a={f.ninos[0]} chico alt="" /></span>
           <span><b>{juntos(f.ninos.map((a) => a.nombre))}</b><small>{f.canal === 'llamada' ? `Llamar a ${f.tutor.corto || f.tutor.nombre.split(' ')[0]}` : f.estado === 'impresa' ? 'Hoja en su mochila' : 'Hoja por imprimir'}</small></span>
@@ -38,14 +38,14 @@ function SinApp({ e, av, sin }) {
 
 // `de` fijo y `grupo` fijo cuando lo usa la maestra
 export default function Avisos({ e, grupo, de = 'Dirección' }) {
-  const [f, setF] = useState({ para: grupo || 'todos', titulo: '', texto: '', pide: true, hoy: false }); const [, pinta] = useState(0);
+  const [f, setF] = useState({ para: grupo || 'todos', titulo: '', texto: '', pide: true, hoy: false }); const [, pinta] = useState(0); const mandados = useRef(null);
   useEffect(() => { const t = setInterval(() => pinta((x) => x + 1), 1500); return () => clearInterval(t); }, []);
   const toca = familiasDe(e, f.para).reduce((n, x) => { const c = x.canal === 'papel' && f.hoy ? 'llamada' : x.canal; return { ...n, [c]: (n[c] || 0) + 1 }; }, {}); const sinApp = (toca.papel || 0) + (toca.llamada || 0);
-  const manda = (ev) => { ev.preventDefault(); if (!f.titulo.trim()) return; publicar({ para: f.para, de, titulo: f.titulo.trim(), texto: f.texto.trim(), pide: f.pide, hoy: f.hoy }); decir(sinApp ? `Enviado: ${reparto(toca)}. Las que no usan la app están en el aviso.` : `Aviso enviado a ${paraQuien(f.para).toLowerCase()}.`); setF({ ...f, titulo: '', texto: '', hoy: false }); };
+  const manda = (ev) => { ev.preventDefault(); if (!f.titulo.trim()) return; publicar({ para: f.para, de, titulo: f.titulo.trim(), texto: f.texto.trim(), pide: f.pide, hoy: f.hoy }); decir(sinApp ? 'Enviado. Aquí ves a quién le toca papel o llamada.' : `Aviso enviado a ${paraQuien(f.para).toLowerCase()}.`); requestAnimationFrame(() => mandados.current?.scrollIntoView({ block: 'start', behavior: QUIETO ? 'auto' : 'smooth' })); setF({ ...f, titulo: '', texto: '', hoy: false }); };
   const lista = grupo ? e.avisos.filter((a) => a.para === grupo || a.para === 'todos' || a.para === grado(grupo).nivel) : e.avisos;
   return (
     <div className="cc-av">
-      {!grupo && <header className="cc-p-cab"><h1>Avisos</h1></header>}
+      {!grupo && <h1 className="cc-oculto">Avisos</h1>}
       <div className="cc-av-dos">
         <form className="cc-caja cc-pila" onSubmit={manda}>
           {!grupo && <fieldset className="cc-av-para"><legend>Para</legend><button type="button" className="todos" aria-pressed={f.para === 'todos'} onClick={() => setF({ ...f, para: 'todos' })}>Todos</button>{Object.entries(NIVELES).map(([id, n]) => <button key={id} type="button" className="todos" aria-pressed={f.para === id} onClick={() => setF({ ...f, para: id })}>{n}</button>)}{GRADOS.map((g) => <button key={g.id} type="button" aria-pressed={f.para === g.id} onClick={() => setF({ ...f, para: g.id })} style={{ '--p': g.claro }} title={g.nombre} aria-label={g.nombre}><Amigo de={g.animal} /></button>)}</fieldset>}
@@ -57,7 +57,7 @@ export default function Avisos({ e, grupo, de = 'Dirección' }) {
           <div className="cc-av-vista"><Marca para={f.para} /><p><b>{f.titulo || 'Así les llega al teléfono'}</b><span>{f.texto || `${de}, para ${paraQuien(f.para).toLowerCase()}`}</span></p></div>
           <div><button type="submit" className="cc-boton ancho" disabled={!f.titulo.trim()}>Enviar a {paraQuien(f.para).toLowerCase()}</button><p className="cc-av-toca">Les llega: {reparto(toca)}.</p></div>
         </form>
-        <ul className="cc-av-lista">
+        <ul className="cc-av-lista" ref={mandados}>
           {lista.map((a) => { const c = cuentaAviso(e, a); const faltan = c.porApp - c.app; return (
             <li key={a.id}><Marca para={a.para} /><div><h3>{a.titulo}</h3><p>{a.texto}</p><p className="cc-av-de">{a.de} para {paraQuien(a.para).toLowerCase()}. {a.hace}</p>
               <p className="cc-av-leido"><i style={{ '--v': c.n / c.total }} /><span><b>{c.n}</b> de {plural(c.total, 'familia', 'familias')}{faltan > 0 && a.pide ? <button type="button" className="cc-enlace" onClick={() => decir(`Recordatorio enviado por la app a ${plural(faltan, 'familia', 'familias')}.`)}>Recordar a {faltan} por la app</button> : ''}</span></p>

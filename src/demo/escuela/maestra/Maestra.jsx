@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CameraOff, HeartPulse, Mail } from 'lucide-react';
-import { HOY, EQUIPO, GRADOS, HOY_K, MOMENTOS, adulto, ahoraMin, cerrarAutos, completo, conteo, cumpleHoy, deClave, delGrupo, dia, edadHoy, fechaLarga, grado, hora, irA, leerRecado, mayus, momentoDe, obtener, plural, ponerAsistencia, proximos, recadosDe, titular, useEscuela, useReloj, vieneAlguien, yaVa } from '../datos';
+import { HOY, GRADOS, HOY_K, MOMENTOS, adulto, ahoraMin, cerrarAutos, completo, conteo, cumpleHoy, deClave, delGrupo, dia, edadHoy, fechaLarga, grado, hora, irA, leerRecado, mayus, momentoDe, obtener, plural, ponerAsistencia, proximos, recadosDe, titular, useEscuela, useReloj, vieneAlguien, yaVa } from '../datos';
 import { Amigo, Figura, Logo, Retrato } from '../marca';
 import { Opciones, Ventana } from '../comun';
 import { decir, whats } from '../util';
@@ -26,7 +26,7 @@ function pieDe(e, d, va) {
   if (va === 'espera') return d.aviso ? d.motivo : 'Todavía no llega';
   if (va === 'salio') return `Salió ${hora(d.salio)}`;
   if (va === 'viene') return 'Va a la puerta';
-  if (va === 'llamado') return `Vino ${cortoDe(adulto(e, d.llamado.con))}`;
+  if (va === 'llamado') return d.llamado.con ? `Vino ${cortoDe(adulto(e, d.llamado.con))}` : 'Ya vinieron';
   return d.tarde ? `Retardo, ${hora(d.entro)}` : hora(d.entro);
 }
 
@@ -55,7 +55,7 @@ function Hijo({ e, a, min, alCerrar }) {
 function Foto({ e, g, min, alAbrir }) {
   const l = delGrupo(e, g.id).map((a) => { const d = dia(e, a, min); return { a, d, va: vaEn(d) }; });
   return (
-    <ul className="cc-sa-foto">
+    <ul className="cc-sa-foto" style={{ '--n': Math.max(5, l.length) }}>
       {l.map(({ a, d, va }, i) => (
         <li key={a.id} className={`${va} ${d.tarde ? 'tarde' : ''} ${a.foto ? '' : 'sin'}`} style={{ '--d': `${(i % 6) * 40}ms` }}>
           <button type="button" onClick={() => alAbrir(a.id)} aria-label={`${completo(a)}: ${pieDe(e, d, va)}`}>
@@ -65,6 +65,7 @@ function Foto({ e, g, min, alAbrir }) {
           </button>
         </li>
       ))}
+      {Array.from({ length: (3 - (l.length % 3)) % 3 }, (_, i) => <li key={`h${i}`} className="hueco" aria-hidden="true" />)}
     </ul>
   );
 }
@@ -72,8 +73,9 @@ function Foto({ e, g, min, alAbrir }) {
 export default function Maestra() {
   const e = useEscuela(); const min = useReloj(1000); const m = momentoDe(min);
   const [gid, setGid] = useState(empieza); const [ve, setVe] = useState('grupo'); const [abre, setAbre] = useState(null); const ultimo = useRef(0);
-  const g = grado(gid); const miss = titular(gid); const lista = delGrupo(e, gid); const c = conteo(e, lista, min);
-  const cola = lista.map((a) => ({ a, d: dia(e, a, min) })).filter((x) => x.d.llamado && !x.d.va && x.d.salio === null).sort((x, y) => x.d.llamado.t - y.d.llamado.t);
+  const g = grado(gid); const miss = titular(gid); const lista = delGrupo(e, gid); const suyos = miss.grados;   // en primaria cada maestra lleva dos grados: le avisan de los dos
+  const c = conteo(e, lista, min);
+  const cola = suyos.flatMap((x) => delGrupo(e, x)).map((a) => ({ a, d: dia(e, a, min) })).filter((x) => x.d.llamado && !x.d.va && x.d.salio === null).sort((x, y) => x.d.llamado.t - y.d.llamado.t);
   const enPuerta = cola.length;
 
   // la Puerta sabe que hay maestra atendiendo y espera a que toque «Ya va»
@@ -82,10 +84,10 @@ export default function Maestra() {
     late(); const t = setInterval(late, 3000); return () => { clearInterval(t); try { localStorage.removeItem('demo_cricri_salon'); } catch { /* nada */ } };
   }, []);
   useEffect(() => {
-    ultimo.current = Date.now() - 5500;
+    const mios = titular(gid).grados; ultimo.current = Date.now() - 5500;
     const t = setInterval(() => {
       cerrarAutos(); const x = obtener(); const ya = ahoraMin(x);
-      const hay = delGrupo(x, gid).some((a) => { const d = dia(x, a, ya); return d.llamado && !d.va; });
+      const hay = mios.flatMap((y) => delGrupo(x, y)).some((a) => { const d = dia(x, a, ya); return d.llamado && !d.va; });
       if (momentoDe(ya) === 'salida' && !hay && Date.now() - ultimo.current > 9000) { ultimo.current = Date.now(); vieneAlguien(gid); }
     }, 1000);
     return () => clearInterval(t);
@@ -105,7 +107,7 @@ export default function Maestra() {
           <Opciones nombre="Momento del día" className="momento" valor={m} alCambiar={irA} opciones={MOMENTOS.map((x) => ({ id: x.id, nombre: x.nombre }))} />
         </div>
         <div className="cc-sa-titulo" key={gid}>
-          <div><p>{g.nombre}, {miss.corto}</p><h1>{g.plural}</h1><p className="cc-sa-cuenta">{hora(min)}. {ve === 'grupo' ? cuenta : ve === 'dia' ? 'Lo ve cada familia en su teléfono' : ve === 'evaluar' ? 'Periodo de marzo' : 'Solo para las familias de tu grupo'}</p></div>
+          <div>{suyos.length > 1 ? <div className="cc-sa-suyos" role="group" aria-label={`Los grupos de ${miss.corto}`}>{suyos.map((x) => { const n = x === gid ? 0 : cola.filter((y) => y.a.grado === x).length; return <button key={x} type="button" aria-pressed={x === gid} onClick={() => setGid(x)}>{grado(x).nombre}{n > 0 && <b>{n}</b>}</button>; })}</div> : <p>{g.nombre}, {miss.corto}</p>}<h1>{g.plural}</h1><p className="cc-sa-cuenta">{suyos.length > 1 ? `${miss.corto}. ` : ''}{hora(min)}. {ve === 'grupo' ? cuenta : ve === 'dia' ? 'Lo ve cada familia en su teléfono' : ve === 'evaluar' ? 'Periodo de marzo' : 'Solo para las familias de tu grupo'}</p></div>
           <Amigo de={g.animal} className={`cc-sa-animal ${g.animal}`} />
         </div>
       </header>
@@ -113,7 +115,7 @@ export default function Maestra() {
       {cola.length > 0 && (
         <ul className="cc-sa-cola" aria-live="polite">
           {cola.map(({ a, d }) => { const q = adulto(e, d.llamado.con); return (
-            <li key={a.id}><p><b>Vienen por {a.nombre}</b><span>{cortoDe(q)}, {q.parentesco.toLowerCase()}, ya llegó</span></p><button type="button" className="cc-boton verde" onClick={() => { yaVa(a.id); sonar('sale', [GRADOS.indexOf(g)]); }}>Ya va</button></li>
+            <li key={a.id}><p><b>Vienen por {a.nombre}</b><span>{q ? `${cortoDe(q)}, ${q.parentesco.toLowerCase()}, ya llegó` : 'Ya lo vieron llegar en la puerta'}</span></p><button type="button" className="cc-boton verde" onClick={() => { yaVa(a.id); sonar('sale', [GRADOS.indexOf(g)]); }}>Ya va</button></li>
           ); })}
         </ul>
       )}
@@ -132,7 +134,7 @@ export default function Maestra() {
       {ve === 'avisos' && <div className="cc-sa-hoja"><Avisos key={gid} e={e} grupo={gid} de={miss.corto} /></div>}
 
       <footer className="cc-sa-pie">
-        <p>Cada maestra ve solo su grupo. En la demo puedes asomarte a los {EQUIPO.filter((x) => x.grado).length}.</p>
+        <p>Cada maestra ve solo a los suyos. En la demo puedes asomarte a los {GRADOS.length} grados.</p>
         <div role="group" aria-label="Cambiar de grupo">{GRADOS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === gid} aria-label={`${x.nombre}, ${x.plural}`} title={`${x.nombre}, ${x.plural}`} style={{ background: x.claro }} onClick={() => { setGid(x.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Amigo de={x.animal} cara /></button>)}</div>
       </footer>
       {abre && <Hijo e={e} a={lista.find((a) => a.id === abre)} min={min} alCerrar={() => setAbre(null)} />}

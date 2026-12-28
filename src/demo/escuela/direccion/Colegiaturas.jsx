@@ -49,7 +49,7 @@ export default function Colegiaturas({ e, alAbrir }) {
         <p><b>{peso(total - cobrado)}</b> por cobrar de {plural(porPagar.length, 'alumno', 'alumnos')}. {HOY.getDate() > 10 ? 'Se venció el día 10.' : 'Se vence el día 10.'}</p>
       </header>
       <div className="cc-al-filtros"><label className="cc-busca"><Search size={19} /><input value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Buscar alumno" aria-label="Buscar alumno" /></label>
-        <Opciones nombre="Ver" valor={ve} alCambiar={setVe} opciones={[{ id: 'vencidas', nombre: 'Vencidas', n: vencidas.length }, { id: 'deben', nombre: 'Por cobrar', n: porPagar.length }, { id: 'corriente', nombre: 'Al corriente', n: filas.filter((x) => !x.debe.length).length }]} /></div>
+        <Opciones nombre="Ver" valor={ve} alCambiar={setVe} opciones={[{ id: 'vencidas', nombre: 'Vencidas', n: vencidas.length }, { id: 'deben', nombre: 'Por cobrar', n: filas.filter((x) => x.debe.length).length }, { id: 'corriente', nombre: 'Al corriente', n: filas.filter((x) => !x.debe.length).length }]} /></div>
       <ul className="cc-co-lista cc-caja">
         <li className="cc-co-mesesh" aria-hidden="true"><span /><span className="cc-co-hojas">{ULTIMOS.map((m) => <b key={claveMes(m)}>{nombreMes(m)}</b>)}</span><span /></li>
         {lista.map(({ a, debe, cuota }) => { const g = grado(a.grado); const v = debe.some((x) => x.vencido); return (

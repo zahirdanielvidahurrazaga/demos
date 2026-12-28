@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Camera, Check, MessageCircle } from 'lucide-react';
-import { ESCUELA, ETAPAS, GRADOS, HOY_K, PAPELES, alumno, clave, deClave, delGrupo, edadHoy, fechaCorta, fechaLarga, grado, hora, horasVisita, inscribir, mayus, moverSolicitud, plural, siguienteClase } from '../datos';
+import { ESCUELA, ETAPAS, GRADOS, HOY_K, PAPELES, alumno, clave, deClave, edadHoy, fechaCorta, fechaLarga, grado, hora, horasVisita, inscribir, lugaresEn, mayus, moverSolicitud, plural, siguienteClase } from '../datos';
 import { decir, whats } from '../util';
 import { Ventana } from '../comun';
 import { Amigo } from '../marca';
@@ -23,7 +23,7 @@ function Agendar({ s, alCerrar }) {
 }
 
 function Tarjeta({ e, s, alAgendar, alInscribir, alAbrir, destaca }) {
-  const g = grado(s.grado); const p = s.papeles || []; const lugares = ESCUELA.porGrupo + 4 - delGrupo(e, g.id).length;
+  const g = grado(s.grado); const p = s.papeles || []; const lugares = lugaresEn(e, g.id);
   const palomea = (i) => moverSolicitud(s.id, { papeles: p.includes(i) ? p.filter((x) => x !== i) : [...p, i].sort() });
   return (
     <article className={`cc-in-carta ${s.nueva ? 'nueva' : ''} ${destaca ? 'destaca' : ''}`}>
@@ -52,7 +52,7 @@ export default function Inscripciones({ e, ir, alAbrir, cual }) {
           </section>
         ); })}
       </div>
-      <section className="cc-in-lugares cc-caja"><h2>Lugares para {ESCUELA.siguiente}</h2><ul>{GRADOS.map((x) => { const n = delGrupo(e, x.id).length; const cupo = ESCUELA.porGrupo + 4; return <li key={x.id}><span>{x.nombre}</span><i style={{ '--p': x.papel, '--v': n / cupo }} /><b>{cupo - n > 0 ? plural(cupo - n, 'lugar', 'lugares') : 'Lleno'}</b></li>; })}</ul></section>
+      <section className="cc-in-lugares cc-caja"><h2>Lugares para {ESCUELA.siguiente}</h2><ul>{GRADOS.map((x) => { const n = lugaresEn(e, x.id); return <li key={x.id}><span>{x.nombre}</span><i style={{ '--p': x.papel, '--v': 1 - n / ESCUELA.porGrupo }} /><b>{n > 0 ? plural(n, 'lugar', 'lugares') : 'Lleno'}</b></li>; })}</ul></section>
       {agenda && <Agendar s={agenda} alCerrar={() => setAgenda(null)} />}
       {a && !foto && (
         <Ventana titulo={`${a.nombre} ya es ${g.singular}`} sub={`${g.nombre}, matrícula ${a.matricula}. Su credencial ya está armada, solo falta la foto.`} alCerrar={() => setListo(null)} ancho={640}>

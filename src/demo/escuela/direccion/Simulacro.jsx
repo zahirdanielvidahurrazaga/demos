@@ -11,10 +11,10 @@ import './papeles.css';
 const adentroDe = (e, min) => GRADOS.map((g) => { const l = alumnosDe(e).filter((a) => a.grado === g.id).map((a) => ({ a, d: dia(e, a, min) })); return { g, miss: titular(g.id), estan: l.filter((x) => x.d.entro !== null && x.d.salio === null).map((x) => x.a), no: l.filter((x) => x.d.entro === null || x.d.salio !== null).map((x) => x.a) }; });
 
 function Lista({ e, grupos, min, total }) {
-  const hojas = [grupos.slice(0, 3), grupos.slice(3, 6), grupos.slice(6)];
+  const hojas = [grupos.slice(0, 5), grupos.slice(5)];
   return hojas.map((h, i) => (
     <div key={i} className="cc-hojacarta cc-simu-papel">
-      <header><Logo size={24} /><p><b>Quién está adentro</b><br />{mayus(fechaLarga(HOY))}, {horaAmPm(min)}. {total} en toda la escuela</p><em>Hoja {i + 1} de 3</em></header>
+      <header><Logo size={24} /><p><b>Quién está adentro</b><br />{mayus(fechaLarga(HOY))}, {horaAmPm(min)}. {total} en toda la escuela</p><em>Hoja {i + 1} de {hojas.length}</em></header>
       {h.map(({ g, miss, estan, no }) => (
         <section key={g.id} style={{ '--p': g.claro }}>
           <h2>{g.nombre}<span>{miss.nombre}</span><b>{estan.length}</b></h2>

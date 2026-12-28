@@ -14,9 +14,9 @@ const RECADOS = ['Durmió poco', 'Trae una medicina en la mochila', 'Hoy se va c
 function donde(e, a, d, min) {
   const va = vaEn(d); const con = d.con && d.con !== 'solo' ? adulto(e, d.con) : d.llamado ? adulto(e, d.llamado.con) : null; const miss = conQuien(titular(a.grado));
   if (va === 'falta' || d.aviso) return ['Hoy no viene', d.motivo ? `Avisaste: ${d.motivo.toLowerCase()}. ${mayus(miss)} ya lo sabe.` : 'La escuela no tiene aviso de por qué.'];
-  if (va === 'espera') return ['Todavía no llega', 'Te avisamos en cuanto pase su credencial por la puerta.'];
-  if (va === 'llamado') return ['Ya vinieron', `${cortoDe(con)} está en la puerta. Le avisamos a ${miss.replace(/^el /, 'l ')}.`.replace('a l ', 'al ')];
-  if (va === 'viene') return ['Va a la puerta', `Sale del salón para encontrarse con ${cortoDe(con)}.`];
+  if (va === 'espera') return ['Todavía no llega', 'Te avisamos en cuanto entre por la puerta.'];
+  if (va === 'llamado') return ['Ya vinieron', `${con ? `${cortoDe(con)} está` : 'Ya están'} en la puerta. Le avisamos a ${miss.replace(/^el /, 'l ')}.`.replace('a l ', 'al ')];
+  if (va === 'viene') return ['Va a la puerta', con ? `Sale del salón para encontrarse con ${cortoDe(con)}.` : 'Sale del salón. Ya vinieron.'];
   if (va === 'salio') return ['Ya salió', `${horaAmPm(d.salio)}, ${con ? `con ${con.nombre}` : 'por su cuenta'}.`];
   return [momentoDe(min) === 'entrada' ? 'Ya entró' : 'Está en clase', `Llegó a las ${hora(d.entro)}${d.tarde ? ', con retardo' : ''}. Está con ${miss}.`];
 }

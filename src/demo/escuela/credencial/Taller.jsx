@@ -122,7 +122,7 @@ export default function Taller({ empieza }) {
       </div>
 
       {chico && abierta && x && <Ventana titulo={x.nombre} sub={x.sub} alCerrar={() => setAbierta(false)} ancho={460}><Detalle key={x.id} e={e} x={x} alFoto={setFoto} alImprimir={setImprime} /></Ventana>}
-      {chico && diseno && <Ventana titulo="Diseño" alCerrar={() => setDiseno(false)} ancho={520}><Diseno e={e} de={x?.tipo === 'alumno' ? x.de : todos[12]} /></Ventana>}
+      {chico && diseno && <Ventana titulo="Diseño" alCerrar={() => setDiseno(false)} ancho={520}><Diseno e={e} de={x?.tipo === 'alumno' ? x.de : alumno(e, 'k2-0')} /></Ventana>}
       {foto && <Foto a={alumno(e, foto)} alCerrar={() => setFoto(null)} />}
       {imprime?.length > 0 && <Imprimir e={e} lista={imprime} alCerrar={(hecho) => { setImprime(null); if (hecho === true) setMarcadas([]); }} />}
     </div>
