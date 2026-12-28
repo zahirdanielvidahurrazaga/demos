@@ -18,6 +18,7 @@ import { crearRollos, Movil, PESTANAS, toque } from './movil/gestos';
 import { Paginas, Pestana } from './movil/Paginas';
 import { PantallaBeFit } from './movil/Capas';
 import Cafe from './cafe/Cafe';
+import Eventos from './eventos/Eventos';
 import { usePedidos } from './cafe/datos';
 import Nota from './movil/Nota';
 
@@ -67,7 +68,7 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
 
   useEffect(() => { const h = document.documentElement; h.classList.add('en-app'); return () => h.classList.remove('en-app'); }, []);
   // ── deslizar con rebote y jalar para actualizar ──
-  const actualiza = useEffectEvent(async () => { toque(12); await Promise.all([Promise.resolve(fetchGlobalClasses?.('cliente')).catch(() => {}), Promise.resolve(refreshUserData?.()).catch(() => {}), misPedidos.recarga().catch(() => {}), new Promise((r) => { setTimeout(r, 900); })]); toque(); });
+  const actualiza = useEffectEvent(async () => { toque(12); window.dispatchEvent(new Event('alma-actualiza')); await Promise.all([Promise.resolve(fetchGlobalClasses?.('cliente')).catch(() => {}), Promise.resolve(refreshUserData?.()).catch(() => {}), misPedidos.recarga().catch(() => {}), new Promise((r) => { setTimeout(r, 900); })]); toque(); });
   useEffect(() => crearRollos(raiz.current, { alJalar: () => actualiza() }), []);
 
   const tab = (id, titulo, hijo, op = {}) => <Pestana key={id} on={base === id} titulo={titulo} alRodar={setChica} {...op}>{(todas || base === id) && hijo}</Pestana>;
@@ -84,7 +85,8 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
             </Paginas>
           </div>
           {encima === 'cafeteria' && <Cafe cfg={cfg} abierta={!deTab} misPedidos={misPedidos} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
-          {encima && encima !== 'cafeteria' && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
+          {encima === 'eventos' && <Eventos abierta={!deTab} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
+          {encima && !['cafeteria', 'eventos'].includes(encima) && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
           <HojaClase dato={clase} cfg={cfg} alCerrar={() => setClase(null)} alPlanes={() => setPlanes(true)} alVerPase={() => setPase(true)} />
           <div id="alma-pantallas" />
         </div>

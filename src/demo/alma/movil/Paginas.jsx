@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useImperativeHandle, useLayoutEffect, useRef } from 'react';
-import { CalendarDays, House, QrCode, TrendingUp, UserRound } from 'lucide-react';
+import { CalendarDays, ChevronLeft, House, QrCode, TrendingUp, UserRound } from 'lucide-react';
 import { onda } from '../sitio/marcaRitmos';
 import { arrastre, PESTANAS, quieto, toque } from './gestos';
 import { crearPaginas } from './motores';
 
 // Las pestañas y la barra (las de la app y las de la cafetería). Se cambia tocando, deslizando la pantalla o pasando el dedo por la barra; la píldora amarilla va con el dedo.
 
-export function Pestana({ on, titulo, actualiza, alRodar, children }) {
+export function Pestana({ on, titulo, atras, actualiza, alRodar, children }) {
   const caja = useRef(null); const antes = useRef(0);
   const rueda = (e) => { const y = e.currentTarget.scrollTop; caja.current.querySelectorAll('[data-y]').forEach((n) => n.style.setProperty('--y', y)); if (Math.abs(y - antes.current) > 8) { alRodar(y > 140 && y > antes.current); antes.current = y; } };
   return (
@@ -14,7 +14,7 @@ export function Pestana({ on, titulo, actualiza, alRodar, children }) {
       <div className="ak-rollo" data-rollo data-hule={actualiza ? 'actualiza' : ''} onScroll={rueda}>
         <div className="ak-goma">{actualiza && <svg className="ak-jala" viewBox="0 0 74 26" aria-hidden="true"><path pathLength="1" d={onda({ vueltas: 2.5, alto: 1 }, 70, 22)} transform="translate(2 2)" /></svg>}{children}</div>
       </div>
-      {titulo && <header className="ak-cabezal" data-y onClick={() => caja.current.querySelector('.ak-rollo').scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' })}><b>{titulo}</b></header>}
+      {titulo && <header className="ak-cabezal" data-y onClick={() => caja.current.querySelector('.ak-rollo').scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' })}>{atras && <button type="button" className="ak-ico" aria-label="Regresar" onClick={atras}><ChevronLeft size={27} strokeWidth={2.4} /></button>}<b>{titulo}</b></header>}
     </section>
   );
 }

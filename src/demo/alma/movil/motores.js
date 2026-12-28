@@ -38,7 +38,7 @@ export function crearPantalla(el, { modo, origen, debajo, alCerrar, alFin }) {
     el.style.setProperty('--dentro', tope01(1.25 - n.c * 1.9).toFixed(3)); if (copia) { copia.style.opacity = tope01(n.c * 2.6 - 1.5); copia.style.display = n.c < 0.55 ? 'none' : ''; }
     debajo?.style.setProperty('--tras', tope01(n.p).toFixed(4));
   };
-  const lugar = () => { const o = origen?.isConnected && origen.closest('.ak-tab')?.dataset.on === 'true' ? lugarDe(origen, debajo) : null; return o && o.y < H - 30 && o.y + o.h > 60 ? o : null; };
+  const lugar = () => { const o = origen?.isConnected && (origen.closest('.ak-tab')?.dataset.on ?? 'true') === 'true' ? lugarDe(origen, debajo) : null; return o && o.y < H - 30 && o.y + o.h > 60 ? o : null; };
   const cerrada = () => { if (modo === 'lado') return { ...LLENA, x: W, p: 0 }; const o = lugar(); return o ? { x: 0, y: o.y, s: 1, t: 0, l: o.x, r: W - o.x - o.w, b: H - o.h, q: o.h > 300 ? 44 : 24, p: 0, c: 1 } : { ...LLENA, y: H, p: 0 }; };
   const ir = (meta, { vel = 0, respuesta = 0.44, amort = 1, basta, fin } = {}) => { parar?.(); const de = { ...v }; parar = resorte({ de: 0, a: 1, v: vel, respuesta, amort, mueve: (u) => { const n = {}; for (const c of CAMPOS) n[c] = mezcla(de[c], meta[c], u); pon(n); }, basta, fin }); };
   const salir = () => { if (sale) return; sale = true; el.inert = true; const m = cerrada(); ir(m, { vel: empuje, respuesta: modo === 'lado' ? 0.36 : 0.4, amort: modo === 'lado' ? 1 : 0.94, basta: (u) => u > 0.996, fin: () => { if (origen) origen.style.visibility = ''; alFin(); } }); };

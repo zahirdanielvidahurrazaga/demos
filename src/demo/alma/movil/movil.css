@@ -40,9 +40,12 @@ html { --salto: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.
 .ak-pliega { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--curva); } .ak-pliega[data-abre='true'] { grid-template-rows: 1fr; } .ak-movil .ak-pliega > p { min-height: 0; overflow: hidden; padding-block: 0; transition: padding .45s var(--curva); } .ak-movil .ak-pliega[data-abre='true'] > p { padding-block: 14px 4px; }
 .ak-barra-arriba { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; gap: 6px; padding: 8px 18px 12px 8px; background: var(--p); } .ak-barra-arriba h2 { flex: 1; font-size: 23px !important; }
 
+/* pantallas con su propia página (eventos, cumpleaños, nutrición): arriba, la flecha se queda al bajar */
+.ak-encima.sola .ak-capa { background: var(--p); } .ak-encima.sola .ak-rollo { padding-top: 0 !important; } .ak-movil .sola .ak-pag { padding: 0 var(--lado) calc(52px + env(safe-area-inset-bottom, 0px)); } .ak-encima.sola .ak-cabezal { translate: 0 calc(clamp(0, 45 - var(--y, 0), 1) * -110%); } .ak-cabezal .ak-ico { position: absolute; left: 8px; bottom: 0; }
+
 /* hojas */
 #alma-hojas { position: absolute; z-index: 9400; inset: 0; pointer-events: none; } #alma-hojas > * { pointer-events: auto; } #alma-hojas > [inert] { pointer-events: none; }
-.ak-velo-m { position: absolute; inset: 0; background: rgba(29, 8, 17, .5); opacity: 0; } .ak-velo-m.noche { background: rgba(29, 8, 17, .95); }
+.ak-velo-m { position: absolute; inset: 0; background: rgba(29, 8, 17, .5); opacity: 0; } .ak-velo-m.noche { background: rgba(29, 8, 17, .985); }
 .ak-movil .ak-hoja.movil { position: absolute; inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: calc(100% - var(--alto) - 16px); display: flex; flex-direction: column; padding: 0; border-radius: 44px; overflow: hidden; overflow: clip; animation: none; outline: none; will-change: transform; }
 .ak-asa { flex: none; height: 24px; display: grid; place-content: center; cursor: grab; } .ak-asa::after { content: ''; width: 40px; height: 5px; border-radius: 9px; background: var(--ar2); }
 .ak-hoja-in { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 22px 24px; touch-action: pan-y; } .ak-hoja-in .ak-goma > h2:first-child { padding-right: 56px; }
