@@ -44,7 +44,7 @@ def palabra(k):
         falta = medio - sum(av(l, q) for l, q in zip(cual, pide)) - AIRE * (n - 1); da = sum(LE[l][4] - LE[l][3] for l, q in zip(cual, pide) if (q < 1 if falta > 0 else q > 0))
         if not da or abs(falta) < .5: break
         pide = [min(1, max(0, q + falta / da)) for q in pide]
-    x = CX - (.5 if h else 0) - medio * e / 2
+    x = CX + (-.5 if h else 1.24) - medio * e / 2   # parada: al centro de la PANTALLA (la sala va en diagonal; si va al centro de las camas se ve cargada a la izquierda)
     for i, (l, q) in enumerate(zip(cual, pide)):
         if i >= len(obj):
             cu = bpy.data.curves.new(f'l{i}', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = .19; cu.bevel_depth = .012; cu.bevel_resolution = 2; o = bpy.data.objects.new(f'l{i}', cu); E.pon(o, 'letra'); o.rotation_euler = (math.pi / 2, 0, 0); obj.append(o)
@@ -62,8 +62,9 @@ def liston(u, z, a, h):
 for u in (-7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2): liston(u, 7, .22, 9)
 liston(0, 7.6, 18, .2); liston(0, 2.6, 18, 1.4)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, .97, .95, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .62
+# shift_x corre toda la imagen parada .05 a la izquierda, sin girarla: así las camas dejan el mismo aire de los dos lados
 h = modo == 'h'; S.motor(W, round((W * 9 / 16 if h else W * 16 / 9) / 2) * 2, M); sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.view_settings.exposure = -.25; sc.cycles.diffuse_bounces = 4
-E.camara(*(((-1.6, -11.6, 6.9), (.55, .9, .72), 37, 13, 11) if h else ((1.1, -11.6, 10.2), (2.68, -.35, 0), 45, 14, 11))); os.makedirs(sal, exist_ok=True); bpy.context.view_layer.update()
+E.camara(*(((-1.6, -11.6, 6.9), (.55, .9, .72), 37, 13, 11) if h else ((1.1, -11.6, 10.2), (2.68, -.35, 0), 45, 14, 11))); sc.camera.data.shift_x = 0 if h else .028; os.makedirs(sal, exist_ok=True); bpy.context.view_layer.update()
 json.dump([[round(q.x, 4), round(1 - q.y, 4)] for q in (S.world_to_camera_view(sc, sc.camera, Vector((x + .95, y, .43))) for x, y in S.LUGARES)], open(f'{sal}/lugares.json', 'w'))
 for k in range(0, N, PASO):
     a = os.path.abspath(f'{sal}/{k:04d}.png')
