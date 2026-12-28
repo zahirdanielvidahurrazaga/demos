@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './app.css';
 import { useLetra } from './letra';
 import Portada from './Portada';
@@ -25,10 +25,9 @@ const CLAVE_PORTADA = 'alma_portada_vista';
 const CLAVE_TEMA = 'alma_tema';
 const portadaVista = () => { try { return Boolean(sessionStorage.getItem(CLAVE_PORTADA)); } catch { return false; } };
 
-export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInicial = null }) {
+export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInicial = null, pase, alPase: setPase }) {
   useLetra();
   const [clase, setClase] = useState(claseInicial); // { clase, fecha }; la inicial llega del sitio
-  const [pase, setPase] = useState(false);
   const [portada, setPortada] = useState(() => !portadaVista());
   const [avisos, setAvisos] = useState(false);
   const [planes, setPlanes] = useState(false);
@@ -37,6 +36,9 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
   const setTema = (t) => { setTemaEstado(t); try { localStorage.setItem(CLAVE_TEMA, t); } catch { /* sin almacenamiento */ } };
   const abrirClase = (cl, fecha) => setClase({ clase: cl, fecha });
   const entrar = () => { try { sessionStorage.setItem(CLAVE_PORTADA, '1'); } catch { /* sin almacenamiento */ } setPortada(false); window.scrollTo({ top: 0 }); };
+
+  // Desde afuera del teléfono (telefono/Escenario.jsx) se pide otra pantalla: se cierra lo que estuviera abierto.
+  useEffect(() => { const f = () => { setPortada(false); setClase(null); setAvisos(false); setPlanes(false); }; window.addEventListener('alma-despeja', f); return () => window.removeEventListener('alma-despeja', f); }, []);
 
   return (
     <div className="alma-app ak" data-tema={tema} style={{ '--alto': `${altoEncabezado}px` }}>

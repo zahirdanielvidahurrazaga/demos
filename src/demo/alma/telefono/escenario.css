@@ -1,0 +1,33 @@
+/* La página del teléfono de la clienta (Escenario.jsx). Prefijo et-. El teléfono es el de Casa Arda (tf-) en aluminio vino. */
+.et { --sello: #ffa4b9; --alto: calc(max(100svh, 640px) - var(--barra, 90px)); --tf: min(calc((var(--alto) - 30px) / 2.0815), 440px); --lado: clamp(28px, 5vw, 104px); --radio: min(calc(var(--tf) * .86), calc(50vw - var(--lado) - 250px)); /* el sello no se mete en los textos: en azul o vino no se leerían */
+  position: relative; box-sizing: border-box; height: var(--alto); display: grid; grid-template-columns: minmax(0, 1fr) var(--tf) minmax(0, 1fr); align-items: center; color: #2f0b1a; font-family: 'Mona Sans', 'Manrope', system-ui, sans-serif; letter-spacing: -.01em; }
+.et[data-ritmo='fluir'] { --sello: #394ee1; } .et[data-ritmo='activar'] { --sello: #7a2a38; }
+.et > *:not(.et-sello, a) { position: relative; z-index: 1; }
+.et-sello { position: absolute; left: 50%; top: 50%; width: calc(var(--radio) * 2); height: calc(var(--radio) * 2); margin: calc(var(--radio) * -1) 0 0 calc(var(--radio) * -1); overflow: visible; animation: et-gira 90s linear infinite; } .et-sello path { fill: var(--sello); transition: fill .9s; }
+@keyframes et-gira { to { rotate: 1turn; } }
+
+.et .tf { margin-top: -8px; } .et .tf-marco { background: linear-gradient(calc(100deg + var(--luz, 0) * 34deg), #2a0a16, #a4677a 9%, #6b2f42 20%, #45172a 48%, #7d4354 78%, #d3a3b0 91%, #34101f); box-shadow: inset 0 0 0 .22cqw rgba(255, 225, 232, .4), inset 0 0 .9cqw rgba(20, 2, 8, .7); }
+.et .tf-boton { background: linear-gradient(90deg, #34101f, #a4677a 50%, #45172a); } .et .tf-vidrio { background: #0a0306; box-shadow: inset 0 0 0 .3cqw #1f0c14; } .et .tf-sombra { background: radial-gradient(closest-side, rgba(47, 11, 26, .5), transparent); } .et .tf-brillo { opacity: .5; }
+.et iframe { display: block; width: 100%; height: 100%; border: 0; background: #16180f; }
+
+.et h1 { margin: 0; padding: 0 0 0 var(--lado); box-sizing: border-box; max-width: calc(var(--lado) + 4em); font-size: clamp(38px, calc((50vw - var(--radio) - var(--lado) - 24px) / 3.72), 118px); font-weight: 900; font-stretch: 112%; letter-spacing: -.06em; line-height: .88; text-wrap: balance; }
+.et ol { list-style: none; margin: 0; padding: 0 var(--lado) 0 0; justify-self: end; width: min(300px, calc(50vw - var(--radio) - var(--lado) - 24px)); box-sizing: content-box; }
+.et li button { width: 100%; min-height: 46px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-size: clamp(21px, 3.1vh, 27px); font-weight: 800; letter-spacing: -.045em; text-align: left; cursor: pointer; opacity: .62; transition: opacity .3s; } .et li button:hover, .et li.on button { opacity: 1; }
+.et li > div { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.2, .75, .2, 1), opacity .3s; } .et li.on > div { grid-template-rows: 1fr; opacity: 1; } .et li p { min-height: 0; overflow: hidden; margin: 0; font-size: 16px; font-weight: 550; line-height: 1.35; } .et li.on p { padding-bottom: 12px; }
+.et :is(button, a):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 8px; }
+.et > a { position: absolute; z-index: 1; left: var(--lado); bottom: 18px; display: inline-flex; align-items: center; gap: 8px; color: #75545f; font-size: 13px; font-weight: 550; text-decoration: none; }
+
+/* tableta y ventanas angostas: textos a la izquierda y el teléfono a la derecha */
+@media (max-width: 1100px) {
+  .et { --lado: 30px; --tf: min(calc((var(--alto) - 30px) / 2.0815), 47vw, 420px); --radio: calc(var(--tf) * .86); grid-template-columns: minmax(0, 1fr) var(--tf); grid-template-rows: auto auto; align-content: center; gap: 24px 26px; padding-right: var(--lado); overflow: hidden; overflow: clip; }
+  .et .tf { grid-column: 2; grid-row: 1 / span 2; } .et-sello { left: calc(100% - var(--lado) - var(--tf) / 2); }
+  .et h1 { grid-column: 1; align-self: end; padding-right: 0; font-size: clamp(36px, 5.6vw, 58px); max-width: none; } .et ol { grid-column: 1; align-self: start; justify-self: start; padding: 0 0 0 var(--lado); width: auto; }
+  .et.con-guia .tf { grid-column: 1; margin-left: var(--lado); } .et.con-guia { grid-template-columns: calc(var(--tf) + var(--lado)) 1fr; } .et.con-guia :is(h1, ol) { display: none; } .et.con-guia .et-sello { left: calc(var(--lado) + var(--tf) / 2); }
+}
+@media (prefers-reduced-motion: reduce) { .et-sello { animation: none; } .et * { transition: none !important; } }
+
+/* ── adentro del teléfono (Estado.jsx): hora, isla y batería, encima de todo lo que abra la app ── */
+html.en-telefono { scrollbar-width: none; } html.en-telefono::-webkit-scrollbar, html.en-telefono ::-webkit-scrollbar { display: none; } html.en-telefono * { scrollbar-width: none; }
+.ea { position: fixed; z-index: 9999; inset: 0 0 auto; height: 54px; pointer-events: none; color: #2f0b1a; font: 700 17px/1 'Mona Sans', system-ui, sans-serif; letter-spacing: -.02em; transition: color .25s; } .ea[data-tono='claro'] { color: #fffaf3; }
+.ea::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; background: linear-gradient(var(--capa, transparent) 62%, transparent); opacity: 0; transition: opacity .25s; } .ea[data-baja='true']::before { opacity: 1; }
+.ea time { position: absolute; left: 0; width: 134px; top: 21px; text-align: center; } .ea > i { position: absolute; left: 50%; top: 11px; width: 122px; height: 35px; margin-left: -61px; border-radius: 20px; background: #000; } .ea > span { position: absolute; right: 0; width: 134px; top: 21px; display: flex; justify-content: center; align-items: center; gap: 6px; }
