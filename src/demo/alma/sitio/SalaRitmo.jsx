@@ -2,20 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { INTENSIDAD, lista } from './marcaTextos';
 import { Onda } from './marcaPiezas';
 import { RITMO, RITMOS, ocupados } from './marcaRitmos';
+import { LUGARES } from './marcaSala';
 
 // LA SALA DE K — hecha en 3D y pintada entera del color del ritmo, con la palabra de bulto y los diez reformers que
 // corren uno tras otro (scripts/alma/marca/cuarto.py). Aquí mismo escoges ritmo, clase y TU reformer, sin cambiar de página.
 // Al cambiar de ritmo, el color nuevo entra con la orilla en forma de su onda.
-// Dónde queda cada reformer en la imagen (0..1), de lugares.json:
-const LUGARES = {
-  h: [[0.5416, 0.5838], [0.6025, 0.8327], [0.5686, 0.6942], [0.5196, 0.4939], [0.5013, 0.4192], [0.8565, 0.7852], [0.7961, 0.6567], [0.7475, 0.5535], [0.7077, 0.4688], [0.6744, 0.3981]],
-  v: [[0.24, 0.4676], [0.2685, 0.6624], [0.2531, 0.557], [0.2288, 0.3907], [0.219, 0.324], [0.7536, 0.6335], [0.6995, 0.5325], [0.6535, 0.4466], [0.6138, 0.3726], [0.5793, 0.3082]],
-};
-const ORDEN = [4, 9, 3, 8, 0, 7, 2, 6, 1, 5];   // se numeran como se leen: del fondo hacia acá, de izquierda a derecha
 
-export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, alHorario, lugar, alLugar, alApartar, enviando, aviso }) {
+export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, alHorario, lugar, mio = null, alLugar, alApartar, enviando, aviso }) {
   const caja = useRef(null); const capas = useRef({}); const antes = useRef(ritmo); const [ve, setVe] = useState(false); const [ver, setVer] = useState(false); const [sitios, setSitios] = useState([]); const modo = vertical ? 'v' : 'h';
-  const r = RITMO[ritmo]; const llenos = useMemo(() => ocupados(clase), [clase]); const llena = clase?.lugares === 0; const libre = lugar !== null && !llenos.has(lugar); const palabra = /reformer/i.test(clase?.titulo || '') ? 'reformer' : 'lugar';
+  const r = RITMO[ritmo]; const llenos = useMemo(() => ocupados(clase, mio), [clase, mio]); const llena = clase?.lugares === 0; const libre = lugar !== null && !llenos.has(lugar); const palabra = /reformer/i.test(clase?.titulo || '') ? 'reformer' : 'lugar';
 
   // el color que entra trae la orilla de su onda
   useEffect(() => {
@@ -37,7 +32,7 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, a
 
   // los números van pegados a los reformers, sea cual sea la pantalla
   useEffect(() => {
-    const f = () => { const v = capas.current[RITMOS[1].id]; const im = v.querySelector('video'); const a = im.getBoundingClientRect(); const b = caja.current.getBoundingClientRect(); const [w, h] = vertical ? [9, 16] : [16, 9]; const e = Math.max(a.width / w, a.height / h); const px = (a.width - w * e) * 0.5; const py = (a.height - h * e) * (vertical ? 0 : 0.25); setSitios(ORDEN.map((i) => { const [x, y] = LUGARES[modo][i]; return [a.left - b.left + px + x * w * e, a.top - b.top + py + y * h * e]; })); };
+    const f = () => { const v = capas.current[RITMOS[1].id]; const im = v.querySelector('video'); const a = im.getBoundingClientRect(); const b = caja.current.getBoundingClientRect(); const [w, h] = vertical ? [9, 16] : [16, 9]; const e = Math.max(a.width / w, a.height / h); const px = (a.width - w * e) * 0.5; const py = (a.height - h * e) * (vertical ? 0 : 0.25); setSitios(LUGARES[modo].map(([x, y]) => { return [a.left - b.left + px + x * w * e, a.top - b.top + py + y * h * e]; })); };
     f(); const ro = new ResizeObserver(f); ro.observe(caja.current); return () => ro.disconnect();
   }, [vertical, modo]);
 
@@ -53,7 +48,7 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, a
           <video key={modo} src={`/alma/marca/sala-${q.id}-${modo}.mp4`} poster={`/alma/marca/sala-${q.id}-${modo}.webp`} muted loop playsInline preload="metadata" aria-hidden="true" /><i />
         </div>
       ))}
-      <div className="mk-numeros" role="group" aria-label={`Escoge tu ${palabra}`}>{!llena && clase && sitios.map(([x, y], n) => <button key={n} type="button" style={{ left: x, top: y }} disabled={llenos.has(n)} aria-pressed={lugar === n} aria-label={`${palabra} ${n + 1}${llenos.has(n) ? ', ocupado' : ''}`} onClick={() => { alLugar(n); aLaVista(); }}><b>{n + 1}</b></button>)}</div>
+      <div className="mk-numeros" role="group" aria-label={`Escoge tu ${palabra}`}>{!llena && clase && sitios.map(([x, y], n) => <button key={n} type="button" style={{ left: x, top: y }} disabled={llenos.has(n)} aria-pressed={lugar === n} aria-label={`${palabra} ${n + 1}${llenos.has(n) ? ', ocupado' : ''}`} onClick={() => { if (mio === null) { alLugar(n); aLaVista(); } }}><b>{n + 1}</b></button>)}</div>
       {ver && <div className="mk-ficha" role="region" aria-label={INTENSIDAD[ritmo].nivel} key={`f${ritmo}`}><button type="button" className="mk-x" aria-label="Cerrar" onClick={() => setVer(false)}>×</button><h4>Qué se hace</h4><p>{INTENSIDAD[ritmo].haces}</p><h4>Qué trabajas</h4><p>{lista(INTENSIDAD[ritmo].trabajas)}.</p><h4>Ideal para</h4><p>{INTENSIDAD[ritmo].para}</p></div>}
       <div className="mk-mando">
         <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={40} viva={!quieto} grueso={6} /><h3>{INTENSIDAD[ritmo].nivel}</h3><button type="button" className="mk-que" aria-expanded={ver} onClick={() => { setVer(!ver); if (!ver) aLaVista(); }}>Qué se hace <i aria-hidden="true">+</i></button></div>

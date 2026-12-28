@@ -41,7 +41,9 @@ export function crearPantalla(el, { modo, origen, debajo, alCerrar, alFin }) {
   const lugar = () => { const o = origen?.isConnected && (origen.closest('.ak-tab')?.dataset.on ?? 'true') === 'true' ? lugarDe(origen, debajo) : null; return o && o.y < H - 30 && o.y + o.h > 60 ? o : null; };
   const cerrada = () => { if (modo === 'lado') return { ...LLENA, x: W, p: 0 }; const o = lugar(); return o ? { x: 0, y: o.y, s: 1, t: 0, l: o.x, r: W - o.x - o.w, b: H - o.h, q: o.h > 300 ? 44 : 24, p: 0, c: 1 } : { ...LLENA, y: H, p: 0 }; };
   const ir = (meta, { vel = 0, respuesta = 0.44, amort = 1, basta, fin } = {}) => { parar?.(); const de = { ...v }; parar = resorte({ de: 0, a: 1, v: vel, respuesta, amort, mueve: (u) => { const n = {}; for (const c of CAMPOS) n[c] = mezcla(de[c], meta[c], u); pon(n); }, basta, fin }); };
-  const salir = () => { if (sale) return; sale = true; el.inert = true; const m = cerrada(); ir(m, { vel: empuje, respuesta: modo === 'lado' ? 0.36 : 0.4, amort: modo === 'lado' ? 1 : 0.94, basta: (u) => u > 0.996, fin: () => { if (origen) origen.style.visibility = ''; alFin(); } }); };
+  // lo que tocaste, calcado: al abrir se desvanece y al cerrar vuelve a salir, como esté en ese momento (si ya reservaste, ya cambió)
+  const calca = (o) => { const c = origen.cloneNode(true); c.className += ' ak-copia'; c.inert = true; c.style.cssText = `left:${o.x}px;width:${o.w}px;height:${o.h}px`; c.dataset.copia = ''; return c; };
+  const salir = () => { if (sale) return; sale = true; el.inert = true; if (copia) { const o = lugar(); if (o) { const c = calca(o); c.style.display = 'none'; copia.replaceWith(c); copia = c; } } const m = cerrada(); ir(m, { vel: empuje, respuesta: modo === 'lado' ? 0.36 : 0.4, amort: modo === 'lado' ? 1 : 0.94, basta: (u) => u > 0.996, fin: () => { if (origen) origen.style.visibility = ''; alFin(); } }); };
   const inicia = () => { parar?.(); ini = { ...v }; };
   const mueve = (eje) => (d) => {
     if (modo === 'lado') { const x = Math.max(0, ini.x + d); pon({ ...LLENA, x, p: 1 - x / W }); return; }
@@ -52,7 +54,7 @@ export function crearPantalla(el, { modo, origen, debajo, alCerrar, alFin }) {
   const gestos = [arrastre(el, { eje: 'x', puede: (d, b) => !sale && d > 0 && !enCarrusel(b, el) && !enFija(b, el), inicia, mueve: mueve('x'), suelta })];
   if (modo === 'zoom') gestos.push(arrastre(el, { eje: 'y', puede: (d) => !sale && d > 0 && (rollo()?.scrollTop || 0) <= 0, inicia, mueve: mueve('y'), suelta }));
   const o = modo === 'zoom' ? lugar() : null;
-  if (o) { copia = origen.cloneNode(true); copia.className += ' ak-copia'; copia.inert = true; copia.style.cssText = `left:${o.x}px;width:${o.w}px;height:${o.h}px`; copia.dataset.copia = ''; el.append(copia); }
+  if (o) { copia = calca(o); el.append(copia); }
   if (debajo) debajo.dataset.tras = modo; pon(cerrada()); if (o) origen.style.visibility = 'hidden';
   let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => { if (!sale) ir(LLENA, { respuesta: modo === 'lado' ? 0.42 : 0.46, amort: modo === 'lado' ? 1 : 0.9 }); }); });   // primero se pinta, luego se mueve
   return { salir, fin() { cancelAnimationFrame(id); parar?.(); gestos.forEach((g) => g()); copia?.remove(); if (origen) origen.style.visibility = ''; if (debajo) { debajo.style.removeProperty('--tras'); delete debajo.dataset.tras; } } };

@@ -8,11 +8,12 @@ import Cuenta from './Cuenta';
 import FotoPerfil from './FotoPerfil';
 import { RenglonConAccion } from './movil/Capas';
 import { avisa } from './movil/avisa';
+import { sueltaLugar } from './cama/lugares';
 import { MOTIVOS_CANCELAR, diaTexto, diasHasta, faltaTexto, fechaLarga, hora, ilimitado, reservasProximas } from './datos';
 
 // Pestaña Yo: membresía, cómo va el mes y sus reservas.
 export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
-  const { profileName, plan, classesRemaining, planExpiresAt, myReservations, globalClasses, cancelClass } = useAuth();
+  const { profileName, plan, classesRemaining, planExpiresAt, myReservations, globalClasses, cancelClass, user } = useAuth();
   const proximas = reservasProximas(myReservations, globalClasses);
 
   // Clases tomadas: este mes y semanas seguidas con al menos una.
@@ -36,7 +37,7 @@ export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
   const diasRestantes = diasHasta(planExpiresAt);
 
   // Jalando el renglón a la izquierda se cancela sin entrar a la clase; las reglas son las mismas (cancelClass).
-  const cancelar = async (r) => { const x = await cancelClass(r.classId); if (x?.success) avisa(r.status === 'waitlist' ? 'Saliste de la lista' : 'Clase cancelada', r.status === 'waitlist' ? '' : 'Regresó a tu paquete'); else avisa('No se canceló', MOTIVOS_CANCELAR[x?.reason] || 'Inténtalo de nuevo.', true); };
+  const cancelar = async (r) => { const x = await cancelClass(r.classId); if (x?.success) sueltaLugar(user?.id, r.classId); if (x?.success) avisa(r.status === 'waitlist' ? 'Saliste de la lista' : 'Clase cancelada', r.status === 'waitlist' ? '' : 'Regresó a tu paquete'); else avisa('No se canceló', MOTIVOS_CANCELAR[x?.reason] || 'Inténtalo de nuevo.', true); };
 
   const activo = plan && plan !== 'none';
   return (

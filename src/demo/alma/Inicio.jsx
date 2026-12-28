@@ -7,6 +7,8 @@ import { FilaClase, TiraDias } from './Horario';
 import { BotonAvisos } from './Avisos';
 import { ESTADOS } from './cafe/datos';
 import { ritmoDe } from './sitio/marcaRitmos';
+import { CamaTuya } from './cama/Tarjeta';
+import { comoSeLlama, useMiLugar } from './cama/lugares';
 import { clasesDelDia, coachDe, diaTexto, estadoDeClase, faltaTexto, hora, ilimitado, inicioDeClase, nombreCoach, proximosDias, reservasProximas } from './datos';
 
 const saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };
@@ -45,15 +47,16 @@ export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPl
 
 /** La sala en 3D del sitio, pintada de la intensidad de tu próxima clase (o de la primera que puedes apartar). */
 function Hoy({ r, libre, coaches, quedan, alPase, alAbrir, cab }) {
-  const [compu] = useState(() => medio('(min-width: 900px)')); const [quieto] = useState(() => medio('(prefers-reduced-motion: reduce)'));
+  const miLugar = useMiLugar(); const [compu] = useState(() => medio('(min-width: 900px)')); const [quieto] = useState(() => medio('(prefers-reduced-motion: reduce)'));
   const c = r ? (r.clase || { title: r.title, time: r.time, instructor: r.instructor, coach_id: r.coachId }) : libre?.c; if (!c) return <section className="ak-hoy" data-ritmo="soltar" style={{ minHeight: 0 }}>{cab}<div className="ak-hoy-txt" style={{ padding: '60px 0' }}><h1>Aún no hay clases publicadas</h1></div></section>;
-  const ritmo = ritmoDe(c.title); const h = hora(c.time); const oferta = r?.status === 'offered'; const inicio = r ? r.inicio : inicioDeClase(c, libre.f); const f = `/alma/marca/sala-${ritmo.id}-`; const detalle = (e) => { const de = (e?.currentTarget || e)?.closest?.('.ak-hoy') || null; if (r) { if (r.clase) alAbrir(r.clase, r.fecha, de); } else alAbrir(c, libre.f, de); };
+  const ritmo = ritmoDe(c.title); const h = hora(c.time); const oferta = r?.status === 'offered'; const mio = r && !oferta ? miLugar(r.classId) : null; const inicio = r ? r.inicio : inicioDeClase(c, libre.f); const f = `/alma/marca/sala-${ritmo.id}-`; const detalle = (e) => { const de = (e?.currentTarget || e)?.closest?.('.ak-hoy') || null; if (r) { if (r.clase) alAbrir(r.clase, r.fecha, de); } else alAbrir(c, libre.f, de); };
   return (
     <section className="ak-hoy" data-ritmo={ritmo.id}>
       {compu && !quieto ? <video key={ritmo.id} src={`${f}h.mp4`} poster={`${f}h.webp`} autoPlay muted loop playsInline aria-hidden="true" /> : <picture data-y=""><source media="(min-width: 900px)" srcSet={`${f}h.webp`} /><img src={`${f}v.webp`} alt="" /></picture>}
+      {mio !== null && !compu && <span className="cm-enfoto" data-y=""><CamaTuya ritmo={ritmo.id} n={mio} sola /></span>}
       {cab}
       <div className="ak-hoy-txt">
-        <small>{oferta ? 'Se liberó un lugar para ti' : r ? 'Tu próxima clase' : 'Aparta tu próxima clase'}</small>
+        <small>{oferta ? 'Se liberó un lugar para ti' : r ? 'Tu próxima clase' : 'Aparta tu próxima clase'}{mio !== null && <span className="cm-chapa">{comoSeLlama(c.title)[1]} <b>{mio + 1}</b></span>}</small>
         <h1>{c.title}</h1>
         <p className="ak-hoy-dato"><Avatar src={coachDe(c, coaches)?.avatar_url} nombre={nombreCoach(c, coaches)} tam={40} ritmo={ritmo.id} />{diaTexto(inicio)}, {h.texto} {h.sufijo} <span>con {nombreCoach(c, coaches)}{r ? (faltaTexto(inicio) && `, ${faltaTexto(inicio)}`) : `, ${c.spots} lugares`}</span></p>
         <div className="ak-acciones">

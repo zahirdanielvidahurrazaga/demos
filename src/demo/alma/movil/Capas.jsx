@@ -59,8 +59,8 @@ function BoletoAbierto({ abierta, alFin, alCerrar, titulo, frente, reverso, chil
   );
 }
 
-/** Pantalla completa encima de la app (o de `sobre`). `libre`: trae sus propias pestañas adentro. «zoom» nace de `origen`; «lado» entra por la derecha. Se regresa deslizando. */
-export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titulo, className = '', sobre = '.ak-fondo', libre = false, children, ...p }) {
+/** Pantalla completa encima de la app (o de `sobre`). `libre`: trae sus propias pestañas adentro. «zoom» nace de `origen`; «lado» entra por la derecha. Se regresa deslizando. `tapada`: hay otra encima, así que el teclado no entra aquí. */
+export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titulo, className = '', sobre = '.ak-fondo', libre = false, tapada = false, children, ...p }) {
   const caja = useRef(null);
   useMotor((q) => crearPantalla(caja.current, { modo, origen, debajo: document.querySelector(sobre), ...q }), abierta, alCerrar, alFin);
   useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
@@ -72,7 +72,7 @@ export function Pantalla({ modo = 'lado', abierta, origen, alCerrar, alFin, titu
   }, []);
   return (
     <section ref={caja} className={`ak-encima ${className}`} data-modo={modo} role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} {...p}>
-      <div className="ak-capa">{libre ? children : <div className="ak-rollo" data-rollo data-hule={modo === 'zoom' ? '' : undefined}>{modo === 'zoom' ? <div className="ak-goma"><Congela viva={abierta}>{children}</Congela></div> : <Congela viva={abierta}>{children}</Congela>}</div>}{/\bclase\b/.test(className) && <button type="button" className="ak-x fija" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>}</div>
+      <div className="ak-capa" inert={tapada}>{libre ? children : <div className="ak-rollo" data-rollo data-hule={modo === 'zoom' ? '' : undefined}>{modo === 'zoom' ? <div className="ak-goma"><Congela viva={abierta}>{children}</Congela></div> : <Congela viva={abierta}>{children}</Congela>}</div>}{/\bclase\b/.test(className) && <button type="button" className="ak-x fija" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>}</div>
     </section>
   );
 }
