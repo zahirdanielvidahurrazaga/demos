@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { addToAppleWallet, addToGoogleWallet, getWalletPlatform } from '../../hooks/useWallet';
 import { useAuth } from '../../context/AuthContext';
-import { Hoja, Hora, Trama } from './piezas';
+import { Hora, Trama } from './piezas';
+import { HojaMovil } from './movil/Capas';
+import { Onda } from './sitio/marcaPiezas';
 import { ritmoDe } from './sitio/marcaRitmos';
 import { diaTexto, fechaLarga, hora, ilimitado, reservasProximas } from './datos';
 
@@ -11,7 +13,6 @@ import { diaTexto, fechaLarga, hora, ilimitado, reservasProximas } from './datos
 export default function Pase({ abierto, alCerrar }) {
   const { user, profileName, plan, classesRemaining, planExpiresAt, myReservations, globalClasses } = useAuth();
   const [wallet, setWallet] = useState(null); // null | 'cargando' | 'ok' | texto de aviso
-  if (!abierto) return null;
   // En la app instalada se usa la función real (pase firmado por el estudio);
   // en la web solo se explica, porque Apple/Google exigen ese pase firmado.
   const nativo = getWalletPlatform();
@@ -30,7 +31,11 @@ export default function Pase({ abierto, alCerrar }) {
   const h = prox ? hora(prox.time ?? prox.clase?.time) : null;
   const r = ritmoDe(prox?.title ?? prox?.clase?.title);
   return (
-    <Hoja abierta alCerrar={alCerrar} titulo="Mi pase" desdeArriba>
+    <HojaMovil boleto abierta={abierto} alCerrar={alCerrar} titulo="Mi pase" reverso={
+      <div className="ak-pase reverso" data-ritmo={r.id}>
+        <div><p className="ak-pase-cab"><b>alma</b>{prox ? 'Tu próxima clase' : 'Tu pase'}</p><strong>{prox ? r.nombre : 'Hola'}</strong><Onda r={r} w={300} h={72} viva={abierto} grueso={10} /><h2>{prox ? prox.title ?? prox.clase?.title : 'Aún no apartas clase'}</h2></div>
+        <div className="talon">{prox ? <span><b>{diaTexto(prox.inicio)}, {h.texto} {h.sufijo}</b><small>Llega 10 minutos antes, con calcetines antiderrapantes.</small></span> : <span><b>Aparta en Clases</b><small>Aquí vas a ver el día y la hora.</small></span>}</div>
+      </div>} frente={
       <div className="ak-pase" data-ritmo={r.id}>
         <div><Trama r={r} />
           <p className="ak-pase-cab"><b>alma</b>Tu pase de entrada</p>
@@ -39,10 +44,10 @@ export default function Pase({ abierto, alCerrar }) {
           <p>{plan && plan !== 'none' ? plan : 'Sin plan'}, {ilimitado(classesRemaining) ? 'ilimitado' : `${classesRemaining} clases`}{planExpiresAt ? `. Vence el ${fechaLarga(planExpiresAt)}` : ''}</p>
         </div>
         <div className="talon">{prox ? <><Hora h={h} /><span><b>{prox.title ?? prox.clase?.title}</b><small>{diaTexto(prox.inicio)}</small></span></> : <span><b>No tienes clases apartadas</b><small>Tu pase sirve en cuanto reserves.</small></span>}</div>
-      </div>
-      <div className="ak-accion"><p style={{ color: 'inherit', fontWeight: 650 }}>Enséñalo en recepción al llegar.</p>
+      </div>}>
+      <div className="ak-accion"><p style={{ color: 'inherit', fontWeight: 650 }}>Enséñalo en recepción al llegar. Gíralo para ver tu clase.</p>
         <div className="ak-pareja"><button type="button" className="ak-boton marca" onClick={agregarWallet} disabled={wallet === 'cargando' || wallet === 'ok'}>{wallet === 'ok' ? `Ya está en ${nombreWallet}` : wallet === 'cargando' ? 'Agregando…' : `Agregar a ${nombreWallet}`}</button><button type="button" className="ak-boton fino" onClick={alCerrar} style={{ flex: '0 0 auto', padding: '0 24px' }}>Cerrar</button></div></div>
       {wallet && !['cargando', 'ok'].includes(wallet) && <p className="ak-aviso" role="status" style={{ background: 'var(--papel)', color: 'var(--bosque)' }}>{wallet}</p>}
-    </Hoja>
+    </HojaMovil>
   );
 }

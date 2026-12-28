@@ -24,7 +24,6 @@ import { EVENTO_NAVEGAR } from '../demo/navegacionDemo';
 import { recolorearDemo } from '../demo/recolorearDemo';
 import AlmaApp from '../demo/alma/AlmaApp';
 import EquipoAlma from '../demo/alma/staff/Equipo';
-import PielAlma from '../demo/alma/Piel';
 import EscenarioAlma from '../demo/alma/telefono/Escenario';
 import EstadoTelefono from '../demo/alma/telefono/Estado';
 import { ALTO_ESTADO, EN_TELEFONO, guardaClase, leeClase, manda, useCelular, useRecados } from '../demo/alma/telefono/enlace';
@@ -349,14 +348,14 @@ export default function Demo() {
     try { sessionStorage.setItem('alma_portada_vista', '1'); } catch { /* sin almacenamiento */ }
     window.dispatchEvent(new Event('alma-despeja'));
     setPase(ir === 'pase');
-    if (ir !== 'pase') { setVista(ir); window.scrollTo({ top: 0 }); } else if (!['portal', 'agenda', 'evolucion', 'yo'].includes(vista)) setVista('portal');
+    if (ir !== 'pase') setVista(ir);
   }, EN_TELEFONO);
   useEffect(() => {
     if (!EN_TELEFONO) return undefined;
     guardaClase(null);
     let antes = ''; let ritmo = 'soltar';
     const cuenta = () => {
-      ritmo = (document.querySelector('.ak-velo [data-ritmo]') || document.querySelector('.ak-hoy'))?.dataset.ritmo || ritmo;
+      ritmo = (document.querySelector('#alma-hojas [data-ritmo], .ak-encima.clase:not([inert])') || document.querySelector('.ak-hoy'))?.dataset.ritmo || ritmo;
       const dato = { vista: pase ? 'pase' : vista, ritmo }; const k = JSON.stringify(dato);
       if (k !== antes) { antes = k; manda(window.parent, dato); }
     };
@@ -388,16 +387,17 @@ export default function Demo() {
 
   if (!cfg) return <Navigate to="/" replace />;
 
-  const appPropia = cfg.appClienta === 'alma' && ['portal', 'agenda', 'evolucion', 'yo'].includes(vista);
+  const appPropia = cfg.appClienta === 'alma';
+  // Lo que la app propia no tiene sigue siendo de Be Fit; ella lo abre encima, como otra pantalla.
+  const pantallaDe = (v) => ({ nutricion: <Nutricion />, cafeteria: <Cafeteria />, eventos: <Eventos />, cumpleanos: <Cumpleanos /> })[v] || null;
 
   const contenido = (
     <>
       {/* Estudios con app propia de clienta (cfg.appClienta): Inicio, Clases,
           Progreso y Yo son pantallas nuevas (src/demo/alma/); el resto sigue siendo Be Fit. */}
-      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} pase={pase} alPase={setPase} />}
+      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} pase={pase} alPase={setPase} pantallaDe={pantallaDe} />}
       {rol === 'clienta' && !appPropia && (
         <>
-          {cfg.appClienta === 'alma' && <PielAlma />}
           {vista === 'portal' && <Portal />}
           {vista === 'agenda' && <Agenda />}
           {vista === 'evolucion' && <Evolucion />}

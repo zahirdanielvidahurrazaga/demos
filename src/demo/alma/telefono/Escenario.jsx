@@ -27,7 +27,7 @@ export default function Escenario({ src, alVista, conGuia, alMarco }) {
     <main className={`et ${conGuia ? 'con-guia' : ''}`} data-ritmo={adentro.ritmo}>
       <svg className="et-sello" viewBox="0 0 200 200" aria-hidden="true"><path d={SELLO} /></svg>
       <h1>La app de tus clientas</h1>
-      <Telefono><iframe ref={(n) => { marco.current = n; alMarco(n); }} name={NOMBRE} src={inicio} title="La app de la clienta" allow="clipboard-write; web-share" /></Telefono>
+      <Telefono><iframe ref={(n) => { marco.current = n; alMarco(n); }} onMouseEnter={(e) => { const c = e.currentTarget.getBoundingClientRect(); window.dispatchEvent(new PointerEvent('pointermove', { clientX: c.left + c.width / 2, clientY: c.top + c.height / 2 })); }} name={NOMBRE} src={inicio} title="La app de la clienta" allow="clipboard-write; web-share" /></Telefono>
       <ol aria-label="Pantallas de la app">
         {PASOS.map((p) => { const on = (p.de || [p.id]).includes(adentro.vista); return (
           <li key={p.id} className={on ? 'on' : ''}><button type="button" aria-expanded={on} onClick={() => manda(marco.current?.contentWindow, { ir: p.id })}>{p.nombre}</button><div><p>{p.texto}</p></div></li>

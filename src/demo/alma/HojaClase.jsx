@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Check, Loader2 } from 'lucide-react';
+import { Check, Loader2, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { addClassToCalendar } from '../../hooks/useCalendar';
 import { mexicoClassStart } from '../../lib/dates';
-import { Avatar, Aviso, Hoja } from './piezas';
+import { Avatar, Aviso } from './piezas';
+import { Pantalla } from './movil/Capas';
+import { avisa } from './movil/avisa';
+import { toque } from './movil/gestos';
 import { Onda } from './sitio/marcaPiezas';
 import { ritmoDe } from './sitio/marcaRitmos';
 import { CLASES, COACHES, INTENSIDAD, lista } from './sitio/marcaTextos';
@@ -16,7 +19,13 @@ import {
 // Una clase: qué es, quién la da, cuántos lugares quedan y LA acción que toca
 // (reservar, entrar a la lista de espera, aceptar el lugar liberado o cancelar).
 // Las reglas viven en AuthContext y en la base, igual que en la app de Be Fit.
-export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, alVerPase, alPlanes }) {
+// Nace de la fila (o de la portada) que tocaste y regresa ahí al cerrarla o jalarla.
+export default function HojaClase({ dato, ...p }) {
+  const [ultimo, setUltimo] = useState(dato); if (dato && dato !== ultimo) setUltimo(dato);
+  return ultimo && <Ficha key={ultimo.k || 'sitio'} {...ultimo} {...p} abierta={Boolean(dato)} alFin={() => setUltimo((x) => (x === ultimo ? null : x))} />;
+}
+
+function Ficha({ clase: claseAbierta, fecha, origen, cfg, abierta, alFin, alCerrar, alVerPase, alPlanes }) {
   const {
     bookClass, cancelClass, acceptOffer, declineOffer, myReservations, waitlistPositions,
     classesRemaining, planExpiresAt, coaches, globalClasses,
@@ -42,7 +51,6 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
     return () => { vivo = false; };
   }, [inscrita, clase?.id]);
 
-  if (!clase) return <Hoja abierta={false} />;
   const estado = estadoDeClase(clase, myReservations, fecha);
   const inicio = inicioDeClase(clase, fecha);
   const coach = coachDe(clase, coaches);
@@ -63,7 +71,7 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
     if (classesRemaining <= 0) { setMensaje(['error', 'No te quedan clases en tu paquete.', true]); return; }
     if (vencida) { setMensaje(['error', 'Tu membresía venció. Renuévala para reservar.', true]); return; }
     const r = await bookClass(clase, estado.tipo === 'llena' ? apartar : false);
-    if (r === 'confirmed') setMensaje(null);   // la hoja cambia sola a «Tu lugar está apartado»
+    if (r === 'confirmed') { setMensaje(null); toque(30); avisa('Lugar apartado', clase.title); }   // la hoja cambia sola a «Tu lugar está apartado»
     else if (r === 'waitlist') setMensaje(['ok', apartar ? 'Estás en la lista. Si se libera un lugar, es tuyo automáticamente.' : 'Estás en la lista. Te avisamos si se libera un lugar.']);
     else setMensaje(['error', 'No se pudo reservar. Actualiza e inténtalo de nuevo.']);
   });
@@ -106,12 +114,13 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
   const r = ritmoDe(clase.title); const ficha = CLASES[clase.title]; const van = companeras?.length || 0;
 
   return (
-    <Hoja abierta alCerrar={alCerrar} titulo={clase.title}>
-      <div className="ak-ficha-cab" data-ritmo={r.id}>
+    <Pantalla modo="zoom" abierta={abierta} origen={origen} alCerrar={alCerrar} alFin={alFin} titulo={clase.title} className="clase" data-ritmo={r.id}>
+      <div className="ak-ficha-cab" data-ritmo={r.id}><button type="button" className="ak-x" aria-label="Cerrar" onClick={alCerrar}><X size={21} strokeWidth={2.4} /></button>
         <p className="ak-ficha-cuando">{diaTexto(inicio)}, {h.texto} {h.sufijo} <span>{estado.tipo === 'paso' ? '' : faltaTexto(inicio)}</span></p>
         <h2 className="ak-hoja-t">{clase.title}</h2>
         <Onda r={r} w={330} h={46} viva grueso={8} />
       </div>
+      <div className="ak-ficha-cuerpo">
       <dl className="ak-datos">
         <div><dt>Qué se hace</dt><dd>{ficha?.haces || clase.description}</dd></div>
         {ficha && <div><dt>Qué trabajas</dt><dd>{lista(ficha.trabajas)}.</dd></div>}
@@ -120,7 +129,7 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
       <button type="button" className="ak-coach" aria-expanded={verCoach} onClick={() => setVerCoach((v) => !v)}>
         <Avatar src={coach?.avatar_url} nombre={coach?.full_name || clase.instructor} tam={54} ritmo={r.id} /><span><small>Tu coach</small><b>{coach?.full_name || clase.instructor}</b></span><i aria-hidden="true">+</i>
       </button>
-      {verCoach && <p className="ak-coach-txt">{COACHES[nombre] ? `${COACHES[nombre].texto} ` : ''}{coach?.bio || (COACHES[nombre] ? '' : 'Pronto conocerás más de tu coach.')}{coach?.experience ? ` Tiene ${coach.experience} de experiencia.` : ''}</p>}
+      <div className="ak-pliega" data-abre={verCoach} inert={!verCoach}><p className="ak-coach-txt">{COACHES[nombre] ? `${COACHES[nombre].texto} ` : ''}{coach?.bio || (COACHES[nombre] ? '' : 'Pronto conocerás más de tu coach.')}{coach?.experience ? ` Tiene ${coach.experience} de experiencia.` : ''}</p></div>
 
       {/* La acción que toca según su reserva */}
       <div className="ak-accion">
@@ -138,7 +147,7 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
         </>}
 
         {estado.tipo === 'mia' && <>
-          <div className="ak-nota r" data-ritmo={r.id}><Check size={26} strokeWidth={3} /><div><b>Tu lugar está apartado</b></div></div>
+          <div className="ak-nota r salta" data-ritmo={r.id}><Check size={26} strokeWidth={3} className="ak-palomea" /><div><b>Tu lugar está apartado</b></div></div>
           <div className="ak-pareja"><button type="button" className="ak-boton" onClick={alVerPase}>Ver mi pase</button><button type="button" className="ak-boton fino mal" onClick={cancelar} disabled={enviando}>{enviando && <Loader2 className="ak-gira" size={16} />}Cancelar</button></div>
           <button type="button" className="ak-boton fino ancho" onClick={agregarCalendario}>{enCalendario === 'descargado' ? 'Descargado: ábrelo para agregarlo' : enCalendario ? 'Ya está en tu calendario' : 'Agregar a mi calendario'}</button>
           <div><b style={{ fontWeight: 800 }}>{companeras === null ? 'Buscando quién más va…' : van ? `${van === 1 ? 'Va 1 persona' : `Van ${van} personas`} contigo` : 'Eres la primera en apartar'}</b>
@@ -158,6 +167,7 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
         {mensaje && <Aviso tono={mensaje[0]}>{mensaje[1]}</Aviso>}
         {mensaje?.[2] && alPlanes && <button type="button" className="ak-boton marca ancho" onClick={alPlanes}>Ver planes</button>}
       </div>
-    </Hoja>
+      </div>
+    </Pantalla>
   );
 }

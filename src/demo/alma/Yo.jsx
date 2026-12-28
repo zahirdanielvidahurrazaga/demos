@@ -6,11 +6,13 @@ import { Hora, Simbolo } from './piezas';
 import { ritmoDe } from './sitio/marcaRitmos';
 import Cuenta from './Cuenta';
 import FotoPerfil from './FotoPerfil';
-import { diaTexto, diasHasta, faltaTexto, fechaLarga, hora, ilimitado, reservasProximas } from './datos';
+import { RenglonConAccion } from './movil/Capas';
+import { avisa } from './movil/avisa';
+import { MOTIVOS_CANCELAR, diaTexto, diasHasta, faltaTexto, fechaLarga, hora, ilimitado, reservasProximas } from './datos';
 
 // Pestaña Yo: membresía, cómo va el mes y sus reservas.
 export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
-  const { profileName, plan, classesRemaining, planExpiresAt, myReservations, globalClasses } = useAuth();
+  const { profileName, plan, classesRemaining, planExpiresAt, myReservations, globalClasses, cancelClass } = useAuth();
   const proximas = reservasProximas(myReservations, globalClasses);
 
   // Clases tomadas: este mes y semanas seguidas con al menos una.
@@ -33,6 +35,9 @@ export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
 
   const diasRestantes = diasHasta(planExpiresAt);
 
+  // Jalando el renglón a la izquierda se cancela sin entrar a la clase; las reglas son las mismas (cancelClass).
+  const cancelar = async (r) => { const x = await cancelClass(r.classId); if (x?.success) avisa(r.status === 'waitlist' ? 'Saliste de la lista' : 'Clase cancelada', r.status === 'waitlist' ? '' : 'Regresó a tu paquete'); else avisa('No se canceló', MOTIVOS_CANCELAR[x?.reason] || 'Inténtalo de nuevo.', true); };
+
   const activo = plan && plan !== 'none';
   return (
     <div className="ak-pag">
@@ -51,7 +56,7 @@ export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
           <div className="ak-fila-t"><h2 className="ak-h2">Tus reservas</h2></div>
           {!proximas.length ? <div className="ak-vacio"><b>No tienes clases por venir</b></div> : <div className="ak-lista">{proximas.map((r) => {
             const t = r.title ?? r.clase?.title;
-            return <button key={`${r.classId}-${r.id}`} type="button" className="ak-clase" onClick={() => r.clase && alAbrirClase(r.clase, r.fecha)}><Hora h={hora(r.time ?? r.clase?.time)} /><Simbolo titulo={t} /><span><b>{t}</b><small>{diaTexto(r.inicio)}{faltaTexto(r.inicio) && `, ${faltaTexto(r.inicio)}`}</small></span>{r.status === 'offered' ? <span className="ak-pas r" data-ritmo={ritmoDe(t).id}>Confírmala</span> : r.status === 'waitlist' ? <span className="ak-pas">En espera</span> : <ArrowRight size={21} />}</button>;
+            return <RenglonConAccion key={`${r.classId}-${r.id}`} accion={r.status === 'waitlist' ? 'Salir' : 'Cancelar'} alAccion={() => cancelar(r)}><button type="button" className="ak-clase" onClick={(e) => r.clase && alAbrirClase(r.clase, r.fecha, e.currentTarget)}><Hora h={hora(r.time ?? r.clase?.time)} /><Simbolo titulo={t} /><span><b>{t}</b><small>{diaTexto(r.inicio)}{faltaTexto(r.inicio) && `, ${faltaTexto(r.inicio)}`}</small></span>{r.status === 'offered' ? <span className="ak-pas r" data-ritmo={ritmoDe(t).id}>Confírmala</span> : r.status === 'waitlist' ? <span className="ak-pas">En espera</span> : <ArrowRight size={21} />}</button></RenglonConAccion>;
           })}</div>}
         </div>
         <Cuenta cfg={cfg} tema={tema} alTema={alTema} />

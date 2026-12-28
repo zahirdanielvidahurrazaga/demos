@@ -13,7 +13,7 @@ const medio = (q) => window.matchMedia(q).matches;
 
 export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPlanes }) {
   const { profileName, avatarUrl, myReservations, globalClasses, coaches, classesRemaining } = useAuth();
-  const [fecha, setFecha] = useState(() => toLocalDateStr());
+  const [fecha, setFecha] = useState(() => toLocalDateStr()); const [lado, setLado] = useState(null); const elegir = (f) => { setLado(f > fecha ? 'der' : 'izq'); setFecha(f); };
   const proximas = reservasProximas(myReservations, globalClasses);
   const prox = proximas.find((r) => r.status === 'offered') || proximas.find((r) => (r.status || 'confirmed') === 'confirmed');
   // Del día elegido, solo lo que aún no pasa (hoy en la noche ya no hay nada que reservar).
@@ -31,10 +31,10 @@ export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPl
           <div className="ak-pocas"><b>{Math.max(0, classesRemaining)}</b><p>{classesRemaining <= 0 ? 'Se terminó tu paquete.' : classesRemaining === 1 ? 'Te queda una clase.' : 'Te quedan dos clases.'} Renueva para seguir reservando.</p><button type="button" className="ak-boton chico" onClick={alPlanes}>Ver planes</button></div>
         )}
         <div className="ak-fila-t"><h2 className="ak-h2">Tu semana</h2><button type="button" className="ak-liga" onClick={() => alIr('agenda')}>Ver todas las clases</button></div>
-        <TiraDias fecha={fecha} alElegir={setFecha} />
+        <TiraDias fecha={fecha} alElegir={elegir} />
         <div style={{ marginTop: 16 }}>
-          {delDia.length ? <div className="ak-lista" aria-label={dia?.i === 0 ? 'Clases de hoy' : `Clases del ${dia?.dia} ${dia?.num}`}>{delDia.map((c) => <FilaClase key={c.id} c={c} fecha={fecha} alAbrir={alAbrirClase} />)}</div>
-            : <div className="ak-vacio"><b>{dia?.i === 0 ? 'Ya terminaron las clases de hoy' : 'No hay clases este día'}</b>{dia?.i === 0 && <button type="button" className="ak-boton chico" onClick={() => setFecha(dias[1].fecha)}>Ver mañana</button>}</div>}
+          {delDia.length ? <div key={fecha} className="ak-lista ak-llega" data-lado={lado} aria-label={dia?.i === 0 ? 'Clases de hoy' : `Clases del ${dia?.dia} ${dia?.num}`}>{delDia.map((c) => <FilaClase key={c.id} c={c} fecha={fecha} alAbrir={alAbrirClase} />)}</div>
+            : <div className="ak-vacio"><b>{dia?.i === 0 ? 'Ya terminaron las clases de hoy' : 'No hay clases este día'}</b>{dia?.i === 0 && <button type="button" className="ak-boton chico" onClick={() => elegir(dias[1].fecha)}>Ver mañana</button>}</div>}
         </div>
         {extras.length > 0 && <><div className="ak-fila-t"><h2 className="ak-h2">Más en el estudio</h2></div><div className="ak-mas">{extras.map(([id, t, sub, icono, p]) => { const Icono = icono; return <button key={id} type="button" {...p} onClick={() => alIr(id)}><Icono strokeWidth={1.8} /><span><b>{t}</b><small>{sub}</small></span></button>; })}</div></>}
       </div>
@@ -46,10 +46,10 @@ export default function Inicio({ cfg, alAbrirClase, alPase, alIr, alAvisos, alPl
 function Hoy({ r, libre, coaches, quedan, alPase, alAbrir, cab }) {
   const [compu] = useState(() => medio('(min-width: 900px)')); const [quieto] = useState(() => medio('(prefers-reduced-motion: reduce)'));
   const c = r ? (r.clase || { title: r.title, time: r.time, instructor: r.instructor, coach_id: r.coachId }) : libre?.c; if (!c) return <section className="ak-hoy" data-ritmo="soltar" style={{ minHeight: 0 }}>{cab}<div className="ak-hoy-txt" style={{ padding: '60px 0' }}><h1>Aún no hay clases publicadas</h1></div></section>;
-  const ritmo = ritmoDe(c.title); const h = hora(c.time); const oferta = r?.status === 'offered'; const inicio = r ? r.inicio : inicioDeClase(c, libre.f); const f = `/alma/marca/sala-${ritmo.id}-`; const detalle = () => (r ? r.clase && alAbrir(r.clase, r.fecha) : alAbrir(c, libre.f));
+  const ritmo = ritmoDe(c.title); const h = hora(c.time); const oferta = r?.status === 'offered'; const inicio = r ? r.inicio : inicioDeClase(c, libre.f); const f = `/alma/marca/sala-${ritmo.id}-`; const detalle = (e) => { const de = (e?.currentTarget || e)?.closest?.('.ak-hoy') || null; if (r) { if (r.clase) alAbrir(r.clase, r.fecha, de); } else alAbrir(c, libre.f, de); };
   return (
     <section className="ak-hoy" data-ritmo={ritmo.id}>
-      {compu && !quieto ? <video key={ritmo.id} src={`${f}h.mp4`} poster={`${f}h.webp`} autoPlay muted loop playsInline aria-hidden="true" /> : <picture><source media="(min-width: 900px)" srcSet={`${f}h.webp`} /><img src={`${f}v.webp`} alt="" /></picture>}
+      {compu && !quieto ? <video key={ritmo.id} src={`${f}h.mp4`} poster={`${f}h.webp`} autoPlay muted loop playsInline aria-hidden="true" /> : <picture data-y=""><source media="(min-width: 900px)" srcSet={`${f}h.webp`} /><img src={`${f}v.webp`} alt="" /></picture>}
       {cab}
       <div className="ak-hoy-txt">
         <small>{oferta ? 'Se liberó un lugar para ti' : r ? 'Tu próxima clase' : 'Aparta tu próxima clase'}</small>

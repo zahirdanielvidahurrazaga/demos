@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, X } from 'lucide-react';
+import { arrastre, liga, resorte, toque, useMovil } from './movil/gestos';
+import { HojaMovil } from './movil/Capas';
 import { onda, orilla, ritmoDe } from './sitio/marcaRitmos';
 import { Onda } from './sitio/marcaPiezas';
 
@@ -21,23 +23,31 @@ export function Simbolo({ titulo }) { const r = ritmoDe(titulo); return <span cl
 
 export function Hora({ h }) { return <span className="ak-hora">{h.texto}<small>{h.sufijo}</small></span>; }
 
-/** «Desliza…»: la perilla se arrastra hasta el final para confirmar (con teclado: Enter). */
+/** «Desliza…»: la perilla sigue al dedo, se resiste al pasarse y al final confirma. Si la sueltas antes, regresa. Con teclado: Enter. */
 export function Deslizar({ texto, alTerminar }) {
-  const pista = useRef(null); const inicio = useRef(0); const [x, setX] = useState(0); const [va, setVa] = useState(false); const [ancho, setAncho] = useState(260);
-  useEffect(() => { const el = pista.current; if (!el) return undefined; const o = new ResizeObserver(() => setAncho(el.offsetWidth)); o.observe(el); return () => o.disconnect(); }, []);
-  const max = Math.max(1, ancho - 58);
-  const suelta = () => { if (!va) return; setVa(false); if (x > max * 0.8) { setX(max); setTimeout(() => { alTerminar(); setX(0); }, 160); } else setX(0); };
+  const pista = useRef(null); const fin = useEffectEvent(() => alTerminar(pista.current));
+  useEffect(() => {
+    const el = pista.current; let x = 0; let ini = 0; let parar = null; const max = () => Math.max(1, el.offsetWidth - 58);
+    const pon = (n) => { x = n; el.style.setProperty('--x', `${n.toFixed(1)}px`); el.style.setProperty('--v', Math.max(0, Math.min(1, n / max())).toFixed(3)); };
+    const ir = (a, v = 0, op = {}) => { parar?.(); parar = resorte({ de: x, a, v, respuesta: 0.42, amort: 0.78, mueve: pon, ...op }); };
+    let t = 0;
+    const quita = arrastre(el, {
+      eje: 'x', puede: (d, b) => Boolean(b.closest('i')), inicia: () => { parar?.(); clearTimeout(t); ini = x; },
+      mueve: (d) => { const n = ini + d; pon(n < 0 ? -liga(-n, 14) : n > max() ? max() + liga(n - max(), 14) : n); },
+      suelta: (d, v) => { if (x + v * 0.1 > max() * 0.78) { ir(max(), Math.max(0, v), { amort: 0.9, respuesta: 0.24 }); toque(24); t = setTimeout(() => { fin(); t = setTimeout(() => ir(0), 420); }, 130); } else ir(0, v); },
+    });
+    return () => { parar?.(); clearTimeout(t); quita(); };
+  }, []);
   return (
-    <div ref={pista} className="ak-desliza" role="button" tabIndex={0} aria-label={texto} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alTerminar(); } }}
-      onPointerMove={(e) => va && setX(Math.max(0, Math.min(max, e.clientX - inicio.current)))} onPointerUp={suelta} onPointerCancel={suelta}>
-      <span style={{ opacity: 1 - x / max }}>{texto}</span>
-      <i onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); inicio.current = e.clientX - x; setVa(true); }} style={{ transform: `translateX(${x}px)`, transition: va ? 'none' : 'transform .4s cubic-bezier(.2,.75,.2,1)' }}><ArrowRight size={22} strokeWidth={2.6} /></i>
+    <div ref={pista} className="ak-desliza" role="button" tabIndex={0} aria-label={texto} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alTerminar(e.currentTarget); } }}>
+      <span>{texto}</span><i><ArrowRight size={22} strokeWidth={2.6} /></i>
     </div>
   );
 }
 
-/** Hoja que sube desde abajo (el pase baja desde arriba). Se pinta en #alma-hojas para quedar encima de la barra y heredar el tema. */
-export function Hoja({ abierta, alCerrar, titulo, children, desdeArriba }) {
+/** Hoja que sube desde abajo. En la app de la clienta sigue al dedo (movil/Capas.jsx); en los paneles del equipo es esta, fija. */
+export function Hoja(p) { return useMovil() ? <HojaMovil {...p} /> : <HojaFija {...p} />; }
+function HojaFija({ abierta, alCerrar, titulo, children, desdeArriba }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!abierta) return undefined;

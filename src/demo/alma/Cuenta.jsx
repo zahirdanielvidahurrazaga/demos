@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Bell, FileText, KeyRound, Moon, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { flushSync } from 'react-dom';
 import { Aviso, Hoja, Interruptor } from './piezas';
+import { quieto } from './movil/gestos';
+
+// La luz se prende o se apaga desde el interruptor: un círculo que crece hasta cubrir la pantalla.
+function cambiaLuz(e, cambia) {
+  const s = e.currentTarget.querySelector('.ak-switch')?.getBoundingClientRect(); if (!document.startViewTransition || quieto() || !s) { cambia(); return; }
+  const h = document.documentElement; h.style.setProperty('--lx', `${s.left + s.width / 2}px`); h.style.setProperty('--ly', `${s.top + s.height / 2}px`); h.classList.add('ak-luz');
+  document.startViewTransition(() => flushSync(cambia)).finished.finally(() => h.classList.remove('ak-luz'));
+}
 
 // Opciones de la cuenta en "Yo": lo mismo que Mi Cuenta y Ajustes de Be Fit.
 // Los datos personales se guardan de verdad (users, como MiCuenta.jsx). Lo
@@ -28,7 +37,7 @@ export default function Cuenta({ cfg, tema, alTema }) {
       <div className="ak-lista">
         <Fila icono={UserRound} titulo="Datos personales" sub="Nombre, teléfono y contacto de emergencia" onClick={() => setDatos(true)} />
         <Fila icono={Bell} titulo="Recordatorios" sub="Te avisamos 1 hora antes de cada clase" encendido={notif} onClick={cambiarNotif} />
-        <Fila icono={Moon} titulo="Modo oscuro" sub="Más cómodo de noche" encendido={tema === 'oscuro'} onClick={() => alTema(tema === 'oscuro' ? 'claro' : 'oscuro')} />
+        <Fila icono={Moon} titulo="Modo oscuro" sub="Más cómodo de noche" encendido={tema === 'oscuro'} onClick={(e) => cambiaLuz(e, () => alTema(tema === 'oscuro' ? 'claro' : 'oscuro'))} />
         <Fila icono={KeyRound} titulo="Contraseña" sub="Cámbiala cuando quieras" onClick={enDemo('Contraseña', 'En tu app cada clienta cambia su contraseña aquí. En la demostración todas comparten la cuenta de ejemplo, así que no se cambia.')} />
       </div>
       <div className="ak-fila-t"><h2 className="ak-h2">{cfg.nombre}</h2></div>
