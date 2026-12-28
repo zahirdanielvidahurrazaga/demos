@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { descargarIcs } from '../datos';
 import { onda, ritmoDe, orilla } from './marcaRitmos';
 import { letrero, trazo } from './motorMarca';
+import { coachDe } from './marcaTextos';
 
 
 export function Onda({ r, w = 40, h = 20, viva = false, grueso = 2.6, ...p }) {
@@ -36,7 +37,7 @@ export function Boleto({ b, qr, alCerrar, alApp }) {
   const mueve = (e) => { if (e.pointerType !== 'mouse') return; const q = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--rx', `${((e.clientY - q.top) / q.height - 0.5) * -10}deg`); e.currentTarget.style.setProperty('--ry', `${((e.clientX - q.left) / q.width - 0.5) * 14}deg`); };
   return (
     <Ventana titulo="Tu boleto" alCerrar={alCerrar} className="mk-entrega">
-      <h2>{b.espera ? 'Ya estás formada' : `Vas a ${r.id}`}</h2>
+      <h2>{b.espera ? 'Estás en lista de espera' : 'Tu lugar está apartado'}</h2>
       <button type="button" className="mk-boleto" data-ritmo={r.id} data-reverso={reverso} onClick={() => setReverso((v) => !v)} onPointerMove={mueve} onPointerLeave={(e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); }} aria-label={reverso ? 'Ver el frente del boleto' : 'Ver el QR del boleto'}>
         <span className="mk-cara"><span className="mk-boleto-arriba"><em>alma</em><small>{c.titulo}</small></span><strong>{r.id}</strong><Onda r={r} w={300} h={64} viva grueso={9} />
           <span className="mk-boleto-abajo"><span><small>Cuándo</small><b>{c.dia}, {c.hora} {c.sufijo}</b></span><span><small>{b.espera ? 'Estado' : 'Tu lugar'}</small><b>{lugar}</b></span><span><small>Coach</small><b>{c.coach}</b></span></span></span>
@@ -51,10 +52,19 @@ export function Boleto({ b, qr, alCerrar, alApp }) {
   );
 }
 
-/** Una estampa que se despega y se pega donde quieras. */
-export function Estampa({ x, y, giro, color, tinta, lobulos, children }) {
-  const ref = useRef(null); const m = useRef({ x: 0, y: 0, de: null });
-  const baja = (e) => { m.current.de = [e.clientX - m.current.x, e.clientY - m.current.y]; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.arriba = 'true'; };
-  const mueve = (e) => { if (!m.current.de) return; m.current.x = e.clientX - m.current.de[0]; m.current.y = e.clientY - m.current.de[1]; ref.current.style.translate = `${m.current.x}px ${m.current.y}px`; }; const suelta = (e) => { m.current.de = null; delete e.currentTarget.dataset.arriba; };
-  return <div ref={ref} className="mk-estampa" style={{ left: x, top: y, '--giro': `${giro}deg`, color: tinta }} onPointerDown={baja} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta}><svg viewBox="0 0 200 200" aria-hidden="true"><path d={orilla(lobulos, lobulos < 10 ? 9 : 4.6, lobulos < 10 ? 88 : 94)} fill={color} /></svg><span>{children}</span></div>;
+/** La inicial de una coach adentro de su sello. La forma sale de su nombre: siempre es la misma. */
+export function Letra({ n }) { const k = [...n].reduce((a, c) => a + c.charCodeAt(0), 0); const l = 8 + (k % 4) * 4; return <svg className="mk-letra" viewBox="0 0 200 200" aria-hidden="true"><path d={orilla(l, l < 10 ? 9 : 5, l < 10 ? 88 : 93)} /><text x="100" y={/[dlb]/i.test(n[0]) ? 146 : 138} textAnchor="middle">{n[0].toLowerCase()}</text></svg>; }
+
+/** El perfil de una coach: quién es, qué da y cuándo la encuentras. */
+export function Perfil({ n, clases, alCerrar, alEscoger }) {
+  const k = coachDe(n); const suyas = clases.filter((c) => c.coach === n); const tipos = [...new Set(suyas.map((c) => c.titulo))]; const r = ritmoDe(tipos[0]);
+  return (
+    <Ventana titulo={`Perfil de ${n}`} alCerrar={alCerrar} className="mk-perfil">
+      <div className="mk-perfil-cab" data-ritmo={r.id}><Letra n={n} /><div><h2>{n}</h2><p>{k.que}{k.anios ? `, ${k.anios} años dando clases` : ''}</p></div></div>
+      <p>{k.texto} {k.clases}</p>
+      {tipos.length > 0 && <div><h4>Clases que da</h4><ul className="mk-tipos">{tipos.map((t) => <li key={t} data-ritmo={ritmoDe(t).id}><Onda r={ritmoDe(t)} w={26} h={14} grueso={2.6} />{t}</li>)}</ul></div>}
+      {suyas.length > 0 && <div><h4>Sus próximas clases</h4><ul className="mk-suyas">{suyas.slice(0, 3).map((c) => <li key={c.id}><span><b>{c.dia}, {c.hora} {c.sufijo}</b><small>{c.titulo}</small></span><button type="button" className="mk-ir" onClick={() => alEscoger(c)}>{c.lugares === 0 ? 'Formarme' : 'Escoger lugar'}</button></li>)}</ul></div>}
+      <small className="mk-muestra">Perfil de muestra. Aquí van la foto y los datos reales de cada coach.</small>
+    </Ventana>
+  );
 }

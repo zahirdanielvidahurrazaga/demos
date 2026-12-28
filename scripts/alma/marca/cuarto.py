@@ -10,7 +10,7 @@ import estudio as E, sala as S
 from estudio import caja, cil, MATS, Reformer, hexa
 cual, modo, sal = sys.argv[1:4]; a = sys.argv[4:] + ['', '', '']; W = int(a[0] or 1600); M = int(a[1] or 40); PASO = int(a[2] or 1); N = 48; sc = bpy.context.scene
 # muro y piso, estructura, tapiz, detalle
-C = {'soltar': ('#ff9fb8', '#ffc2d0', '#e2401c', '#ffd23f'), 'fluir': ('#ffc21c', '#ffdc6a', '#1b4a2c', '#ff9fb8'), 'activar': ('#e8401c', '#ff7a4d', '#ffd23f', '#ffb3c6')}[cual]
+C = {'soltar': ('#ff9fb8', '#ffc2d0', '#e2401c', '#ffd23f'), 'fluir': ('#2a47d6', '#5c74e8', '#ff9fb8', '#ffd23f'), 'activar': ('#74122f', '#9c3350', '#ff9fb8', '#ffd23f')}[cual]; C = tuple(os.environ['COLORES'].split(',')) if os.environ.get('COLORES') else C   # COLORES='#muro,#estructura,#tapiz,#detalle' para probar otros
 E.limpia(); S.materiales()
 for n, c, r in (('muro', C[0], .85), ('piso', C[0], .5), ('roble', C[1], .5), ('piel', C[2], .55), ('algodon', C[3], .9), ('bronce', C[1], .4), ('hule', C[2], .7), ('vivo', C[2], .5)): S.material(n, c, rug=r, coat=.1 if n == 'piso' else 0)
 CX = 2.6; caja('piso', (CX, 0, -.05), (40, 40, .1), 'piso', 0)

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { lugaresTexto } from './usos';
+import { INTENSIDAD, lista } from './marcaTextos';
 import { Onda } from './marcaPiezas';
 import { RITMO, RITMOS, ocupados } from './marcaRitmos';
 
@@ -13,9 +14,9 @@ const LUGARES = {
 };
 const ORDEN = [4, 9, 3, 8, 0, 7, 2, 6, 1, 5];   // se numeran como se leen: del fondo hacia acá, de izquierda a derecha
 
-const FIJAS = new Set(['soltar-v']);   // todavía sin película: se queda la foto (falta hacerla con cuarto.py soltar v)
+const FIJAS = new Set(['soltar-v', 'fluir-v', 'activar-v']);   // todavía sin película: se queda la foto (falta hacerla con cuarto.py soltar v)
 
-export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clases, clase, alEscoger, lugar, alLugar, alApartar, enviando, aviso }) {
+export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clase, alHorario, lugar, alLugar, alApartar, enviando, aviso }) {
   const caja = useRef(null); const capas = useRef({}); const antes = useRef(ritmo); const [ve, setVe] = useState(false); const [sitios, setSitios] = useState([]); const modo = vertical ? 'v' : 'h';
   const r = RITMO[ritmo]; const llenos = useMemo(() => ocupados(clase), [clase]); const llena = clase?.lugares === 0; const libre = lugar !== null && !llenos.has(lugar); const palabra = /reformer/i.test(clase?.titulo || '') ? 'reformer' : 'lugar';
 
@@ -44,7 +45,7 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clases, 
   // en celular también se cambia deslizando
   const dedo = useRef(null); const paso = (d) => { const i = RITMOS.findIndex((q) => q.id === ritmo) + d; if (RITMOS[i]) alCambiar(RITMOS[i].id); };
   return (
-    <div className="mk-sala" ref={caja} onPointerDown={(e) => { if (!e.target.closest('button, .mk-horas')) dedo.current = [e.clientX, e.clientY]; }} onPointerUp={(e) => { if (!dedo.current) return; const dx = e.clientX - dedo.current[0]; const dy = e.clientY - dedo.current[1]; dedo.current = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) paso(dx < 0 ? 1 : -1); }} onPointerCancel={() => { dedo.current = null; }}>
+    <div className="mk-sala" ref={caja} onPointerDown={(e) => { if (!e.target.closest('button')) dedo.current = [e.clientX, e.clientY]; }} onPointerUp={(e) => { if (!dedo.current) return; const dx = e.clientX - dedo.current[0]; const dy = e.clientY - dedo.current[1]; dedo.current = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) paso(dx < 0 ? 1 : -1); }} onPointerCancel={() => { dedo.current = null; }}>
       {RITMOS.map((q) => (
         <div key={q.id} className="mk-capa" data-ritmo={q.id} ref={(el) => { if (el) capas.current[q.id] = el; }} style={{ zIndex: q.id === ritmo ? 2 : 1 }}>
           <video key={modo} src={FIJAS.has(`${q.id}-${modo}`) ? undefined : `/alma/marca/sala-${q.id}-${modo}.mp4`} poster={`/alma/marca/sala-${q.id}-${modo}.webp`} muted loop playsInline preload="metadata" aria-hidden="true" /><i />
@@ -52,15 +53,12 @@ export default function SalaRitmo({ ritmo, alCambiar, vertical, quieto, clases, 
       ))}
       <div className="mk-numeros" role="group" aria-label={`Escoge tu ${palabra}`}>{!llena && clase && sitios.map(([x, y], n) => <button key={n} type="button" style={{ left: x, top: y }} disabled={llenos.has(n)} aria-pressed={lugar === n} aria-label={`${palabra} ${n + 1}${llenos.has(n) ? ', ocupado' : ''}`} onClick={() => alLugar(n)}><b>{n + 1}</b></button>)}</div>
       <div className="mk-mando">
-        <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={44} viva={!quieto} grueso={6} /><p>{r.frase}</p><small>{r.para}</small></div>
-        <div className="mk-horas">
-          {clases.length === 0 && <p>Esta semana ya no hay clases de {r.id}.</p>}
-          {clases.map((c) => <button key={c.id} type="button" aria-pressed={c.id === clase?.id} onClick={() => alEscoger(c)}><b>{c.dia}, {c.hora} {c.sufijo}</b><span>{c.titulo}</span><small>{lugaresTexto(c)}</small></button>)}
-        </div>
-        {clase && <button type="button" className="mk-boton mk-aparta" disabled={enviando || (clase.estado === 'libre' && !libre)} onClick={alApartar}>{enviando ? 'Apartando…' : clase.estado === 'mia' ? 'Ya la tienes, verla en la app' : clase.estado === 'espera' ? 'Ya estás formada, verla en la app' : clase.estado === 'oferta' ? 'Se liberó tu lugar, verlo en la app' : llena ? 'Formarme en la lista de espera' : libre ? `Apartar el ${palabra} ${lugar + 1}` : `Toca tu ${palabra}`}</button>}
+        <div className="mk-info" key={ritmo}><Onda r={r} w={150} h={40} viva={!quieto} grueso={6} /><h3>{INTENSIDAD[ritmo].nivel}</h3><p>{INTENSIDAD[ritmo].haces}</p><dl><dt>Trabajas</dt><dd>{lista(INTENSIDAD[ritmo].trabajas)}</dd><dt>Ideal para</dt><dd>{INTENSIDAD[ritmo].para}</dd></dl></div>
+        {clase ? <div className="mk-cual"><b>{clase.titulo}, {clase.dia.toLowerCase()} {clase.hora} {clase.sufijo}</b><span>Con {clase.coach}. {lugaresTexto(clase)}.</span><button type="button" onClick={alHorario}>Cambiar de horario</button></div> : <p className="mk-cual">No hay clases de {r.id} en los próximos días.</p>}
+        {clase && <button type="button" className="mk-boton mk-aparta" disabled={enviando || (clase.estado === 'libre' && !libre)} onClick={alApartar}>{enviando ? 'Apartando…' : clase.estado === 'mia' ? 'Ya la tienes, verla en la app' : clase.estado === 'espera' ? 'Ya estás formada, verla en la app' : clase.estado === 'oferta' ? 'Se liberó tu lugar, verlo en la app' : llena ? 'Formarme en la lista de espera' : libre ? `Apartar el ${palabra} ${lugar + 1}` : `Escoge tu ${palabra} en la sala`}</button>}
         {aviso && <p className="mk-aviso" role="alert">{aviso}</p>}
       </div>
-      <div className="mk-ritmos" role="radiogroup" aria-label="Ritmo">{RITMOS.map((q) => <button key={q.id} type="button" role="radio" aria-checked={q.id === ritmo} onClick={() => alCambiar(q.id)}><Onda r={q} w={38} h={20} viva={!quieto && q.id === ritmo && ve} grueso={3} />{q.nombre}</button>)}</div>
+      <div className="mk-ritmos" role="radiogroup" aria-label="Intensidad">{RITMOS.map((q) => <button key={q.id} type="button" role="radio" aria-checked={q.id === ritmo} onClick={() => alCambiar(q.id)}><Onda r={q} w={38} h={20} viva={!quieto && q.id === ritmo && ve} grueso={3} /><span>{q.nombre}<small>{INTENSIDAD[q.id].corto}</small></span></button>)}</div>
     </div>
   );
 }

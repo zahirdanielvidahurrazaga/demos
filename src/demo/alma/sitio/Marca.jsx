@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
-import { cuandoTexto } from '../datos';
-import { lugaresTexto, useClases, useSinMovimiento } from './usos';
+import { useClases, useSinMovimiento } from './usos';
 import { creaMarca } from './motorMarca';
-import { AlmaViva, Boleto, Estampa, Onda, Ventana } from './marcaPiezas';
+import { AlmaViva, Boleto, Letra, Perfil, Ventana } from './marcaPiezas';
+import { Estampas, Metas } from './marcaEstampas';
+import { LUGAR, PREGUNTAS, PRIMERA, coachDe } from './marcaTextos';
+import Horario from './Horario';
 import { RITMO, RITMOS, orilla, ritmoDe } from './marcaRitmos';
 import SalaRitmo from './SalaRitmo';
 import { campana, tope } from './sonido';
@@ -13,13 +15,12 @@ import './marca.css';
 // K · A TU RITMO — la versión con diseño de marca. Un solo hero, fijo: video a pantalla completa y «alma» enorme.
 // Las letras respiran (motorMarca.js) y son la puerta del sitio: la página nace adentro de la «l», se aleja y
 // aparece el video; al bajar, la cámara vuelve a entrar por la letra y su color se vuelve la sección que sigue.
-// Después una sola pregunta manda: «¿Cómo te quieres mover hoy?». El ritmo que escoges (soltar, fluir, activar) pinta
+// Después escoges tu intensidad: soltar (suave), fluir (media) o activar (alta). La que escoges pinta
 // el sitio entero, cambia su velocidad y te sigue hasta la reserva y el boleto. La sala en 3D: SalaRitmo.jsx.
-// Datos y reservas: los mismos de la app (useAuth). Piezas de marca: marcaPiezas.jsx.
+// Datos y reservas: los mismos de la app (useAuth). Piezas de marca: marcaPiezas.jsx y marcaEstampas.jsx. Textos: marcaTextos.js. Horarios: Horario.jsx.
 
 // EL VIDEO DEL HERO: «Woman Doing Exercise», Roman Odintsov (Pexels 6153806, licencia libre). Cómo se hace: scripts/alma/marca/sol.py
 const HERO = { alt: 'Una mujer se estira sobre un tapete verde, con el sol de la ventana en el piso', compu: (px) => (px > 2100 ? 'sol-2560' : 'sol-1920'), celular: 'sol-c' };
-const PRIMERA = 180;   // precio de ejemplo de la primera clase
 const limita = (v) => Math.max(0, Math.min(1, v)); const suave = (v) => v * v * (3 - 2 * v);
 
 function useVertical() {
@@ -42,35 +43,24 @@ function Sello({ onClick }) {
   );
 }
 
-const PREGUNTAS = [
-  ['¿Qué llevo a mi primera clase?', 'Ropa cómoda, calcetines antiderrapantes y agua. Lo demás lo ponemos nosotras. Llega 10 minutos antes para ajustar tu reformer.'],
-  ['¿Con qué ritmo empiezo?', 'Con soltar. Reformer Basics va despacio y te enseña la máquina pieza por pieza. En dos o tres clases ya puedes fluir.'],
-  ['¿Y si la clase está llena?', 'Te formas en la lista de espera. Si se libera un lugar, es tuyo y te avisamos en la app.'],
-  ['¿Puedo cancelar mi reserva?', 'Sí, desde la app. Tu lugar pasa a la primera persona de la lista de espera.'],
-];
-const ESTAMPAS = [
-  { t: 'Primer paso', x: '9%', y: '16%', giro: -12, color: '#ffa3bb', tinta: '#5a0f22', lobulos: 18 }, { t: 'Fuego continuo', x: '63%', y: '10%', giro: 9, color: '#f2452a', tinta: '#fff3d6', lobulos: 8 },
-  { t: 'Constancia', x: '36%', y: '26%', giro: -5, color: '#17321f', tinta: '#ffd23f', lobulos: 24 }, { t: 'Explora', x: '82%', y: '30%', giro: 14, color: '#fffaf3', tinta: '#17321f', lobulos: 6 },
-];
 const mezcla = (a, b, k) => { const q = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const [x, y] = [q(a), q(b)]; return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',')})`; };
 
 export default function Marca({ alApp }) {
   const rollo = useRef(null); const escena = useRef(null); const lienzo = useRef(null); const caja = useRef(null); const video = useRef(null); const raiz = useRef(null);
-  useLetra(); const quieto = useSinMovimiento(); const vertical = useVertical(); const [entro, setEntro] = useState(false); const [arriba, setArriba] = useState(true); const semana = useClases(7);
+  useLetra(); const quieto = useSinMovimiento(); const vertical = useVertical(); const [entro, setEntro] = useState(false); const [arriba, setArriba] = useState(true); const dias = useClases(45);
   const { coaches, plans, user, bookClass, classesRemaining, planExpiresAt } = useAuth();
   const nombre = useMemo(() => (vertical ? HERO.celular : HERO.compu(window.innerWidth * (window.devicePixelRatio || 1))), [vertical]);
-  const [ritmo, setRitmo] = useState('fluir'); const [elegida, setElegida] = useState(null); const [lugar, setLugar] = useState(null); const [enviando, setEnviando] = useState(false); const [aviso, setAviso] = useState(null); const [boleto, setBoleto] = useState(null);
-  const [filtro, setFiltro] = useState('todas'); const [dia, setDia] = useState(null); const [ventana, setVentana] = useState(null); const [veces, setVeces] = useState(2); const [abierta, setAbierta] = useState(0); const [cab, setCab] = useState({ ve: true, tono: 'video' }); const ahora = useAhora();
+  const [ritmo, setRitmo] = useState('soltar'); const [elegida, setElegida] = useState(null); const [lugar, setLugar] = useState(null); const [enviando, setEnviando] = useState(false); const [aviso, setAviso] = useState(null); const [boleto, setBoleto] = useState(null);
+  const [filtro, setFiltro] = useState('todas'); const [ventana, setVentana] = useState(null); const [perfil, setPerfil] = useState(null); const [veces, setVeces] = useState(2); const [abierta, setAbierta] = useState(0); const [cab, setCab] = useState({ ve: true, tono: 'video' }); const ahora = useAhora();
 
   // ── las clases ──
-  const dias = useMemo(() => semana.map((d) => ({ ...d, clases: d.clases.filter((c) => c.estado !== 'paso') })).filter((d) => d.clases.length), [semana]);
-  const todas = useMemo(() => dias.flatMap((d) => d.clases), [dias]); const proxima = useMemo(() => todas.find((c) => c.lugares > 0 && c.estado !== 'mia'), [todas]);
-  const delRitmo = useMemo(() => { const x = todas.filter((c) => ritmoDe(c.titulo).id === ritmo); const cuatro = x.slice(0, 4); const e = x.find((c) => c.id === elegida); return e && !cuatro.includes(e) ? [e, ...cuatro.slice(0, 3)] : cuatro; }, [todas, ritmo, elegida]);
+  const todas = useMemo(() => dias.flatMap((d) => d.clases).filter((c) => c.estado !== 'paso'), [dias]); const proxima = useMemo(() => todas.find((c) => c.lugares > 0 && c.estado !== 'mia'), [todas]);
+  const delRitmo = useMemo(() => todas.filter((c) => ritmoDe(c.titulo).id === ritmo), [todas, ritmo]);
   const clase = delRitmo.find((c) => c.id === elegida) || delRitmo.find((c) => c.lugares > 2 && c.estado === 'libre') || delRitmo.find((c) => c.lugares > 0 && c.estado === 'libre') || delRitmo[0];
-  const hoy = dias.find((d) => d.fecha === dia) || dias[0]; const lista = (hoy?.clases || []).filter((c) => filtro === 'todas' || ritmoDe(c.titulo).id === filtro);
-  const cambia = useCallback((r) => { setRitmo((o) => { if (o !== r) tope(0.5); return r; }); setFiltro(r); setElegida(null); setLugar(null); setAviso(null); }, []);
+  const filtra = useCallback((f) => { setFiltro(f); if (f !== 'todas') { setRitmo((o) => { if (o !== f) { tope(0.5); setElegida(null); setLugar(null); } return f; }); } }, []);
+  const cambia = useCallback((r) => { setRitmo((o) => { if (o !== r) tope(0.5); return r; }); setElegida(null); setLugar(null); setAviso(null); }, []);
   const irA = useCallback((q) => { const el = rollo.current; const b = el.querySelector(q); if (b) el.scrollTo({ top: b.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop, behavior: quieto ? 'auto' : 'smooth' }); }, [quieto]);
-  const escoge = useCallback((c) => { if (!c) { irA('.mk-sala'); return; } const r = ritmoDe(c.titulo).id; setRitmo(r); setFiltro((f) => (f === 'todas' ? f : r)); setElegida(c.id); setLugar(null); setAviso(null); irA('.mk-sala'); }, [irA]);
+  const escoge = useCallback((c) => { if (!c) { irA('.mk-sala'); return; } const r = ritmoDe(c.titulo).id; setRitmo(r); setElegida(c.id); setVentana(null); setLugar(null); setAviso(null); irA('.mk-sala'); }, [irA]);
   const aparta = async () => {
     if (!clase || enviando) return; const llena = clase.lugares === 0; if (clase.estado !== 'libre' && clase.estado !== 'llena') { alApp(clase); return; } if (!llena && lugar === null) return;
     if (classesRemaining <= 0 || (planExpiresAt && new Date(planExpiresAt) < new Date())) { setAviso('Te faltan clases en tu paquete.'); setVentana('precios'); return; }
@@ -78,7 +68,7 @@ export default function Marca({ alApp }) {
     if (!r) { setAviso('No se pudo apartar. Inténtalo otra vez o ábrela en la app.'); return; }
     campana(2); setElegida(clase.id); setBoleto({ clase: foto, n: lugar ?? 0, espera: r === 'waitlist' }); setLugar(null);
   };
-  const cierraBoleto = useCallback(() => setBoleto(null), []); const cierraVentana = useCallback(() => setVentana(null), []);
+  const cierraBoleto = useCallback(() => setBoleto(null), []); const cierraVentana = useCallback(() => setVentana(null), []); const cierraPerfil = useCallback(() => setPerfil(null), []);
   const gente = useMemo(() => (coaches || []).filter((c) => c.full_name).slice(0, 4).map((c) => { const n = c.full_name.split(' ')[0]; return { ...c, n, sig: todas.find((q) => q.coach === n) }; }), [coaches, todas]);
   const carta = useMemo(() => [...(plans || [])].sort((a, b) => a.amount - b.amount), [plans]); const alMes = veces * 4; const plan = carta.find((p) => p.unlimited || p.classes >= alMes) || carta[carta.length - 1];
 
@@ -101,10 +91,10 @@ export default function Marca({ alApp }) {
     c = requestAnimationFrame(corre); return () => { cancelAnimationFrame(c); m.cierra(); };
   }, [vertical, quieto]);
   // la barra de KaiZen y el cambiador se van al bajar y vuelven arriba o al acercar el cursor a la orilla
-  const [orillada, setOrillada] = useState(false); const solo = (!arriba && !orillada) || !!ventana || !!boleto;
+  const [orillada, setOrillada] = useState(false); const solo = (!arriba && !orillada) || !!ventana || !!boleto || !!perfil;
   useEffect(() => { const f = (e) => { if (e.pointerType === 'mouse') setOrillada(e.clientY < 60); }; window.addEventListener('pointermove', f, { passive: true }); return () => window.removeEventListener('pointermove', f); }, []);
   useEffect(() => { document.documentElement.classList.toggle('sl-solo', solo); return () => document.documentElement.classList.remove('sl-solo'); }, [solo]);
-  useEffect(() => { const io = new IntersectionObserver((xs) => xs.forEach((q) => { if (q.isIntersecting) { q.target.classList.add('visto'); io.unobserve(q.target); } }), { root: rollo.current, threshold: 0.15 }); rollo.current.querySelectorAll('.mk-ve:not(.visto)').forEach((q) => io.observe(q)); return () => io.disconnect(); }, [coaches, plans, dias.length]);
+  useEffect(() => { const io = new IntersectionObserver((xs) => xs.forEach((q) => { if (q.isIntersecting) { q.target.classList.add('visto'); io.unobserve(q.target); } }), { root: rollo.current, threshold: 0.15 }); rollo.current.querySelectorAll('.mk-ve:not(.visto)').forEach((q) => io.observe(q)); return () => io.disconnect(); }, [coaches, plans]);
 
   return (
     <section className="mk" ref={raiz} data-entro={entro} data-ritmo={ritmo} style={{ '--vel': RITMO[ritmo].vel }}>
@@ -114,7 +104,7 @@ export default function Marca({ alApp }) {
       </header>
 
       <div className="mk-rollo" ref={rollo} tabIndex={-1}>
-        <h1 className="as-oculto">Alma, pilates a tu ritmo en Puebla</h1>
+        <h1 className="as-oculto">Alma, estudio de pilates reformer en Puebla</h1>
         <div className="mk-escena" ref={escena} data-tono="video">
           <div className="mk-fija">
             <video ref={video} key={nombre} className="mk-video" src={`/alma/marca/${nombre}.mp4`} poster={`/alma/marca/${nombre}.webp`} aria-label={HERO.alt} muted loop playsInline autoPlay={!quieto} preload="auto" />
@@ -123,52 +113,53 @@ export default function Marca({ alApp }) {
             <canvas ref={lienzo} className="mk-lienzo" aria-hidden="true" />
             <Sello onClick={() => escoge(todas.find((c) => c.titulo === 'Reformer Basics' && c.lugares > 0 && c.estado === 'libre'))} />
             <div className="mk-dicho">
-              <p>Pilates<br />a tu ritmo.</p>
+              <p>Pilates reformer<br />en Puebla</p>
               {proxima && <button type="button" className="mk-prox" onClick={() => escoge(proxima)}><span><small>Próxima clase con lugar</small><b>{proxima.dia}, {proxima.hora} {proxima.sufijo}</b></span><i aria-hidden="true">+</i></button>}
             </div>
           </div>
         </div>
 
-        {/* la pregunta, y la sala que la contesta */}
-        <div className="mk-pregunta" data-tono="color"><h2>¿Cómo te quieres mover hoy?</h2></div>
-        <div data-tono="color"><SalaRitmo ritmo={ritmo} alCambiar={cambia} vertical={vertical} quieto={quieto} clases={delRitmo} clase={clase} alEscoger={(c) => { setElegida(c.id); setLugar(null); setAviso(null); }} lugar={lugar} alLugar={(n) => { setLugar(n); tope(0.5); }} alApartar={aparta} enviando={enviando} aviso={aviso} /></div>
+        {/* las tres intensidades, y la sala donde apartas */}
+        <div className="mk-pregunta" data-tono="color"><h2>Encuentra tu intensidad ideal</h2><p>Hay tres: suave, media y alta. Escoge una para ver qué se hace y apartar tu lugar.</p></div>
+        <div data-tono="color"><SalaRitmo ritmo={ritmo} alCambiar={cambia} vertical={vertical} quieto={quieto} clase={clase} alHorario={() => { setFiltro(ritmo); irA('.mk-horario'); }} lugar={lugar} alLugar={(n) => { setLugar(n); tope(0.5); }} alApartar={aparta} enviando={enviando} aviso={aviso} /></div>
 
-        {/* horarios */}
-        <div className="mk-horario" data-tono="papel">
-          <div className="mk-horario-cab"><div className="mk-horario-tit"><h2>Horarios</h2>{proxima && <button type="button" className="mk-pronto" data-ritmo={ritmoDe(proxima.titulo).id} onClick={() => escoge(proxima)}><Onda r={ritmoDe(proxima.titulo)} w={34} h={18} grueso={3} /><span><small>Empieza {cuandoTexto(proxima.inicio, ahora)}</small><b>{proxima.titulo}</b></span></button>}</div>
-            <div className="mk-filtro" role="group" aria-label="Filtrar por ritmo"><button type="button" aria-pressed={filtro === 'todas'} onClick={() => setFiltro('todas')}>Todas</button>{RITMOS.map((r) => <button key={r.id} type="button" data-ritmo={r.id} aria-pressed={filtro === r.id} onClick={() => { cambia(r.id); }}><Onda r={r} w={30} h={16} grueso={2.6} />{r.nombre}</button>)}</div></div>
-          <div className="mk-dias" role="group" aria-label="Día">{dias.map((d) => <button key={d.fecha} type="button" aria-pressed={d === hoy} onClick={() => setDia(d.fecha)}><span>{d.i === 0 ? 'Hoy' : d.dia}</span><b>{d.num}</b></button>)}</div>
-          <ul className="mk-lista" key={`${hoy?.fecha}${filtro}`}>
-            {lista.map((c, i) => { const r = ritmoDe(c.titulo); return (
-              <li key={c.id} style={{ '--i': i }} data-ritmo={r.id}><b>{c.hora} <small>{c.sufijo}</small></b><i><Onda r={r} w={34} h={18} grueso={3} /></i><span><strong>{r.nombre}</strong><small>{c.titulo} con {c.coach}</small></span><em>{lugaresTexto(c)}</em><button type="button" onClick={() => (['mia', 'espera', 'oferta'].includes(c.estado) ? alApp(c) : escoge(c))}>{['mia', 'espera', 'oferta'].includes(c.estado) ? 'Verla' : c.lugares === 0 ? 'Formarme' : 'Escoger lugar'}</button></li>); })}
-            {lista.length === 0 && <li className="mk-nada"><span>{hoy ? `Ese día no hay clases de ${filtro}.` : 'Cargando las clases…'}</span>{hoy && <button type="button" onClick={() => setFiltro('todas')}>Ver todas</button>}</li>}
-          </ul>
-        </div>
+        <Horario dias={dias} proxima={proxima} ahora={ahora} filtro={filtro} setFiltro={filtra} alEscoger={escoge} alCoach={setPerfil} alApp={alApp} />
 
         {/* el estudio */}
         <div className="mk-estudio" data-tono="color">
           <figure><img src="/alma/revista/e-8769163-2600.webp" srcSet="/alma/revista/e-8769163-1200.webp 1200w, /alma/revista/e-8769163-2600.webp 2600w" sizes="(max-width: 800px) 100vw, 50vw" alt="Tres alumnas en el reformer con los brazos arriba" loading="lazy" decoding="async" draggable={false} /></figure>
-          <div className="mk-estudio-txt"><h2 className="mk-ve">El estudio</h2><p className="mk-ve">Somos diez por clase. Tu coach te ve, te corrige y te cambia el resorte antes de que se lo pidas.</p>
+          <div className="mk-estudio-txt"><h2 className="mk-ve">El estudio</h2><p className="mk-ve">Un salón con diez reformers y clases de 50 minutos. Entran máximo diez personas, para que tu coach pueda corregirte.</p>
             <ul>{PREGUNTAS.map(([q, a], i) => <li key={q} data-abierta={abierta === i}><button type="button" aria-expanded={abierta === i} onClick={() => setAbierta(abierta === i ? -1 : i)}>{q}<i aria-hidden="true">+</i></button><div><p>{a}</p></div></li>)}</ul>
           </div>
         </div>
 
-        {/* las coaches */}
-        {gente.length > 0 && <div className="mk-gente" data-tono="papel"><h2 className="mk-ve">Quién te mueve</h2>
-          <ul>{gente.map((c, i) => { const r = c.sig ? ritmoDe(c.sig.titulo) : RITMOS[i % 3]; return <li key={c.full_name} data-ritmo={r.id}><button type="button" disabled={!c.sig} onClick={() => escoge(c.sig)}><svg viewBox="0 0 200 200" aria-hidden="true"><path d={orilla(8 + i * 4, i === 0 ? 9 : 5, i === 0 ? 88 : 93)} /><text x="100" y="138" textAnchor="middle">{c.n[0].toLowerCase()}</text></svg><strong>{c.n}</strong><small>{c.sig ? <>{r.nombre}, {c.sig.dia.toLowerCase()} {c.sig.hora} {c.sig.sufijo}</> : 'Sin clases esta semana'}</small></button></li>; })}</ul>
+        {/* quién da las clases */}
+        {gente.length > 0 && <div className="mk-gente" data-tono="papel"><h2 className="mk-ve">Conoce a tus coaches</h2>
+          <ul>{gente.map((c) => <li key={c.full_name} data-ritmo={ritmoDe(c.sig?.titulo).id}><button type="button" onClick={() => setPerfil(c.n)}><Letra n={c.n} /><strong>{c.n}</strong><small>{coachDe(c.n).que}</small><em>Ver su perfil</em></button></li>)}</ul>
         </div>}
 
-        {/* cierre: la marca, y estampas que se despegan */}
-        <footer className="mk-pie" data-tono="color">
-          <div className="mk-pie-arriba"><h2 className="mk-ve">Cada clase te deja una estampa</h2><p className="mk-ve">La app cuenta tus clases y te las va dando. Despégalas y ponlas donde quieras.</p><div className="mk-ve"><button type="button" className="mk-boton" onClick={() => escoge(proxima)}>Apartar mi lugar</button><button type="button" className="mk-boton fino" onClick={() => setVentana('precios')}>Ver precios</button></div></div>
-          <div className="mk-mesa">{ESTAMPAS.map(({ t, ...q }) => <Estampa key={t} {...q}>{t}</Estampa>)}<AlmaViva quieto={quieto} /></div>
+        {/* estampas */}
+        <div className="mk-pie" data-tono="color">
+          <div className="mk-pie-arriba"><h2 className="mk-ve">Junta estampas con tus clases</h2><p className="mk-ve">La app cuenta tus clases y te da una estampa en cada meta. Arrástralas para despegarlas.</p></div>
+          <Metas />
+          <div className="mk-mesa"><Estampas quieto={quieto} /><AlmaViva quieto={quieto} /></div>
+        </div>
+
+        {/* dónde está */}
+        <footer className="mk-donde" data-tono="papel">
+          <figure><img src="/alma/marca/mapa.webp" alt="Mapa en 3D de la calle, con el estudio en rosa" loading="lazy" decoding="async" draggable={false} /></figure>
+          <div className="mk-donde-txt"><h2 className="mk-ve">Dónde estamos</h2><p className="mk-ve"><b>{LUGAR.calle}</b><br />{LUGAR.colonia}</p>
+            <dl>{[...LUGAR.horario, ...LUGAR.llegar].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+            <div className="mk-donde-bot"><button type="button" className="mk-boton" onClick={() => escoge(proxima)}>Apartar una clase</button><button type="button" className="mk-boton fino" onClick={() => setVentana('precios')}>Ver precios</button></div>
+            <small className="mk-muestra">Ubicación de muestra. Aquí van la dirección real y el botón para abrirla en Maps.</small></div>
           <div className="mk-pie-abajo"><span>Studio Alma, Puebla. Demostración con datos de ejemplo.</span><a href="https://kaizenstudiomx.com" target="_blank" rel="noreferrer">Developed by <KaizenWordmark height={11} /></a></div>
         </footer>
       </div>
 
+      {perfil && <Perfil n={perfil} clases={todas} alCerrar={cierraPerfil} alEscoger={(c) => { setPerfil(null); escoge(c); }} />}
       {ventana === 'precios' && plan && (
         <Ventana titulo="Precios" alCerrar={cierraVentana}>
-          <h2>Precios</h2><p>Todos los ritmos cuestan lo mismo. ¿Cuántas veces a la semana vienes?</p>
+          <h2>Precios</h2><p>Todas las clases cuestan lo mismo. ¿Cuántas veces a la semana quieres venir?</p>
           <div className="mk-veces" role="radiogroup" aria-label="Veces a la semana">{[1, 2, 3, 4, 5].map((v) => <button key={v} type="button" role="radio" aria-checked={veces === v} onClick={() => { setVeces(v); campana(v); }}>{v}</button>)}</div>
           <ul className="mk-carta"><li><span>Tu primera clase</span><b>${PRIMERA}</b></li>{carta.map((p) => <li key={p.name} data-es={p === plan}><span>{p.title}<small>{p.unlimited ? 'Sin límite de clases' : `${p.classes} clases al mes`}{p === plan && p.amount ? `. Te sale en $${Math.round(p.amount / alMes)} cada una` : ''}</small></span><b>{p.price}</b></li>)}</ul>
           <button type="button" className="mk-boton" onClick={() => alApp()}>Comprar {plan.title} en la app</button>

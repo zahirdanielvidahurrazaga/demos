@@ -1,8 +1,8 @@
 // LOS TRES RITMOS: la marca entera se cambia de ropa. Cada uno trae su color, su onda, su velocidad y sus clases.
 export const RITMOS = [
-  { id: 'soltar', nombre: 'Soltar', tipos: ['Stretch & Restore', 'Reformer Basics'], frase: 'Vas despacio. Alargas la espalda y sueltas lo que cargaste en la semana.', para: 'Empieza aquí si es tu primera vez.', vueltas: 1.5, alto: 0.6, vel: 0.55 },
-  { id: 'fluir', nombre: 'Fluir', tipos: ['Reformer Flow', 'Barre'], frase: 'Un movimiento lleva al otro. No paras y casi no te das cuenta.', para: 'Para cuando ya conoces la máquina.', vueltas: 2.5, alto: 0.85, vel: 1 },
-  { id: 'activar', nombre: 'Activar', tipos: ['Power Reformer'], frase: 'Resortes pesados y el abdomen siempre prendido. Tiemblas y sigues.', para: 'Para salir sudando.', vueltas: 5, alto: 1, vel: 1.9 },
+  { id: 'soltar', nombre: 'Soltar', tipos: ['Stretch & Restore', 'Reformer Basics'], vueltas: 1.5, alto: 0.6, vel: 0.55 },
+  { id: 'fluir', nombre: 'Fluir', tipos: ['Reformer Flow', 'Barre'], vueltas: 2.5, alto: 0.85, vel: 1 },
+  { id: 'activar', nombre: 'Activar', tipos: ['Power Reformer'], vueltas: 5, alto: 1, vel: 1.9 },
 ];
 export const RITMO = Object.fromEntries(RITMOS.map((r) => [r.id, r]));
 export const ritmoDe = (titulo) => RITMOS.find((r) => r.tipos.includes(titulo)) || RITMOS[1];
