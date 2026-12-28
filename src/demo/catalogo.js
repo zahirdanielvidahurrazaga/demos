@@ -197,6 +197,21 @@ export const SECTORES = [
     ],
   },
 
+  {
+    id: 'educacion',
+    titulo: 'Escuelas',
+    descripcion: 'Sitio con inscripciones, credenciales para imprimir, entrada y salida con lector, avisos a las familias, colegiaturas y boletas.',
+    demos: [
+      {
+        tipo: 'escuelas',
+        clave: 'amate',
+        nombre: 'Colegio Amate',
+        detalle: 'Kínder y primaria · San Andrés Cholula',
+        nota: 'escuela de ejemplo',
+      },
+    ],
+  },
+
   // {
   //   id: 'comercio',
   //   titulo: 'Comercio y punto de venta',
@@ -205,12 +220,6 @@ export const SECTORES = [
   //     { tipo: 'externa', url: 'https://demo-pos.tudominio.com',
   //       nombre: 'Jarciería de ejemplo', detalle: 'Mayoreo y menudeo · 2 sucursales' },
   //   ],
-  // },
-  // {
-  //   id: 'educacion',
-  //   titulo: 'Escuelas',
-  //   descripcion: 'Comunicación con padres, pagos de colegiatura y asistencia.',
-  //   demos: [...],
   // },
   // {
   //   id: 'residencial',
@@ -238,6 +247,7 @@ export function destinoDe(demo) {
   if (demo.tipo === 'comida') return `/comida/${demo.clave}`;
   if (demo.tipo === 'cafeteria') return `/cafeteria/${demo.clave}`;
   if (demo.tipo === 'safari') return `/safari/${demo.clave}`;
+  if (demo.tipo === 'escuelas') return `/escuelas/${demo.clave}`;
   if (demo.tipo === 'eventos') return `/eventos/${demo.clave}`;
   return `/demo/${demo.clave}`;
 }

@@ -1,0 +1,49 @@
+/* La credencial: todo en cqw (1 cqw = 0.54 mm) para que miniatura, pantalla e impresa sean el mismo dibujo */
+.am-cred { position: relative; aspect-ratio: 54 / 85.6; container-type: inline-size; user-select: none; }
+.am-c { position: absolute; inset: 0; overflow: hidden; border-radius: 5.9cqw; background: #fff; color: #15151A; font-family: var(--am-texto); line-height: 1.2; isolation: isolate; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.am-c-ranura { position: absolute; z-index: 5; left: 50%; top: 4.6cqw; width: 25cqw; height: 5.4cqw; margin-left: -12.5cqw; border-radius: 9cqw; background: rgb(255 255 255 / .92); box-shadow: inset 0 0 0 .35cqw rgb(21 21 26 / .16); }
+.am-c header { position: absolute; z-index: 3; top: 6cqw; left: 6.4cqw; right: 6.4cqw; display: flex; justify-content: space-between; align-items: flex-start; }
+.am-c-marca { display: flex; align-items: center; gap: 1.6cqw; } .am-c-marca svg { width: 8.6cqw; height: 9.4cqw; } .am-c-marca b { font: 400 3.55cqw/1.02 var(--am-titulo); }
+.am-c-ciclo { font-weight: 700; font-size: 3.7cqw; line-height: 1; color: var(--s); padding-top: .8cqw; font-variant-numeric: tabular-nums; }
+.am-c-campo { position: absolute; left: 0; right: 0; top: 0; height: 104cqw; overflow: hidden; background: var(--p); }
+.am-c-retrato { position: absolute; left: 50%; bottom: -1cqw; width: 72cqw; height: auto; transform: translateX(-50%); }
+.am-c-brocha { position: absolute; z-index: 2; left: -1cqw; width: 102cqw; top: 97.6cqw; height: 8.6cqw; transform: scaleY(-1); }
+.am-c-pie { position: absolute; z-index: 3; left: 6.4cqw; right: 6.4cqw; top: 109cqw; bottom: 6cqw; display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; } .am-c-pie > div { min-width: 0; flex: 1; }
+.am-c-nombre { font: 400 calc(10.4cqw * var(--n, 1))/1 var(--am-titulo); letter-spacing: -.02em; margin-left: -.03em; padding-top: 1cqw; }
+.am-c-ap { font-weight: 600; font-size: 5.1cqw; line-height: 1.12; margin-top: 1.5cqw; }
+.am-c-gr { font-size: 4.5cqw; margin-top: 2.6cqw; line-height: 1.25; } .am-c-gr b { display: block; font-weight: 700; color: var(--h); }
+.am-c-mat { font: 600 4cqw/1 var(--am-mono); margin-top: 2.6cqw; }
+.am-c-qr { flex: none; width: 31cqw; height: 31cqw; margin-top: 1cqw; }
+
+/* el animal se asoma por atrás del retrato: a cada uno se le acomoda la cara donde el niño no la tape */
+.am-c-asoma { position: absolute; max-width: none; height: auto; }
+.am-c-asoma.ajolote { width: 118cqw; left: -5cqw; top: 13cqw; } .am-c-asoma.teporingo { width: 114cqw; left: -6cqw; top: 11cqw; } .am-c-asoma.armadillo { width: 146cqw; left: -44cqw; top: 15cqw; }
+.am-c-asoma.tlacuache { width: 100cqw; left: 1cqw; top: 13cqw; } .am-c-asoma.cacomixtle { width: 90cqw; left: 4cqw; top: 6cqw; } .am-c-asoma.mono { width: 98cqw; left: -12cqw; top: -10cqw; }
+.am-c-asoma.jaguar { width: 150cqw; left: -42cqw; top: -5cqw; } .am-c-asoma.tecolote { width: 128cqw; left: 12cqw; top: 14cqw; } .am-c-asoma.quetzal { width: 128cqw; left: -34cqw; top: 13cqw; }
+
+/* cartel: el animal entero manda y la foto va en su hoja */
+.am-c.cartel { background: var(--p); color: var(--s); } .am-c.cartel .am-c-entero { position: absolute; left: 5cqw; top: 17cqw; width: 90cqw; height: 84cqw; object-fit: contain; }
+.am-c.cartel .am-c-foto { position: absolute; z-index: 2; right: 6.4cqw; top: 80cqw; width: 34cqw; height: 40cqw; overflow: hidden; background: #fff; border-radius: 13cqw 1.6cqw 13cqw 1.6cqw; } .am-c.cartel .am-c-foto img { position: absolute; left: 50%; bottom: -1cqw; width: 37cqw; max-width: none; transform: translateX(-50%); }
+.am-c-foto.sin img { width: 60% !important; height: auto; bottom: 28% !important; opacity: .22; } .am-c.cartel .am-c-gr b { color: inherit; } .am-c.cartel .am-c-pie { top: 108cqw; } .am-c.cartel .am-c-qr { align-self: flex-end; width: 28cqw; height: 28cqw; margin: 0 0 -1cqw; padding: 2.4cqw; background: #fff; border-radius: 2cqw; box-sizing: content-box; margin-right: -2.4cqw; }
+
+/* sello: blanca y sobria */
+.am-c.sello header { top: 13cqw; } .am-c.sello .am-c-ciclo { color: #565866; } .am-c.sello .am-c-foto { position: absolute; left: 6.4cqw; right: 6.4cqw; top: 27cqw; height: 76cqw; overflow: hidden; background: var(--p); border-radius: 20cqw 2cqw 20cqw 2cqw; } .am-c.sello .am-c-foto img { position: absolute; left: 50%; bottom: -1cqw; width: 66cqw; max-width: none; transform: translateX(-50%); }
+.am-c-sello { position: absolute; z-index: 2; right: 3.6cqw; top: 83cqw; width: 30cqw; height: 27cqw; object-fit: contain; }
+.am-c.sello::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.4cqw; background: var(--p); } .am-c.sello .am-c-pie { top: 110cqw; } .am-c.sello .am-c-qr { margin-top: 1.4cqw; width: 30cqw; height: 30cqw; }
+
+/* reverso */
+.am-c.reverso { padding: 14.6cqw 6.4cqw 0; } .am-c-lee { display: flex; gap: 4.4cqw; align-items: flex-end; } .am-c.reverso .am-c-qr { width: 46cqw; height: 46cqw; margin: 0; } .am-c-lee b { display: block; font: 600 4.7cqw/1.1 var(--am-mono); } .am-c-lee span { display: block; font-size: 4.1cqw; margin-top: 2cqw; color: #565866; }
+.am-c-bloque { margin-top: 5cqw; } .am-c h4 { font-size: 4.3cqw; font-weight: 700; color: var(--h); margin-bottom: 1.4cqw; } .am-c-bloque p { display: flex; align-items: baseline; gap: 2.4cqw; font-size: 4.3cqw; line-height: 1.35; } .am-c-bloque b { font-weight: 700; font-size: 5cqw; white-space: nowrap; font-variant-numeric: tabular-nums; } .am-c-bloque .am-c-hijo { display: block; font: 700 4.7cqw/1.25 var(--am-texto); margin-top: 1cqw; }
+.am-c dl { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.8cqw 3cqw; margin-top: 4cqw; font-size: 4.3cqw; } .am-c dt { color: #565866; font-size: 3.7cqw; line-height: 1.2; } .am-c dd { font-weight: 700; line-height: 1.2; } .am-c dl .ancho { grid-column: 1 / -1; }
+.am-c-firma { position: absolute; right: 6.4cqw; bottom: 26cqw; width: 34cqw; font-size: 3.2cqw; line-height: 1.25; color: #565866; text-align: center; } .am-c-firma svg { display: block; width: 34cqw; height: 11.6cqw; color: #1A33AE; margin-bottom: -1.6cqw; } .am-c-firma span { display: block; border-top: .3cqw solid #565866; padding-top: 1cqw; }
+.am-c.reverso footer { position: absolute; left: 0; right: 0; bottom: 0; height: 22cqw; display: flex; align-items: center; gap: 3cqw; padding: 0 6.4cqw; background: var(--p); color: var(--s); font-size: 3.35cqw; line-height: 1.35; } .am-c.reverso footer img { width: 17cqw; height: 16cqw; object-fit: contain; flex: none; } .am-c.reverso footer svg { width: 11cqw; height: 12cqw; flex: none; }
+.am-c-nota { margin-top: 4.4cqw; font-size: 3.9cqw; line-height: 1.38; color: #565866; }
+
+/* adulto y personal */
+.am-c.adulto .am-c-campo i { position: absolute; top: 0; bottom: 0; } .am-c.adulto .am-c-retrato, .am-c.personal .am-c-retrato { width: 80cqw; } .am-c-sin { position: absolute; left: 50%; top: 32cqw; transform: translateX(-50%); opacity: .8; } .am-c-sin svg { width: 44cqw; height: 48cqw; }
+.am-c-caras { display: flex; align-items: center; margin-top: 1.8cqw; } .am-c-caras span { position: relative; flex: none; width: 10.4cqw; height: 10.4cqw; border-radius: 50%; overflow: hidden; margin-right: -2cqw; box-shadow: 0 0 0 .8cqw #fff; } .am-c-caras img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; } .am-c-caras em { font-style: normal; font-weight: 700; font-size: 4cqw; line-height: 1.12; margin-left: 4cqw; }
+.am-c-arbol { position: absolute; left: -34cqw; top: 6cqw; width: 168cqw; max-width: none; opacity: .22; filter: brightness(0) invert(1); } .am-c-mini { width: 13cqw; height: 11cqw; object-fit: contain; object-position: 0 50%; margin-top: 1.6cqw; }
+
+/* voltear */
+.am-cred-viva { perspective: 1400px; } .am-cred-viva > div { position: relative; transform-style: preserve-3d; transition: transform .8s var(--am-sale); } .am-cred-viva.volteada > div { transform: rotateY(180deg); }
+.am-cred-viva .am-cred { backface-visibility: hidden; border-radius: 5.9cqw; } .am-cred-viva .am-cred + .am-cred { position: absolute; inset: 0; transform: rotateY(180deg); }
