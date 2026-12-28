@@ -16,12 +16,13 @@ const ESTAMPAS = [
   { t: 'Explora', meta: 'Clase con tres coaches', x: '81%', y: '21%', giro: 12, sil: () => <>{blob(8, 9, 88, 14, 62, .62)}{blob(12, 6, 92, 102, 62, .62)}{blob(16, 5, 93, 56, 4, .62)}<path d={CINTA} /></>, arte: (id) => <><g fill={jito}>{blob(8, 9, 88, 14, 62, .62)}</g><g fill={vino}>{blob(12, 6, 92, 102, 62, .62)}</g><g fill={rosa}>{blob(16, 5, 93, 56, 4, .62)}</g>{[['a', 72, 144, hueso], ['s', 168, 144, rosa], ['r', 119, 86, '#551022']].map(([l, x, y, c]) => <text key={l} x={x} y={y} fontSize="74" fontWeight="900" textAnchor="middle" fill={c}>{l}</text>)}<Cinta id={`${id}c`} color={sol} tinta="#551022" largo="92">Explora</Cinta></> },
 ];
 
+let encima = 5;   // la última que tocas queda arriba de las demás
 function Estampa({ e, quieto }) {
   const id = useId().replace(/[^a-z0-9]/gi, ''); const ref = useRef(null); const m = useRef({ x: 0, y: 0, de: null, K: 520, meta: 520, c: 0 });
   const pinta = () => { const q = m.current; q.K += (q.meta - q.K) * (quieto ? 1 : 0.16); const K = q.K; const el = ref.current; if (!el) return; const plana = q.meta > 500 && Math.abs(q.meta - K) < 1; el.querySelector('[data-todo]').setAttribute('clip-path', plana ? 'none' : `url(#${id}k)`); el.querySelectorAll('[data-doblez], [data-sombra]').forEach((z) => { z.style.display = plana ? 'none' : ''; }); el.querySelector('[data-corte]').setAttribute('d', `M-60-60H${K + 60}L-60 ${K + 60}Z`); el.querySelector('[data-doblez]').setAttribute('transform', `matrix(0 -1 -1 0 ${K} ${K})`); el.querySelector('[data-sombra]').setAttribute('transform', `translate(${K / 2 - 120} ${K / 2 - 120})`); if (Math.abs(q.meta - K) > 0.3) q.c = requestAnimationFrame(pinta); else q.c = 0; };
   const va = (k) => { const q = m.current; q.meta = k; if (!q.c) q.c = requestAnimationFrame(pinta); };
   useEffect(() => { const q = m.current; pinta(); return () => { cancelAnimationFrame(q.c); q.c = 0; }; }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const baja = (ev) => { const q = m.current; q.de = [ev.clientX - q.x, ev.clientY - q.y]; ev.currentTarget.setPointerCapture(ev.pointerId); ev.currentTarget.dataset.arriba = 'true'; va(330); };
+  const baja = (ev) => { const q = m.current; q.de = [ev.clientX - q.x, ev.clientY - q.y]; ev.currentTarget.setPointerCapture(ev.pointerId); encima += 1; ev.currentTarget.style.zIndex = encima; ev.currentTarget.dataset.arriba = 'true'; va(330); };
   const mueve = (ev) => { const q = m.current; const b = ev.currentTarget.getBoundingClientRect(); ev.currentTarget.style.setProperty('--luz', `${((ev.clientX - b.left) / b.width) * 160 - 80}px`); if (!q.de) return; q.x = ev.clientX - q.de[0]; q.y = ev.clientY - q.de[1]; ref.current.style.translate = `${q.x}px ${q.y}px`; };
   const suelta = (ev) => { m.current.de = null; delete ev.currentTarget.dataset.arriba; va(ev.pointerType === 'mouse' ? 338 : 520); };
   return (

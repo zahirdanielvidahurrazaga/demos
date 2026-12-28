@@ -27,7 +27,7 @@ export function AlmaViva({ quieto, className = '' }) {
 /** Ventana que sube desde abajo. */
 export function Ventana({ titulo, alCerrar, className = '', children }) {
   const ref = useRef(null);
-  useEffect(() => { const t = (e) => e.key === 'Escape' && alCerrar(); window.addEventListener('keydown', t); ref.current?.focus(); return () => window.removeEventListener('keydown', t); }, [alCerrar]);
+  useEffect(() => { const t = (e) => e.key === 'Escape' && alCerrar(); window.addEventListener('keydown', t); ref.current?.focus({ preventScroll: true }); return () => window.removeEventListener('keydown', t); }, [alCerrar]);
   return <div className="mk-velo" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.target === e.currentTarget && alCerrar()}><div className={`mk-ventana ${className}`} ref={ref} tabIndex={-1}><button type="button" className="mk-x" onClick={alCerrar} aria-label="Cerrar">×</button>{children}</div></div>;
 }
 
