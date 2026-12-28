@@ -72,6 +72,22 @@ export function useArrastre(ref, op) {
   useEffect(() => (ref.current ? arrastre(ref.current, { eje, puede: (...a) => puede(...a), inicia: (b) => inicia(b), mueve: (d, v) => mueve(d, v), suelta: (d, v) => suelta(d, v) }) : undefined), [ref, eje]);
 }
 
+/** Algo que se agarra y se lleva a cualquier lado (el número de tu reformer). Se queda con el dedo desde que lo tocas y lo de atrás no se entera. */
+export function lleva(el, { puede = () => true, toma, mueve, suelta }) {
+  const yo = {}; let g = null;
+  const baja = (x, y, ev) => { if (dueno || !puede()) return false; ev.stopPropagation(); g = { x, y, k: escalaDe(el.parentElement) || 1 }; dueno = yo; document.documentElement.dataset.jala = 'libre'; toma?.(); return true; };
+  const sigue = (x, y, ev) => { if (!g) return; if (ev.cancelable) ev.preventDefault(); mueve((x - g.x) / g.k, (y - g.y) / g.k); };
+  const sube = () => { if (!g) return; g = null; dueno = null; delete document.documentElement.dataset.jala; suelta(); };
+  const t0 = (ev) => { if (ev.touches.length === 1) baja(ev.touches[0].clientX, ev.touches[0].clientY, ev); else sube(); }; const t1 = (ev) => sigue(ev.touches[0].clientX, ev.touches[0].clientY, ev);
+  const m0 = (ev) => {
+    if (ev.button || !baja(ev.clientX, ev.clientY, ev)) return; ev.preventDefault();
+    const m1 = (e) => { if (e.buttons) sigue(e.clientX, e.clientY, e); else m2(); }; const m2 = () => { window.removeEventListener('mousemove', m1); window.removeEventListener('mouseup', m2); sube(); };
+    window.addEventListener('mousemove', m1); window.addEventListener('mouseup', m2);
+  };
+  el.addEventListener('mousedown', m0); el.addEventListener('touchstart', t0, { passive: true }); el.addEventListener('touchmove', t1, { passive: false }); el.addEventListener('touchend', sube); el.addEventListener('touchcancel', sube);
+  return () => { if (dueno === yo) { dueno = null; delete document.documentElement.dataset.jala; } el.removeEventListener('mousedown', m0); el.removeEventListener('touchstart', t0); el.removeEventListener('touchmove', t1); el.removeEventListener('touchend', sube); el.removeEventListener('touchcancel', sube); };
+}
+
 // ── DESLIZAR CON REBOTE, para toda la app desde un solo lugar ──
 // Con el mouse mueve la página, las hojas y las filas de lado, con inercia. Con el dedo el scroll es el del teléfono, y aquí solo se toma lo
 // que pasa al jalar hacia abajo estando hasta arriba. Lo que lleva `data-hule` rebota en las orillas; con `alJalar` también se actualiza.

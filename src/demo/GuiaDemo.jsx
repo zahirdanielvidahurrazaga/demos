@@ -26,8 +26,8 @@ const PASOS_CLIENTA = [
   },
   {
     vista: 'agenda', titulo: 'Reservar',
-    texto: 'Reserva en dos toques y ve cuántos lugares quedan. Si la clase está llena se forma en lista de espera: cuando alguien cancela, la app le ofrece el lugar y solo le descuenta la clase si lo acepta.',
-    prueba: 'Reserva una clase y luego cancélala: el saldo de clases se ajusta solo.',
+    texto: 'Escoge su reformer en la sala y ve cuáles quedan libres. Si la clase está llena se forma en lista de espera: cuando alguien cancela, la app le ofrece el lugar y solo le descuenta la clase si lo acepta.',
+    prueba: 'Reserva una clase, cámbiate de reformer y luego cancélala: el saldo de clases se ajusta solo.',
   },
   {
     vista: 'evolucion', titulo: 'Progreso', modulo: 'evolucion',

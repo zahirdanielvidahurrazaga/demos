@@ -9,6 +9,7 @@ import { LUGAR, PREGUNTAS, PRIMERA, coachDe } from './marcaTextos';
 import Horario from './Horario';
 import { RITMO, RITMOS, orilla, ritmoDe } from './marcaRitmos';
 import SalaRitmo from './SalaRitmo';
+import { guardaLugar, sueltaLugar, useMiLugar } from '../cama/lugares';
 import { campana, tope } from './sonido';
 import { KaizenWordmark } from '../../kaizen/marca';
 import './marca.css';
@@ -61,10 +62,11 @@ export default function Marca({ alApp }) {
   const aparta = async () => {
     if (!clase || enviando) return; const llena = clase.lugares === 0; if (clase.estado !== 'libre' && clase.estado !== 'llena') { alApp(clase); return; } if (!llena && lugar === null) return;
     if (classesRemaining <= 0 || (planExpiresAt && new Date(planExpiresAt) < new Date())) { setAviso('Te faltan clases en tu paquete.'); setVentana('precios'); return; }
-    setEnviando(true); setAviso(null); const foto = { ...clase }; const r = await bookClass(clase.cruda, llena); setEnviando(false);
+    setEnviando(true); setAviso(null); const foto = { ...clase }; if (!llena) guardaLugar(user?.id, clase.cruda.id, lugar, clase.inicio); const r = await bookClass(clase.cruda, llena); setEnviando(false); if (!llena && r !== 'confirmed') sueltaLugar(user?.id, clase.cruda.id);
     if (!r) { setAviso('No se pudo apartar. Inténtalo otra vez o ábrela en la app.'); return; }
     campana(2); setElegida(clase.id); setBoleto({ clase: foto, n: lugar ?? 0, espera: r === 'waitlist' }); setLugar(null);
   };
+  const miLugar = useMiLugar(); const mio = clase?.estado === 'mia' ? miLugar(clase.cruda.id) : null;   // el mismo número que enseña la app
   const cierraBoleto = useCallback(() => setBoleto(null), []); const cierraVentana = useCallback(() => setVentana(null), []); const cierraPerfil = useCallback(() => setPerfil(null), []);
   const gente = useMemo(() => (coaches || []).filter((c) => c.full_name).slice(0, 4).map((c) => { const n = c.full_name.split(' ')[0]; return { ...c, n, sig: todas.find((q) => q.coach === n) }; }), [coaches, todas]);
   const carta = useMemo(() => [...(plans || [])].sort((a, b) => a.amount - b.amount), [plans]); const alMes = veces * 4; const plan = carta.find((p) => p.unlimited || p.classes >= alMes) || carta[carta.length - 1];
@@ -119,7 +121,7 @@ export default function Marca({ alApp }) {
 
         {/* las tres intensidades, y la sala donde apartas */}
         <div className="mk-pregunta" data-tono="color"><h2>Encuentra tu intensidad ideal</h2><p>Hay tres: suave, media y alta. Escoge una para ver qué se hace y apartar tu lugar.</p></div>
-        <div data-tono="color"><SalaRitmo ritmo={ritmo} alCambiar={cambia} vertical={vertical} quieto={quieto} clase={clase} alHorario={() => { setFiltro(ritmo); irA('.mk-horario'); }} lugar={lugar} alLugar={(n) => { setLugar(n); tope(0.5); }} alApartar={aparta} enviando={enviando} aviso={aviso} /></div>
+        <div data-tono="color"><SalaRitmo ritmo={ritmo} alCambiar={cambia} vertical={vertical} quieto={quieto} clase={clase} alHorario={() => { setFiltro(ritmo); irA('.mk-horario'); }} lugar={mio ?? lugar} mio={mio} alLugar={(n) => { setLugar(n); tope(0.5); }} alApartar={aparta} enviando={enviando} aviso={aviso} /></div>
 
         <Horario dias={dias} proxima={proxima} ahora={ahora} filtro={filtro} setFiltro={filtra} alEscoger={escoge} alCoach={setPerfil} alApp={alApp} />
 

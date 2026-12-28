@@ -10,7 +10,7 @@ import './escenario.css';
 // metal), el título a la izquierda y a la derecha lo que se puede abrir. Atrás, el sello de Alma toma el color de la clase que se ve adentro.
 const PASOS = [
   { id: 'portal', nombre: 'Inicio', texto: 'Su próxima clase, cuánto falta y lo que hay en la semana.' },
-  { id: 'agenda', nombre: 'Clases', texto: 'Reserva, cancela o se forma en la lista de espera.' },
+  { id: 'agenda', nombre: 'Clases', texto: 'Escoge su reformer, cancela o se forma en la lista de espera.' },
   { id: 'pase', nombre: 'Mi pase', texto: 'El QR que se lee en el mostrador al llegar.' },
   { id: 'evolucion', nombre: 'Progreso', texto: 'Sus clases del mes, sus insignias y sus fotos.' },
   { id: 'cafeteria', nombre: 'Café y más', texto: 'Pide su café. En Inicio también están eventos, cumpleaños y recetas.', de: ['cafeteria', 'eventos', 'cumpleanos', 'nutricion'] },
