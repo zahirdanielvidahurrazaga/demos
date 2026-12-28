@@ -1,40 +1,37 @@
 import { useState } from 'react';
-import { SUCURSALES, ahoraDe, encargadoDe, nombreCorto, sucursalDe } from './datos';
+import { ahoraDe, encargadoDe, nombreCorto, sucursalDe } from './datos';
 import { Isotipo, Wordmark } from './marca';
 import { Ventana } from './comun';
 import './staff.css';
 
 // Piezas compartidas de las pantallas del equipo (Caja, Barra, Encargado, Dueño).
 
-export function CabStaff({ titulo, suc, e, derecha, alCambiarSuc, todas = false }) {
+export function CabStaff({ titulo, suc, e, derecha, selector }) {
   const h = new Date(ahoraDe(e));
   return (
     <header className="bs-cab">
       <div className="bs-cab-marca"><Isotipo size={34} fondo="#EDB23B" color="#151413" grosor={11} /><Wordmark alto={19} sub={false} /></div>
       <div className="bs-cab-lugar">
         <b>{titulo}</b>
-        {alCambiarSuc ? (
-          <select value={suc || ''} onChange={(ev) => alCambiarSuc(ev.target.value || null)}>
-            {todas && <option value="">Las 4 sucursales</option>}
-            {SUCURSALES.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-          </select>
-        ) : <span>{sucursalDe(suc).nombre}</span>}
+        {selector || <span>{sucursalDe(suc).nombre}</span>}
       </div>
       <div className="bs-cab-der">
         {derecha}
-        <span className={`bs-reloj ${e.desfase ? 'simulado' : ''}`}>{h.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}{e.desfase ? ' · simulado' : ''}</span>
+        <span className={`bs-reloj ${e.desfase ? 'simulado' : ''}`}>{h.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}{e.desfase ? <small>Hora simulada</small> : ''}</span>
       </div>
     </header>
   );
 }
 
 // Autorización con el PIN del encargado de la sucursal (cancelaciones, etc.).
-export function PedirPin({ titulo, suc, alCerrar, alAutorizar }) {
+// `propio`: quien tiene el permiso de cancelar solo escribe el motivo
+export function PedirPin({ titulo, suc, propio = null, alCerrar, alAutorizar }) {
   const enc = encargadoDe(suc);
   const [pin, setPin] = useState('');
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState('');
   const autorizar = () => {
+    if (propio) { alAutorizar(motivo.trim(), propio); return; }
     if (pin !== enc.pin) { setError('PIN incorrecto.'); setPin(''); return; }
     alAutorizar(motivo.trim(), enc.id);
   };
@@ -42,10 +39,10 @@ export function PedirPin({ titulo, suc, alCerrar, alAutorizar }) {
     <Ventana titulo={titulo} alCerrar={alCerrar} ancho={420}>
       <form className="bs-forma" onSubmit={(ev) => { ev.preventDefault(); autorizar(); }}>
         <label className="bs-campo">Motivo<input value={motivo} onChange={(ev) => setMotivo(ev.target.value)} placeholder="Ej. bebida equivocada" autoFocus /></label>
-        <label className="bs-campo">PIN de {enc.nombre}<input value={pin} onChange={(ev) => { setPin(ev.target.value.replace(/\D/g, '').slice(0, 4)); setError(''); }} inputMode="numeric" type="password" placeholder="••••" /></label>
-        <p className="bs-nota">Demo: el PIN de {nombreCorto(enc.nombre)} es <b>{enc.pin}</b>.</p>
+        {!propio && <><label className="bs-campo">PIN de {enc.nombre}<input value={pin} onChange={(ev) => { setPin(ev.target.value.replace(/\D/g, '').slice(0, 4)); setError(''); }} inputMode="numeric" type="password" placeholder="••••" /></label>
+        <p className="bs-nota">Demo: el PIN de {nombreCorto(enc.nombre)} es <b>{enc.pin}</b>.</p></>}
         {error && <p className="bs-error">{error}</p>}
-        <button type="submit" className="bs-boton grande" disabled={motivo.trim().length < 3 || pin.length < 4}>Autorizar</button>
+        <button type="submit" className="bs-boton grande" disabled={motivo.trim().length < 3 || (!propio && pin.length < 4)}>{propio ? 'Cancelar el ticket' : 'Autorizar'}</button>
       </form>
     </Ventana>
   );

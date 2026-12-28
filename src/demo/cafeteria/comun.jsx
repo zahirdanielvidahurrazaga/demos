@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Star, X } from 'lucide-react';
 import { KaizenWordmark } from '../kaizen/marca';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -8,7 +8,7 @@ import { KaizenWordmark } from '../kaizen/marca';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function useAhora(cada = 1000) {
-  const [t, setT] = useState(Date.now());
+  const [t, setT] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setT(Date.now()), cada); return () => clearInterval(id); }, [cada]);
   return t;
 }
@@ -45,6 +45,7 @@ export function useLector(alLeer, activo = true) {
   }, [activo]);
 }
 
+export const Estrellas = ({ n, size = 16 }) => <span className="bc-estrellas" role="img" aria-label={`${n} de 5`}>{[1, 2, 3, 4, 5].map((x) => <Star key={x} size={size} fill={x <= Math.round(n) ? 'currentColor' : 'none'} strokeWidth={1.8} />)}</span>;
 export function enRaiz(nodo) { return createPortal(nodo, document.body); }
 
 export function Ventana({ titulo, alCerrar, children, ancho = 480, className = '', oscura = false }) {
@@ -65,10 +66,23 @@ export function Ventana({ titulo, alCerrar, children, ancho = 480, className = '
   );
 }
 
+// Imprime SOLO ese pedazo (la hoja de limpieza en carta, el ticket en 80 mm): se copia al
+// final de la página, se esconde lo demás al imprimir y se quita al terminar.
+export function imprimir(nodo, { rollo = false } = {}) {
+  if (!nodo) return;
+  const hoja = document.createElement('div'); hoja.className = `bc-impresion ${rollo ? 'rollo' : ''}`; hoja.append(nodo.cloneNode(true));
+  const pagina = document.createElement('style');
+  pagina.textContent = rollo ? `@page { size: 80mm ${Math.ceil(nodo.offsetHeight * 0.2646) + 12}mm; margin: 0; }` : '@page { size: letter; margin: 13mm; }';
+  document.head.append(pagina); document.body.append(hoja); document.documentElement.classList.add('bc-imprime');
+  const quitar = () => { document.documentElement.classList.remove('bc-imprime'); hoja.remove(); pagina.remove(); };
+  window.addEventListener('afterprint', quitar, { once: true });
+  window.print();
+}
+
 // Aviso flotante ("listo", "guardado"…)
 let mostrarAviso = () => {};
 export function avisar(texto) { mostrarAviso(texto); }
-export function Avisos() {
+export function Avisos({ equipo = false, barra = 0 }) {
   const [lista, setLista] = useState([]);
   useEffect(() => {
     mostrarAviso = (texto) => {
@@ -78,7 +92,7 @@ export function Avisos() {
     };
     return () => { mostrarAviso = () => {}; };
   }, []);
-  return enRaiz(<div className="bc-avisos" aria-live="polite">{lista.map((a) => <div key={a.id} className="bc-aviso">{a.texto}</div>)}</div>);
+  return enRaiz(<div className={`bc-avisos ${equipo ? 'equipo' : ''}`} style={{ '--bc-barra': `${barra}px` }} aria-live="polite">{lista.map((a) => <div key={a.id} className="bc-aviso">{a.texto}</div>)}</div>);
 }
 
 // Pasarela de PRUEBA (no cobra nada): tarjeta 4242 aprueba, 4000 0000 0000 0002 rechaza.
@@ -94,7 +108,7 @@ export function PagoPrueba({ total, alPagar, alCancelar, boton = 'Pagar' }) {
   };
   return (
     <div className="bc-pago">
-      <p className="bc-pago-aviso">Pago de prueba · no se cobra nada</p>
+      <p className="bc-pago-aviso">Pago de prueba, no se cobra nada</p>
       <label>Tarjeta<input value={num} onChange={(ev) => setNum(ev.target.value)} inputMode="numeric" /></label>
       <div className="bc-pago-fila"><label>Vence<input defaultValue="12 / 29" /></label><label>CVC<input defaultValue="123" /></label></div>
       {estado === 'rechazada' && <p className="bc-pago-error">La tarjeta fue rechazada. Prueba con 4242 4242 4242 4242.</p>}
