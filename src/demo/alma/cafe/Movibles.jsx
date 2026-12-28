@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { arrastre, liga, resorte } from '../movil/gestos';
 import { pesos } from './datos';
 
@@ -18,3 +18,9 @@ export function Inclina({ ref, children, className = '', alMover }) {
 
 /** Un número que rueda al cambiar. */
 export const Cuenta = ({ n, pesos: dinero }) => <span className="cf-cuenta"><i key={n}>{dinero ? pesos(n) : n}</i></span>;
+
+/** Ondas de los tres ritmos que salen volando: el pedido listo, las velas apagadas. */
+export function Fiesta() {
+  const [ps] = useState(() => Array.from({ length: 18 }, (_, i) => { const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.3; const d = 120 + Math.random() * 90; return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.9, g: Math.random() * 300 - 150, c: ['#ffd23f', '#ffa4b9', '#fffaf3', '#394ee1'][i % 4] }; }));
+  return <span className="cf-fiesta" aria-hidden="true">{ps.map((p, i) => <svg key={i} viewBox="0 0 34 14" style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--g': `${p.g}deg`, color: p.c }}><path d="M2 7c5-8 10-8 15 0s10 8 15 0" /></svg>)}</span>;
+}

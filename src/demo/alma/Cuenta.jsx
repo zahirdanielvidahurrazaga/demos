@@ -68,7 +68,7 @@ const CAMPOS = [
   ['emergency_contact_phone', 'Teléfono de emergencia', 'tel'],
 ];
 
-function HojaDatos({ abierta, alCerrar }) {
+export function HojaDatos({ abierta, alCerrar }) {
   const { user, refreshUserData } = useAuth();
   const [valores, setValores] = useState(null);
   const [errorCarga, setErrorCarga] = useState(false);

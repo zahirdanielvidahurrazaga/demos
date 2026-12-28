@@ -5,7 +5,7 @@ import { Pantalla } from '../movil/Capas';
 import { quieto } from '../movil/gestos';
 import { ESTADOS, fotoDe, pesos } from './datos';
 import { Foto } from './Piezas';
-import { Inclina } from './Movibles';
+import { Fiesta, Inclina } from './Movibles';
 
 // EL PEDIDO EN VIVO: el vaso de lo que pidió se llena mientras lo preparan (24 cuadros de bulto en una lámina: scripts/alma/marca/cafe.py,
 // «llena»). Lo que no va en vaso (taza, bowl, pan) se va pintando de abajo hacia arriba. Al quedar listo sale el producto terminado.
@@ -52,10 +52,4 @@ function Vaso({ i, de }) {
     id = requestAnimationFrame(paso); return () => cancelAnimationFrame(id);
   }, [i]);
   return <div ref={ref} className="cf-vaso" role="img" aria-label="Tu bebida" style={{ backgroundImage: `url(/alma/cafe/llena-${de}.webp)` }} />;
-}
-
-/** Ondas de los tres ritmos que salen cuando ya está. */
-function Fiesta() {
-  const [ps] = useState(() => Array.from({ length: 18 }, (_, i) => { const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.3; const d = 120 + Math.random() * 90; return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.9, g: Math.random() * 300 - 150, c: ['#ffd23f', '#ffa4b9', '#fffaf3', '#394ee1'][i % 4] }; }));
-  return <span className="cf-fiesta" aria-hidden="true">{ps.map((p, i) => <svg key={i} viewBox="0 0 34 14" style={{ '--x': `${p.x}px`, '--y': `${p.y}px`, '--g': `${p.g}deg`, color: p.c }}><path d="M2 7c5-8 10-8 15 0s10 8 15 0" /></svg>)}</span>;
 }

@@ -19,6 +19,7 @@ import { Paginas, Pestana } from './movil/Paginas';
 import { PantallaBeFit } from './movil/Capas';
 import Cafe from './cafe/Cafe';
 import Eventos from './eventos/Eventos';
+import Cumple from './cumple/Cumple';
 import { usePedidos } from './cafe/datos';
 import Nota from './movil/Nota';
 
@@ -86,7 +87,8 @@ export default function AlmaApp({ cfg, vista, alVista, altoEncabezado, claseInic
           </div>
           {encima === 'cafeteria' && <Cafe cfg={cfg} abierta={!deTab} misPedidos={misPedidos} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
           {encima === 'eventos' && <Eventos abierta={!deTab} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
-          {encima && !['cafeteria', 'eventos'].includes(encima) && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
+          {encima === 'cumpleanos' && <Cumple abierta={!deTab} alCerrar={() => alVista(base)} alFin={() => setEncima(null)} />}
+          {encima && !['cafeteria', 'eventos', 'cumpleanos'].includes(encima) && <PantallaBeFit key={encima} abierta={!deTab} titulo={encima} alCerrar={() => alVista(base)} alFin={() => setEncima(null)}><Piel />{pantallaDe(encima)}</PantallaBeFit>}
           <HojaClase dato={clase} cfg={cfg} alCerrar={() => setClase(null)} alPlanes={() => setPlanes(true)} alVerPase={() => setPase(true)} />
           <div id="alma-pantallas" />
         </div>
