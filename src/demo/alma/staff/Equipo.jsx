@@ -16,7 +16,7 @@ const PANELES = {
   recepcion: {
     nombre: 'Mostrador',
     secciones: [
-      { id: 'escanear', texto: 'Control de acceso', Icono: ScanLine },
+      { id: 'escanear', texto: 'Entrada', Icono: ScanLine },
       { id: 'clases', texto: 'Clases de hoy', Icono: ListChecks },
       { id: 'ventas', texto: 'Ventas', Icono: DollarSign },
     ],
@@ -45,7 +45,7 @@ const PANELES = {
     // Mismas secciones que el menú de Admin.jsx (con sus módulos), más "Hoy".
     secciones: [
       { id: 'hoy', texto: 'Hoy', Icono: LayoutDashboard },
-      { id: 'mostrador', texto: 'Mostrador QR', Icono: ScanLine },
+      { id: 'mostrador', texto: 'Entrada', Icono: ScanLine },
       { id: 'clases', texto: 'Clases', Icono: CalendarDays },
       { id: 'ventas', texto: 'Ventas', Icono: DollarSign },
       { id: 'reportes', texto: 'Reportes', Icono: BarChart3 },
@@ -65,12 +65,12 @@ const PANELES = {
   },
 };
 
-export default function Equipo({ cfg, rol, altoEncabezado }) {
+export default function Equipo({ rol, altoEncabezado }) {
   const p = PANELES[rol];
   const secciones = p.secciones.filter((x) => !x.modulo || moduloActivo(x.modulo));
   const [seccion, setSeccion] = useState(secciones[0].id);
   return (
-    <Panel cfg={cfg} rol={p.nombre} secciones={secciones} activa={seccion} alCambiar={(id) => { setSeccion(id); window.scrollTo({ top: 0 }); }} altoEncabezado={altoEncabezado}>
+    <Panel rol={p.nombre} secciones={secciones} activa={seccion} alCambiar={(id) => { setSeccion(id); window.scrollTo({ top: 0 }); }} altoEncabezado={altoEncabezado}>
       <p.Contenido seccion={seccion} />
     </Panel>
   );

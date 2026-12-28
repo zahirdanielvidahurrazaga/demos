@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { CalendarCheck, CalendarPlus, Check, ChevronDown, Clock, Hourglass, Loader2, Users } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { addClassToCalendar } from '../../hooks/useCalendar';
 import { mexicoClassStart } from '../../lib/dates';
-import { a } from './estilo';
-import { Avatar, Aviso, Boton, Chip, Hoja } from './ui';
+import { Avatar, Aviso, Hoja } from './piezas';
+import { Onda } from './sitio/marcaPiezas';
+import { ritmoDe } from './sitio/marcaRitmos';
+import { CLASES, COACHES, INTENSIDAD, lista } from './sitio/marcaTextos';
 import {
-  coachDe, cuandoTexto, descargarIcs, diaTexto, estadoDeClase, hora, ilimitado, inicioDeClase, MOTIVOS_CANCELAR,
+  coachDe, descargarIcs, diaTexto, estadoDeClase, faltaTexto, hora, ilimitado, inicioDeClase, MOTIVOS_CANCELAR,
 } from './datos';
 
 // Una clase: qué es, quién la da, cuántos lugares quedan y LA acción que toca
@@ -44,6 +46,7 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
   const estado = estadoDeClase(clase, myReservations, fecha);
   const inicio = inicioDeClase(clase, fecha);
   const coach = coachDe(clase, coaches);
+  const nombre = (coach?.full_name || clase.instructor || '').split(' ')[0];
   const h = hora(clase.time);
   const lugares = clase.spots ?? 0;
   const vencida = planExpiresAt && new Date(planExpiresAt) < new Date();
@@ -60,7 +63,7 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
     if (classesRemaining <= 0) { setMensaje(['error', 'No te quedan clases en tu paquete.', true]); return; }
     if (vencida) { setMensaje(['error', 'Tu membresía venció. Renuévala para reservar.', true]); return; }
     const r = await bookClass(clase, estado.tipo === 'llena' ? apartar : false);
-    if (r === 'confirmed') setMensaje(['ok', '¡Listo! Tu lugar está apartado.']);
+    if (r === 'confirmed') setMensaje(null);   // la hoja cambia sola a «Tu lugar está apartado»
     else if (r === 'waitlist') setMensaje(['ok', apartar ? 'Estás en la lista. Si se libera un lugar, es tuyo automáticamente.' : 'Estás en la lista. Te avisamos si se libera un lugar.']);
     else setMensaje(['error', 'No se pudo reservar. Actualiza e inténtalo de nuevo.']);
   });
@@ -100,151 +103,60 @@ export default function HojaClase({ clase: claseAbierta, fecha, cfg, alCerrar, a
     setEnCalendario('descargado');
   };
 
+  const r = ritmoDe(clase.title); const ficha = CLASES[clase.title]; const van = companeras?.length || 0;
+
   return (
     <Hoja abierta alCerrar={alCerrar} titulo={clase.title}>
-      <div style={{ padding: '26px 22px 4px' }}>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <Chip claro>{diaTexto(inicio)}</Chip>
-          <Chip claro>{cuandoTexto(inicio)}</Chip>
-        </div>
-        <div style={{ fontSize: '3.4rem', fontWeight: 300, lineHeight: 1, letterSpacing: '-0.04em', marginTop: 16 }}>
-          {h.texto}<span style={{ fontSize: '1rem', fontWeight: 500, marginLeft: 4, color: a.suave, letterSpacing: 0 }}>{h.sufijo}</span>
-        </div>
-        <h2 style={{ margin: '6px 0 0', fontWeight: 700, fontSize: '1.7rem', letterSpacing: '-0.03em', lineHeight: 1.1 }}>{clase.title}</h2>
+      <div className="ak-ficha-cab" data-ritmo={r.id}>
+        <p className="ak-ficha-cuando">{diaTexto(inicio)}, {h.texto} {h.sufijo} <span>{estado.tipo === 'paso' ? '' : faltaTexto(inicio)}</span></p>
+        <h2 className="ak-hoja-t">{clase.title}</h2>
+        <Onda r={r} w={330} h={46} viva grueso={8} />
       </div>
-      <div style={{ padding: '18px 22px 26px' }}>
-        {clase.description && <p style={{ margin: '0 0 4px', color: a.suave, lineHeight: 1.55, fontSize: '0.94rem' }}>{clase.description}</p>}
+      <dl className="ak-datos">
+        <div><dt>Qué se hace</dt><dd>{ficha?.haces || clase.description}</dd></div>
+        {ficha && <div><dt>Qué trabajas</dt><dd>{lista(ficha.trabajas)}.</dd></div>}
+        <div><dt>{INTENSIDAD[r.id].nivel}</dt><dd>{clase.level ? `${clase.level}. ` : ''}{lugares > 0 ? `${lugares === 1 ? 'Queda 1 lugar' : `Quedan ${lugares} lugares`} de ${clase.max_spots ?? lugares}.` : 'La clase está llena.'}</dd></div>
+      </dl>
+      <button type="button" className="ak-coach" aria-expanded={verCoach} onClick={() => setVerCoach((v) => !v)}>
+        <Avatar src={coach?.avatar_url} nombre={coach?.full_name || clase.instructor} tam={54} ritmo={r.id} /><span><small>Tu coach</small><b>{coach?.full_name || clase.instructor}</b></span><i aria-hidden="true">+</i>
+      </button>
+      {verCoach && <p className="ak-coach-txt">{COACHES[nombre] ? `${COACHES[nombre].texto} ` : ''}{coach?.bio || (COACHES[nombre] ? '' : 'Pronto conocerás más de tu coach.')}{coach?.experience ? ` Tiene ${coach.experience} de experiencia.` : ''}</p>}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 18 }}>
-          <button type="button" onClick={() => setVerCoach((v) => !v)} aria-expanded={verCoach} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12, borderRadius: 20, background: a.tenue, border: 'none', cursor: 'pointer', color: a.tinta, textAlign: 'left' }}>
-            <Avatar src={coach?.avatar_url} nombre={coach?.full_name || clase.instructor} tam={38} borde="var(--a-solido)" />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '0.72rem', color: a.suave }}>Coach</div>
-              <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{coach?.full_name?.split(' ')[0] || clase.instructor}</div>
-            </div>
-            <ChevronDown size={16} style={{ marginLeft: 'auto', flexShrink: 0, transform: verCoach ? 'rotate(180deg)' : 'none', transition: 'transform .25s ease', color: 'var(--a-suave)' }} />
-          </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12, borderRadius: 20, background: a.tenue }}>
-            <span style={{ width: 38, height: 38, borderRadius: '50%', background: a.solido, display: 'flex', alignItems: 'center', justifyContent: 'center', color: a.tinta, flexShrink: 0 }}><Users size={18} /></span>
-            <div>
-              <div style={{ fontSize: '0.72rem', color: a.suave }}>Lugares</div>
-              <div style={{ fontWeight: 600 }}>{lugares > 0 ? `${lugares === 1 ? 'Queda 1' : `Quedan ${lugares}`} de ${clase.max_spots ?? lugares}` : 'Llena'}</div>
-            </div>
-          </div>
-        </div>
+      {/* La acción que toca según su reserva */}
+      <div className="ak-accion">
+        {estado.tipo === 'paso' && <Aviso>Esta clase ya pasó.</Aviso>}
 
-        {verCoach && (
-          <div style={{ marginTop: 10, padding: 16, borderRadius: 22, background: a.tenue, animation: 'alma-entra .35s ease both' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Avatar src={coach?.avatar_url} nombre={coach?.full_name || clase.instructor} tam={52} borde="var(--a-solido)" />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>{coach?.full_name || clase.instructor}</div>
-                {coach?.experience && <div style={{ fontSize: '0.8rem', color: a.suave, marginTop: 2 }}>{coach.experience}</div>}
-              </div>
-            </div>
-            <p style={{ margin: '12px 0 0', fontSize: '0.9rem', lineHeight: 1.55, color: coach?.bio ? a.tinta : a.suave }}>
-              {coach?.bio || 'Pronto conocerás más de tu coach.'}
-            </p>
-          </div>
-        )}
+        {estado.tipo === 'libre' && <>
+          <button type="button" className="ak-boton ancho" onClick={reservar} disabled={enviando}>{enviando && <Loader2 className="ak-gira" size={18} />}Reservar mi lugar</button>
+          <p>{ilimitado(classesRemaining) ? 'Tu plan es ilimitado.' : `Usa 1 de tus ${classesRemaining} clases.`} Puedes cancelar hasta 5 horas antes.</p>
+        </>}
 
-        {/* La acción que toca según su reserva */}
-        <div style={{ marginTop: 20 }}>
-          {estado.tipo === 'paso' && <Aviso>Esta clase ya pasó.</Aviso>}
+        {estado.tipo === 'llena' && <>
+          <div className="ak-nota"><div><b>Está llena. Entra a la lista de espera.</b><small>No se descuenta ninguna clase hasta que tengas lugar.</small>
+            <label><input type="checkbox" checked={apartar} onChange={(e) => setApartar(e.target.checked)} />Apártamelo solo si se libera un lugar</label></div></div>
+          <button type="button" className="ak-boton ancho" onClick={reservar} disabled={enviando}>{enviando && <Loader2 className="ak-gira" size={18} />}Entrar a la lista de espera</button>
+        </>}
 
-          {estado.tipo === 'libre' && (
-            <>
-              <Boton onClick={reservar} disabled={enviando} style={{ width: '100%' }}>
-                {enviando ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : <CalendarCheck size={18} />}
-                Reservar mi lugar
-              </Boton>
-              <div style={{ textAlign: 'center', fontSize: '0.8rem', color: a.suave, marginTop: 8 }}>
-                {ilimitado(classesRemaining) ? 'Tu plan es ilimitado' : `Usa 1 de tus ${classesRemaining} clases · puedes cancelar hasta 5 h antes`}
-              </div>
-            </>
-          )}
+        {estado.tipo === 'mia' && <>
+          <div className="ak-nota r" data-ritmo={r.id}><Check size={26} strokeWidth={3} /><div><b>Tu lugar está apartado</b></div></div>
+          <div className="ak-pareja"><button type="button" className="ak-boton" onClick={alVerPase}>Ver mi pase</button><button type="button" className="ak-boton fino mal" onClick={cancelar} disabled={enviando}>{enviando && <Loader2 className="ak-gira" size={16} />}Cancelar</button></div>
+          <button type="button" className="ak-boton fino ancho" onClick={agregarCalendario}>{enCalendario === 'descargado' ? 'Descargado: ábrelo para agregarlo' : enCalendario ? 'Ya está en tu calendario' : 'Agregar a mi calendario'}</button>
+          <div><b style={{ fontWeight: 800 }}>{companeras === null ? 'Buscando quién más va…' : van ? `${van === 1 ? 'Va 1 persona' : `Van ${van} personas`} contigo` : 'Eres la primera en apartar'}</b>
+            {van > 0 && <ul className="ak-gente">{companeras.map((m, i) => <li key={i}><Avatar src={m.avatar_url} nombre={m.first_name} tam={52} /><span>{m.first_name}</span></li>)}</ul>}</div>
+        </>}
 
-          {estado.tipo === 'llena' && (
-            <>
-              <div style={{ padding: 14, borderRadius: 20, border: `1px solid ${a.linea}` }}>
-                <div style={{ fontWeight: 600 }}>Está llena. Entra a la lista de espera.</div>
-                <div style={{ fontSize: '0.84rem', color: a.suave, marginTop: 4 }}>No se descuenta ninguna clase hasta que tengas lugar.</div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, cursor: 'pointer', fontSize: '0.9rem' }}>
-                  <input type="checkbox" checked={apartar} onChange={(e) => setApartar(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--a-tinta)' }} />
-                  Apártamelo solo si se libera un lugar
-                </label>
-              </div>
-              <Boton onClick={reservar} disabled={enviando} style={{ width: '100%', marginTop: 12 }}>
-                {enviando ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : <Hourglass size={18} />}
-                Entrar a la lista de espera
-              </Boton>
-            </>
-          )}
+        {estado.tipo === 'espera' && <>
+          <div className="ak-nota"><b>{posicion ?? '…'}</b><div><b>{posicion ? `Eres la número ${posicion} de la lista` : 'Estás en la lista de espera'}</b><small>{estado.r?.autoClaim ? 'Si se libera un lugar, es tuyo automáticamente.' : 'Te avisamos si se libera un lugar.'}</small></div></div>
+          <button type="button" className="ak-boton fino ancho" onClick={cancelar} disabled={enviando}>Salir de la lista</button>
+        </>}
 
-          {estado.tipo === 'mia' && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 14, borderRadius: 20, background: a.tinta, color: a.sobreTinta }}>
-                <Check size={20} /> <span style={{ fontWeight: 600 }}>Tu lugar está apartado</span>
-              </div>
-              <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-                <Boton tipo="vidrio" onClick={alVerPase} style={{ flex: 1 }}>Ver mi pase</Boton>
-                <Boton tipo="vidrio" onClick={cancelar} disabled={enviando} style={{ flex: 1, color: a.peligro }}>
-                  {enviando && <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />} Cancelar
-                </Boton>
-              </div>
-              <Boton tipo="linea" onClick={agregarCalendario} style={{ width: '100%', marginTop: 10 }}>
-                {enCalendario ? <Check size={17} /> : <CalendarPlus size={17} />} {enCalendario === 'descargado' ? 'Descargado: ábrelo para agregarlo' : enCalendario ? 'En tu calendario' : 'Agregar a mi calendario'}
-              </Boton>
+        {estado.tipo === 'oferta' && <>
+          <div className="ak-nota r" data-ritmo={r.id}><div><b>Se liberó un lugar para ti</b><small>Confirma antes de que pase a la siguiente persona.</small></div></div>
+          <div className="ak-pareja"><button type="button" className="ak-boton" onClick={aceptar} disabled={enviando}>Lo quiero</button><button type="button" className="ak-boton fino" onClick={ceder} disabled={enviando}>Cederlo</button></div>
+        </>}
 
-              <div style={{ marginTop: 18 }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 600, color: a.suave, marginBottom: 10 }}>
-                  {companeras === null ? 'Buscando quién más va…' : companeras.length ? `Van contigo · ${companeras.length}` : 'Aún nadie más. ¡Eres la primera!'}
-                </div>
-                {companeras?.length > 0 && (
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                    {companeras.map((m, i) => (
-                      <div key={i} style={{ width: 54, textAlign: 'center' }}>
-                        <Avatar src={m.avatar_url} nombre={m.first_name} tam={46} borde={m.checked_in ? 'var(--a-tinta)' : 'var(--a-solido)'} />
-                        <div style={{ fontSize: '0.7rem', fontWeight: 600, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.first_name}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {estado.tipo === 'espera' && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, border: `1px solid ${a.linea}` }}>
-                <span style={{ fontWeight: 300, fontSize: '2.4rem', lineHeight: 1, color: a.tinta, minWidth: 34, textAlign: 'center' }}>{posicion ?? '·'}</span>
-                <div>
-                  <div style={{ fontWeight: 600 }}>{posicion ? `Eres la número ${posicion} en la lista` : 'Estás en la lista de espera'}</div>
-                  <div style={{ fontSize: '0.84rem', color: a.suave }}>{estado.r?.autoClaim ? 'Si se libera un lugar, es tuyo automáticamente.' : 'Te avisamos si se libera un lugar.'}</div>
-                </div>
-              </div>
-              <Boton tipo="vidrio" onClick={cancelar} disabled={enviando} style={{ width: '100%', marginTop: 12 }}>Salir de la lista</Boton>
-            </>
-          )}
-
-          {estado.tipo === 'oferta' && (
-            <>
-              <div style={{ padding: 14, borderRadius: 20, background: a.tinta, color: a.sobreTinta }}>
-                <div style={{ fontWeight: 300, fontSize: '1.6rem' }}>¡Se liberó un lugar!</div>
-                <div style={{ fontSize: '0.86rem', opacity: 0.9, display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                  <Clock size={14} /> Confirma antes de que pase a la siguiente.
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-                <Boton onClick={aceptar} disabled={enviando} style={{ flex: 1.4 }}>Lo quiero</Boton>
-                <Boton tipo="vidrio" onClick={ceder} disabled={enviando} style={{ flex: 1 }}>Ceder</Boton>
-              </div>
-            </>
-          )}
-
-          {mensaje && <Aviso tono={mensaje[0]}>{mensaje[1]}</Aviso>}
-          {mensaje?.[2] && alPlanes && <Boton onClick={alPlanes} style={{ width: '100%', marginTop: 10 }}>Ver planes</Boton>}
-        </div>
+        {mensaje && <Aviso tono={mensaje[0]}>{mensaje[1]}</Aviso>}
+        {mensaje?.[2] && alPlanes && <button type="button" className="ak-boton marca ancho" onClick={alPlanes}>Ver planes</button>}
       </div>
     </Hoja>
   );

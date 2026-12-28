@@ -41,3 +41,14 @@ function Estampa({ e, quieto }) {
 
 export const Estampas = ({ quieto }) => ESTAMPAS.map((e) => <Estampa key={e.t} e={e} quieto={quieto} />);
 export const Metas = () => <ul className="mk-metas">{ESTAMPAS.map((e) => <li key={e.t}><b>{e.t}</b><span>{e.meta}</span></li>)}</ul>;
+
+/** Una estampa quieta, para la app: la insignia que ya ganaste o su hueco en el álbum. Las que cree el estudio con otro nombre salen con su dibujo. */
+export function EstampaFija({ nombre, dibujo, ganada }) {
+  const id = useId().replace(/[^a-z0-9]/gi, ''); const e = ESTAMPAS.find((x) => x.t === nombre); const sil = e ? e.sil() : <path d={orilla(16, 5, 95)} transform="translate(10 10) scale(1.1)" />;
+  return (
+    <span className="ak-estampa" data-falta={!ganada} aria-hidden="true"><svg viewBox="-12 -12 264 264">
+      {ganada ? <><g fill="#fff" stroke="#fff" strokeWidth="17" strokeLinejoin="round">{sil}</g>{e ? e.arte(id) : <><g fill={azul}>{sil}</g><text x="120" y="152" fontSize="90" textAnchor="middle">{dibujo || '★'}</text></>}</>
+        : <><g fill="var(--ar)" stroke="var(--ar2)" strokeWidth="9" strokeLinejoin="round">{sil}</g><g fill="none" stroke="var(--s)" strokeWidth="3" strokeDasharray="3 9" strokeLinecap="round">{sil}</g></>}
+    </svg></span>
+  );
+}

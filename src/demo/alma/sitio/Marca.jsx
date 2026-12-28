@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLetra } from '../letra';
 import { useAuth } from '../../../context/AuthContext';
 import { useClases, useSinMovimiento } from './usos';
 import { creaMarca } from './motorMarca';
@@ -29,10 +30,6 @@ function useVertical() {
 }
 
 function useAhora(ms = 20000) { const [t, setT] = useState(() => Date.now()); useEffect(() => { const i = setInterval(() => setT(Date.now()), ms); return () => clearInterval(i); }, [ms]); return t; }
-function useLetra() {   // Mona Sans (OFL), de Google Fonts como las demás letras del sitio
-  useEffect(() => { if (document.getElementById('mk-letra')) return; const l = document.createElement('link'); l.id = 'mk-letra'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap'; document.head.appendChild(l); }, []);
-}
-
 const ORILLA = orilla();
 function Sello({ onClick }) {
   return (

@@ -24,6 +24,7 @@ import { EVENTO_NAVEGAR } from '../demo/navegacionDemo';
 import { recolorearDemo } from '../demo/recolorearDemo';
 import AlmaApp from '../demo/alma/AlmaApp';
 import EquipoAlma from '../demo/alma/staff/Equipo';
+import PielAlma from '../demo/alma/Piel';
 
 // El sitio público (películas y 3D) solo se baja si se abre.
 const SitioAlma = lazy(() => import('../demo/alma/sitio/SitioAlma'));
@@ -367,6 +368,7 @@ export default function Demo() {
       {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} />}
       {rol === 'clienta' && !appPropia && (
         <>
+          {cfg.appClienta === 'alma' && <PielAlma />}
           {vista === 'portal' && <Portal />}
           {vista === 'agenda' && <Agenda />}
           {vista === 'evolucion' && <Evolucion />}

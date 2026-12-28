@@ -1,32 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, CalendarClock, Users } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { supabase } from '../../../lib/supabase';
 import { mexicoTodayStr } from '../../../lib/dates';
 import Admin from '../../../pages/Admin';
-import { a, vidrio } from '../estilo';
-import { Avatar, TarjetaTinta } from '../ui';
+import Piel from '../Piel';
+import { Avatar, Hora, Simbolo } from '../piezas';
 import { fechaLarga, hora } from '../datos';
-import { Encabezado } from './Panel';
+import { Cupo, Encabezado } from './Panel';
+import { Escanear } from './Mostrador';
 import { clasesDeHoy } from './checkin';
-import { estilosAdmin, useVidrioAdmin } from './pielAdmin';
+import { useCajasAdmin } from './pielAdmin';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DIRECCIÓN — Studio Alma (modo mixto). "Hoy" es una pantalla propia; las demás
 // secciones son las de Be Fit (pages/Admin.jsx incrustado, sin su menú) con la
-// piel de Alma: misma letra, vidrio y colores (pielAdmin.js).
+// piel de Alma: misma letra, cajas y colores (Piel.jsx, piel.css y pielAdmin.js).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function Direccion({ seccion, recepcion }) {
   if (seccion === 'hoy') return <Hoy />;
+  if (seccion === 'mostrador') return <Escanear />;   // el mismo control de entrada que usa recepción
   return <SeccionBeFit seccion={seccion} recepcion={recepcion} />;
 }
 
 export function SeccionBeFit({ seccion, recepcion }) {
-  const ref = useVidrioAdmin();
+  const ref = useCajasAdmin();
   return (
-    <div ref={ref} className="alma-admin">
-      <style>{estilosAdmin}</style>
+    <div ref={ref} className="alma-admin ajena">
+      <Piel />
       <Admin seccion={seccion} incrustado recepcion={recepcion} />
     </div>
   );
@@ -72,82 +73,22 @@ function Hoy() {
   const cupo = hoy.reduce((s, x) => s + (x.c.max_spots ?? 0), 0);
   const ocupados = hoy.reduce((s, x) => s + Math.max(0, (x.c.max_spots ?? 0) - (x.c.spots ?? 0)), 0);
   const ocupacion = cupo ? Math.round((ocupados / cupo) * 100) : 0;
-  const saludo = saludoDelDia();
 
   return (
     <>
-      <Encabezado ligero={`${saludo},`} fuerte={(profileName || 'Dirección').split(' ')[0]} sub="Así va el estudio hoy." />
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-        <TarjetaTinta radio={28}>
-          <div style={{ padding: 20 }}>
-            <div style={{ fontSize: '0.74rem', letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.8 }}>Ventas del mes</div>
-            <div style={{ fontSize: '2.5rem', fontWeight: 300, letterSpacing: '-0.03em', marginTop: 6 }}>{datos ? pesos(datos.mes) : '—'}</div>
-            <div style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: 4 }}>{datos ? `${datos.ventasMes} ventas · hoy ${pesos(datos.hoy)}` : 'Cargando…'}</div>
-          </div>
-        </TarjetaTinta>
-        {[
-          [datos?.activas ?? '—', 'clientas activas'],
-          [`${ocupacion}%`, `ocupación de hoy · ${ocupados}/${cupo}`],
-          [datos?.entradas ?? '—', 'entradas registradas hoy'],
-        ].map(([n, t]) => (
-          <div key={t} style={{ ...vidrio, borderRadius: 28, padding: 20 }}>
-            <div style={{ fontSize: '2.5rem', fontWeight: 300, letterSpacing: '-0.03em' }}>{n}</div>
-            <div style={{ fontSize: '0.82rem', color: a.suave, marginTop: 4 }}>{t}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 12, marginTop: 12 }}>
-        <section style={{ ...vidrio, borderRadius: 28, padding: 18 }}>
-          <h2 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 700 }}>Clases de hoy</h2>
-          {!hoy.length && <div style={{ color: a.suave, fontSize: '0.88rem' }}>Hoy no hay clases.</div>}
-          <div style={{ display: 'grid', gap: 10 }}>
-            {hoy.map(({ c }) => {
-              const total = c.max_spots ?? 0;
-              const dentro = Math.max(0, total - (c.spots ?? 0));
-              const h = hora(c.time);
-              return (
-                <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ width: 62, fontSize: '1.15rem', fontWeight: 300 }}>{h.texto}<span style={{ fontSize: '0.7rem', color: a.suave, marginLeft: 2 }}>{h.sufijo}</span></span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.title} <span style={{ color: a.suave, fontWeight: 400 }}>· {c.instructor}</span></div>
-                    <div style={{ height: 5, borderRadius: 3, background: a.linea, marginTop: 6, overflow: 'hidden' }}>
-                      <div style={{ width: `${total ? (dentro / total) * 100 : 0}%`, height: '100%', background: a.tinta, borderRadius: 3 }} />
-                    </div>
-                  </div>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Users size={13} />{dentro}/{total}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <div style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-          <section style={{ ...vidrio, borderRadius: 28, padding: 18 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><CalendarClock size={17} /> Por vencer esta semana</h2>
-            {datos && !datos.vencen.length && <div style={{ color: a.suave, fontSize: '0.88rem' }}>Nadie vence en los próximos 7 días.</div>}
-            {(datos?.vencen || []).map((u) => (
-              <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderTop: '1px solid var(--a-linea)' }}>
-                <Avatar src={u.avatar_url} nombre={u.full_name} tam={32} borde="transparent" />
-                <span style={{ flex: 1, fontWeight: 600, fontSize: '0.88rem' }}>{u.full_name}</span>
-                <span style={{ fontSize: '0.78rem', color: a.suave }}>{u.membership_plan} · {fechaLarga(u.plan_expires_at)}</span>
-              </div>
-            ))}
-          </section>
-          <section style={{ ...vidrio, borderRadius: 28, padding: 18 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: '1.05rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><ArrowUpRight size={17} /> Últimas ventas</h2>
-            {datos && !datos.ultimas.length && <div style={{ color: a.suave, fontSize: '0.88rem' }}>Sin ventas este mes.</div>}
-            {(datos?.ultimas || []).map((v, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderTop: '1px solid var(--a-linea)' }}>
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 600, fontSize: '0.88rem' }}>{v.client_name || 'Clienta'}</span>
-                  <span style={{ fontSize: '0.76rem', color: a.suave }}>{v.plan_name} · {new Date(v.created_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</span>
-                </span>
-                <span style={{ fontSize: '1.05rem', fontWeight: 300 }}>{pesos(v.amount)}</span>
-              </div>
-            ))}
-          </section>
+      <Encabezado titulo="Hoy" sub={`${saludoDelDia()}, ${(profileName || 'Dirección').split(' ')[0]}. Así va el estudio.`} />
+      <div className="ak-dos">
+        <div className="ak-col">
+          <section className="ak-bloque" data-ritmo="fluir"><h2 className="ak-h2">Ventas del mes</h2><p className="ak-cifra ak-dinero"><b>{datos ? pesos(datos.mes) : '…'}</b></p><p style={{ fontSize: 18, fontWeight: 700 }}>{datos ? `${datos.ventasMes} ${datos.ventasMes === 1 ? 'venta' : 'ventas'} en el mes. Hoy van ${pesos(datos.hoy)}.` : 'Cargando…'}</p></section>
+          <ul className="ak-numeros" style={{ marginTop: 0 }}><li><b>{datos?.activas ?? '…'}</b>clientas activas</li><li><b>{ocupacion}%</b>de lugares ocupados hoy, {ocupados} de {cupo}</li><li><b>{datos?.entradas ?? '…'}</b>entradas registradas hoy</li></ul>
+          <section className="ak-caja"><h2>Clases de hoy</h2>{!hoy.length && <p>Hoy no hay clases.</p>}
+            <ul className="ak-gentes">{hoy.map(({ c }) => { const total = c.max_spots ?? 0; const dentro = Math.max(0, total - (c.spots ?? 0)); return <li key={c.id}><span style={{ width: 86 }}><Hora h={hora(c.time)} /></span><Simbolo titulo={c.title} /><span className="n"><b>{c.title}</b><small>{c.instructor}</small></span><span className="solo-compu"><Cupo total={total} dentro={dentro} /></span><span className="d">{dentro} de {total}</span></li>; })}</ul></section>
+        </div>
+        <div className="ak-col">
+          <section className="ak-caja"><h2>Planes que vencen esta semana <small>{datos ? datos.vencen.length : ''}</small></h2>{datos && !datos.vencen.length && <p>Nadie vence en los próximos 7 días.</p>}
+            <ul className="ak-gentes">{(datos?.vencen || []).map((u) => <li key={u.id}><Avatar src={u.avatar_url} nombre={u.full_name} tam={42} /><span className="n"><b>{u.full_name}</b><small>{u.membership_plan}</small></span><span className="d">{fechaLarga(u.plan_expires_at)}</span></li>)}</ul></section>
+          <section className="ak-caja"><h2>Últimas ventas</h2>{datos && !datos.ultimas.length && <p>Sin ventas este mes.</p>}
+            <ul className="ak-gentes">{(datos?.ultimas || []).map((v, i) => <li key={i}><span className="n"><b>{v.client_name || 'Clienta'}</b><small>{v.plan_name}, {new Date(v.created_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</small></span><span className="d">{pesos(v.amount)}</span></li>)}</ul></section>
         </div>
       </div>
     </>

@@ -3,8 +3,7 @@ import { Camera, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { uploadAvatar } from '../../lib/avatar';
-import { a } from './estilo';
-import { Avatar, Aviso, Boton, Hoja } from './ui';
+import { Avatar, Aviso, Hoja } from './piezas';
 
 // Foto de perfil: la misma lógica que Mi Cuenta de Be Fit (comprimir a 300 px,
 // subir al bucket `avatars` y guardar users.avatar_url). En el celular el
@@ -65,32 +64,17 @@ export default function FotoPerfil({ tam = 64 }) {
 
   return (
     <>
-      <button type="button" onClick={() => entrada.current?.click()} aria-label="Cambiar foto de perfil" style={{ position: 'relative', border: 'none', background: 'none', padding: 0, cursor: 'pointer', flexShrink: 0 }}>
-        <Avatar src={avatarUrl} nombre={profileName} tam={tam} borde="var(--a-solido)" />
-        <span style={{
-          position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: '50%', background: a.tinta, color: a.sobreTinta,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--a-niebla)',
-        }}><Camera size={13} /></span>
-      </button>
+      <button type="button" className="ak-foto" onClick={() => entrada.current?.click()} aria-label="Cambiar foto de perfil"><Avatar src={avatarUrl} nombre={profileName} tam={tam} /><i><Camera size={17} /></i></button>
       <input ref={entrada} type="file" accept="image/*" onChange={elegir} style={{ display: 'none' }} />
       <Hoja abierta={falloFormato} alCerrar={() => setFalloFormato(false)} titulo="Foto no compatible">
-        <div style={{ padding: '34px 24px 26px' }}>
-          <div style={{ fontSize: '1.3rem', fontWeight: 700 }}>No pudimos leer esa foto</div>
-          <p style={{ color: a.suave, lineHeight: 1.5 }}>Prueba con otra o tómala con la cámara (JPG o PNG).</p>
-          <Boton onClick={() => { setFalloFormato(false); entrada.current?.click(); }} style={{ width: '100%' }}>Elegir otra foto</Boton>
-        </div>
+        <h2 className="ak-hoja-t">No pudimos leer esa foto</h2><p className="ak-hoja-p" style={{ marginBottom: 24 }}>Prueba con otra o tómala con la cámara (JPG o PNG).</p>
+        <button type="button" className="ak-boton ancho" onClick={() => { setFalloFormato(false); entrada.current?.click(); }}>Escoger otra foto</button>
       </Hoja>
-
       <Hoja abierta={Boolean(pendiente)} alCerrar={() => !guardando && setPendiente(null)} titulo="Tu foto">
-        <div style={{ padding: '34px 24px 26px', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.5rem', letterSpacing: '-0.03em' }}><span style={{ fontWeight: 300 }}>¿Te gusta </span><strong>así</strong>?</div>
-          {pendiente && <img src={pendiente} alt="" style={{ width: 160, height: 160, borderRadius: '50%', objectFit: 'cover', margin: '22px auto', display: 'block', border: '4px solid var(--a-solido)', boxShadow: '0 14px 30px var(--a-sombra)' }} />}
-          <Boton onClick={guardar} disabled={guardando} style={{ width: '100%' }}>
-            {guardando && <Loader2 size={17} style={{ animation: 'spin 1s linear infinite' }} />} {guardando ? 'Guardando…' : 'Usar esta foto'}
-          </Boton>
-          <Boton tipo="linea" onClick={() => entrada.current?.click()} disabled={guardando} style={{ width: '100%', marginTop: 8 }}>Elegir otra</Boton>
-          {error && <Aviso tono="error">{error}</Aviso>}
-        </div>
+        <h2 className="ak-hoja-t">¿Usamos esta foto?</h2>
+        {pendiente && <img src={pendiente} alt="Tu foto nueva" style={{ width: 190, height: 190, borderRadius: '50%', objectFit: 'cover', margin: '26px auto', display: 'block' }} />}
+        <div className="ak-accion"><button type="button" className="ak-boton ancho" onClick={guardar} disabled={guardando}>{guardando && <Loader2 className="ak-gira" size={17} />}{guardando ? 'Guardando…' : 'Usar esta foto'}</button><button type="button" className="ak-boton fino ancho" onClick={() => entrada.current?.click()} disabled={guardando}>Escoger otra</button></div>
+        {error && <Aviso tono="error">{error}</Aviso>}
       </Hoja>
     </>
   );

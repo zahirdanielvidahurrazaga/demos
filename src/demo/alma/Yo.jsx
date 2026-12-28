@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { ChevronRight, Hourglass, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { classDateTime } from '../../hooks/useLocalNotifications';
-import { a, vidrio } from './estilo';
-import { TarjetaTinta } from './ui';
+import { Hora, Simbolo } from './piezas';
+import { ritmoDe } from './sitio/marcaRitmos';
 import Cuenta from './Cuenta';
 import FotoPerfil from './FotoPerfil';
-import { cuandoTexto, diaTexto, diasHasta, fechaLarga, hora, ilimitado, reservasProximas } from './datos';
+import { diaTexto, diasHasta, faltaTexto, fechaLarga, hora, ilimitado, reservasProximas } from './datos';
 
 // Pestaña Yo: membresía, cómo va el mes y sus reservas.
 export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
@@ -33,85 +33,29 @@ export default function Yo({ cfg, alAbrirClase, alPlanes, tema, alTema }) {
 
   const diasRestantes = diasHasta(planExpiresAt);
 
+  const activo = plan && plan !== 'none';
   return (
-    <div style={{ position: 'relative', zIndex: 1, padding: '26px 20px 140px', maxWidth: 640, margin: '0 auto', fontFamily: a.letra, color: a.tinta }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <FotoPerfil tam={64} />
+    <div className="ak-pag">
+      <div className="ak-yo"><FotoPerfil tam={92} /><div><h1>{profileName}</h1><p className="ak-sub" style={{ marginTop: 8 }}>Clienta de {cfg.nombre}</p></div></div>
+      <div className="ak-dos">
         <div>
-          <h1 style={{ margin: 0, fontWeight: 700, fontSize: '1.9rem', letterSpacing: '-0.03em', lineHeight: 1.05 }}>{profileName}</h1>
-          <div style={{ color: a.suave, fontSize: '0.88rem', marginTop: 4 }}>Clienta de {cfg.nombre}</div>
+          {/* Membresía */}
+          <section className="ak-bloque" data-ritmo="fluir">
+            <div className="ak-bloque-cab"><h2 className="ak-h2">{activo ? plan : 'Sin plan activo'}</h2><span style={{ fontWeight: 650, textAlign: 'right' }}>{planExpiresAt ? `Vence el ${fechaLarga(planExpiresAt)}` : 'Actívalo aquí o en recepción'}</span></div>
+            <p className="ak-cifra"><b>{ilimitado(classesRemaining) ? '∞' : classesRemaining}</b>{ilimitado(classesRemaining) ? 'clases ilimitadas' : classesRemaining === 1 ? 'clase disponible' : 'clases disponibles'}</p>
+            {diasRestantes !== null && <div className="ak-dias-quedan" role="img" aria-label={`Quedan ${diasRestantes} días de tu plan`}><i style={{ width: `${Math.min(100, (diasRestantes / 30) * 100)}%` }} /></div>}
+            <button type="button" className="ak-boton acento ancho" onClick={alPlanes}>{activo ? 'Renovar o cambiar de plan' : 'Escoger un plan'}</button>
+          </section>
+          <ul className="ak-numeros">{[[mes, mes === 1 ? 'clase este mes' : 'clases este mes'], [racha, racha === 1 ? 'semana seguida' : 'semanas seguidas'], [proximas.length, proximas.length === 1 ? 'clase por venir' : 'clases por venir']].map(([n, t]) => <li key={t}><b>{n}</b>{t}</li>)}</ul>
+          {/* Reservas */}
+          <div className="ak-fila-t"><h2 className="ak-h2">Tus reservas</h2></div>
+          {!proximas.length ? <div className="ak-vacio"><b>No tienes clases por venir</b></div> : <div className="ak-lista">{proximas.map((r) => {
+            const t = r.title ?? r.clase?.title;
+            return <button key={`${r.classId}-${r.id}`} type="button" className="ak-clase" onClick={() => r.clase && alAbrirClase(r.clase, r.fecha)}><Hora h={hora(r.time ?? r.clase?.time)} /><Simbolo titulo={t} /><span><b>{t}</b><small>{diaTexto(r.inicio)}{faltaTexto(r.inicio) && `, ${faltaTexto(r.inicio)}`}</small></span>{r.status === 'offered' ? <span className="ak-pas r" data-ritmo={ritmoDe(t).id}>Confírmala</span> : r.status === 'waitlist' ? <span className="ak-pas">En espera</span> : <ArrowRight size={21} />}</button>;
+          })}</div>}
         </div>
+        <Cuenta cfg={cfg} tema={tema} alTema={alTema} />
       </div>
-
-      {/* Membresía */}
-      <TarjetaTinta radio={30} style={{ marginTop: 22 }}>
-        <div style={{ padding: '22px 20px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.85 }}>Tu membresía</div>
-              <div style={{ fontWeight: 300, fontSize: '1.7rem', lineHeight: 1.05 }}>{plan && plan !== 'none' ? plan : 'Sin plan activo'}</div>
-              <div style={{ fontSize: '0.8rem', opacity: 0.88 }}>{planExpiresAt ? `Vence el ${fechaLarga(planExpiresAt)}` : 'Actívala en recepción'}</div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontWeight: 300, fontSize: '2.8rem', lineHeight: 0.9 }}>{ilimitado(classesRemaining) ? '∞' : classesRemaining}</div>
-              <div style={{ fontSize: '0.72rem', opacity: 0.85 }}>clases</div>
-            </div>
-          </div>
-          {diasRestantes !== null && (
-            <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,.25)', marginTop: 12, overflow: 'hidden' }}>
-              <div style={{ width: `${Math.min(100, (diasRestantes / 30) * 100)}%`, height: '100%', background: '#fff', borderRadius: 2 }} />
-            </div>
-          )}
-          <button type="button" onClick={alPlanes} style={{
-            marginTop: 16, width: '100%', padding: '12px 16px', borderRadius: 999, cursor: 'pointer', fontWeight: 600, fontSize: '0.9rem',
-            background: 'rgba(255,255,255,.14)', color: '#fff', border: '1px solid rgba(255,255,255,.3)',
-            WebkitBackdropFilter: 'blur(10px)', backdropFilter: 'blur(10px)',
-          }}>{plan && plan !== 'none' ? 'Renovar o cambiar de plan' : 'Elegir un plan'}</button>
-        </div>
-      </TarjetaTinta>
-
-      {/* Números */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 12 }}>
-        {[[mes, 'clases este mes'], [racha, racha === 1 ? 'semana seguida' : 'semanas seguidas'], [proximas.length, 'por venir']].map(([n, t]) => (
-          <div key={t} style={{ ...vidrio, borderRadius: 24, padding: '14px 12px' }}>
-            <div style={{ fontWeight: 300, fontSize: '2.3rem', lineHeight: 0.9, color: a.tinta }}>{n}</div>
-            <div style={{ fontSize: '0.74rem', color: a.suave, marginTop: 4 }}>{t}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Reservas */}
-      <h2 style={{ margin: '30px 0 12px', fontWeight: 600, fontSize: '1.15rem' }}>Tus reservas</h2>
-      {!proximas.length && (
-        <div style={{ ...vidrio, borderRadius: 24, padding: 20, color: a.suave, textAlign: 'center' }}>No tienes clases por venir.</div>
-      )}
-      <div style={{ display: 'grid', gap: 10 }}>
-        {proximas.map((r) => {
-          const h = hora(r.time ?? r.clase?.time);
-          const espera = r.status === 'waitlist';
-          const oferta = r.status === 'offered';
-          return (
-            <button key={`${r.classId}-${r.id}`} type="button" onClick={() => r.clase && alAbrirClase(r.clase, r.fecha)} style={{
-              ...vidrio, display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 24, cursor: 'pointer',
-              textAlign: 'left', color: a.tinta, fontFamily: a.letra, width: '100%',
-            }}>
-              <div style={{ width: 72, textAlign: 'center', flexShrink: 0 }}>
-                <div style={{ fontSize: '0.7rem', color: a.suave, fontWeight: 600, whiteSpace: 'nowrap' }}>{diaTexto(r.inicio)}</div>
-                <div style={{ fontWeight: 300, fontSize: '1.6rem', lineHeight: 1, color: a.tinta }}>{h.texto}</div>
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600 }}>{r.title ?? r.clase?.title}</div>
-                <div style={{ fontSize: '0.8rem', color: a.suave, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  {oferta ? <><Sparkles size={12} /> Se liberó un lugar: confírmalo</> : espera ? <><Hourglass size={12} /> En lista de espera</> : cuandoTexto(r.inicio)}
-                </div>
-              </div>
-              <ChevronRight size={18} color="var(--a-suave)" />
-            </button>
-          );
-        })}
-      </div>
-
-      <Cuenta cfg={cfg} tema={tema} alTema={alTema} />
     </div>
   );
 }
