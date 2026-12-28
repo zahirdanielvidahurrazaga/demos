@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { Check, CreditCard, Loader2, Lock } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
-import { a, vidrio } from './estilo';
-import { Aviso, Boton, Chip, Hoja, TarjetaTinta } from './ui';
+import { Avatar, Aviso, Hoja } from './piezas';
 import { fechaLarga } from './datos';
 
 // Comprar o renovar plan con la pasarela de prueba (sin Stripe, no mueve
@@ -22,10 +21,10 @@ export default function Planes({ abierta, alCerrar }) {
   const [tarjeta, setTarjeta] = useState(TARJETAS[0][0]);
   const [pagando, setPagando] = useState(false);
   const [error, setError] = useState('');
-  const [listo, setListo] = useState(null);
+  const [listo, setListo] = useState(null); const [volvio, setVolvio] = useState(false);
   const intento = useRef(0);
 
-  const cerrar = () => { intento.current += 1; setElegido(null); setError(''); setListo(null); setPagando(false); alCerrar(); };
+  const cerrar = () => { intento.current += 1; setElegido(null); setError(''); setListo(null); setPagando(false); setVolvio(false); alCerrar(); };
 
   const pagar = async () => {
     const mio = ++intento.current;
@@ -46,85 +45,23 @@ export default function Planes({ abierta, alCerrar }) {
 
   return (
     <Hoja abierta={abierta} alCerrar={cerrar} titulo="Planes">
-      <div style={{ padding: '34px 20px 26px' }}>
-        {listo ? (
-          <div style={{ textAlign: 'center', padding: '10px 0' }}>
-            <span style={{ width: 72, height: 72, borderRadius: '50%', background: a.tinta, color: a.sobreTinta, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', animation: 'alma-insignia .6s ease both' }}>
-              <Check size={34} />
-            </span>
-            <div style={{ fontSize: '1.6rem', fontWeight: 300, letterSpacing: '-0.03em', marginTop: 14 }}>
-              ¡Listo! Tu <strong style={{ fontWeight: 700 }}>{listo.plan}</strong> está activo
-            </div>
-            <p style={{ color: a.suave, margin: '8px 0 20px' }}>
-              {listo.clases >= 9000 ? 'Clases ilimitadas' : `${listo.clases} clases`} · vence el {fechaLarga(listo.vence)}
-            </p>
-            <Boton onClick={cerrar} style={{ width: '100%' }}>Reservar mi siguiente clase</Boton>
-          </div>
-        ) : !elegido ? (
-          <>
-            <div style={{ fontSize: '1.7rem', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-              <span style={{ fontWeight: 300 }}>Elige tu </span><strong style={{ fontWeight: 700 }}>plan</strong>
-            </div>
-            <div style={{ fontSize: '0.86rem', color: a.suave, margin: '6px 0 16px' }}>Vigencia de un mes desde el pago.</div>
-            <div style={{ display: 'grid', gap: 10 }}>
-              {(plans || []).map((p) => {
-                const actual = p.name === planActual;
-                return (
-                  <button key={p.name} type="button" onClick={() => setElegido(p)} style={{
-                    ...vidrio, textAlign: 'left', padding: 18, borderRadius: 26, cursor: 'pointer', color: a.tinta,
-                    ...(actual ? { border: '1.5px solid var(--a-tinta)' } : {}),
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                      <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{p.title || p.name}</span>
-                      {actual && <Chip claro style={{ padding: '3px 9px', fontSize: '0.68rem' }}>Tu plan</Chip>}
-                      <span style={{ marginLeft: 'auto', fontSize: '1.5rem', fontWeight: 300, letterSpacing: '-0.02em' }}>{p.price}</span>
-                    </div>
-                    <div style={{ fontSize: '0.82rem', color: a.suave, marginTop: 2 }}>{p.subtitle}</div>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12 }}>
-                      {p.features.map((f) => <Chip key={f} claro style={{ fontSize: '0.7rem', padding: '4px 10px', fontWeight: 500 }}>{f}</Chip>)}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <>
-            <Chip claro style={{ fontSize: '0.7rem' }}>Pasarela de prueba · no se cobra nada</Chip>
-            <TarjetaTinta radio={26} style={{ marginTop: 14 }}>
-              <div style={{ padding: 18 }}>
-                <div style={{ fontSize: '0.72rem', letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.8 }}>Vas a pagar</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', marginTop: 4 }}>
-                  <span style={{ fontSize: '1.3rem', fontWeight: 700 }}>{elegido.title || elegido.name}</span>
-                  <span style={{ marginLeft: 'auto', fontSize: '2rem', fontWeight: 300 }}>{elegido.price}</span>
-                </div>
-              </div>
-            </TarjetaTinta>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: a.suave, marginTop: 16 }}>Número de tarjeta
-              <span style={{ ...vidrio, display: 'flex', alignItems: 'center', gap: 10, borderRadius: 18, padding: '0 16px', marginTop: 6 }}>
-                <CreditCard size={18} />
-                <input value={tarjeta} inputMode="numeric" autoComplete="off"
-                  onChange={(e) => setTarjeta(e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '))}
-                  style={{ border: 'none', outline: 'none', background: 'transparent', padding: '14px 0', fontSize: '1rem', letterSpacing: '0.04em', color: a.tinta, width: '100%' }} />
-              </span>
-            </label>
-            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-              {TARJETAS.map(([n, t]) => (
-                <button key={n} type="button" onClick={() => setTarjeta(n)} style={{
-                  border: `1px solid ${tarjeta === n ? 'var(--a-tinta)' : 'var(--a-linea)'}`, borderRadius: 999, padding: '6px 12px', cursor: 'pointer',
-                  background: tarjeta === n ? a.tinta : 'transparent', color: tarjeta === n ? a.sobreTinta : a.tinta, fontSize: '0.74rem', fontWeight: 600,
-                }}>{t} · {n.slice(-4)}</button>
-              ))}
-            </div>
-            {error && <Aviso tono="error">{error}</Aviso>}
-            <Boton onClick={pagar} disabled={pagando} style={{ width: '100%', marginTop: 16 }}>
-              {pagando ? <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} /> : <Lock size={16} />}
-              {pagando ? 'Procesando…' : `Pagar ${elegido.price}`}
-            </Boton>
-            <Boton tipo="linea" onClick={() => { setElegido(null); setError(''); }} disabled={pagando} style={{ width: '100%', marginTop: 8 }}>Ver otros planes</Boton>
-          </>
-        )}
-      </div>
+      {listo ? (
+        <div className="ak-listo"><Avatar nombre="✓" tam={118} ritmo="fluir" /><h2 className="ak-hoja-t">Tu {listo.plan} ya está activo</h2><p className="ak-hoja-p" style={{ margin: 0 }}>{listo.clases >= 9000 ? 'Tienes clases ilimitadas' : `Tienes ${listo.clases} clases`} hasta el {fechaLarga(listo.vence)}.</p><button type="button" className="ak-boton ancho" onClick={cerrar}>Reservar mi siguiente clase</button></div>
+      ) : !elegido ? (
+        <div className="ak-paso" data-lado={volvio ? 'izq' : undefined} key="lista">
+          <h2 className="ak-hoja-t">Escoge tu plan</h2><p className="ak-hoja-p">Cada plan dura un mes desde que lo pagas.</p>
+          <div className="ak-planes">{(plans || []).map((p) => { const n = /ilimitad/i.test(p.name) ? '∞' : (p.classes ?? p.features?.join(' ').match(/(\d+) clases/)?.[1]); return <button key={p.name} type="button" className="ak-plan" data-ritmo="fluir" data-actual={p.name === planActual} onClick={() => { setElegido(p); setVolvio(false); }}><strong>{n}</strong><b>{p.title || p.name}</b><em>{p.price}</em><small>{p.name === planActual ? 'Tu plan de ahora. ' : ''}{p.features.join(', ').toLowerCase().replace(/^./, (x) => x.toUpperCase())}.</small></button>; })}</div>
+        </div>
+      ) : (
+        <div className="ak-paso" data-lado="der" key="pago">
+          <h2 className="ak-hoja-t">Paga tu plan</h2><p className="ak-hoja-p">Es un pago de prueba, no se cobra nada.</p>
+          <div className="ak-cobro" data-ritmo="fluir"><span><small>Vas a pagar</small><b>{elegido.title || elegido.name}</b></span><strong>{elegido.price}</strong></div>
+          <label className="ak-campo">Número de tarjeta<input value={tarjeta} inputMode="numeric" autoComplete="off" onChange={(e) => setTarjeta(e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '))} /></label>
+          <div className="ak-opciones">{TARJETAS.map(([n, t]) => <button key={n} type="button" aria-pressed={tarjeta === n} onClick={() => setTarjeta(n)}>{t}, {n.slice(-4)}</button>)}</div>
+          {error && <Aviso tono="error">{error}</Aviso>}
+          <div className="ak-accion"><button type="button" className="ak-boton ancho" onClick={pagar} disabled={pagando}>{pagando && <Loader2 className="ak-gira" size={18} />}{pagando ? 'Cobrando…' : `Pagar ${elegido.price}`}</button><button type="button" className="ak-boton fino ancho" onClick={() => { setElegido(null); setError(''); setVolvio(true); }} disabled={pagando}>Ver otros planes</button></div>
+        </div>
+      )}
     </Hoja>
   );
 }

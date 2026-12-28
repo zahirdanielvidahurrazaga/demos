@@ -82,6 +82,9 @@ export function diaTexto(inicio) {
   return `${DIAS_CORTOS[inicio.getDay()]} ${inicio.getDate()} ${MESES[inicio.getMonth()]}`;
 }
 
+/** «en 1 h 28 min»; nada si repetiría el día («Mañana… mañana»). */
+export const faltaTexto = (inicio) => { const t = cuandoTexto(inicio); return t === 'mañana' ? '' : t; };
+
 export function fechaLarga(f) {
   if (!f) return '';
   const d = new Date(f);

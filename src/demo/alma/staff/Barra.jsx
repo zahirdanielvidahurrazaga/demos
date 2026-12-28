@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, ChevronRight, Clock, Coffee, Gift, Leaf } from 'lucide-react';
+import { Coffee } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
-import { a, vidrio } from '../estilo';
-import { Chip } from '../ui';
+import { Avatar, Aviso } from '../piezas';
 import { Encabezado } from './Panel';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -12,9 +11,9 @@ import { Encabezado } from './Panel';
 // ─────────────────────────────────────────────────────────────────────────────
 
 const COLUMNAS = [
-  { clave: 'paid', titulo: 'Nuevos', siguiente: 'preparing', accion: 'Preparar', punto: '#CDB896' },
-  { clave: 'preparing', titulo: 'Preparando', siguiente: 'ready', accion: 'Marcar listo', punto: '#889063' },
-  { clave: 'ready', titulo: 'Listos', siguiente: 'completed', accion: 'Entregado', punto: '#354024' },
+  { clave: 'paid', titulo: 'Nuevos', siguiente: 'preparing', accion: 'Preparar', ritmo: 'soltar', vacio: 'No hay pedidos nuevos.' },
+  { clave: 'preparing', titulo: 'Preparando', siguiente: 'ready', accion: 'Ya está listo', ritmo: 'fluir', vacio: 'Nada en preparación.' },
+  { clave: 'ready', titulo: 'Listos', siguiente: 'completed', accion: 'Entregar', ritmo: 'activar', vacio: 'Nada por recoger.' },
 ];
 const POR_CLAVE = Object.fromEntries(COLUMNAS.map((c) => [c.clave, c]));
 
@@ -22,7 +21,8 @@ const hace = (iso, ahora) => {
   const m = Math.floor((ahora - new Date(iso).getTime()) / 60000);
   if (m < 1) return 'ahora';
   if (m < 60) return `hace ${m} min`;
-  return `hace ${Math.floor(m / 60)} h`;
+  const h = Math.floor(m / 60); if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24); return d === 1 ? 'ayer' : `hace ${d} días`;
 };
 const ahoraMs = () => Date.now();
 
@@ -37,7 +37,7 @@ export default function Barra({ seccion }) {
   };
 
   useEffect(() => {
-    cargar();
+    cargar();   // eslint-disable-line react-hooks/set-state-in-effect
     const canal = supabase.channel(`alma-barra-${Math.random().toString(36).slice(2, 7)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'cafe_orders' }, () => cargar())
       .subscribe();
@@ -70,94 +70,62 @@ export default function Barra({ seccion }) {
   const activos = porEstado.paid.length + porEstado.preparing.length + porEstado.ready.length;
   const historial = (pedidos || []).filter((o) => o.status === 'completed' || o.status === 'cancelled');
 
+  if (seccion === 'puntos') return <Puntos />;
   if (seccion === 'historial') {
     return (
       <>
-        <Encabezado ligero="Pedidos" fuerte="entregados" sub="Los últimos pedidos de la cafetería." />
-        {!historial.length && <Vacio texto="Sin historial todavía." />}
-        <div style={{ display: 'grid', gap: 10, maxWidth: 560 }}>
-          {historial.map((p) => <Pedido key={p.id} p={p} ahora={ahora} />)}
-        </div>
+        <Encabezado titulo="Historial" sub="Los últimos pedidos entregados o cancelados." />
+        {!historial.length ? <div className="ak-vacio"><b>Sin historial todavía</b></div> : <div className="ak-tablero" style={{ '--p': 'var(--ar)', '--ar': 'var(--ar2)' }}>{historial.map((p) => <Pedido key={p.id} p={p} ahora={ahora} />)}</div>}
       </>
     );
   }
 
   return (
     <>
-      <Encabezado ligero="La" fuerte="barra" sub={pedidos === null ? 'Cargando pedidos…' : `${activos} ${activos === 1 ? 'pedido activo' : 'pedidos activos'} · llegan en tiempo real.`} />
-      {pedidos !== null && !activos && <Vacio texto="Sin pedidos activos" sub="Los pedidos nuevos aparecen aquí al instante." />}
-      {activos > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, alignItems: 'start' }}>
-          {COLUMNAS.map((col) => (
-            <section key={col.clave} style={{ ...vidrio, borderRadius: 30, padding: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 12px' }}>
-                <span style={{ width: 9, height: 9, borderRadius: '50%', background: col.punto }} />
-                <h2 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>{col.titulo}</h2>
-                <span style={{ marginLeft: 'auto', fontSize: '1.3rem', fontWeight: 300 }}>{porEstado[col.clave].length}</span>
-              </div>
-              <div style={{ display: 'grid', gap: 10 }}>
-                {!porEstado[col.clave].length && <div style={{ textAlign: 'center', color: a.suave, fontSize: '0.84rem', padding: '18px 0' }}>—</div>}
-                {porEstado[col.clave].map((p) => <Pedido key={p.id} p={p} ahora={ahora} alAvanzar={() => avanzar(p)} />)}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
+      <Encabezado titulo="Pedidos" sub={pedidos === null ? 'Cargando pedidos…' : activos ? `${activos === 1 ? '1 pedido por entregar' : `${activos} pedidos por entregar`}. Los nuevos aparecen solos.` : 'Los nuevos aparecen solos.'} />
+      {pedidos !== null && !activos && <div className="ak-vacio"><Coffee size={34} /><b>No hay pedidos por hacer</b></div>}
+      {activos > 0 && <div className="ak-tablero">{COLUMNAS.map((col) => (
+        <section key={col.clave} data-ritmo={col.ritmo}><h2>{col.titulo}<b>{porEstado[col.clave].length}</b></h2>
+          {!porEstado[col.clave].length && <p>{col.vacio}</p>}{porEstado[col.clave].map((p) => <Pedido key={p.id} p={p} ahora={ahora} alAvanzar={() => avanzar(p)} />)}</section>
+      ))}</div>}
     </>
   );
 }
 
 function Pedido({ p, ahora, alAvanzar }) {
-  const col = POR_CLAVE[p.status];
+  const col = POR_CLAVE[p.status]; const tarde = col && p.status !== 'ready' && ahora - new Date(p.created_at).getTime() > 10 * 60000;
   return (
-    <div style={{ background: a.solido, borderRadius: 22, padding: 14, boxShadow: '0 6px 18px var(--a-sombra)', animation: 'alma-entra .35s ease both' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontWeight: 700, flex: 1 }}>{p.buyer?.full_name || 'Clienta'}</span>
-        <span style={{ fontSize: '0.72rem', color: a.suave }}>{hace(p.created_at, ahora)} · #{p.id.slice(0, 4)}</span>
-      </div>
-      {(p.pickup_time || p.no_straw || p.is_gift) && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          {p.pickup_time && <Chip claro><Clock size={12} /> {new Date(p.pickup_time).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</Chip>}
-          {p.no_straw && <Chip claro><Leaf size={12} /> Sin popote</Chip>}
-          {p.is_gift && <Chip claro><Gift size={12} /> Regalo{p.gift_recipient_name ? ` · ${p.gift_recipient_name}` : ''}</Chip>}
-        </div>
-      )}
-      <div style={{ display: 'grid', gap: 8, margin: '12px 0' }}>
-        {(p.items || []).map((it, i) => (
-          <div key={i} style={{ display: 'flex', gap: 10 }}>
-            <span style={{ minWidth: 26, height: 26, borderRadius: 9, background: a.tenue, fontWeight: 700, fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{it.qty}</span>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{it.name}</div>
-              {it.options?.length > 0 && <div style={{ fontSize: '0.78rem', color: a.suave }}>{it.options.map((o) => o.name).join(' · ')}</div>}
-              {it.notes && <div style={{ fontSize: '0.76rem', color: a.suave, fontStyle: 'italic' }}>“{it.notes}”</div>}
-            </div>
-          </div>
-        ))}
-      </div>
-      {p.gift_message && <div style={{ fontSize: '0.82rem', background: a.tenue, borderRadius: 12, padding: '8px 10px', marginBottom: 10 }}>“{p.gift_message}”</div>}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--a-linea)', paddingTop: 10 }}>
-        <span style={{ fontSize: '1.2rem', fontWeight: 300 }}>${p.total}</span>
-        {col && alAvanzar ? (
-          <button type="button" onClick={alAvanzar} style={{
-            border: 'none', cursor: 'pointer', background: a.tinta, color: a.sobreTinta, fontWeight: 600, fontSize: '0.86rem',
-            padding: '10px 16px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6,
-          }}>
-            {p.status === 'ready' && <CheckCircle2 size={15} />}{col.accion}<ChevronRight size={15} />
-          </button>
-        ) : (
-          <span style={{ fontSize: '0.78rem', color: a.suave }}>{p.status === 'cancelled' ? 'Cancelado' : 'Entregado'}</span>
-        )}
-      </div>
-    </div>
+    <article className="ak-pedido" style={{ margin: alAvanzar ? undefined : 0 }}>
+      <header><b>{p.buyer?.full_name || 'Clienta'}</b><span data-tarde={tarde}>{hace(p.created_at, ahora)}</span></header>
+      <small>Pedido {p.id.slice(0, 4)}</small>
+      {(p.pickup_time || p.no_straw || p.is_gift) && <div className="ak-senas">{p.pickup_time && <span className="ak-pas t">Para las {new Date(p.pickup_time).toLocaleString('es-MX', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>}{p.no_straw && <span className="ak-pas">Sin popote</span>}{p.is_gift && <span className="ak-pas">Regalo{p.gift_recipient_name ? ` para ${p.gift_recipient_name}` : ''}</span>}</div>}
+      <ul>{(p.items || []).map((it, i) => <li key={i}><strong>{it.qty}</strong><span><b>{it.name}</b>{it.options?.length > 0 && <small>{it.options.map((o) => o.name).join(', ')}</small>}{it.notes && <small>Nota: {it.notes}</small>}</span></li>)}</ul>
+      {p.gift_message && <blockquote>«{p.gift_message}»</blockquote>}
+      <footer><b>${p.total}</b>{col && alAvanzar ? <button type="button" className="ak-boton" onClick={alAvanzar}>{col.accion}</button> : <span className="ak-pas">{p.status === 'cancelled' ? 'Cancelado' : 'Entregado'}</span>}</footer>
+    </article>
   );
 }
 
-function Vacio({ texto, sub }) {
+/** Puntos de una clienta y canje de su regalo (lo mismo que «Buscar clienta» en Barista.jsx de Be Fit; el canje lo hace la base). */
+function Puntos() {
+  const [texto, setTexto] = useState(''); const [lista, setLista] = useState(null); const [canje, setCanje] = useState(null); const [enviando, setEnviando] = useState(false); const [aviso, setAviso] = useState(null);
+  const buscar = async (t = texto) => {
+    if (!t.trim()) return;
+    const { data } = await supabase.from('users').select('id, full_name').eq('role', 'CLIENT').ilike('full_name', `%${t.trim()}%`).limit(10); const ids = (data || []).map((u) => u.id);
+    const { data: p } = ids.length ? await supabase.from('cafe_loyalty').select('*').in('user_id', ids) : { data: [] }; const de = new Map((p || []).map((x) => [x.user_id, x]));
+    setLista((data || []).map((u) => ({ ...u, tiene: de.get(u.id)?.stamps || 0, regalos: de.get(u.id)?.gifts_available || 0 })));
+  };
+  const entregar = async () => {
+    setEnviando(true); const { error } = await supabase.rpc('redeem_cafe_gift', { p_user_id: canje.id }); setEnviando(false);
+    setAviso(error ? ['error', error.message || 'No se pudo canjear el regalo.'] : ['ok', `Regalo entregado a ${canje.full_name}.`]); setCanje(null); if (!error) buscar();
+  };
   return (
-    <div style={{ ...vidrio, borderRadius: 30, padding: '50px 20px', textAlign: 'center', color: a.suave }}>
-      <Coffee size={30} />
-      <div style={{ fontWeight: 700, color: a.tinta, marginTop: 10 }}>{texto}</div>
-      {sub && <div style={{ fontSize: '0.86rem', marginTop: 4 }}>{sub}</div>}
-    </div>
+    <>
+      <Encabezado titulo="Puntos" sub="Busca a la clienta para ver sus puntos y entregarle su regalo." />
+      <form className="ak-campo" style={{ maxWidth: 520, margin: '0 0 22px' }} onSubmit={(e) => { e.preventDefault(); setAviso(null); buscar(); }}><label htmlFor="barra-clienta">Nombre de la clienta</label><span className="ak-pareja"><input id="barra-clienta" value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off" style={{ flex: 3 }} /><button type="submit" className="ak-boton">Buscar</button></span></form>
+      {aviso && <div style={{ maxWidth: 520, marginBottom: 18 }}><Aviso tono={aviso[0]}>{aviso[1]}</Aviso></div>}
+      {lista?.length === 0 && <div className="ak-vacio"><b>No hay clientas con ese nombre</b></div>}
+      {lista?.length > 0 && <div className="ak-lista" style={{ maxWidth: 720 }}>{lista.map((u) => <div key={u.id} className="ak-opcion"><div><Avatar nombre={u.full_name} tam={52} /></div><span><b>{u.full_name}</b><small>{u.tiene} de 12 puntos{u.regalos ? `, ${u.regalos === 1 ? 'un regalo' : `${u.regalos} regalos`} por entregar` : ''}</small></span>{u.regalos > 0 && (canje?.id === u.id ? <div className="ak-pareja"><button type="button" className="ak-boton chico" style={{ whiteSpace: 'nowrap' }} disabled={enviando} onClick={entregar}>Sí, ya se lo di</button><button type="button" className="ak-boton fino chico" onClick={() => setCanje(null)}>No</button></div> : <button type="button" className="ak-boton marca chico" onClick={() => { setAviso(null); setCanje(u); }}>Canjear regalo</button>)}</div>)}</div>}
+    </>
   );
 }

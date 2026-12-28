@@ -1,0 +1,24 @@
+/* G · LA REVISTA (prefijo rv-). La página se baja de verdad: .rv-largo le da el recorrido. */
+.as .as-g { color: var(--luz); background: #b39c78; touch-action: pan-y; }
+.rv-rollo { position: absolute; inset: 0; overflow-y: scroll; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: none; } .rv-rollo::-webkit-scrollbar { display: none; }
+.rv-marco { position: sticky; top: 0; height: 100%; overflow: hidden; } .rv-largo { height: calc(var(--total) * 78vh); }
+.rv-barra { position: absolute; left: 0; right: 0; z-index: 2; height: calc(var(--arriba) + 14px); background: #14100a; pointer-events: none; }
+.rv-barra.arriba { top: 0; transform: translateY(calc((var(--k, 0) - 1) * 101%)); } .rv-barra.abajo { bottom: 0; height: 72px; transform: translateY(calc((1 - var(--k, 0)) * 101%)); }
+/* al llegar, las dos barras se abren como un ojo */
+.rv-barra::after { content: ''; position: absolute; left: 0; right: 0; height: 52vh; background: #14100a; } .rv-barra.arriba::after { top: 99%; transform-origin: top; transform: scaleY(calc(1 - var(--abre, 0))); } .rv-barra.abajo::after { bottom: 99%; transform-origin: bottom; transform: scaleY(calc(1 - var(--abre, 0))); }
+.as-g .as-carga { background: #14100a; color: var(--luz); }
+.rv-baja { position: absolute; left: clamp(20px, 5vw, 80px); bottom: 100px; z-index: 3; font-size: clamp(16px, 1.25vw, 19px); opacity: 0; transition: opacity .4s; pointer-events: none; } .rv-baja[data-on='true'] { opacity: 1; transition: opacity 1s 1.6s; }
+.rv-dentro { position: absolute; left: clamp(20px, 5vw, 80px); bottom: 100px; z-index: 4; width: min(38vw, 440px); display: grid; gap: 16px; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .3s, transform .3s; }
+.rv-dentro[data-on='true'] { opacity: 1; transform: none; transition: opacity .8s .25s, transform .9s .25s cubic-bezier(.2, .7, .2, 1); } .rv-dentro[data-on='true'] button { pointer-events: auto; }
+.rv-dentro > p { font-size: clamp(16px, 1.25vw, 19px); max-width: 34ch; } .rv-dentro .as-cuando { margin-top: 0; } .rv-dentro .as-cuando button { border-color: rgba(251, 244, 234, .4); } .rv-dentro .as-cuando button[aria-pressed='true'] { border-color: var(--luz); } .rv-dentro .as-va { margin-top: 2px; }
+.as-g .as-pasos { color: var(--noir); transition: color .4s, opacity .4s; } .as-g:not([data-donde='mesa']):not([data-donde='fin']) .as-pasos { color: var(--luz); }
+.rv-fin { position: absolute; right: clamp(120px, 15vw, 230px); top: calc(var(--arriba) + 6vh); bottom: 96px; width: min(36vw, 480px); z-index: 4; color: var(--noir); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; opacity: 0; transform: translateY(18px); pointer-events: none; transition: opacity .3s, transform .3s; }
+.rv-fin[data-on='true'] { opacity: 1; transform: none; pointer-events: auto; transition: opacity .8s, transform .9s cubic-bezier(.2, .7, .2, 1); } .as .rv-fin h2 { font: 500 clamp(40px, 5vw, 82px)/1 var(--rv-letra), Georgia, serif; letter-spacing: -.02em; }
+.rv-fin dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 18px; font-size: 17px; line-height: 1.6; } .rv-fin dd { margin: 0; display: grid; font-weight: 600; } .rv-fin .as-boton { background: var(--noir) !important; color: var(--luz) !important; }
+.rv-fin a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; color: inherit; text-decoration: none; }
+.as .rv-letra { position: absolute; right: clamp(18px, 3vw, 44px); bottom: 14px; z-index: 6; min-height: 46px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgba(35, 28, 14, .5); color: var(--luz); }
+@media (max-width: 760px) {
+  .rv-barra.abajo { height: 64px; } .rv-dentro { right: 20px; width: auto; bottom: 82px; gap: 12px; } .rv-dentro .as-cuando { justify-content: space-between; gap: 12px; } .rv-baja { bottom: 84px; }
+  .rv-fin { left: 20px; right: 20px; width: auto; top: auto; bottom: 78px; gap: 10px; } .as .rv-fin h2 { font-size: 38px; } .rv-fin dd { display: block; } .rv-fin dd span:not(:last-child)::after { content: ', '; } .rv-fin dl { font-size: 14px; }
+  .as .rv-letra { bottom: auto; top: calc(var(--arriba) + 10px); right: 12px; min-height: 40px; font-size: 12px; padding: 0 12px; }
+}

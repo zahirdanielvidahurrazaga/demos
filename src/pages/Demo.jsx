@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo, useRef, useLayoutEffect } from 'react';
+import { lazy, Suspense, useEffect, useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
-import { Smartphone, ScanLine, Dumbbell, Coffee, LayoutDashboard, Loader2 } from 'lucide-react';
+import { Globe, Smartphone, ScanLine, Dumbbell, Coffee, LayoutDashboard, Loader2 } from 'lucide-react';
 import BarraDemo from '../demo/kaizen/BarraDemo';
 import { estudioDemo } from '../demo/estudiosDemo';
 import { activarEstudioDemo, restaurarEstudio } from '../config/estudio';
@@ -24,6 +24,12 @@ import { EVENTO_NAVEGAR } from '../demo/navegacionDemo';
 import { recolorearDemo } from '../demo/recolorearDemo';
 import AlmaApp from '../demo/alma/AlmaApp';
 import EquipoAlma from '../demo/alma/staff/Equipo';
+import EscenarioAlma from '../demo/alma/telefono/Escenario';
+import EstadoTelefono from '../demo/alma/telefono/Estado';
+import { ALTO_ESTADO, EN_TELEFONO, guardaClase, leeClase, manda, useCelular, useRecados } from '../demo/alma/telefono/enlace';
+
+// El sitio público (películas y 3D) solo se baja si se abre.
+const SitioAlma = lazy(() => import('../demo/alma/sitio/SitioAlma'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MAQUETA DE VENTA
@@ -71,13 +77,27 @@ const RUTAS = {
   '/cumpleanos': 'cumpleanos',
 };
 
+// Solo los estudios con app propia tienen sitio público.
+const SITIO = { id: 'sitio', etiqueta: 'Sitio', Icon: Globe };
+
 export default function Demo() {
   const { estudio } = useParams();
   const cfg = useMemo(() => estudioDemo(estudio), [estudio]);
-  const [rol, setRol] = useState('clienta');
+  const [rol, setRol] = useState(() => {
+    const pedido = new URLSearchParams(window.location.search).get('rol');
+    if (pedido === 'sitio' && cfg?.appClienta === 'alma') return 'sitio';
+    return ROLES.some((r) => r.id === pedido) ? pedido : 'clienta';
+  });
   // Solo aplica dentro del rol de clienta: la barra de abajo de la app cambia
   // esto, y ya no se duplica arriba.
-  const [vista, setVista] = useState('portal');
+  const [vista, setVista] = useState(() => (EN_TELEFONO && new URLSearchParams(window.location.search).get('vista')) || 'portal');
+  // La clase que se escogió en el sitio: la app abre directo en ella.
+  const [claseSitio, setClaseSitio] = useState(() => (EN_TELEFONO ? leeClase() : null));
+  // En compu, la app de la clienta de Alma va dentro de un teléfono (src/demo/alma/telefono/): esta misma página en un iframe.
+  const [pase, setPase] = useState(false);
+  const celular = useCelular();
+  const enMarco = cfg?.appClienta === 'alma' && rol === 'clienta' && !EN_TELEFONO && !celular;
+  const marcoRef = useRef(null);
   const [guiaAbierta, setGuiaAbierta] = useState(false);
   // Pedido de la cafetería que regresa a pagar en la pasarela de prueba
   // (/pago-prueba → /demo/<estudio>?pago=<id>). Ver src/demo/PasarelaPrueba.jsx.
@@ -261,7 +281,8 @@ export default function Demo() {
   // Cada rol es una cuenta: si la sesión abierta no es la del rol elegido, se
   // entra con la correcta. Mientras llega su perfil, se enseña un aviso.
   const auth = useAuth();
-  const cuenta = CUENTAS_DEMO[rol];
+  // El sitio enseña el horario real: lee con la cuenta de la clienta.
+  const cuenta = CUENTAS_DEMO[rol === 'sitio' ? 'clienta' : rol];
   const [errorSesion, setErrorSesion] = useState(null);
   const [reiniciando, setReiniciando] = useState(false);
   const esSuCuenta = auth.user?.email === cuenta.correo;
@@ -319,7 +340,28 @@ export default function Demo() {
   }, []);
 
   // La guía lleva a una pantalla del recorrido de la clienta.
-  const irA = (destino) => setVista(destino);
+  const irA = (destino) => (enMarco ? manda(marcoRef.current?.contentWindow, { ir: destino }) : setVista(destino));
+
+  // Adentro del teléfono: obedece a la página de afuera y le dice qué pantalla está abierta y de qué color es.
+  useRecados(({ ir }) => {
+    if (!ir) return;
+    try { sessionStorage.setItem('alma_portada_vista', '1'); } catch { /* sin almacenamiento */ }
+    window.dispatchEvent(new Event('alma-despeja'));
+    setPase(ir === 'pase');
+    if (ir !== 'pase') setVista(ir);
+  }, EN_TELEFONO);
+  useEffect(() => {
+    if (!EN_TELEFONO) return undefined;
+    guardaClase(null);
+    let antes = ''; let ritmo = 'soltar';
+    const cuenta = () => {
+      ritmo = (document.querySelector('#alma-hojas [data-ritmo], .ak-encima.clase:not([inert])') || document.querySelector('.ak-hoy'))?.dataset.ritmo || ritmo;
+      const dato = { vista: pase ? 'pase' : vista, ritmo }; const k = JSON.stringify(dato);
+      if (k !== antes) { antes = k; manda(window.parent, dato); }
+    };
+    cuenta(); const id = setInterval(cuenta, 250);
+    return () => clearInterval(id);
+  }, [vista, pase]);
 
   // Regresa la base de demostraciones a Studio Alma recién abierto (la misma
   // función que corre cada noche) y recarga para leer todo de nuevo.
@@ -337,21 +379,30 @@ export default function Demo() {
   };
 
   useLayoutEffect(() => {
-    const medir = () => setAltoEncabezado(encabezadoRef.current?.offsetHeight ?? 56);
+    const medir = () => setAltoEncabezado(EN_TELEFONO ? ALTO_ESTADO : encabezadoRef.current?.offsetHeight ?? 56);
     medir();
     window.addEventListener('resize', medir);
-    return () => window.removeEventListener('resize', medir);
-  }, [cfg]);
+    // El letrero puede pasar de uno a dos renglones cuando carga la letra, y el iPhone suma su zona segura: se vuelve a medir solo.
+    const ro = new ResizeObserver(medir); if (encabezadoRef.current) ro.observe(encabezadoRef.current);
+    return () => { window.removeEventListener('resize', medir); ro.disconnect(); };
+  }, [cfg, rol]);
+
+  // Alma trae seis vistas: en el celular, la que está abierta se corre para que su nombre no quede cortado.
+  useEffect(() => {
+    if (cfg?.appClienta !== 'alma') return;
+    const b = encabezadoRef.current?.querySelector('[role="group"] [aria-pressed="true"]');
+    if (b) b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2;
+  }, [cfg, rol]);
 
   if (!cfg) return <Navigate to="/" replace />;
 
-  const appPropia = cfg.appClienta === 'alma' && ['portal', 'agenda', 'evolucion', 'yo'].includes(vista);
+  const appPropia = cfg.appClienta === 'alma';
 
   const contenido = (
     <>
       {/* Estudios con app propia de clienta (cfg.appClienta): Inicio, Clases,
-          Progreso y Yo son pantallas nuevas (src/demo/alma/); el resto sigue siendo Be Fit. */}
-      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} />}
+          Progreso, Yo, cafetería, eventos, cumpleaños y nutrición son pantallas propias (src/demo/alma/). */}
+      {rol === 'clienta' && appPropia && <AlmaApp cfg={cfg} vista={vista} alVista={setVista} altoEncabezado={altoEncabezado} claseInicial={claseSitio} pase={pase} alPase={setPase} />}
       {rol === 'clienta' && !appPropia && (
         <>
           {vista === 'portal' && <Portal />}
@@ -381,8 +432,9 @@ export default function Demo() {
     <AuthContext.Provider value={authDemo}>
       {/* Sello e interruptor viven juntos en un bloque fijo, y el contenido se
           baja exactamente lo que ese bloque mide. */}
-      <div
+      {EN_TELEFONO ? <EstadoTelefono /> : <div
         ref={encabezadoRef}
+        className="demo-barra"
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9500,
           // Transparente A PROPÓSITO: si aquí va un color sólido, el cristal de
@@ -392,22 +444,22 @@ export default function Demo() {
       >
         {/* Barra de KaiZen, igual en todas las demos (src/demo/kaizen/BarraDemo.jsx). */}
         <BarraDemo
-          roles={ROLES}
+          roles={cfg.appClienta === 'alma' ? [SITIO, ...ROLES] : ROLES}
           rol={rol}
-          alCambiar={(r) => { setRol(r); setVista('portal'); }}
+          alCambiar={(r) => { setRol(r); setVista('portal'); setClaseSitio(null); window.history.replaceState({}, '', `/demo/${estudio}?rol=${r}`); }}
           guiaAbierta={guiaAbierta}
-          alGuia={() => setGuiaAbierta((a) => !a)}
-          aviso={cfg.esReal
+          alGuia={rol === 'sitio' ? undefined : () => setGuiaAbierta((a) => !a)}
+          aviso={rol === 'sitio' ? null : cfg.esReal
             ? `Maqueta preparada para ${cfg.nombre} por KaiZen · datos de ejemplo`
             : `Demostración con datos de ejemplo · ${cfg.nombre} es un estudio inventado · por KaiZen`}
         />
-      </div>
+      </div>}
 
-      {pagoAbierto && listo && rol === 'clienta' && (
+      {pagoAbierto && listo && rol === 'clienta' && !enMarco && (
         <PasarelaPrueba ordenId={pagoOrden} cfg={cfg} alTerminar={terminarPago} />
       )}
 
-      {guiaAbierta && (
+      {guiaAbierta && rol !== 'sitio' && (
         <GuiaDemo
           cfg={cfg} rol={rol} vista={vista} irA={irA}
           alReiniciar={() => { reiniciar(); setGuiaAbierta(false); }}
@@ -420,7 +472,17 @@ export default function Demo() {
         />
       )}
 
-      <div
+      {rol === 'sitio' && (
+        <Suspense fallback={null}>
+          <SitioAlma altoEncabezado={altoEncabezado} alApp={(c) => {
+            // Viene del sitio: directo a la pantalla, sin la portada de la app.
+            try { sessionStorage.setItem('alma_portada_vista', '1'); } catch { /* sin almacenamiento */ }
+            const elegida = c ? { clase: c.cruda, fecha: c.fecha } : null; guardaClase(elegida); setClaseSitio(elegida); setVista('agenda'); setRol('clienta'); window.history.replaceState({}, '', `/demo/${estudio}?rol=clienta`);
+          }} />
+        </Suspense>
+      )}
+
+      {rol !== 'sitio' && <div
         onClickCapture={atraparNavegacion}
         style={{
           // ⚠️ SIN minHeight: 100vh. El panel de administración arma su propio
@@ -430,7 +492,11 @@ export default function Demo() {
           paddingTop: `${altoEncabezado}px`,
         }}
       >
-        {listo && !reiniciando ? contenido : (
+        {listo && !reiniciando && enMarco ? (
+          <div style={{ '--barra': `${altoEncabezado}px` }}>
+            <EscenarioAlma src={`/demo/${estudio}?rol=clienta&vista=${vista}${pagoAbierto ? `&pago=${pagoOrden}` : ''}`} alVista={setVista} conGuia={guiaAbierta} alMarco={(n) => { marcoRef.current = n; }} />
+          </div>
+        ) : listo && !reiniciando ? contenido : (
           <div style={{
             minHeight: `calc(100vh - ${altoEncabezado}px)`, display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '24px',
@@ -447,7 +513,7 @@ export default function Demo() {
             )}
           </div>
         )}
-      </div>
+      </div>}
 
     </AuthContext.Provider>
   );

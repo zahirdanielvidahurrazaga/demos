@@ -221,7 +221,7 @@ function EstampaPlana({ t, cx, cy, k }) {
   const s = (26 * k) / ISOTIPO.w;
   return <path d={ISOTIPO.d} fillRule="evenodd" fill={t.tinta} transform={`translate(${cx - (ISOTIPO.w * s) / 2} ${cy - (ISOTIPO.h * s) / 2}) scale(${s})`} />;
 }
-export function TermoPlano({ color = 'jarra-negro', nombre = '', size = 120, className = '', style }) {
+export function TermoPlano({ color = 'jarra-negro', nombre = '', size = 120, className = '', style, contorno = false }) {
   const t = termoDe(color);
   const f = FORMAS[t.modelo] || FORMAS.vaso;
   const uid = useId().replace(/[:]/g, '');
@@ -265,6 +265,15 @@ export function TermoPlano({ color = 'jarra-negro', nombre = '', size = 120, cla
         </g>
       )}
       <EstampaPlana t={t} cx={f.cx} cy={f.cy} k={f.k} />
+      {contorno && (
+        <g fill="none" stroke="#151413" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+          {t.modelo === 'jarra' && <path d="M22 52 C6 52 3 60 3 84 C3 106 8 114 24 114" />}
+          <path d={f.cuerpo} />
+          {t.modelo === 'vaso' && <><path d="M9 36 C9 31 12 29 17 29 L83 29 C88 29 91 31 91 36 L91 45 L9 45 Z" /><path d="M19 29 C21 22 26 19 34 19 L66 19 C74 19 79 22 81 29" /></>}
+          {t.modelo === 'termo' && <path d="M18 24 C18 20 21 18 25 18 L75 18 C79 18 82 20 82 24 L82 35 L18 35 Z" />}
+          {t.modelo === 'jarra' && <path d="M19 38 C19 33 22 31 27 31 L73 31 C78 31 81 33 81 38 L81 47 L19 47 Z" />}
+        </g>
+      )}
       {nombre && <text x="50" y={f.y} textAnchor="middle" fontSize="8" letterSpacing="1.4" fill={t.tinta} opacity=".9" style={{ fontFamily: 'var(--bc-texto)', fontWeight: 700 }}>{nombre.toUpperCase().slice(0, 12)}</text>}
     </svg>
   );

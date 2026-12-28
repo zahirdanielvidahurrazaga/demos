@@ -31,10 +31,10 @@ function Escala({ ancho, children }) {
   );
 }
 
-function Estado() {
+function Estado({ hora }) {
   return (
     <div className="ip-estado" aria-hidden="true">
-      <span className="ip-hora">9:41</span>
+      <span className="ip-hora">{hora}</span>
       <span className="ip-iconos">
         <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
         <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.5 5.6 8.8a3.4 3.4 0 0 1 4.8 0z" /><path d="M3.4 6.6a6.5 6.5 0 0 1 9.2 0l-1.4 1.5a4.5 4.5 0 0 0-6.4 0z" /><path d="M1.2 4.3a9.6 9.6 0 0 1 13.6 0l-1.4 1.5a7.6 7.6 0 0 0-10.8 0z" /></svg>
@@ -44,7 +44,7 @@ function Estado() {
   );
 }
 
-export default function Iphone({ children, className = '', inclina = false, estado = true, logico = 0 }) {
+export default function Iphone({ children, className = '', inclina = false, estado = true, logico = 0, hora = '9:41' }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -78,7 +78,7 @@ export default function Iphone({ children, className = '', inclina = false, esta
           <div className="ip-bisel">
             <div className="ip-pantalla">
               {logico ? <Escala ancho={logico}>{children}</Escala> : children}
-              {estado && <Estado />}
+              {estado && <Estado hora={hora} />}
               <div className="ip-isla" aria-hidden="true"><i /></div>
               <div className="ip-indicador" aria-hidden="true" />
               <div className="ip-reflejo" aria-hidden="true" />

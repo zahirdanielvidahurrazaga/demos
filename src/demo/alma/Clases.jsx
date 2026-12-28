@@ -1,24 +1,25 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { toLocalDateStr } from '../../lib/dates';
-import { a } from './estilo';
 import { ListaDia, TiraDias } from './Horario';
 import { ilimitado } from './datos';
+import { RITMOS } from './sitio/marcaRitmos';
+import { INTENSIDAD } from './sitio/marcaTextos';
+import { Onda } from './sitio/marcaPiezas';
 
-// Pestaña Clases: dos semanas para reservar.
+// Pestaña Clases: dos semanas para reservar, con el mismo filtro por intensidad que el sitio.
 export default function Clases({ alAbrirClase }) {
-  const { classesRemaining } = useAuth();
-  const [fecha, setFecha] = useState(() => toLocalDateStr());
+  const { classesRemaining } = useAuth(); const [fecha, setFecha] = useState(() => toLocalDateStr()); const [filtro, setFiltro] = useState(null); const [lado, setLado] = useState(null);
   return (
-    <div style={{ position: 'relative', zIndex: 1, padding: '24px 20px 140px', maxWidth: 640, margin: '0 auto', fontFamily: a.letra, color: a.tinta }}>
-      <h1 style={{ margin: 0, fontSize: '2rem', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-        <span style={{ fontWeight: 300 }}>Reserva tu </span><span style={{ fontWeight: 700 }}>lugar</span>
-      </h1>
-      <div style={{ fontSize: '0.86rem', color: a.suave, margin: '6px 0 16px' }}>
-        {ilimitado(classesRemaining) ? 'Tu plan es ilimitado' : `Te quedan ${classesRemaining} clases · cancela hasta 5 h antes`}
+    <div className="ak-pag">
+      <h1 className="ak-h1 ak-crece">Clases</h1>
+      <p className="ak-sub" style={{ margin: '16px 0 22px' }}>{ilimitado(classesRemaining) ? 'Tu plan es ilimitado.' : `Te quedan ${classesRemaining} clases.`} Puedes cancelar hasta 5 horas antes.</p>
+      <div className="ak-filtros">
+        <button type="button" aria-pressed={!filtro} onClick={() => setFiltro(null)}>Todas</button>
+        {RITMOS.map((r) => <button key={r.id} type="button" data-ritmo={r.id} aria-pressed={filtro === r.id} aria-label={`${r.nombre}, ${INTENSIDAD[r.id].nivel.toLowerCase()}`} onClick={() => setFiltro(filtro === r.id ? null : r.id)}><Onda r={r} w={28} h={16} />{r.nombre} <small>{INTENSIDAD[r.id].corto.toLowerCase()}</small></button>)}
       </div>
-      <TiraDias fecha={fecha} alElegir={setFecha} dias={14} />
-      <div style={{ marginTop: 10 }}><ListaDia fecha={fecha} alAbrir={alAbrirClase} /></div>
+      <TiraDias fecha={fecha} alElegir={(f) => { setLado(f > fecha ? 'der' : 'izq'); setFecha(f); }} dias={14} />
+      <div style={{ marginTop: 18 }}><ListaDia fecha={fecha} filtro={filtro} lado={lado} alAbrir={alAbrirClase} /></div>
     </div>
   );
 }

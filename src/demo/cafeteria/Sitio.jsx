@@ -1,15 +1,16 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, LogOut, MapPin, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, LogOut, MapPin, Maximize2, Minimize2, X } from 'lucide-react';
 import * as THREE from 'three';
 import {
   CATEGORIAS, CREDITOS_3D, MENU, MODELOS, NEGOCIO, PROXIMA, SUCURSALES,
-  activo, cerrarSesion, diasRestantes, dinero, estadoCafe, fechaCorta, filaDe, hacerseSocio, iniciarSesion,
+  activo, cerrarSesion, diasRestantes, dinero, estadoCafe, fechaCorta, filaDe, iniciarSesion,
   itemDe, nombreCorto, precioDe, precioSocioDe, renovar, retosDe, socioPorCodigo, sucursalDe, termoDe, termosDe, useBarista, yo,
 } from './datos';
 import { CodigoPase, Isotipo, Larry, TermoPlano, Vaso, Wordmark } from './marca';
-import { FirmaKaizen, PagoPrueba, Ventana, avisar, useAncho, useLector } from './comun';
+import { FirmaKaizen, PagoPrueba, Ventana, avisar, useAncho, useLector, usePantallaCompleta } from './comun';
 import Historia3D from './Historia3D';
+import Unirse from './Unirse';
 import './sitio.css';
 
 const App = lazy(() => import('./App'));
@@ -70,6 +71,7 @@ export default function Sitio({ alAbrirApp }) {
   const e = useBarista();
   const socio = yo(e);
   const ancho = useAncho(760);
+  const completa = usePantallaCompleta();
   const [termo, setTermo] = useState('vaso-blanco');
   const [nombre, setNombre] = useState('');
   const [escena, setEscena] = useState(0);
@@ -200,13 +202,13 @@ export default function Sitio({ alAbrirApp }) {
               <Capa desde={1.0} hasta={1.72} className="bh-texto-escena derecha">
                 <p className="bh-num">01 — La barra</p>
                 <h2 className="bh-titulo">Espresso<br />de verdad</h2>
-                <p className="bh-texto">Cuatro barras en Puebla, café de especialidad molido al momento y baristas que ya se saben tu nombre.</p>
+                <p className="bh-texto"><b className="bh-lema">El café mexicano es mucho mejor.</b> Café de especialidad molido al momento, cuatro barras en Puebla y baristas que ya se saben tu nombre.</p>
                 <dl className="bh-datos">
                   <div><dt>18 g</dt><dd>de café por shot</dd></div>
                   <div><dt>9 bar</dt><dd>de presión</dd></div>
                   <div><dt>25 s</dt><dd>de extracción</dd></div>
                 </dl>
-                <LarryDice>Soy Larry, el de la casa. Baja tantito y te enseño cómo funciona.</LarryDice>
+                <LarryDice>Soy Larry, la alpaca más esponjosita y cafetera. Baja tantito y te enseño cómo funciona.</LarryDice>
               </Capa>
 
               {/* 02 · el espresso */}
@@ -305,9 +307,16 @@ export default function Sitio({ alAbrirApp }) {
             ))}
           </nav>
         )}
-        <button type="button" className={`bh-cab-entrar ${socio ? 'con' : ''}`} onClick={() => ir('tu')}>
-          {socio ? <><TermoPlano color={socio.termo} size={16} />{nombreCorto(socio.nombre)}</> : 'Entrar'}
-        </button>
+        <div className="bh-cab-der">
+          {document.fullscreenEnabled && (
+            <button type="button" className="bh-cab-completa" onClick={completa.alternar} aria-label={completa.activa ? 'Salir de pantalla completa' : 'Pantalla completa'} title={completa.activa ? 'Salir de pantalla completa' : 'Pantalla completa'}>
+              {completa.activa ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+            </button>
+          )}
+          <button type="button" className={`bh-cab-entrar ${socio ? 'con' : ''}`} onClick={() => ir('tu')}>
+            {socio ? <><TermoPlano color={socio.termo} size={16} />{nombreCorto(socio.nombre)}</> : 'Entrar'}
+          </button>
+        </div>
         <i className="bh-avance"><b ref={barraProg} /></i>
       </header>
 
@@ -360,47 +369,6 @@ export default function Sitio({ alAbrirApp }) {
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-// ── hazte socio (ventana) ───────────────────────────────────────────────────
-function Unirse({ e, termo, setTermo, nombre, setNombre, alCerrar, alListo }) {
-  const [suc, setSuc] = useState('upaep');
-  const [paso, setPaso] = useState('datos');
-  const t = termoDe(termo);
-  const listo = nombre.trim().length >= 2;
-  const unirse = () => {
-    hacerseSocio({ nombre: nombre.trim(), termo, suc });
-    avisar('¡Bienvenido al club! 🦙');
-    alListo();
-  };
-  return (
-    <Ventana titulo={paso === 'datos' ? 'Únete al club' : `Pagar · ${dinero(e.club.precio)}`} alCerrar={alCerrar} ancho={440}>
-      {paso === 'datos' ? (
-        <div className="bh-unirse">
-          <div className="bh-unirse-termo">
-            <TermoPlano color={termo} nombre={nombre} size={64} />
-            <div>
-              <b>{t.nombre}</b>
-              <span>{e.club.dias} días de club · café diario de {e.club.desde} a {e.club.hasta}</span>
-              <div className="bh-unirse-colores">{MODELOS.flatMap((m) => termosDe(m.id)).map((x) => (
-                <button key={x.id} type="button" className={termo === x.id ? 'activo' : ''} onClick={() => setTermo(x.id)} title={x.nombre}><TermoPlano color={x.id} size={14} /></button>
-              ))}</div>
-            </div>
-          </div>
-          <label className="bh-campo"><span>Nombre (va grabado en tu termo)</span><input value={nombre} onChange={(ev) => setNombre(ev.target.value.slice(0, 14))} placeholder="Tu nombre" /></label>
-          <div className="bh-campo"><span>Lo recoges en</span>
-            <div className="bh-chips">{SUCURSALES.map((s) => <button key={s.id} type="button" className={suc === s.id ? 'activo' : ''} onClick={() => setSuc(s.id)}>{s.nombre}</button>)}</div>
-          </div>
-          <button type="button" className="bc-boton lleno grande" disabled={!listo} onClick={() => setPaso('pago')}>{listo ? `Seguir · ${dinero(e.club.precio)}` : 'Escribe tu nombre para seguir'}</button>
-        </div>
-      ) : (
-        <>
-          <p className="bc-resumen-pago">{t.nombre} con “{nombre.trim()}” · {e.club.dias} días · recoges en {sucursalDe(suc).nombre}</p>
-          <PagoPrueba total={e.club.precio} alPagar={unirse} boton="Pagar" />
-        </>
-      )}
-    </Ventana>
   );
 }
 

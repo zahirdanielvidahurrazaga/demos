@@ -10,9 +10,9 @@
     inset 0 0 0 .32cqw rgba(255, 255, 255, .6), inset 0 0 0 .7cqw rgba(60, 55, 48, .25), inset 0 .9cqw 1.4cqw rgba(255, 255, 255, .35),
     0 0 0 .22cqw #6e685d, 0 7cqw 12cqw -4cqw rgba(0, 0, 0, .42), 0 22cqw 30cqw -14cqw rgba(0, 0, 0, .38); }
 .ip-bisel { height: 100%; border-radius: 15.3cqw; background: #030303; padding: 2.15cqw; box-shadow: inset 0 0 0 .35cqw #161616, inset 0 0 1.2cqw rgba(255, 255, 255, .06); }
-.ip-pantalla { position: relative; height: 100%; border-radius: 13.2cqw; overflow: hidden; background: #000; isolation: isolate; transform: translateZ(0); }
+.ip-pantalla { position: relative; height: 100%; border-radius: 13.2cqw; overflow: hidden; overflow: clip; background: #000; isolation: isolate; transform: translateZ(0); }
 .ip-pantalla > .bca { position: absolute; inset: 0; }
-.ip-escala { position: absolute; inset: 0; overflow: hidden; }
+.ip-escala { position: absolute; inset: 0; overflow: hidden; overflow: clip; /* clip: que el foco de un campo no recorra la pantalla del iPhone */ }
 .ip-isla { position: absolute; z-index: 60; top: 2.7cqw; left: 50%; transform: translateX(-50%); width: 30cqw; height: 8.8cqw; border-radius: 99px; background: #000; pointer-events: none; }
 .ip-isla i { position: absolute; right: 2.6cqw; top: 50%; width: 4.6cqw; height: 4.6cqw; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #3c4a6b 0 12%, #121826 30%, #050608 62%); box-shadow: 0 0 0 .5cqw #0b0b0b; }
 .ip-estado { position: absolute; z-index: 59; top: 0; left: 0; right: 0; height: 14cqw; display: flex; align-items: center; justify-content: space-between; padding: 1.6cqw 8cqw 0 10.5cqw; color: #fff; pointer-events: none; mix-blend-mode: normal; }
