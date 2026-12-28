@@ -186,14 +186,14 @@ Desde el 13-oct-2026 **todo el sitio, índice incluido, está cerrado**: sin có
 
 ## Pendientes
 
-### Cri Cri · dónde retomar (rama de paso `escuela`, 28-dic-2026)
+### Cri Cri · dónde retomar (publicada en main el 28-dic-2026; main anterior: `00b7588`)
 
-Se trabaja en la rama `escuela`, **nunca en main** (main publica) hasta que Zahir diga que la suba. La versión anterior (Colegio Amate) está en `9af1cf6`.
+La aprobó Zahir el 28-dic. Para cambios grandes, trabajar en la rama `escuela` y juntar a main cuando él lo diga. La versión anterior (Colegio Amate) está en `9af1cf6`.
 
 1. **Hecho:** estilo simple y letra Redonda en los cinco perfiles y en todo lo impreso; funciones nuevas (Su día, recados, Si hay que salir, permiso de fotos, cumpleaños). Revisado en 1433 × 614, 1180 × 820, 820 × 1180 y 390 × 844.
 2. **Falta de la escuela:** logo en buena calidad, teléfono, costos, nombres del personal y horario de salida (hoy son de ejemplo).
 3. **Pruebas que solo puede hacer Zahir:** iPhone y iPad reales, una hoja de credenciales impresa al 100 % leída con el lector USB, y pantalla completa y sonido en Puerta.
-4. **Antes de main:** `/codex:review`, volver a juntar `origin/main` si cambió y revisar que la lista de tipos de `supabase/demos/accesos.mjs` tenga `cafeteria`, `safari`, `eventos` y `escuelas`.
+4. **Acceso:** los códigos que abren todas las demos ya la abren. Para dársela a la escuela con su propio link: `node supabase/demos/accesos.mjs nuevo "Cri Cri" escuelas/cri-cri` (lo corre Zahir; escribe en la base de accesos). A esa lista de tipos todavía le faltan `cafeteria`, `safari` y `eventos`.
 
 0. Gimnasio: rediseño "Volt" hecho el 10-oct (la paleta del Instagram en `gym_negocios.marca` ya no se usa, a pedido del usuario). Dirección, Instagram y clases siguen en `gym_negocios.info`. El socio ve sus propios pagos (RLS) y el mapa de calor (`gym_calor` abierto a cualquier miembro). Siguiente paso acordado: un perfil "Sitio web" con inscripción en línea (pago de prueba → pase al instante → recepción → dueño). El logo es PROVISIONAL (`Logo` en `src/demo/gimnasio/ui.jsx`: cuadro de acento con las siglas + nombre en condensada); cuando pasen el suyo, reemplazarlo ahí. Ya está listado en `catalogo.js` (lo pidió el usuario).
 1. Ya que esto funcione en internet: quitar las demos de `be-fit-lab` (`src/demo/`, `AppDemos.jsx`, `IndiceDemos.jsx`, `Demo.jsx`, `.env.demos`, scripts `*:demos`, `supabase/demos/`).
