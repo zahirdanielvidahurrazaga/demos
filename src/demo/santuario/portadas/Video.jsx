@@ -28,7 +28,7 @@ function acomodar(W, H) {
 
 export default function Video() {
   const caja = useRef(null); const toma = useRef(null); const video = useRef(null); const otra = useRef(null); const velo = useRef(null); const nombre = useRef(null); const pie = useRef(null);
-  const frases = useRef([]); const fin = useRef(null); const anilla = useRef(null); const m = useRef({ p: 0, k: 0.1 });
+  const frases = useRef([]); const fin = useRef(null); const guia = useRef(null); const anilla = useRef(null); const m = useRef({ p: 0, k: 0.1 });
   const [g, setG] = useState(() => acomodar(document.documentElement.clientWidth, window.innerHeight)); const [fotos, setFotos] = useState(false);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function Video() {
       el.style.visibility = e > 0 && s2 < 1 ? 'visible' : 'hidden'; el.style.setProperty('--e', `${(1 - suave(e)) * 105 - suave(s2) * 105}%`);
     });
     const c = suave(tramo(p, 0.84, 0.97)); if (fin.current) { fin.current.style.setProperty('--c', c); fin.current.inert = c < 0.6; fin.current.style.visibility = c > 0.01 ? 'visible' : 'hidden'; }
-    if (velo.current) velo.current.style.opacity = c;
+    if (velo.current) velo.current.style.opacity = c; if (guia.current) guia.current.style.opacity = 1 - c;
     if (anilla.current) anilla.current.style.transform = `translate3d(0, ${(1 - p) * 100}%, 0)`;
   });
 
@@ -83,7 +83,7 @@ export default function Video() {
         <div ref={fin} className="snv-fin">
           {SUCURSALES.map(([n, q, d], i) => <button key={n} type="button" style={{ '--i': i }} onClick={() => avisar()}><strong>{n}</strong><span>{q}<em>{d}</em></span></button>)}
         </div>
-        <div className="snv-guia" aria-hidden="true"><i ref={anilla}><u /></i></div>
+        <div ref={guia} className="snv-guia" aria-hidden="true"><i ref={anilla}><u /></i></div>
       </div>
     </section>
   );
