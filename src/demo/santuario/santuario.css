@@ -105,7 +105,7 @@
 @media (max-width: 860px) {
   .sn-cab { grid-template-columns: 1fr auto; padding-top: calc(18px + env(safe-area-inset-top, 0px)); } .sn-cab nav { display: none; } .sn-cab .sn-cita { height: 38px; padding: 0 16px; font-size: 14px; }
   .snv { height: 460svh; } .snv-nombre { top: calc(82px + env(safe-area-inset-top, 0px)); --sube: 58px; }
-  .snl { height: 380svh; } .snl-pie { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); font-size: 16px; align-items: end; } .snl-pie p + p { opacity: .72; text-align: right; max-width: 6em; } .snl-mundo.e .snl-pie button { height: 44px; padding: 0 17px; font-size: 14px; } .snl-barra path { stroke-width: 11px; }
+  .snl { height: 380svh; } .snl-pie { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); font-size: 16px; align-items: end; } .snl-pie p + p { opacity: .72; text-align: right; white-space: pre-line; max-width: 5.4em; } .snl-mundo.e .snl-pie button { height: 44px; padding: 0 17px; font-size: 14px; } .snl-barra path { stroke-width: 11px; }
   .snp-piso { inset: 73.5% 0 0; } .snp-alto { grid-template-columns: 1fr auto; row-gap: 26px; padding-top: calc(20px + env(safe-area-inset-top, 0px)); } .snp-alto h1 { grid-row: 2; grid-column: 1 / -1; font-size: 40px; } .snp-alto button { font-size: 14px; }
   .snp-letrero { padding-top: 14px; gap: 4px; } .snp-letrero span { font-size: 13px; } .snp-otra { display: none; }
   .snp-dentro nav { display: none; } .snp-dentro > header { grid-template-columns: 1fr auto; padding-top: calc(20px + env(safe-area-inset-top, 0px)); }

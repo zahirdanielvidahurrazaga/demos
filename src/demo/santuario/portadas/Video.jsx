@@ -38,8 +38,9 @@ export default function Video() {
       n.style.fontSize = '100px'; const libre = W - 2 * tope(W * 0.03, 18, 48); const grande = Math.min((libre / n.offsetWidth) * 100, H * 0.4);
       n.style.fontSize = `${grande}px`; m.current.k = (W < 760 ? 24 : 27) / grande;
     };
-    medir(); document.fonts?.load?.("500 100px 'Geist'").then(medir).catch(() => {}); window.addEventListener('resize', medir);
-    return () => window.removeEventListener('resize', medir);
+    // la letra puede llegar después: se vuelve a medir cuando termina de cargar
+    medir(); document.fonts?.addEventListener?.('loadingdone', medir); window.addEventListener('resize', medir);
+    return () => { document.fonts?.removeEventListener?.('loadingdone', medir); window.removeEventListener('resize', medir); };
   }, []);
 
   useCiclo((dt, t) => {
