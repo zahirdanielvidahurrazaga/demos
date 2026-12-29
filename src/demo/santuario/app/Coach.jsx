@@ -57,18 +57,18 @@ function Semana({ c, s, hoy }) {
 }
 
 export default function Coach({ empieza = 'andrea' }) {
-  const s = useSeguimiento(); const { dia } = useAhora(); const [coach, setCoach] = useState(empieza); const [cual, setCual] = useState(null); const [ve, setVe] = useState('semana'); const lista = ordenados(s, coach, dia);
-  const id = cual && lista.some((x) => x.c.id === cual) ? cual : null; const c = CLIENTES.find((x) => x.id === (id || lista[0].c.id)); const sinLeer = s.leido[c.id] === false;
-  useEffect(() => { if (ve === 'mensajes' && (id || window.innerWidth > 900)) lei(c.id); }, [ve, c.id, id, sinLeer]);
+  const s = useSeguimiento(); const { dia } = useAhora(); const [coach, setCoach] = useState(empieza); const [abierto, setAbierto] = useState(false); const [ve, setVe] = useState('semana'); const lista = ordenados(s, coach, dia); const [cual, setCual] = useState(() => lista[0].c.id);
+  const c = CLIENTES.find((x) => x.id === cual); const sinLeer = s.leido[c.id] === false;
+  useEffect(() => { if (ve === 'mensajes' && (abierto || window.innerWidth > 900)) lei(c.id); }, [ve, c.id, abierto, sinLeer]);
   const falta = lista.filter((x) => x.p.orden < 4).length;
   return (
-    <div className={`sa ${id ? 'con' : ''}`}>
+    <div className={`sa ${abierto ? 'con' : ''}`}>
       <aside>
-        <header><p><select aria-label="Coach" value={coach} onChange={(e) => { setCoach(e.target.value); setCual(null); }}>{COACHES.filter((x) => CLIENTES.some((q) => q.coach === x.id)).map((x) => <option key={x.id} value={x.id}>Coach {x.nombre}</option>)}</select></p><h2>{falta ? `${falta} te necesitan hoy` : 'Todos van al día'}</h2></header>
-        <ul>{lista.map(({ c: q, p }) => { const x = sesion(s, q.id, dia); return <li key={q.id}><button type="button" aria-current={q.id === c.id} className={p.vivo ? 'vivo' : ''} onClick={() => { setCual(q.id); if (p.orden === 1) setVe('mensajes'); }}><b>{q.nombre}</b><span>{p.texto}</span>{x && <i className="sa-llena" aria-hidden="true"><i style={{ transform: `scaleX(${x.total ? x.van / x.total : 0})` }} /></i>}</button></li>; })}</ul>
+        <header><p><select aria-label="Coach" value={coach} onChange={(e) => { setCoach(e.target.value); setCual(ordenados(s, e.target.value, dia)[0].c.id); setAbierto(false); }}>{COACHES.filter((x) => CLIENTES.some((q) => q.coach === x.id)).map((x) => <option key={x.id} value={x.id}>Coach {x.nombre}</option>)}</select></p><h2>{falta ? `${falta} te necesitan hoy` : 'Todos van al día'}</h2></header>
+        <ul>{lista.map(({ c: q, p }) => { const x = sesion(s, q.id, dia); return <li key={q.id}><button type="button" aria-current={q.id === c.id} className={p.vivo ? 'vivo' : ''} onClick={() => { setCual(q.id); setAbierto(true); if (p.orden === 1) setVe('mensajes'); }}><b>{q.nombre}</b><span>{p.texto}</span>{x && <i className="sa-llena" aria-hidden="true"><i style={{ transform: `scaleX(${x.total ? x.van / x.total : 0})` }} /></i>}</button></li>; })}</ul>
       </aside>
       <section aria-label={c.nombre}>
-        <header className="sa-quien"><button type="button" className="sa-atras" onClick={() => setCual(null)}><ArrowLeft size={20} /> Clientes</button><div><h2>{c.nombre}</h2><p>{c.plan}. Entrena contigo desde {c.desde}.</p></div><dl><dt>Quiere</dt><dd>{c.meta}</dd></dl></header>
+        <header className="sa-quien"><button type="button" className="sa-atras" onClick={() => setAbierto(false)}><ArrowLeft size={20} /> Clientes</button><div><h2>{c.nombre}</h2><p>{c.plan}. Entrena contigo desde {c.desde}.</p></div><dl><dt>Quiere</dt><dd>{c.meta}</dd></dl></header>
         <nav role="tablist" className="sa-pest">{[['semana', 'Semana'], ['avances', 'Avances'], ['mensajes', 'Mensajes']].map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={ve === k} onClick={() => setVe(k)}>{t}{k === 'mensajes' && sinLeer && <i aria-label="sin leer" />}</button>)}</nav>
         <div className="sa-cuerpo" key={`${c.id}${ve}`}>{ve === 'semana' ? <Semana c={c} s={s} hoy={dia} /> : ve === 'avances' ? <Avances c={c} s={s} /> : <Mensajes c={c} s={s} soy="coach" />}</div>
       </section>

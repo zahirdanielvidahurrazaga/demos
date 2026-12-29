@@ -3,9 +3,9 @@ python empaca.py <h|v> <cerca|viaje|elite|lejos|quietas> [--q 62]   -> public/sa
 import sys,os,json,argparse,glob,io,numpy as np,cv2
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
-ap=argparse.ArgumentParser(); ap.add_argument('o'); ap.add_argument('que'); ap.add_argument('--q',type=int,default=62); ap.add_argument('--dest',default='/home/claude/demos/public/santuario/pelicula/'); A=ap.parse_args()
+ap=argparse.ArgumentParser(); ap.add_argument('o'); ap.add_argument('que'); ap.add_argument('--q',type=int,default=80); ap.add_argument('--dest',default='/home/claude/demos/public/santuario/pelicula/'); A=ap.parse_args()
 FO='/home/claude/persona/foto/an/'; O=A.o; HO=O=='h'; DE=A.dest+O+'/'; os.makedirs(DE,exist_ok=True); GU=os.environ.get('TR',FO)+f'guion-{O}.json'; g=json.load(open(GU)) if os.path.exists(GU) else {}
-N={'cerca':71,'viaje':60,'elite':36,'lejos':36}; W,H=(1600,900) if HO else (810,1440); g['ancho'],g['alto']=W,H; g['persona']=.70 if HO else .56; g['viga']=0 if HO else .185; g['hueco']=.150 if HO else 0
+N={'cerca':71,'viaje':60,'elite':36,'lejos':36}; W,H=(1600,900) if HO else (810,1440); g['ancho'],g['alto']=W,H; g['persona']=.70 if HO else .56; g['viga']=0 if HO else .185; g['hueco']=.137 if HO else 0
 def webp(im,q,alfa=False):
     b=io.BytesIO(); Image.fromarray(im[...,[2,1,0,3]] if alfa else im[...,::-1]).save(b,'WEBP',quality=q,method=5,**(dict(alpha_quality=88,exact=False) if alfa else {})); return b.getvalue()
 def paquete(n,trozos,orden=None):
@@ -29,7 +29,7 @@ if A.que in('cerca','viaje','elite'):
     if A.que!='cerca': g[A.que]['barra']=[barra(json.load(open(FO+f'{O}-{A.que}/{i:03d}.json'))) for i in range(n)]
     else: open(DE+'cerca.webp','wb').write(webp(cv2.imread(ims[-1]),72))
 else:
-    sys.argv=['t',f'{O}-lejos','0','an/x']; exec(open('/home/claude/persona/foto/teje.py').read().split("if __name__=='__main__'")[0])
+    av=sys.argv; sys.argv=['t',f'{O}-lejos','0','an/x']; ns={}; exec(open('/home/claude/persona/foto/teje.py').read().split("if __name__=='__main__'")[0],ns); sys.argv=av; ver,lz,OpenEXR=ns['ver'],ns['lz'],ns['OpenEXR']
     def exr(p): c={}; [c.update({k.split('.',1)[1]:v.pixels for k,v in q.channels.items()}) for q in OpenEXR.File(p).parts]; return c
     def limpio(c): n=c['Combined'][...,:3].astype(np.float32); x=np.stack([c[f'Denoising Normal.{k}'] for k in 'XYZ'],-1); return ver(np.maximum(lz.limpia(n,np.clip(c['Denoising Albedo'],0,1),x),0))
     F={i:limpio(exr(FO+f'{O}-fondo/{i:03d}.exr')) for i in (1,2)}; u8=lambda a:(np.clip(a,0,1)*255+.5).astype('u1')
@@ -46,8 +46,8 @@ else:
             Wi=limpio(exr(FO+f'{O}-lejos/{i:03d}.exr')); a=np.clip(exr(FO+f'{O}-suelto/{i:03d}.exr')['Combined'][...,3:4],0,1)
             a=np.where(a>.985,1,np.where(a<.02,0,a)); d=(Wi-B); lu=d.mean(-1,keepdims=True); bl=B.mean(-1,keepdims=True)
             # fuera de la persona: su sombra sobre la T es negro con transparencia; lo que aclara, blanco con transparencia
-            so=np.where(lu<0,np.clip(-lu/np.maximum(bl,.02),0,1),np.clip(lu/np.maximum(1-bl,.02),0,1))*(np.abs(lu)>.006); so=cv2.GaussianBlur(so.astype(np.float32),(0,0),.8)[...,None]*bo; cs=np.where(lu<0,0.,1.)
-            al=a+(1-a)*so; col=np.where(a>.3,np.clip((Wi-(1-a)*B)/np.maximum(a,.3),0,1),0); co=(col*a+cs*(1-a)*so)/np.maximum(al,1e-4); tr.append(webp(np.dstack([u8(co[...,::-1]),u8(al)]),A.q+14,True))
+            so=np.where(lu<0,np.clip(-lu/np.maximum(bl,.02),0,1),np.clip(lu/np.maximum(1-bl,.02),0,1))*(np.abs(lu)>.006); ce=cv2.dilate((a[...,0]>0).astype('u1'),np.ones((9,9),'u1'))[...,None]>0; so=np.where(ce&(lu>=0),0,so); so=cv2.GaussianBlur(so.astype(np.float32),(0,0),.8)[...,None]*bo; cs=np.where(lu<0,0.,1.)
+            al=a+(1-a)*so; m=(a>.92).astype(np.float32); bl_=lambda x:cv2.GaussianBlur(x,(0,0),1.6); m2=bl_(m[...,0])[...,None]; de=bl_((Wi*m).astype(np.float32))/np.maximum(m2,1e-3); k=np.clip((a-.55)/.3,0,1); col=np.clip(np.where(m2>2e-3,de*(1-k)+np.clip((Wi-(1-a)*B)/np.maximum(a,.3),0,1)*k,Wi),0,1); co=(col*a+cs*(1-a)*so)/np.maximum(al,1e-4); tr.append(webp(np.dstack([u8(co[...,::-1]),u8(al)]),min(A.q+6,90),True))
             if i==20: np.savez_compressed('/tmp/pr.npz',W=u8(Wi),R=u8(co*al+B*(1-al)))
         paquete('lejos',tr); g['lejos'].update(caja=[C['x'],C['y'],C['w'],C['h']],ancho=C['W'],alto=C['H'],barra=barra(json.load(open(FO+f'{O}-lejos/000.json'))))
 json.dump(g,open(GU,'w')); json.dump(g,open(DE+'guion.json','w'),separators=(',',':'))
