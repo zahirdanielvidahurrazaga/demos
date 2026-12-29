@@ -51,12 +51,15 @@ export const recorrido = (t) => tope((t - 0.9) / 5.4);
 
 export function avisar(texto = 'Esta parte se arma cuando escojas la portada') { window.dispatchEvent(new CustomEvent('sn-aviso', { detail: texto })); }
 
-export function Cabeza({ marca, enlaces = ['Sucursales', 'Horarios', 'Coaches', 'Planes'], boton = 'Agenda tu visita', className = '', oculto }) {
+/** Lleva a una parte del sitio: sucursales, horarios, planes o coaches. */
+export const ir = (a, de) => window.dispatchEvent(new CustomEvent('sn-ir', { detail: { a, de } }));
+
+export function Cabeza({ marca, enlaces = ['Sucursales', 'Horarios', 'Coaches', 'Planes'], boton = 'Agenda tu visita', className = '', oculto, alIr, alBoton }) {
   return (
     <header className={`sn-cab ${className}`} inert={oculto || undefined}>
       <span className="sn-marca">{marca}</span>
-      <nav>{enlaces.map((e) => <button key={e} type="button" onClick={() => avisar()}>{e}</button>)}</nav>
-      <button type="button" className="sn-cita" onClick={() => avisar()}>{boton}</button>
+      <nav>{enlaces.map((e) => <button key={e} type="button" onClick={() => (alIr ? alIr(e) : avisar())}>{e}</button>)}</nav>
+      <button type="button" className="sn-cita" onClick={() => (alBoton ? alBoton() : avisar())}>{boton}</button>
     </header>
   );
 }

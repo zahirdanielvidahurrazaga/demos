@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Cabeza, QUIETO, avance, avisar, fijo, limpio, mezcla, suave, tramo, useCiclo } from './comun';
+import { Cabeza, QUIETO, avance, fijo, ir, limpio, mezcla, suave, tramo, useCiclo } from './comun';
+import { pideVisita } from '../sitio/Visita';
 import { etapas, montar } from './pelicula/pelicula';
 
 // PORTADA · LA BARRA (idea de Zahir, aprobada el 29-dic-2026). Abre de cerca con una persona haciendo dominadas; al bajar, la cámara se aleja y se ve que la barra es la T
@@ -42,10 +43,10 @@ export default function Barra() {
         {(falla ? FOTOS : FOTOS.slice(0, 1)).map((n, i) => <picture key={n} ref={(y) => { fotos.current[i] = y; }} className={`snb-foto ${pintado ? 'no' : ''}`}><source media="(max-aspect-ratio: 9/10)" srcSet={`/santuario/pelicula/v/${n}.webp`} /><img src={`/santuario/pelicula/h/${n}.webp`} alt="" fetchPriority={i ? 'auto' : 'high'} /></picture>)}
         {!falla && <canvas ref={lienzo} className={pintado ? 'si' : ''} aria-label="Una persona hace dominadas colgada de la T de Santuario" role="img" />}
         <div className="snb-sombra" />
-        <Cabeza marca={enElite ? 'Elite' : 'Santuario'} enlaces={enElite ? ['Coaches', 'El lugar', 'Recuperación', 'Planes'] : undefined} className="snb-cab" />
+        <Cabeza marca={enElite ? 'Elite' : 'Santuario'} alIr={(e) => ir(e.toLowerCase(), enElite ? 'elite' : 'santuario')} alBoton={() => pideVisita({ de: enElite ? 'elite' : 'santuario' })} className="snb-cab" />
         <div ref={pieA} className="snb-pie a"><p>Calistenia en grupo,<br />desde cero.</p><span className="snb-baja" aria-hidden="true">Baja</span></div>
-        <div ref={pieB} className="snb-pie b"><p>Clases en grupo. Llegas y entrenas.</p><button type="button" onClick={() => avisar()}>Ver horarios</button></div>
-        <div ref={pieC} className="snb-pie c"><p>Un coach para ti, con tu plan y tus avances.</p><button type="button" onClick={() => avisar()}>Conoce a los coaches</button></div>
+        <div ref={pieB} className="snb-pie b"><p>Clases en grupo. Llegas y entrenas.</p><button type="button" onClick={() => ir('horarios', 'santuario')}>Ver horarios</button></div>
+        <div ref={pieC} className="snb-pie c"><p>Un coach para ti, con tu plan y tus avances.</p><button type="button" onClick={() => ir('coaches', 'elite')}>Conoce a tu coach</button></div>
         {!falla && van < 1 && <div className="snb-carga" role="progressbar" aria-label="Cargando" aria-valuenow={Math.round(van * 100)}><i style={{ transform: `scaleX(${van})` }} /></div>}
       </div>
     </section>
