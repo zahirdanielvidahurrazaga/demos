@@ -4,12 +4,12 @@ import { ahora } from '../sitio/piezas';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_1';
+const LLAVE = 'santuario_seguimiento_2';
 const nuevo = () => {
   const { dia } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [{ id: 'hugo', hora: '9:04 a.m.' }, { id: 'tomas', hora: '7:26 a.m.' }], pagos: {} };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -35,3 +35,6 @@ export const pasaDia = (id, de, a) => cambia((s) => { const w = s.semanas[id]; i
 export const escribe = (id, de, texto, extra = {}) => cambia((s) => { (s.mensajes[id] ??= []).push({ de, texto, cuando: `Hoy, ${hora()}`, ...extra }); s.leido[id] = de === 'coach'; });
 export const lei = (id) => { if (toma().leido[id] === false) cambia((s) => { s.leido[id] = true; }); };
 export const ponNota = (id, v) => cambia((s) => { s.notas[id] = v; });
+export const entra = (id) => cambia((s) => { s.entradas = [{ id, hora: hora() }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 30); });
+export const cobra = (id) => cambia((s) => { s.pagos[id] = hora(); });
+export const visitas = () => { try { return JSON.parse(localStorage.getItem('santuario_visitas') || '[]'); } catch { return []; } };

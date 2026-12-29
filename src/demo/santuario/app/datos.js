@@ -59,3 +59,22 @@ export const MENSAJES = {
   tomas: [], valeria: [], bruno: [],
 };
 export const LISTOS = ['Muy bien esa última serie.', 'Baja más lento, cuenta hasta tres.', 'Descansa dos minutos completos.', '¿Cómo amaneciste hoy?'];
+
+// Los que pasan por la entrada. Los de Elite son los mismos clientes de arriba; `debe` = días que lleva vencido su pago.
+export const SOCIOS = [
+  ...CLIENTES.map((c) => ({ id: c.id, nombre: c.nombre, de: 'elite', plan: c.plan, vence: c.vence, coach: c.coach })),
+  { id: 'camila', nombre: 'Camila Duarte', de: 'santuario', plan: 'Clases ilimitadas', vence: 18 },
+  { id: 'jorge', nombre: 'Jorge Ibarra', de: 'santuario', plan: '3 clases a la semana', vence: 6, usa: [2, 3] },
+  { id: 'lucia', nombre: 'Lucía Ferrer', de: 'santuario', plan: '2 clases a la semana', vence: 22, usa: [2, 2] },
+  { id: 'mateo', nombre: 'Mateo Galván', de: 'santuario', plan: 'Gym abierto', vence: 11 },
+  { id: 'renata', nombre: 'Renata Paz', de: 'santuario', plan: 'Clases ilimitadas', vence: 0, debe: 4 },
+  { id: 'hugo', nombre: 'Hugo Medina', de: 'santuario', plan: 'Clases ilimitadas', vence: 27 },
+  { id: 'paola', nombre: 'Paola Quiroz', de: 'cancun', plan: 'Clases ilimitadas', vence: 14 },
+];
+
+// Números de cada sucursal para Dirección. INVENTADOS. `horas` = cuánta gente llega en promedio a cada clase de lunes a viernes.
+export const NUMEROS = {
+  santuario: { activos: 186, antes: 171, entra: 268400, entraAntes: 249900, nuevos: 24, bajas: 9, regresa: 91, horas: [['6:00', 21], ['7:30', 18], ['9:00', 11], ['17:00', 16], ['18:30', 38], ['20:00', 27]] },
+  elite: { activos: 64, antes: 58, entra: 431600, entraAntes: 402000, nuevos: 9, bajas: 3, regresa: 95, horas: [['6:00', 8], ['7:30', 12], ['9:00', 9], ['16:30', 5], ['18:00', 11]] },
+  cancun: { activos: 72, antes: 55, entra: 98300, entraAntes: 74800, nuevos: 21, bajas: 4, regresa: 88, horas: [['7:00', 12], ['8:30', 9], ['18:00', 17], ['19:30', 14]] },
+};
