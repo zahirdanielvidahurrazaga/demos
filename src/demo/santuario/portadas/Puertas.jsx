@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { QUIETO, avisar, grabando, tope, useCiclo } from './comun';
+import { QUIETO, avisar, grabando, mezcla, tope, useCiclo } from './comun';
 
 // PORTADA 3 · PUERTAS. Una pared en calma con dos puertas: detrás de una está Santuario y detrás de la otra, Elite.
 //
@@ -46,8 +46,10 @@ export default function Puertas() {
       capa.style.clipPath = a > 0.996 ? 'none' : `inset(${v.y.toFixed(1)}px ${der.toFixed(1)}px ${bajo.toFixed(1)}px ${v.x.toFixed(1)}px round ${r.toFixed(1)}px ${r.toFixed(1)}px ${Math.min(r, 3)}px ${Math.min(r, 3)}px)`;
       capa.style.zIndex = abierta && abierta !== id ? 4 : a > 0.01 ? 3 : 2; capa.style.setProperty('--a', a.toFixed(4));
       // lo de adentro se mueve menos que la puerta: se siente que hay un lugar detrás
-      const w = Math.max(v.w * 1.16, 40); const h = v.h * 1.12; const dx = (-o.sx * 26) * (1 - a * 0.55); const dy = (-o.sy * 18) * (1 - a * 0.55);
-      medio.style.width = `${w}px`; medio.style.height = `${h}px`; medio.style.transform = `translate3d(${v.x + v.w / 2 - w / 2 + dx}px, ${v.y + v.h / 2 - h / 2 + dy}px, 0)`;
+      // y abierta en compu, la escena se hace a un lado: las palabras quedan junto a las personas, nunca encima
+      const lado = W / H >= 0.85 ? a : 0; const w = mezcla(Math.max(v.w * 1.16, 40), W * 0.64, lado); const h = v.h * 1.12; const cx = mezcla(v.x + v.w / 2, W * (i ? 0.3 : 0.7), lado);
+      const dx = (-o.sx * 26) * (1 - a * 0.55); const dy = (-o.sy * 18) * (1 - a * 0.55);
+      medio.style.width = `${w}px`; medio.style.height = `${h}px`; medio.style.transform = `translate3d(${cx - w / 2 + dx}px, ${v.y + v.h / 2 - h / 2 + dy}px, 0)`;
       const b = botones.current[id]; if (b) { b.style.transform = `translate3d(${v.x}px, ${v.y}px, 0)`; b.style.width = `${v.w}px`; b.style.height = `${v.h}px`; }
       const marco = marcos.current[id]; if (marco) { marco.style.transform = `translate3d(${v.x}px, ${v.y}px, 0)`; marco.style.width = `${v.w}px`; marco.style.height = `${v.h}px`; marco.style.borderRadius = `${r}px ${r}px 0 0`; marco.style.opacity = abierta ? 0 : inicio; }
       const luz = luces.current[id]; if (luz) { luz.style.transform = `translate3d(${v.x + v.w / 2}px, ${v.y + v.h}px, 0) scaleX(${v.w / 100}) skewX(${(o.sx * -10).toFixed(2)}deg)`; luz.style.opacity = abierta ? 0 : inicio * (mira === id ? 1 : mira ? 0.35 : 0.7); }
