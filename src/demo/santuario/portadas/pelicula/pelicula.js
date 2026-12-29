@@ -21,7 +21,7 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
   const base = `/santuario/pelicula/${alto ? 'v' : 'h'}/`; const g = await (await fetch(`${base}guion.json`)).json();
   const { ancho: W, alto: H } = g; const R = {}; for (const n of ['cerca', 'viaje', 'lejos', 'elite']) R[n] = rollo(n, `${base}${n}.bin`, g[n]);
   const corte = new AbortController(); const movil = Math.min(window.screen.width, window.screen.height) < 700; const M = mesa(movil ? 26 : 64); const c = lienzo.getContext('2d', { alpha: false });
-  let cw = 1; let ch = 1; let dpr = 1; let grano = null; const quietas = [null, null]; // la palabra quieta, más nítida
+  let cw = 1; let ch = 1; let dpr = 1; let arriba = 0; let grano = null; const quietas = [null, null]; // la palabra quieta, más nítida
   const s = { t: T_ARRIBA, v: 0, e: 0, modo: 'cerca', px: 0, py: 0, pintado: false, dir: 1, sale: 0, media: 1 / 60, lento: false };
   const arribaC = R.cerca.n - 1; const ultimo = R.lejos.n - 1;
 
@@ -33,7 +33,7 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
 
   // ── Encuadre: dónde cae la imagen en la pantalla ──
   // De cerca llena la pantalla. De lejos, la palabra completa cabe entre el encabezado y el texto de abajo, sea cual sea la forma de la pantalla.
-  const cabeza = () => (alto ? 74 : 80) * dpr; const pie = () => (alto ? 128 : 104) * dpr;
+  const cabeza = () => ((alto ? 74 : 80) + arriba) * dpr; const pie = () => (alto ? 128 : 104) * dpr;
   function deCerca() {
     if (alto) { const k = Math.max(cw / W, (ch * 0.8) / H); const h = k * H; return { k, x: (cw - k * W) / 2, y: Math.min(0, cabeza() + 6 * dpr - g.viga * h) }; }
     const k = Math.max(cw / W, ch / H); return { k, x: tope(cw / 2 - g.persona * k * W, cw - k * W, 0), y: tope(ch * 0.44 - 0.42 * k * H, ch - k * H, 0) };
@@ -80,16 +80,17 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
   }
 
   return {
-    medir(w, h, d) { dpr = d; cw = Math.max(1, Math.round(w * d)); ch = Math.max(1, Math.round(h * d)); if (lienzo.width !== cw || lienzo.height !== ch) { lienzo.width = cw; lienzo.height = ch; } },
+    /** arriba: cuánto ocupa la barra de KaiZen, para que la palabra completa quepa debajo */
+    medir(w, h, d, y = 0) { dpr = d; arriba = y; cw = Math.max(1, Math.round(w * d)); ch = Math.max(1, Math.round(h * d)); if (lienzo.width !== cw || lienzo.height !== ch) { lienzo.width = cw; lienzo.height = ch; } },
     /** p: cuánto se ha bajado · dt: segundos desde el cuadro anterior · cursor: de -1 a 1 · t: fija el segundo de la dominada (capturas) */
     pinta(p, dt, cursor, t = null) {
       const q = etapas(p); const clavado = t !== null; const antesV = s.v; const antesE = s.e; s.media = s.media * 0.97 + dt * 0.03; if (s.media > 0.026) s.lento = true; s.sale = tope(p / 0.03); s.px += (cursor.x * -1 - s.px) * Math.min(1, dt * 3); s.py += (cursor.y * -1 - s.py) * Math.min(1, dt * 3);
       // La postura y la cámara tienen que coincidir al cambiar de tramo: siempre se cambia con la persona arriba. Si le falta, termina la subida rápido.
-      const arriba = Math.round(postura(s.t, ultimo)) === ultimo; const acaba = () => { const x = s.t % VUELTA; const falta = x < SUBE ? 1 : -1; s.t += dt * 3.4 * falta * (falta < 0 && x > SUBE + ARRIBA + BAJA ? 4 : 1); const y = ((s.t % VUELTA) + VUELTA) % VUELTA; if (falta > 0 ? y >= SUBE : y <= SUBE + ARRIBA) s.t = T_ARRIBA; };
+      const subio = Math.round(postura(s.t, ultimo)) === ultimo; const acaba = () => { const x = s.t % VUELTA; const falta = x < SUBE ? 1 : -1; s.t += dt * 3.4 * falta * (falta < 0 && x > SUBE + ARRIBA + BAJA ? 4 : 1); const y = ((s.t % VUELTA) + VUELTA) % VUELTA; if (falta > 0 ? y >= SUBE : y <= SUBE + ARRIBA) s.t = T_ARRIBA; };
       if (clavado) { s.t = t; s.modo = q.v <= 0 ? 'cerca' : q.v < 1 ? 'viaje' : 'elite'; s.v = q.v; s.e = q.e; return pinta(); }
-      if (s.modo === 'cerca') { s.v = 0; s.e = 0; if (q.v > 0) { if (arriba) { s.t = T_ARRIBA; s.modo = 'viaje'; } else acaba(); } else if (!quieto) s.t += dt; }
+      if (s.modo === 'cerca') { s.v = 0; s.e = 0; if (q.v > 0) { if (subio) { s.t = T_ARRIBA; s.modo = 'viaje'; } else acaba(); } else if (!quieto) s.t += dt; }
       if (s.modo === 'viaje') { s.e = 0; const meta = q.v; s.v += tope(meta - s.v, -dt * 1.5, dt * 1.5); if (s.v <= 0 && meta <= 0) { s.modo = 'cerca'; s.t = T_ARRIBA; } else if (s.v >= 1 && meta >= 1) { s.modo = 'elite'; s.t = T_ARRIBA; } }
-      else if (s.modo === 'elite') { s.v = 1; s.e += tope(q.e - s.e, -dt * 1.6, dt * 1.6); if (q.v < 1 && s.e <= 0) { if (arriba) s.modo = 'viaje'; else acaba(); } else if (!quieto) s.t += dt; }
+      else if (s.modo === 'elite') { s.v = 1; s.e += tope(q.e - s.e, -dt * 1.6, dt * 1.6); if (q.v < 1 && s.e <= 0) { if (subio) s.modo = 'viaje'; else acaba(); } else if (!quieto) s.t += dt; }
       const d = s.v - antesV + s.e - antesE; if (Math.abs(d) > 1e-5) s.dir = d > 0 ? 1 : -1;
       return pinta();
     },

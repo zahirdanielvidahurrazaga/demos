@@ -18,7 +18,7 @@ export default function Barra() {
 
   useEffect(() => {
     if (falla) return undefined;
-    let vivo = true; const s = m.current; const c = lienzo.current; const medir = () => { const x = motor.current; if (!x) return; x.medir(c.clientWidth, c.clientHeight, Math.min(window.devicePixelRatio || 1, 2)); caja.current?.style.setProperty('--hueco', `${Math.max(0, x.hueco()).toFixed(0)}px`); };
+    let vivo = true; const s = m.current; const c = lienzo.current; const medir = () => { const x = motor.current; if (!x) return; x.medir(c.clientWidth, c.clientHeight, Math.min(window.devicePixelRatio || 1, 2), parseFloat(getComputedStyle(caja.current).getPropertyValue('--barra')) || 0); caja.current?.style.setProperty('--hueco', `${Math.max(0, x.hueco()).toFixed(0)}px`); };
     const cambio = () => { setAlto(parado()); medir(); }; const mover = (e) => { if (e.pointerType === 'mouse') s.cursor = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 }; };
     montar(c, { alto, alAvanzar: (x) => vivo && setVan(x) }).then((x) => { if (!vivo) { x.soltar(); return; } motor.current = x; if (import.meta.env.DEV || limpio()) window.__barra = x; medir(); }).catch((e) => { console.error(e); if (vivo) setFalla(true); });
     const ojo = new ResizeObserver(medir); ojo.observe(c); window.addEventListener('resize', cambio); window.addEventListener('pointermove', mover, { passive: true });
