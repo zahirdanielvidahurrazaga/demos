@@ -21,7 +21,7 @@ function acomodar(W, H) {
     s = [...arriba.letras.map((l) => ({ ...l, x: l.x - desde, y: -alto - 13, pie: true })), ...abajo.letras.map((l) => ({ ...l, x: l.x - desde, y: 7 }))];
   } else { ys = Math.max(96, H * 0.135); const una = linea('SANTUARIO', 0, U, hueco, largo * 0.93, 0.38, 0.15); desde = una.centro - brazo; s = una.letras.map((l) => ({ ...l, x: l.x - desde, y: 8 })); }
   const altoE = movil ? largo * 0.34 : largo * 0.4; const e = linea('ELITE', 0, U, hueco * 1.06, altoE, movil ? 0.17 : 0.15, 0.2); const hasta = e.centro + brazo;
-  return { W, H, movil, largo, cuerpo, s, e: e.letras.map((l) => ({ ...l, x: l.x - hasta, y: -altoE - 8 })), P0: [pad + desde, ys], P1: [pad + hasta, movil ? H * 0.77 : H * 0.835] };
+  return { W, H, movil, largo, cuerpo, s, e: e.letras.map((l) => ({ ...l, x: l.x - hasta, y: -altoE - 8 })), P0: [pad + desde, ys], P1: [pad + hasta, movil ? H * 0.75 : H * 0.835] };
 }
 
 const Letras = ({ lista, nodos }) => lista.map((l, i) => (
@@ -37,8 +37,8 @@ export default function Letra() {
   useEffect(() => {
     const medir = () => setG((a) => (a.W === document.documentElement.clientWidth && Math.abs(a.H - window.innerHeight) < 90 ? a : acomodar(document.documentElement.clientWidth, window.innerHeight)));
     let x = null; const mover = (e) => { if (x !== null) m.current.empuje = tope(m.current.empuje - (e.clientX - x) * 0.9, -260, 260); x = e.clientX; }; const soltar = () => { x = null; };
-    window.addEventListener('resize', medir); window.addEventListener('pointermove', mover, { passive: true }); document.addEventListener('pointerleave', soltar);
-    return () => { window.removeEventListener('resize', medir); window.removeEventListener('pointermove', mover); document.removeEventListener('pointerleave', soltar); };
+    const id = requestAnimationFrame(medir); window.addEventListener('resize', medir); window.addEventListener('pointermove', mover, { passive: true }); document.addEventListener('pointerleave', soltar);
+    return () => { cancelAnimationFrame(id); window.removeEventListener('resize', medir); window.removeEventListener('pointermove', mover); document.removeEventListener('pointerleave', soltar); };
   }, []);
   useEffect(() => { const c = polvo.current; const k = Math.min(2, window.devicePixelRatio || 1); c.width = g.W * k; c.height = g.H * k; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }, [g]);
 
