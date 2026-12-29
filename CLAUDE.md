@@ -186,9 +186,9 @@ Desde el 13-oct-2026 **todo el sitio, índice incluido, está cerrado**: sin có
 
 ## Pendientes
 
-### Cri Cri · dónde retomar (publicada en main el 28-dic-2026)
+### Cri Cri · dónde retomar (publicada en main, última vez el 29-dic-2026)
 
-En main está la versión para una escuela de unos 50 niños (Zahir la vio y pidió subirla el 28-dic; main anterior: `cbf46be`, con la de 108 niños). **En la rama `escuela`, sin publicar (29-dic):** el sitio sin costos, con el formulario de visita en la página, y el calendario en el sitio y en la app. Pasarla a main espera su sí. Para cambios grandes, trabajar en la rama `escuela` y juntar a main cuando él lo diga. La versión anterior (Colegio Amate) está en `9af1cf6`.
+En main está la versión para una escuela de unos 50 niños (Zahir la vio y pidió subirla el 28-dic; main anterior: `cbf46be`, con la de 108 niños). El 29-dic se le sumó el sitio sin costos, con el formulario de visita en la página, y el calendario en el sitio y en la app (Zahir vio las capturas y dijo «Sí, publícalos»; main anterior: `1988623`). Para cambios grandes, trabajar en la rama `escuela` y juntar a main cuando él lo diga. La versión anterior (Colegio Amate) está en `9af1cf6`.
 
 1. **Hecho:** entrega con foto desde un celular, con el lector igual que antes; permiso por llamada; familias sin app con aviso impreso; lista del día impresa; 48 niños, 8 personas y cuatro secciones en Dirección. Revisado en 1433 × 614, 1180 × 820, 820 × 1180, 390 × 844 y 360 × 640.
 2. **Falta de la escuela:** logo en buena calidad, teléfono, costos (solo para Dirección y la app), nombres del personal, horario de salida, sus juntas y fiestas, cuántos grupos y maestras son, y qué papel piden para no entregarle un niño a su papá o mamá (hoy son de ejemplo).
