@@ -5,7 +5,7 @@ import { Amigo, Logo } from '../marca';
 // Encabezado. Sobre el carrusel va del color de cada grado; después se esconde al bajar y regresa al subir,
 // pintado como la sección que tiene debajo (`data-piso="fondo tinta"` en esa sección; sin él, crema).
 // En la portada no lleva el nombre: ya está enorme atrás del castillo.
-const SECCIONES = [['grados', 'Grados'], ['un-dia', 'Un día'], ['maestras', 'Maestras'], ['costos', 'Costos'], ['visita', 'Visítanos']];
+const SECCIONES = [['grados', 'Grados'], ['un-dia', 'Un día'], ['maestras', 'Maestras'], ['calendario', 'Calendario'], ['preguntas', 'Preguntas']];
 const enElCastillo = () => (document.getElementById('grados')?.getBoundingClientRect().bottom ?? 0) >= window.innerHeight - 8;
 const pisoDebajo = () => [...document.querySelectorAll('[data-piso]')].find((x) => { const r = x.getBoundingClientRect(); return r.top < 90 && r.bottom > 90; })?.dataset.piso || '';
 

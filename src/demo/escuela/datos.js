@@ -18,9 +18,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 // INVENTADO: personas, CCT, precios y retratos (hechos con Codex).
 // REAL: calendario SEP 2026–2027, campos formativos, la regla de edad al 31 dic.
 // ─────────────────────────────────────────────────────────────────────────────
-import { COLEGIATURA, EQUIPO, ESCUELA, HORARIO, INSCRIPCION } from './laescuela';
+import { COLEGIATURA, EQUIPO, ESCUELA, HORARIO } from './laescuela';
 
-export { COLEGIATURA, EQUIPO, ESCUELA, HORARIO, INSCRIPCION };
+export { COLEGIATURA, EQUIPO, ESCUELA, HORARIO };
 
 // ── los nueve grados ────────────────────────────────────────────────────────
 // `suave` = el color del grupo en superficies grandes, con `tinta` encima; `papel` = el mismo, fuerte, solo para acentos chicos,
@@ -66,8 +66,8 @@ export const clave = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padSt
 export const deClave = (k) => { const [a, m, d] = k.split('-').map(Number); return D(a, m, d); };
 export const mas = (f, dias) => { const x = new Date(f); x.setDate(x.getDate() + dias); return x; };
 
-// Calendario oficial SEP 2026–2027 (preescolar y primaria) + lo de la escuela (inventado).
-const SIN_CLASES = ['2026-09-16', '2026-09-25', '2026-10-30', '2026-11-02', '2026-11-16', '2026-11-27', '2027-01-29', '2027-02-01', '2027-02-26', '2027-03-15', '2027-04-30', '2027-05-05', '2027-05-28', '2027-06-25'];
+// Calendario oficial de la SEP 2026–2027 para preescolar y primaria (185 días, DOF del 15-jul-2026; comparado el 29-dic-2026 en planeacion.sep.gob.mx).
+const SIN_CLASES = ['2026-09-16', '2026-09-25', '2026-10-30', '2026-11-02', '2026-11-13', '2026-11-16', '2026-11-27', '2027-01-29', '2027-02-01', '2027-02-26', '2027-03-05', '2027-03-15', '2027-04-30', '2027-05-05', '2027-05-28', '2027-06-25', '2027-07-02'];   // con los tres de registro de calificaciones suman 185 días de clases
 const VACACIONES = [['2026-12-21', '2027-01-06'], ['2027-03-22', '2027-04-02'], ['2027-07-10', '2027-08-29']];
 export const hayClases = (f) => {
   const d = f.getDay(); const k = clave(f);
@@ -80,33 +80,46 @@ export const HOY_K = clave(HOY);
 export const diasDeClase = (n, desde = HOY) => { const l = []; let f = mas(desde, -1); while (l.length < n) { if (hayClases(f)) l.push(clave(f)); f = mas(f, -1); } return l.reverse(); };
 export const siguienteClase = (desde = HOY, n = 1) => { let f = desde; for (let i = 0; i < n; i += 1) { do f = mas(f, 1); while (!hayClases(f)); } return f; };
 
+// La única lista de fechas: de aquí salen el calendario del sitio, el de la app de papás y el de Dirección.
+// tipo: libre = no hay clases · junta = juntas con maestras · colegio = fiestas y festivales · visita = puertas abiertas · pre = preinscripciones · sep = inicio y fin.
+// OFICIAL (SEP, acuerdo 07/07/26, calendario de 185 días): sep, libre, pre, y las semanas en que caen las juntas de evaluación.
+// EJEMPLO, inventado para la demo: junta, colegio y visita, con sus horas. Cuando la escuela mande las suyas, se cambian aquí.
 export const EVENTOS = [
   { f: '2026-08-31', t: 'Inicio de clases', tipo: 'sep' },
+  { f: '2026-09-10', t: 'Junta de inicio con su maestra', tipo: 'junta', n: 'A las 8:45, en su salón.' },
   { f: '2026-09-16', t: 'Independencia, no hay clases', tipo: 'libre' },
   { f: '2026-09-25', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
-  { f: '2026-10-29', t: 'Ofrenda de la escuela', tipo: 'colegio' },
+  { f: '2026-10-29', t: 'Ofrenda de la escuela', tipo: 'colegio', n: 'Pueden pasar a verla de 1 a 3.' },
   { f: '2026-10-30', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
   { f: '2026-11-02', t: 'Día de Muertos, no hay clases', tipo: 'libre' },
+  { f: '2026-11-13', t: 'Registro de calificaciones, no hay clases', tipo: 'libre' },
   { f: '2026-11-16', t: 'Revolución, no hay clases', tipo: 'libre' },
+  { f: '2026-11-25', t: 'Junta de evaluación', tipo: 'junta', n: 'A las 8:45. Cómo va cada quien.' },
   { f: '2026-11-27', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
+  { f: '2026-12-17', t: 'Posada y pastorela', tipo: 'colegio', n: 'En el patio, a las 11.' },
   { f: '2026-12-21', a: '2027-01-06', t: 'Vacaciones de invierno', tipo: 'libre' },
-  { f: '2027-01-07', t: 'Regreso a clases y rosca', tipo: 'colegio' },
-  { f: '2027-01-16', t: 'Sábado de puertas abiertas', tipo: 'visita' },
+  { f: '2027-01-07', t: 'Regreso a clases y rosca', tipo: 'colegio', n: 'La partimos en el recreo.' },
+  { f: '2027-01-16', t: 'Sábado de puertas abiertas', tipo: 'visita', n: 'De 10 a 1, para conocer la escuela.' },
   { f: '2027-01-29', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
   { f: '2027-02-01', t: 'Constitución, no hay clases', tipo: 'libre' },
-  { f: '2027-02-13', t: 'Sábado de puertas abiertas', tipo: 'visita' },
+  { f: '2027-02-02', a: '2027-02-12', t: 'Preinscripciones 2027–2028', tipo: 'pre' },
+  { f: '2027-02-13', t: 'Sábado de puertas abiertas', tipo: 'visita', n: 'De 10 a 1, para conocer la escuela.' },
   { f: '2027-02-26', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
-  { f: '2027-03-12', t: 'Feria de ciencias', tipo: 'colegio' },
+  { f: '2027-03-05', t: 'Registro de calificaciones, no hay clases', tipo: 'libre' },
+  { f: '2027-03-12', t: 'Feria de ciencias', tipo: 'colegio', n: 'En el patio, a las 12.' },
   { f: '2027-03-15', t: 'Natalicio de Juárez, no hay clases', tipo: 'libre' },
+  { f: '2027-03-17', t: 'Junta de evaluación', tipo: 'junta', n: 'A las 8:45. Cómo va cada quien.' },
   { f: '2027-03-22', a: '2027-04-02', t: 'Vacaciones de primavera', tipo: 'libre' },
-  { f: '2027-04-29', t: 'Día del niño en el patio', tipo: 'colegio' },
+  { f: '2027-04-29', t: 'Día del niño en el patio', tipo: 'colegio', n: 'Vienen sin uniforme.' },
   { f: '2027-04-30', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
   { f: '2027-05-05', t: 'Batalla de Puebla, no hay clases', tipo: 'libre' },
+  { f: '2027-05-10', t: 'Festival de las mamás', tipo: 'colegio', n: 'En el patio, a las 11.' },
   { f: '2027-05-28', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
-  { f: '2027-06-18', t: 'Festival de fin de año', tipo: 'colegio' },
+  { f: '2027-06-18', t: 'Festival de fin de año', tipo: 'colegio', n: 'En el patio, a las 11.' },
   { f: '2027-06-25', t: 'Consejo Técnico, no hay clases', tipo: 'libre' },
-  { f: '2027-07-08', t: 'Noche de luciérnagas: graduación de 6°', tipo: 'colegio' },
-  { f: '2027-07-09', t: 'Último día de clases', tipo: 'sep' },
+  { f: '2027-07-02', t: 'Registro de calificaciones, no hay clases', tipo: 'libre' },
+  { f: '2027-07-08', t: 'Noche de luciérnagas: graduación de 6°', tipo: 'colegio', n: 'A las 6 de la tarde.' },
+  { f: '2027-07-09', t: 'Último día de clases', tipo: 'sep', n: 'Se entregan las evaluaciones finales.' },
 ];
 export const proximos = (n = 4) => EVENTOS.filter((x) => (x.a || x.f) >= HOY_K).slice(0, n);
 export const proximosDe = (tipo, n) => EVENTOS.filter((x) => x.tipo === tipo && x.f >= HOY_K).slice(0, n);

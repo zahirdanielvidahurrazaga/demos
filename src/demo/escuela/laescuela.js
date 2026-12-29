@@ -27,8 +27,7 @@ export const ESCUELA = {
 // Minutos desde la medianoche. La entrada de 8:30 está VISTA; la salida es de EJEMPLO.
 export const HORARIO = { abre: 8 * 60, campana: 8 * 60 + 30, sale: 14 * 60, cierra: 15 * 60 };
 
-export const COLEGIATURA = { kinder: 1900, primaria: 2300 };    // EJEMPLO, al mes
-export const INSCRIPCION = 2600;                                // EJEMPLO, una vez por ciclo
+export const COLEGIATURA = { kinder: 1900, primaria: 2300 };    // EJEMPLO, al mes. No sale en el sitio: ahí los costos se dan en la visita (lo pidió Zahir el 29-dic). Sí en Dirección y en la app
 
 // EJEMPLO: ninguna de estas personas trabaja ahí. `grados` = los grupos que lleva cada quien; en primaria, dos por maestra.
 export const EQUIPO = [

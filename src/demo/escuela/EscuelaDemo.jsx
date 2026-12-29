@@ -26,7 +26,8 @@ const GUIA = {
     'En «¿En qué grado va?» escribe un nombre y el año en que nació. Sale su grado, si hay lugar y su credencial.',
     'En «Un día aquí» arrastra al grillo para ver qué hacen a cada hora.',
     'Pasa la credencial de Mariana por el portón y ve a quién le avisa.',
-    'Agenda una visita y toca «Ver cómo le llega a la escuela».',
+    'En el calendario toca un día de color y pasa los meses con el dedo o con las flechas. Son las mismas fechas que ve la familia en su app.',
+    'Agenda una visita y toca «Ver cómo le llega a la escuela». El sitio no enseña costos: se dan en la visita.',
   ],
   direccion: [
     'Imprime la «Lista del día»: cada niño con su foto y quién se lo puede llevar. Se queda en la puerta por si se va la luz o el internet.',
@@ -55,7 +56,8 @@ const GUIA = {
     'Con las opciones de la izquierda haz que pase algo en la puerta. En celular están hasta abajo, en Hoy.',
     'Cuando llegue Raúl, contéstale a la escuela desde el teléfono: «Sí, solo hoy» o «No».',
     'En Recoger dale permiso por hoy a alguien más. Ese pase sirve una sola vez y se lee en Puerta.',
-    'En Escuela están las colegiaturas, la evaluación, los permisos y el calendario.',
+    'En Calendario ves si mañana hay clases. Pasa los meses con el dedo y toca un día de color para saber qué hay.',
+    'En Escuela están las colegiaturas, la evaluación y los permisos.',
   ],
 };
 
@@ -79,7 +81,7 @@ export default function EscuelaDemo() {
   return (
     <div className={`cc ${QUIETO ? 'cc-quieto' : ''}`} style={{ '--cc-barra': `${alto}px` }}>
       <div ref={barra} className="cc-barra-demo">
-        <BarraDemo roles={ROLES} rol={rol} alCambiar={irRol} guiaAbierta={guia} alGuia={() => setGuia((x) => !x)} aviso="Demo · personas y costos de ejemplo" />
+        <BarraDemo roles={ROLES} rol={rol} alCambiar={irRol} guiaAbierta={guia} alGuia={() => setGuia((x) => !x)} aviso="Demo · personas y datos de ejemplo" />
       </div>
       {guia && (
         <aside className="cc-guia" style={{ top: alto + 4, maxHeight: `calc(100vh - ${alto + 24}px)`, fontFamily: KAIZEN.texto }}>
