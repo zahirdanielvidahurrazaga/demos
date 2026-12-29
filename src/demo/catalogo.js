@@ -44,6 +44,13 @@ export const SECTORES = [
         detalle: 'Control de acceso con QR y aforo en vivo · Puebla',
         nota: 'gimnasio de ejemplo',
       },
+      {
+        tipo: 'gimnasio',
+        clave: 'santuario',
+        nombre: 'Santuario',
+        detalle: 'Calistenia · dos sucursales y seguimiento de cada coach con su cliente',
+        nota: 'propuesta para Santuario',
+      },
     ],
   },
   {

@@ -1,0 +1,7 @@
+mpfb2/
+*.npz
+*.npy
+trazos.json
+letras.json
+piso.json
+__pycache__/

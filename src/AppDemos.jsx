@@ -26,6 +26,7 @@ const IndiceDemos = lazy(() => import('./pages/IndiceDemos'));
 const Demo = lazy(() => import('./pages/Demo'));
 const PedidosDemo = lazy(() => import('./demo/pedidos/PedidosDemo'));
 const GimnasioDemo = lazy(() => import('./demo/gimnasio/GimnasioDemo'));
+const SantuarioDemo = lazy(() => import('./demo/santuario/SantuarioDemo'));
 const SorteosDemo = lazy(() => import('./demo/sorteos/SorteosDemo'));
 const ModelosDemo = lazy(() => import('./demo/modelos/ModelosDemo'));
 const AutocinemaDemo = lazy(() => import('./demo/autocinema/AutocinemaDemo'));
@@ -76,6 +77,8 @@ export default function AppDemos() {
                 {/* Gimnasio: control de acceso con QR y aforo en vivo. También con
                     sesión propia por rol, sin el AuthProvider de Be Fit. */}
                 <Route path="/gimnasio/:negocio" element={<GimnasioDemo />} />
+                {/* Santuario, calistenia en Puebla (prospecto real): su propia demo, sin base de datos. Va por encima de la de Atlas. */}
+                <Route path="/gimnasio/santuario" element={<SantuarioDemo />} />
                 {/* Sorteos con boletos: sin base de datos, todo en el navegador. */}
                 <Route path="/sorteos/:negocio" element={<SorteosDemo />} />
                 {/* Agencia de modelos: también sin base de datos. */}
