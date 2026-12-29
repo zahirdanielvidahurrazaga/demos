@@ -58,6 +58,7 @@ export default function Letra() {
     if (barra.current) barra.current.setAttribute('d', `M-20 ${py}Q${px} ${py + s.peso} ${g.W + 20} ${py}`);
     const giro = `translate3d(${px - g.cuerpo * (0.5 + MANO)}px, ${y - g.largo * 0.985}px, 0) rotate(${s.fi}deg)`;
     if (yo.current) yo.current.style.transform = giro;
+    if (barra.current) barra.current.parentNode.style.zIndex = s.fi > 204 && s.fi < 338 ? 0 : 2; // en el giro él pasa por delante de la barra; colgado y parado, la barra tapa las palmas
     const veloz = tope((Math.abs(s.vel) - 40) / 260); sombras.current.forEach((n, i) => { if (!n) return; n.style.opacity = veloz * (0.24 - i * 0.04); n.style.transform = `translate3d(${px - g.cuerpo * (0.5 + MANO)}px, ${y - g.largo * 0.985}px, 0) rotate(${s.fi - s.vel * 0.011 * (i + 1)}deg)`; });
     for (const n of [svgS.current, svgE.current]) if (n) n.style.transform = `translate3d(${px}px, ${py}px, 0)`;
     letrasS.current.forEach((n, i) => { const l = g.s[i]; if (n && l) n.setAttribute('transform', `rotate(${(tope(s.vel / 60, -4, 4) * (0.35 + 0.08 * i)).toFixed(3)} ${l.w / 2} ${l.pie ? l.h : 0})`); });

@@ -60,10 +60,10 @@
 .snl-pie { position: absolute; left: var(--sn-pad); right: var(--sn-pad); bottom: calc(30px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; align-items: center; gap: 20px; font-size: clamp(16px, 1.35vw, 22px); font-weight: 500; line-height: 1.2; letter-spacing: -.025em; }
 .snl-mundo.e .snl-pie { opacity: var(--c, 0); transform: translateY(calc((1 - var(--c, 0)) * 18px)); }
 .snl-mundo.e .snl-pie button { height: 46px; padding: 0 22px; border-radius: 99px; background: #35485a; color: #ebe6db; font-size: 15px; white-space: nowrap; }
-.snl-yo { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; will-change: transform; backface-visibility: hidden; }
-.snl-barra { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.snl-yo { position: absolute; left: 0; top: 0; z-index: 1; max-width: none; pointer-events: none; will-change: transform; backface-visibility: hidden; }
+.snl-barra { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .snl-barra path { fill: none; stroke: #131010; stroke-width: 15px; }
-.snl-polvo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.snl-polvo { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 
 /* 3 · PUERTAS */
 .snp { position: relative; height: 100svh; min-height: 540px; overflow: hidden; background: #d8d2c6; color: #1b1816; }
