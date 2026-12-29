@@ -39,15 +39,17 @@ export default function Puertas() {
     if (grabando()) while (GUION[guion.current] && t > GUION[guion.current][0]) { const [, a, z] = GUION[guion.current]; setMira(z); setAbierta(a); guion.current += 1; }
     for (const id of IDS) {
       const i = IDS.indexOf(id); const entra = quieto ? 1 : tope((t - 0.35 - i * 0.18) / 1.25); const inicio = 1 - (1 - entra) ** 4;
-      const m = meta(id, abierta, mira, W, H, inicio); let v = puerta.current[id]; if (!v || quieto) { v = { ...m }; puerta.current[id] = v; }
+      let m = meta(id, abierta, mira, W, H, inicio); let v = puerta.current[id]; if (!v || quieto) { v = { ...m }; puerta.current[id] = v; }
+      // de una sucursal a la otra: la que estaba abierta espera a que la nueva la tape, y entonces nace chiquita en la esquina (la pared no se asoma)
+      const queda = abierta && abierta !== id && v.a > 0.9; if (queda) { if ((puerta.current[abierta]?.a ?? 0) < 0.985) m = { x: 0, y: 0, w: W, h: H, r: 0, a: 1 }; else { v = { ...m, x: m.x + m.w / 2, y: m.y + m.h, w: 0, h: 0 }; puerta.current[id] = v; } }
       const k = 1 - Math.exp(-dt * (abierta === id ? 4.6 : 6.2)); for (const c of ['x', 'y', 'w', 'h', 'r', 'a']) v[c] += (m[c] - v[c]) * (entra < 1 && c !== 'a' ? 1 : k);
       const capa = capas.current[id]; const medio = medios.current[id]; if (!capa || !medio) continue;
       const a = tope(v.a); const bajo = Math.max(0, H - v.y - v.h); const der = Math.max(0, W - v.x - v.w); const r = Math.max(0, v.r);
       capa.style.clipPath = a > 0.996 ? 'none' : `inset(${v.y.toFixed(1)}px ${der.toFixed(1)}px ${bajo.toFixed(1)}px ${v.x.toFixed(1)}px round ${r.toFixed(1)}px ${r.toFixed(1)}px ${Math.min(r, 3)}px ${Math.min(r, 3)}px)`;
-      capa.style.zIndex = abierta && abierta !== id ? 4 : a > 0.01 ? 3 : 2; capa.style.setProperty('--a', a.toFixed(4));
+      capa.style.zIndex = abierta && abierta !== id ? (a > 0.5 ? 2 : 4) : a > 0.01 ? 3 : 2; capa.style.setProperty('--a', a.toFixed(4));
       // lo de adentro se mueve menos que la puerta: se siente que hay un lugar detrás
       // y abierta en compu, la escena se hace a un lado: las palabras quedan junto a las personas, nunca encima
-      const lado = W / H >= 0.85 ? a : 0; const w = mezcla(Math.max(v.w * 1.16, 40), W * 0.64, lado); const h = v.h * 1.12; const cx = mezcla(v.x + v.w / 2, W * (i ? 0.3 : 0.7), lado);
+      const lado = W / H >= 0.85 ? a : 0; capa.style.setProperty('--l', lado.toFixed(4)); const w = mezcla(Math.max(v.w * 1.16, 40), W * 0.64, lado); const h = v.h * 1.12; const cx = mezcla(v.x + v.w / 2, W * (i ? 0.3 : 0.7), lado);
       const dx = (-o.sx * 26) * (1 - a * 0.55); const dy = (-o.sy * 18) * (1 - a * 0.55);
       medio.style.width = `${w}px`; medio.style.height = `${h}px`; medio.style.transform = `translate3d(${cx - w / 2 + dx}px, ${v.y + v.h / 2 - h / 2 + dy}px, 0)`;
       const b = botones.current[id]; if (b) { b.style.transform = `translate3d(${v.x}px, ${v.y}px, 0)`; b.style.width = `${v.w}px`; b.style.height = `${v.h}px`; }
