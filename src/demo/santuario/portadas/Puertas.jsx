@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { QUIETO, avisar, tope, useCiclo } from './comun';
+import { QUIETO, avisar, grabando, tope, useCiclo } from './comun';
 
 // PORTADA 3 · PUERTAS. Una pared en calma con dos puertas: detrás de una está Santuario y detrás de la otra, Elite.
 //
@@ -14,6 +14,7 @@ const QUIEN = {
   elite: { nombre: 'Elite', que: 'Entrenamiento personal', titulo: ['Un coach', 'para ti'], texto: 'Tu plan, tus avances y tu recuperación, con la misma persona todo el mes.', boton: 'Conoce a los coaches', enlaces: ['Coaches', 'El lugar', 'Planes'] },
 };
 const IDS = ['santuario', 'elite'];
+const GUION = [[2, null, 'santuario'], [3.1, null, 'elite'], [4.1, 'elite', null], [6.6, 'santuario', null], [9, null, null]]; // lo que pasa cuando se graba
 
 function meta(id, abierta, mira, W, H, inicio) {
   const movil = W / H < 0.85; const i = IDS.indexOf(id);
@@ -26,15 +27,16 @@ function meta(id, abierta, mira, W, H, inicio) {
 
 export default function Puertas() {
   const [abierta, setAbierta] = useState(null); const [mira, setMira] = useState(null); const [foto, setFoto] = useState('/santuario/elite.webp');
-  const capas = useRef({}); const medios = useRef({}); const luces = useRef({}); const letreros = useRef({}); const video = useRef(null);
+  const capas = useRef({}); const medios = useRef({}); const luces = useRef({}); const marcos = useRef({}); const guion = useRef(0); const letreros = useRef({}); const video = useRef(null);
   const puerta = useRef({}); const raton = useRef({ mx: 0, my: 0 }); const lento = useRef({ sx: 0, sy: 0 });
 
   useEffect(() => { const i = new Image(); i.onload = () => setFoto(FOTO); i.src = FOTO; const mover = (e) => { raton.current = { mx: e.clientX / window.innerWidth - 0.5, my: e.clientY / window.innerHeight - 0.5 }; }; window.addEventListener('pointermove', mover, { passive: true }); return () => window.removeEventListener('pointermove', mover); }, []);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') setAbierta(null); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
 
   useCiclo((dt, t) => {
-    const o = lento.current; const { mx, my } = raton.current; const W = window.innerWidth; const H = window.innerHeight; const quieto = QUIETO();
+    const o = lento.current; const { mx, my } = raton.current; const W = document.documentElement.clientWidth; const H = window.innerHeight; const quieto = QUIETO();
     o.sx += (mx - o.sx) * (1 - Math.exp(-dt * 4)); o.sy += (my - o.sy) * (1 - Math.exp(-dt * 4));
+    if (grabando()) while (GUION[guion.current] && t > GUION[guion.current][0]) { const [, a, z] = GUION[guion.current]; setMira(z); setAbierta(a); guion.current += 1; }
     for (const id of IDS) {
       const i = IDS.indexOf(id); const entra = quieto ? 1 : tope((t - 0.35 - i * 0.18) / 1.25); const inicio = 1 - (1 - entra) ** 4;
       const m = meta(id, abierta, mira, W, H, inicio); let v = puerta.current[id]; if (!v || quieto) { v = { ...m }; puerta.current[id] = v; }
@@ -46,6 +48,7 @@ export default function Puertas() {
       // lo de adentro se mueve menos que la puerta: se siente que hay un lugar detrás
       const w = Math.max(v.w * 1.16, 40); const h = v.h * 1.12; const dx = (-o.sx * 26) * (1 - a * 0.55); const dy = (-o.sy * 18) * (1 - a * 0.55);
       medio.style.width = `${w}px`; medio.style.height = `${h}px`; medio.style.transform = `translate3d(${v.x + v.w / 2 - w / 2 + dx}px, ${v.y + v.h / 2 - h / 2 + dy}px, 0)`;
+      const marco = marcos.current[id]; if (marco) { marco.style.transform = `translate3d(${v.x}px, ${v.y}px, 0)`; marco.style.width = `${v.w}px`; marco.style.height = `${v.h}px`; marco.style.borderRadius = `${r}px ${r}px 0 0`; marco.style.opacity = abierta ? 0 : inicio; }
       const luz = luces.current[id]; if (luz) { luz.style.transform = `translate3d(${v.x + v.w / 2}px, ${v.y + v.h}px, 0) scaleX(${v.w / 100}) skewX(${(o.sx * -10).toFixed(2)}deg)`; luz.style.opacity = abierta ? 0 : inicio * (mira === id ? 1 : mira ? 0.35 : 0.7); }
       const l = letreros.current[id]; if (l) { l.style.transform = `translate3d(${v.x + v.w / 2}px, ${v.y + v.h}px, 0) translateX(-50%)`; l.style.opacity = abierta ? 0 : tope((t - 1.1 - i * 0.15) * 2) * (mira && mira !== id ? 0.45 : 1); }
     }
@@ -53,9 +56,10 @@ export default function Puertas() {
   });
 
   return (
-    <section className={`snp ${abierta ? `con ${abierta}` : ''}`} aria-label="Escoge tu sucursal">
-      <div className="snp-pared" /><div className="snp-piso" />
+    <section className={`snp ${abierta ? `con ${abierta}` : mira ? `mira-${mira}` : ''}`} aria-label="Escoge tu sucursal">
+      <div className="snp-pared" /><div className="snp-piso" /><div className="snp-noche" />
       <header className="snp-alto" inert={!!abierta}><p>Santuario</p><h1>¿A cuál vas?</h1><button type="button" onClick={() => avisar()}>También en Cancún</button></header>
+      {IDS.map((id) => <div key={id} ref={(n) => { marcos.current[id] = n; }} className={`snp-marco ${id}`} aria-hidden="true" />)}
       {IDS.map((id) => <div key={id} ref={(n) => { luces.current[id] = n; }} className={`snp-luz ${id}`} aria-hidden="true"><i /></div>)}
       {IDS.map((id) => {
         const q = QUIEN[id]; const es = abierta === id;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { cargarLetras, Elige } from './portadas/comun';
+import { cargarLetras, Elige, limpio } from './portadas/comun';
 import Video from './portadas/Video';
 import Letra from './portadas/Letra';
 import Puertas from './portadas/Puertas';
@@ -23,13 +23,13 @@ export default function SantuarioDemo() {
   useState(cargarLetras);
   useEffect(() => {
     const t = document.title; const f = document.body.style.background;
-    document.title = 'Santuario · Demo'; document.body.style.background = actual.fondo; window.scrollTo(0, 0);
+    document.title = 'Santuario · Demo'; document.body.style.background = actual.fondo; if (limpio()) document.documentElement.style.scrollbarWidth = 'none'; window.scrollTo(0, 0);
     return () => { document.title = t; document.body.style.background = f; };
   }, [actual]);
   return (
-    <div className="sn">
+    <div className={`sn ${limpio() ? 'limpio' : ''}`}>
       <actual.Vista key={actual.id} />
-      <Elige opciones={PORTADAS} actual={actual.id} alEscoger={(id) => setParams({ portada: id }, { replace: true })} />
+      {!limpio() && <Elige opciones={PORTADAS} actual={actual.id} alEscoger={(id) => setParams({ portada: id }, { replace: true })} />}
     </div>
   );
 }

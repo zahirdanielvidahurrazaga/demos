@@ -24,7 +24,12 @@ export function useCiclo(fn) {
   useEffect(() => { ultima.current = fn; });
   useEffect(() => {
     let id = 0; let antes = performance.now(); const t0 = antes;
-    const paso = (ahora) => { const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; ultima.current(dt, (ahora - t0) / 1000); id = requestAnimationFrame(paso); };
+    const k = grabando() || 1;
+    const paso = (ahora) => {
+      const dt = Math.min(0.05, (ahora - antes) / 1000) * k; antes = ahora; ultima.current(dt, ((ahora - t0) / 1000) * k);
+      if (k !== 1) document.getAnimations().forEach((a) => { if (a.playbackRate !== k) a.playbackRate = k; });
+      id = requestAnimationFrame(paso);
+    };
     id = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(id);
   }, []);
@@ -38,7 +43,13 @@ export function avance(el) {
 }
 
 /** El avance también se puede fijar en la dirección (?p=0.4): sirve para tomar capturas de un momento exacto. */
-export const fijo = () => { const v = new URLSearchParams(window.location.search).get('p'); return v === null || v === '' ? null : tope(Number(v) || 0); };
+const enDireccion = (c) => { const v = new URLSearchParams(window.location.search).get(c); return v === null || v === '' ? null : Number(v) || 0; };
+export const fijo = () => { const v = enDireccion('p'); return v === null ? null : tope(v); };
+/** Para grabar: ?grabar=0.08 corre la portada sola y en cámara lenta (8 % de su velocidad). ?limpio=1 quita el cambiador de abajo. */
+export const grabando = () => enDireccion('grabar'); export const limpio = () => enDireccion('limpio') !== null || grabando() !== null;
+export const recorrido = (t) => tope((t - 0.9) / 5.4);
+/** Solo en la de video: ?t=12 deja la toma en ese segundo. */
+export const segundo = () => enDireccion('t');
 
 export function avisar(texto = 'Esta parte se arma cuando escojas la portada') { window.dispatchEvent(new CustomEvent('sn-aviso', { detail: texto })); }
 

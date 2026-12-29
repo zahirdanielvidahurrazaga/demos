@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Cabeza, avance, avisar, fijo, mezcla, suave, tope, tramo, useCiclo } from './comun';
+import { Cabeza, avance, avisar, fijo, grabando, mezcla, recorrido, segundo, suave, tope, tramo, useCiclo } from './comun';
 
 // PORTADA 1 · VIDEO. Una sola toma a pantalla completa: conforme bajas, él se cuelga de las anillas y sube.
 //
@@ -29,20 +29,21 @@ export default function Video() {
     const medir = () => {
       const n = nombre.current; if (!n) return;
       setToma(vertical() ? 'v' : 'h');
-      n.style.fontSize = '100px'; const ancho = n.offsetWidth; const libre = window.innerWidth - 2 * parseFloat(getComputedStyle(caja.current).getPropertyValue('--sn-pad'));
-      const grande = (libre / ancho) * 100; const chica = window.innerWidth < 760 ? 24 : 27;
+      const W = caja.current.clientWidth; const H = window.innerHeight; n.style.fontSize = '100px'; const ancho = n.offsetWidth; const libre = W - 2 * tope(W * 0.03, 18, 48);
+      const grande = Math.min((libre / ancho) * 100, H * 0.4); const chica = window.innerWidth < 760 ? 24 : 27;
       n.style.fontSize = `${grande}px`; m.current.k = chica / grande; m.current.alto = grande;
     };
     medir(); document.fonts?.load?.("500 100px 'Geist'").then(medir).catch(() => {}); window.addEventListener('resize', medir);
     return () => window.removeEventListener('resize', medir);
   }, []);
 
-  useCiclo((dt) => {
-    const s = m.current; const f = fijo(); const meta = f ?? avance(caja.current);
+  useCiclo((dt, t) => {
+    const s = m.current; const f = fijo(); const lento = grabando(); const seg = segundo(); const meta = f ?? (lento ? recorrido(t) : avance(caja.current));
     s.p = f === null ? s.p + (meta - s.p) * (1 - Math.exp(-dt * 7)) : f; const { p } = s;
     // el video alcanza al scroll
     const v = video.current;
-    if (v && v.readyState >= 2) {
+    if (v && v.readyState >= 1 && (lento || seg !== null)) { const x = seg ?? enTiempo(TOMAS[toma].puntos, p); if (!v.seeking && Math.abs(v.currentTime - x) > 0.02) v.currentTime = x; }
+    else if (v && v.readyState >= 2) {
       const falta = enTiempo(TOMAS[toma].puntos, p) - v.currentTime;
       if (falta > 0.05) { v.playbackRate = tope(falta * 1.9, 0.3, 3); if (v.paused) v.play().catch(() => {}); }
       else { if (!v.paused) v.pause(); if (falta < -0.09 && !v.seeking) v.currentTime += Math.max(falta, -0.6); }

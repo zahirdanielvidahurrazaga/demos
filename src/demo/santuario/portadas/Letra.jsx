@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Cabeza, QUIETO, avance, avisar, fijo, mezcla, suave, tope, tramo, useCiclo } from './comun';
+import { Cabeza, QUIETO, avance, avisar, fijo, grabando, mezcla, recorrido, suave, tope, tramo, useCiclo } from './comun';
 import { linea } from './letras';
 
 // PORTADA 2 · LETRA. La I de SANTUARIO es una persona colgada de la barra. Al bajar le da la vuelta completa y termina en parada de manos: ahora es la I
@@ -32,10 +32,10 @@ export default function Letra() {
   const caja = useRef(null); const mundoE = useRef(null); const svgS = useRef(null); const svgE = useRef(null); const yo = useRef(null); const sombras = useRef([]); const barra = useRef(null); const polvo = useRef(null);
   const letrasS = useRef([]); const letrasE = useRef([]); const pieS = useRef(null); const pieE = useRef(null);
   const m = useRef({ p: 0, fi: 180, vel: 0, empuje: 0, motas: [], peso: 0 });
-  const [g, setG] = useState(() => acomodar(window.innerWidth, window.innerHeight)); const [enElite, setEnElite] = useState(false);
+  const [g, setG] = useState(() => acomodar(document.documentElement.clientWidth, window.innerHeight)); const [enElite, setEnElite] = useState(false);
 
   useEffect(() => {
-    const medir = () => setG((a) => (a.W === window.innerWidth && Math.abs(a.H - window.innerHeight) < 90 ? a : acomodar(window.innerWidth, window.innerHeight)));
+    const medir = () => setG((a) => (a.W === document.documentElement.clientWidth && Math.abs(a.H - window.innerHeight) < 90 ? a : acomodar(document.documentElement.clientWidth, window.innerHeight)));
     let x = null; const mover = (e) => { if (x !== null) m.current.empuje = tope(m.current.empuje - (e.clientX - x) * 0.9, -260, 260); x = e.clientX; }; const soltar = () => { x = null; };
     window.addEventListener('resize', medir); window.addEventListener('pointermove', mover, { passive: true }); document.addEventListener('pointerleave', soltar);
     return () => { window.removeEventListener('resize', medir); window.removeEventListener('pointermove', mover); document.removeEventListener('pointerleave', soltar); };
@@ -43,7 +43,7 @@ export default function Letra() {
   useEffect(() => { const c = polvo.current; const k = Math.min(2, window.devicePixelRatio || 1); c.width = g.W * k; c.height = g.H * k; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }, [g]);
 
   useCiclo((dt, t) => {
-    const s = m.current; const f = fijo(); const meta = f ?? avance(caja.current); s.p = f === null ? s.p + (meta - s.p) * (1 - Math.exp(-dt * 8)) : f;
+    const s = m.current; const f = fijo(); const meta = f ?? (grabando() ? recorrido(t) : avance(caja.current)); s.p = f === null ? s.p + (meta - s.p) * (1 - Math.exp(-dt * 8)) : f;
     const q = suave(tramo(s.p, 0.05, 0.86)); const calma = QUIETO() ? 0 : 1;
     // el giro: resorte hacia donde pide el scroll, con vaivén al colgar y equilibrio al pararse
     const cuelga = 1 - tramo(q, 0, 0.12); const parado = tramo(q, 0.9, 1);
