@@ -48,8 +48,6 @@ export const fijo = () => { const v = enDireccion('p'); return v === null ? null
 /** Para grabar: ?grabar=0.08 corre la portada sola y en cámara lenta (8 % de su velocidad). ?limpio=1 quita el cambiador de abajo. */
 export const grabando = () => enDireccion('grabar'); export const limpio = () => enDireccion('limpio') !== null || grabando() !== null;
 export const recorrido = (t) => tope((t - 0.9) / 5.4);
-/** Solo en la de video: ?t=12 deja la toma en ese segundo. */
-export const segundo = () => enDireccion('t');
 
 export function avisar(texto = 'Esta parte se arma cuando escojas la portada') { window.dispatchEvent(new CustomEvent('sn-aviso', { detail: texto })); }
 
