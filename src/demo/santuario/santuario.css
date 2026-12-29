@@ -27,12 +27,12 @@
 .snv { height: 520svh; background: #0b0b0c; color: #f3eee5; }
 .snv-escena { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0b0b0c; }
 .snv-aire { position: absolute; inset: -12%; background-size: cover; background-position: 50% 30%; filter: blur(60px) saturate(1.1) brightness(.62); opacity: .5; }
-.snv-toma { position: absolute; right: 0; top: 0; bottom: 0; width: var(--col); overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent 2%, #000 40%); mask: linear-gradient(90deg, transparent 2%, #000 40%); animation: snv-abre 2.2s var(--sn-sale) .1s backwards; }
+.snv-toma { position: absolute; right: 0; top: 0; bottom: 0; width: var(--col); overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, rgba(0, 0, 0, .06) 14%, rgba(0, 0, 0, .3) 27%, rgba(0, 0, 0, .78) 40%, #000 52%); mask: linear-gradient(90deg, transparent, rgba(0, 0, 0, .06) 14%, rgba(0, 0, 0, .3) 27%, rgba(0, 0, 0, .78) 40%, #000 52%); animation: snv-abre 2.2s var(--sn-sale) .1s backwards; }
 .snv-toma > div { position: absolute; left: 0; right: 0; top: 0; will-change: transform; } .snv-toma video, .snv-toma img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.2) contrast(1.05) saturate(.9); }
 @keyframes snv-abre { from { opacity: 0; transform: scale(1.05); } }
 .snv-luz { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 11, 12, .8), rgba(11, 11, 12, 0) 30%), linear-gradient(0deg, rgba(11, 11, 12, .8), rgba(11, 11, 12, 0) 30%); }
 .snv-velo { position: absolute; inset: 0; background: rgba(11, 11, 12, .18); opacity: 0; }
-.snv-nombre { position: absolute; left: var(--sn-pad); top: calc(78px + env(safe-area-inset-top, 0px)); --sube: 52px; z-index: 6; font-weight: 500; line-height: .8; letter-spacing: -.062em; white-space: nowrap; transform-origin: 0 0; will-change: transform; margin-left: -.02em !important; }
+.snv-nombre { position: absolute; left: var(--sn-pad); top: calc(78px + env(safe-area-inset-top, 0px)); --sube: 45px; z-index: 6; font-weight: 500; line-height: .8; letter-spacing: -.062em; white-space: nowrap; transform-origin: 0 0; will-change: transform; margin-left: -.02em !important; }
 .snv-cab .sn-marca { visibility: hidden; }
 .snv-cab { animation: sn-baja 1.2s var(--sn-sale) .7s backwards; }
 @keyframes sn-baja { from { opacity: 0; transform: translateY(-14px); } }

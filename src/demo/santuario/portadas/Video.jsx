@@ -46,7 +46,7 @@ export default function Video() {
     const s = m.current; const f = fijo(); const lento = grabando(); const meta = f ?? (lento ? recorrido(t) : avance(caja.current));
     s.p = f === null ? s.p + (meta - s.p) * (1 - Math.exp(-dt * 7)) : f; const { p } = s;
     // el video alcanza al scroll
-    const v = video.current;
+    const v = video.current; if (v?.error && !fotos) setFotos(true);
     if (v && v.readyState >= 1 && lento) { const x = enTiempo(p); if (!v.seeking && Math.abs(v.currentTime - x) > 0.02) v.currentTime = x; } else if (v && v.readyState >= 2) {
       const falta = enTiempo(p) - v.currentTime;
       if (falta > 0.05) { v.playbackRate = tope(falta * 1.9, 0.3, 3); if (v.paused) v.play().catch(() => {}); }
