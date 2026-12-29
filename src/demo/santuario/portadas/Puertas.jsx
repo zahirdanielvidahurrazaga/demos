@@ -27,7 +27,7 @@ function meta(id, abierta, mira, W, H, inicio) {
 
 export default function Puertas() {
   const [abierta, setAbierta] = useState(null); const [mira, setMira] = useState(null); const [foto, setFoto] = useState('/santuario/elite.webp');
-  const capas = useRef({}); const medios = useRef({}); const luces = useRef({}); const marcos = useRef({}); const guion = useRef(0); const letreros = useRef({}); const video = useRef(null);
+  const capas = useRef({}); const medios = useRef({}); const luces = useRef({}); const marcos = useRef({}); const botones = useRef({}); const guion = useRef(0); const letreros = useRef({}); const video = useRef(null);
   const puerta = useRef({}); const raton = useRef({ mx: 0, my: 0 }); const lento = useRef({ sx: 0, sy: 0 });
 
   useEffect(() => { const i = new Image(); i.onload = () => setFoto(FOTO); i.src = FOTO; const mover = (e) => { raton.current = { mx: e.clientX / window.innerWidth - 0.5, my: e.clientY / window.innerHeight - 0.5 }; }; window.addEventListener('pointermove', mover, { passive: true }); return () => window.removeEventListener('pointermove', mover); }, []);
@@ -48,6 +48,7 @@ export default function Puertas() {
       // lo de adentro se mueve menos que la puerta: se siente que hay un lugar detrás
       const w = Math.max(v.w * 1.16, 40); const h = v.h * 1.12; const dx = (-o.sx * 26) * (1 - a * 0.55); const dy = (-o.sy * 18) * (1 - a * 0.55);
       medio.style.width = `${w}px`; medio.style.height = `${h}px`; medio.style.transform = `translate3d(${v.x + v.w / 2 - w / 2 + dx}px, ${v.y + v.h / 2 - h / 2 + dy}px, 0)`;
+      const b = botones.current[id]; if (b) { b.style.transform = `translate3d(${v.x}px, ${v.y}px, 0)`; b.style.width = `${v.w}px`; b.style.height = `${v.h}px`; }
       const marco = marcos.current[id]; if (marco) { marco.style.transform = `translate3d(${v.x}px, ${v.y}px, 0)`; marco.style.width = `${v.w}px`; marco.style.height = `${v.h}px`; marco.style.borderRadius = `${r}px ${r}px 0 0`; marco.style.opacity = abierta ? 0 : inicio; }
       const luz = luces.current[id]; if (luz) { luz.style.transform = `translate3d(${v.x + v.w / 2}px, ${v.y + v.h}px, 0) scaleX(${v.w / 100}) skewX(${(o.sx * -10).toFixed(2)}deg)`; luz.style.opacity = abierta ? 0 : inicio * (mira === id ? 1 : mira ? 0.35 : 0.7); }
       const l = letreros.current[id]; if (l) { l.style.transform = `translate3d(${v.x + v.w / 2}px, ${v.y + v.h}px, 0) translateX(-50%)`; l.style.opacity = abierta ? 0 : tope((t - 1.1 - i * 0.15) * 2) * (mira && mira !== id ? 0.45 : 1); }
@@ -69,7 +70,7 @@ export default function Puertas() {
               {id === 'santuario' ? <video ref={video} src={VIDEO} poster="/santuario/santuario.webp" muted loop playsInline preload="auto" aria-hidden="true" /> : <img src={foto} alt="" draggable="false" />}
             </div>
             <div className="snp-tinte" />
-            {!es && <button type="button" className="snp-tocar" aria-label={abierta ? `Cambiar a ${q.nombre}` : `Entrar a ${q.nombre}: ${q.que}`} onFocus={() => !abierta && setMira(id)} onBlur={() => setMira(null)} onClick={() => { setMira(null); setAbierta(id); }} />}
+            {!es && <button ref={(n) => { botones.current[id] = n; }} type="button" className="snp-tocar" aria-label={abierta ? `Cambiar a ${q.nombre}` : `Entrar a ${q.nombre}: ${q.que}`} onFocus={() => !abierta && setMira(id)} onBlur={() => setMira(null)} onClick={() => { setMira(null); setAbierta(id); }} />}
             <div className="snp-dentro" inert={!es}>
               <header><button type="button" className="snp-volver" onClick={() => setAbierta(null)}><ArrowLeft size={17} strokeWidth={1.8} /><span>Sucursales</span></button><b>{q.nombre}</b><nav>{q.enlaces.map((e) => <button key={e} type="button" onClick={() => avisar()}>{e}</button>)}</nav></header>
               <div className="snp-texto"><h2>{q.titulo.map((l) => <span key={l}><i>{l}</i></span>)}</h2><p>{q.texto}</p><button type="button" className="snp-ir" onClick={() => avisar()}>{q.boton}<ArrowRight size={17} strokeWidth={1.8} /></button></div>
