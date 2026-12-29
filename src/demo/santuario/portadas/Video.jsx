@@ -48,6 +48,7 @@ export default function Video() {
       if (falta > 0.05) { v.playbackRate = tope(falta * 1.9, 0.3, 3); if (v.paused) v.play().catch(() => {}); }
       else { if (!v.paused) v.pause(); if (falta < -0.09 && !v.seeking) v.currentTime += Math.max(falta, -0.6); }
     }
+    if (v && seg !== null) document.title = `r${v.readyState} n${v.networkState} e${v.error?.code || 0} t${v.currentTime.toFixed(2)} ${v.seeking ? 'busca' : ''} b${v.buffered.length ? v.buffered.end(v.buffered.length - 1).toFixed(1) : 0}`;
     // el nombre: de lado a lado, y se guarda en el encabezado
     const g = suave(tramo(p, 0.02, 0.17)); const k = mezcla(1, s.k, g);
     if (nombre.current) nombre.current.style.transform = `translate3d(0, ${mezcla(0, -parseFloat(getComputedStyle(nombre.current).getPropertyValue('--sube') || 0), g)}px, 0) scale(${k})`;
