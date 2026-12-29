@@ -32,7 +32,7 @@ export default function Recepcion() {
             {debe && <button type="button" onClick={() => cobra(x.id)}>Ya pagó</button>}{s.pagos[x.id] && <p>Pagó hoy a las {s.pagos[x.id]}.</p>}
           </article>
         ) : <div className="sr-vacio"><h2>Lista para recibir</h2><p>Prueba con las credenciales de abajo.</p></div>}
-        <div className="sr-pases">{SOCIOS.filter((q) => ['daniela', 'camila', 'renata', 'lucia'].includes(q.id)).map((q) => <button key={q.id} type="button" onClick={() => pasa(`SANTUARIO:${q.id}`)}><QRCodeSVG value={`SANTUARIO:${q.id}`} size={62} bgColor="#fff" fgColor="#0d0d0e" /><span><b>{q.nombre}</b>{q.plan}</span></button>)}</div>
+        <div className="sr-pases">{SOCIOS.filter((q) => ['daniel', 'camila', 'renata', 'lucia'].includes(q.id)).map((q) => <button key={q.id} type="button" onClick={() => pasa(`SANTUARIO:${q.id}`)}><QRCodeSVG value={`SANTUARIO:${q.id}`} size={62} bgColor="#fff" fgColor="#0d0d0e" /><span><b>{q.nombre}</b>{q.plan}</span></button>)}</div>
       </section>
       <aside>
         <header><h2>{dentro.length} {dentro.length === 1 ? 'entró' : 'entraron'} hoy</h2><div>{[['todas', 'Todas'], ['santuario', 'Santuario'], ['elite', 'Elite'], ['cancun', 'Cancún']].map(([k, n]) => <button key={k} type="button" aria-pressed={de === k} onClick={() => setDe(k)}>{n}</button>)}</div></header>

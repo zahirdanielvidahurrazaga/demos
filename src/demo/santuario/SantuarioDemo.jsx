@@ -27,7 +27,7 @@ const GUIA = {
   direccion: ['Cambia entre las tres sucursales o una sola: todos los números cambian.', 'Mira a qué hora llega más gente. Como no hay cupos, eso dice dónde hace falta otro coach.', 'Toca a un coach y ves su pantalla, tal como la ve.'],
   recepcion: ['Pasa una credencial de abajo. Con un lector USB también lee el pase del teléfono del cliente.', 'Pasa la de Renata: debe su mes. Toca «Ya pagó».', 'Pasa la de Lucía: ya usó sus dos clases de la semana.', 'Aparta una visita en el sitio y aquí te sale.'],
   cliente: ['Marca las series de hoy. Entre una y otra corre el descanso.', 'En «Andrea» mándale un video de tu serie. Luego cambia a Coach y revísalo.', 'En Avances está el camino a cada habilidad, paso por paso.'],
-  coach: ['Arriba salen los que te necesitan: quién escribió, quién no ha venido y a quién se le acaba el plan.', 'Abre a Daniela y súbele el peso a un ejercicio. En su teléfono sale el aviso.', 'Pasa la sesión del jueves de alguien a otro día.', 'En Mensajes abre un video, dibuja encima y mándaselo con tu comentario.'],
+  coach: ['Arriba salen los que te necesitan: quién escribió, quién no ha venido y a quién se le acaba el plan.', 'Abre a Daniel y súbele el peso a un ejercicio. En su teléfono sale el aviso.', 'Pasa la sesión del jueves de alguien a otro día.', 'En Mensajes abre un video, dibuja encima y mándaselo con tu comentario.'],
 };
 const rolDe = () => { const r = new URLSearchParams(window.location.search).get('rol'); return ROLES.some((x) => x.id === r) ? r : 'sitio'; };
 

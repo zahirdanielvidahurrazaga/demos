@@ -39,7 +39,7 @@ export default function Seguimiento() {
         </Telefono>
       </div>
       <div className="st-coach">
-        <div className="st-coach-alto"><span>Pantalla de tu coach</span><b>Daniela R.</b><p>{van === TODAS ? 'Terminó su sesión' : van ? 'Entrenando ahora' : 'Todavía no empieza'}</p><strong>{van}<small>/{TODAS} series</small></strong></div>
+        <div className="st-coach-alto"><span>Pantalla de tu coach</span><b>Daniel R.</b><p>{van === TODAS ? 'Terminó su sesión' : van ? 'Entrenando ahora' : 'Todavía no empieza'}</p><strong>{van}<small>/{TODAS} series</small></strong></div>
         {EJERCICIOS.map((e) => { const n = hechas[e.id] || 0; return (
           <div key={e.id} className="st-fila">
             <div><b>{e.nombre}</b><span>{n ? `${n} de ${e.series} series` : 'Pendiente'}{sintio[e.id] && n >= e.series ? `. Se sintió ${sintio[e.id].toLowerCase()}` : ''}</span></div>

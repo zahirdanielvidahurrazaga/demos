@@ -44,7 +44,7 @@ export const COACHES = [{ id: 'andrea', nombre: 'Andrea', dias: 'Lunes a viernes
 
 // `sube` = kilos en su dominada con peso, semana por semana. `vino` = días que ha venido estas últimas cuatro semanas.
 export const CLIENTES = [
-  { id: 'daniela', nombre: 'Daniela Robles', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Front lever completo', desde: 'marzo', sube: [7.5, 7.5, 10, 10, 12.5, 15, 15, 17.5, 17.5, 20], vino: [4, 3, 4, 4], habil: { front: [2, 9], muscle: [3, 5], manos: [2, 12] }, semana: copia(1), vence: 12, nota: 'Entrena a las 7:30. Le cuesta soltar los hombros.' },
+  { id: 'daniel', nombre: 'Daniel Robles', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Front lever completo', desde: 'marzo', sube: [7.5, 7.5, 10, 10, 12.5, 15, 15, 17.5, 17.5, 20], vino: [4, 3, 4, 4], habil: { front: [2, 9], muscle: [3, 5], manos: [2, 12] }, semana: copia(1), vence: 12, nota: 'Entrena a las 7:30. Le cuesta soltar los hombros.' },
   { id: 'emilio', nombre: 'Emilio Cárdenas', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Diez dominadas seguidas', desde: 'septiembre', sube: [0, 0, 0, 2.5, 2.5, 2.5, 5, 5, 5, 7.5], vino: [3, 3, 2, 3], habil: { front: [0, 14], muscle: [0, 6], manos: [0, 40] }, semana: copia(0.35), vence: 3, nota: 'Viaja los jueves.' },
   { id: 'regina', nombre: 'Regina Solís', coach: 'andrea', plan: 'Personalizado Lite', meta: 'Primer muscle up', desde: 'julio', sube: [2.5, 5, 5, 5, 7.5, 7.5, 7.5, 10, 10, 10], vino: [3, 2, 3, 1], habil: { front: [1, 8], muscle: [1, 4], manos: [1, 20] }, semana: copia(0.5, [2]), vence: 20, nota: 'Prefiere que le escriba en la noche.' },
   { id: 'tomas', nombre: 'Tomás Arriaga', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Parada de manos libre', desde: 'enero', sube: [15, 15, 17.5, 20, 20, 22.5, 22.5, 25, 25, 27.5], vino: [4, 4, 4, 4], habil: { front: [3, 6], muscle: [4, 3], manos: [2, 8] }, semana: copia(1.4), vence: 26, nota: 'Compite en febrero.' },
@@ -53,7 +53,7 @@ export const CLIENTES = [
 ];
 
 export const MENSAJES = {
-  daniela: [{ de: 'coach', texto: 'El front lever de hoy va con la cadera más arriba. Mejor 9 segundos bien que 12 doblada.', cuando: 'Ayer, 8:10 p.m.' }, { de: 'cliente', texto: 'Va. Te mando video de la última serie.', cuando: 'Ayer, 8:22 p.m.' }],
+  daniel: [{ de: 'coach', texto: 'El front lever de hoy va con la cadera más arriba. Mejor 9 segundos bien que 12 doblado.', cuando: 'Ayer, 8:10 p.m.' }, { de: 'cliente', texto: 'Va. Te mando video de la última serie.', cuando: 'Ayer, 8:22 p.m.' }],
   emilio: [{ de: 'cliente', texto: 'El jueves no llego, ¿la paso al viernes?', cuando: 'Hoy, 7:05 a.m.' }],
   regina: [{ de: 'coach', texto: '¿Todo bien? No te vi esta semana.', cuando: 'Ayer, 9:00 p.m.' }],
   tomas: [], valeria: [], bruno: [],
