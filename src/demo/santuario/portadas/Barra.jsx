@@ -10,13 +10,13 @@ const numero = (c) => { const v = new URLSearchParams(window.location.search).ge
 
 export default function Barra() {
   const caja = useRef(null); const lienzo = useRef(null); const motor = useRef(null); const pieA = useRef(null); const pieB = useRef(null); const pieC = useRef(null);
-  const m = useRef({ p: 0, t: 0, dpr: 1, lentos: 0, n: 0, cursor: { x: 0, y: 0 } }); const [van, setVan] = useState(0); const [listo, setListo] = useState(false); const [falla, setFalla] = useState(false); const [enElite, setEnElite] = useState(false);
+  const m = useRef({ p: 0, t: 0, dpr: 1, lentos: 0, n: 0, cursor: { x: 0, y: 0 } }); const [van, setVan] = useState(0); const [listo, setListo] = useState(false); const [falla, setFalla] = useState(''); const [enElite, setEnElite] = useState(false);
 
   useEffect(() => {
     let vivo = true; const s = m.current; s.dpr = Math.min(window.devicePixelRatio || 1, 2);
     const medir = () => { const c = lienzo.current; if (motor.current && c) motor.current.medir(c.clientWidth, c.clientHeight, s.dpr); }; s.medir = medir;
     const mover = (e) => { if (e.pointerType === 'mouse') s.cursor = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 }; };
-    import('./barra/escena3d').then(({ montar }) => montar(lienzo.current, { alAvanzar: (x) => vivo && setVan(x) })).then((x) => { if (!vivo) { x.soltar(); return; } motor.current = x; if (import.meta.env.DEV || limpio()) window.__barra = x; medir(); setListo(true); }).catch((e) => { console.error(e); if (vivo) setFalla(true); });
+    import('./barra/escena3d').then(({ montar }) => montar(lienzo.current, { alAvanzar: (x) => vivo && setVan(x) })).then((x) => { if (!vivo) { x.soltar(); return; } motor.current = x; if (import.meta.env.DEV || limpio()) window.__barra = x; medir(); setListo(true); }).catch((e) => { console.error(e); if (vivo) setFalla(String(e?.message || e)); });
     window.addEventListener('resize', medir); window.addEventListener('pointermove', mover, { passive: true });
     return () => { vivo = false; window.removeEventListener('resize', medir); window.removeEventListener('pointermove', mover); motor.current?.soltar(); motor.current = null; };
   }, []);
@@ -44,7 +44,7 @@ export default function Barra() {
         <div ref={pieB} className="snb-pie b"><p>Clases en grupo, a la hora que llegues.</p><button type="button" onClick={() => avisar()}>Ver horarios</button></div>
         <div ref={pieC} className="snb-pie c"><p>Un coach para ti, con tu plan y tus avances.</p><button type="button" onClick={() => avisar()}>Conoce a los coaches</button></div>
         {!listo && !falla && <div className="snb-carga" role="progressbar" aria-label="Cargando" aria-valuenow={Math.round(van * 100)}><i style={{ transform: `scaleX(${van})` }} /></div>}
-        {falla && <p className="snb-falla">Tu navegador no pudo abrir la escena en 3D.</p>}
+        {falla && <p className="snb-falla">Tu navegador no pudo abrir la escena en 3D.{limpio() && ` ${falla}`}</p>}
       </div>
     </section>
   );
