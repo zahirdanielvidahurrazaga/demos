@@ -62,7 +62,6 @@ export const SUCURSALES = {
     instagram: 'santuario.cancun',
     linea: 'Calistenia, Hyrox y kids. Tu primera clase es gratis.',
   },
-  nueva: { id: 'nueva', nombre: 'Próxima sucursal', corto: 'Próxima', ciudad: '', zona: 'En construcción', linea: 'Todavía no se anuncia dónde.' },
 };
 
 // Lo que cambia de una a otra, en una mirada. `true` = sí, `false` = no lo manejan ahí.

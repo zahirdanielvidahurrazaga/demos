@@ -5,6 +5,7 @@ import Video from './portadas/Video';
 import Letra from './portadas/Letra';
 import Puertas from './portadas/Puertas';
 import Barra from './portadas/Barra';
+import Sitio from './sitio/Sitio';
 import './santuario.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ import './santuario.css';
 //   ?portada=puertas  dos puertas; cada sucursal tiene su propia portada
 // Se borran cuando la de la barra quede aprobada. Los datos de las sucursales están en `sucursales.js`.
 // ─────────────────────────────────────────────────────────────────────────────
-const PORTADAS = [{ id: 'barra', nombre: 'Barra', Vista: Barra, fondo: '#8f1014', sola: true }, { id: 'video', nombre: 'Video', Vista: Video, fondo: '#0b0b0c' }, { id: 'letra', nombre: 'Letra', Vista: Letra, fondo: '#b9161a' }, { id: 'puertas', nombre: 'Puertas', Vista: Puertas, fondo: '#d8d2c6' }];
+const PORTADAS = [{ id: 'barra', nombre: 'Barra', Vista: Barra, fondo: '#000', sola: true }, { id: 'video', nombre: 'Video', Vista: Video, fondo: '#0b0b0c' }, { id: 'letra', nombre: 'Letra', Vista: Letra, fondo: '#b9161a' }, { id: 'puertas', nombre: 'Puertas', Vista: Puertas, fondo: '#d8d2c6' }];
 
 export default function SantuarioDemo() {
   const [params, setParams] = useSearchParams();
@@ -30,6 +31,7 @@ export default function SantuarioDemo() {
   return (
     <div className={`sn ${limpio() ? 'limpio' : ''}`}>
       <actual.Vista key={actual.id} />
+      {actual.id === 'barra' && <Sitio />}
       {!limpio() && !actual.sola && <Elige opciones={PORTADAS.filter((x) => !x.sola)} actual={actual.id} alEscoger={(id) => setParams({ portada: id }, { replace: true })} />}
     </div>
   );

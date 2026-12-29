@@ -14,7 +14,7 @@ export const QUIETO = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 export function cargarLetras() {
   if (typeof document === 'undefined' || document.getElementById('letras-santuario')) return;
   const l = document.createElement('link'); l.id = 'letras-santuario'; l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Geist:wght@300..700&display=swap';
+  l.href = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Geist:wght@300..700&family=Mona+Sans:wdth,wght@75..125,300..900&family=Teko:wght@500..600&display=swap';
   document.head.appendChild(l);
 }
 
