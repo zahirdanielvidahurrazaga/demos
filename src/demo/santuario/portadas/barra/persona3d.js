@@ -76,14 +76,19 @@ const TROZO = (K) => /* glsl */`
   uniform highp sampler2DArray formas; uniform highp sampler2DArray lados; uniform float cuanto[${K}];
   vec3 junta(highp sampler2DArray t) { ivec2 c = ivec2(gl_VertexID % ${ANCHO}, gl_VertexID / ${ANCHO}); vec3 r = texelFetch(t, ivec3(c, 0), 0).xyz; for (int i = 0; i < ${K}; i++) r += cuanto[i] * texelFetch(t, ivec3(c, i + 1), 0).xyz; return r; }
 `;
-export function vestir(material, p) {
+/** `piedra` le da un grano muy fino, como de escultura. */
+export function vestir(material, p, piedra) {
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, p.uni);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${TROZO(p.K)}\nattribute vec3 sombraPropia; uniform float sube; varying float vOc;`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(junta(lados));').replace('#include <begin_vertex>', 'vec3 transformed = junta(formas); { float u = clamp(sube, 0., 1.); vOc = dot(sombraPropia, vec3((1. - u) * (1. - 2. * u), 4. * u * (1. - u), u * (2. * u - 1.))); }');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vOc;').replace('#include <aomap_fragment>', 'float oc = clamp(vOc, 0., 1.); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= oc * oc; reflectedLight.directSpecular *= mix(.45, 1., oc);');
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${TROZO(p.K)}\nattribute vec3 sombraPropia; uniform float sube; varying float vOc; varying vec3 vQ;`)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(junta(lados));').replace('#include <begin_vertex>', 'vec3 transformed = junta(formas); { float u = clamp(sube, 0., 1.); vOc = dot(sombraPropia, vec3((1. - u) * (1. - 2. * u), 4. * u * (1. - u), u * (2. * u - 1.))); vQ = position; }');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vOc; varying vec3 vQ;
+      float az(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float ruido(vec3 x) { vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(az(i), az(i + vec3(1, 0, 0)), f.x), mix(az(i + vec3(0, 1, 0)), az(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(az(i + vec3(0, 0, 1)), az(i + vec3(1, 0, 1)), f.x), mix(az(i + vec3(0, 1, 1)), az(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`).replace('#include <aomap_fragment>', 'float oc = clamp(vOc, 0., 1.); reflectedLight.indirectDiffuse *= oc; reflectedLight.indirectSpecular *= oc * oc; reflectedLight.directSpecular *= mix(.45, 1., oc);');
+    if (piedra) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float g1 = ruido(vQ * 420.); float g2 = ruido(vQ * 38.); float lejania = clamp(1.6 - vViewPosition.z * .22, 0., 1.); diffuseColor.rgb *= 1. + ((g1 - .5) * .10 + (g2 - .5) * .07) * lejania;')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dx = dFdx(-vViewPosition); vec3 dy = dFdy(-vViewPosition); float h = ruido(vQ * 420.) * .00028 * lejania; vec3 r1 = cross(dy, normal); vec3 r2 = cross(normal, dx); float de = dot(dx, r1); vec3 gr = sign(de) * (dFdx(h) * r1 + dFdy(h) * r2); normal = normalize(abs(de) * normal - gr); }');
   };
-  material.customProgramCacheKey = () => `forma${p.K}`; return material;
+  material.customProgramCacheKey = () => `forma${p.K}${piedra ? 'p' : ''}`; return material;
 }
 export function sombraDe(p) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });

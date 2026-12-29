@@ -33,7 +33,7 @@
 .snb-pie p { text-wrap: balance; }
 .sn .snb-pie button { flex: none; height: 48px; padding: 0 24px; border-radius: 99px; background: var(--c); font-size: 15px; letter-spacing: -.01em; } .sn .snb-pie.b button { color: #7c0c10; } .sn .snb-pie.c button { color: #f3eee4; }
 .snb-carga { position: absolute; left: var(--sn-pad); right: var(--sn-pad); bottom: 20px; height: 1px; background: rgba(244, 236, 226, .22); } .snb-carga i { position: absolute; inset: 0; background: #f4ece2; transform-origin: 0 0; transition: transform .5s var(--sn-sale); }
-.snb-falla { position: absolute; left: 0; right: 0; top: 48%; text-align: center; }
+.snb-foto, .snb-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* 1 · VIDEO */
 .snv { height: 520svh; background: #0b0b0c; color: #f3eee5; }
@@ -115,7 +115,7 @@
 
 @media (hover: hover) { .sn-cab .sn-cita:hover { background: currentColor; } .snv .sn-cita:hover { background: #f3eee5; color: #0b0b0c; } .snl-mundo.s .sn-cita:hover { background: #0f0c0c; color: #ebe6db; } .snl-mundo.e .sn-cita:hover { background: #35485a; color: #ebe6db; } .snv-fin button:hover { padding-left: 18px; } .sn-elige button:hover, .sn-elige a:hover { color: #fff; } .sn-elige button[aria-pressed='true']:hover { color: #141212; } }
 @media (max-width: 860px) {
-  .snb { height: 480svh; } .snb-pie { bottom: calc(26px + env(safe-area-inset-bottom, 0px)); font-size: 17px; gap: 16px; } .sn .snb-pie button { height: 44px; padding: 0 18px; font-size: 14px; }
+  .snb { height: 480svh; } .snb-pie.a p:first-child { visibility: hidden; } .snb-pie { bottom: calc(26px + env(safe-area-inset-bottom, 0px)); font-size: 17px; gap: 16px; } .sn .snb-pie button { height: 44px; padding: 0 18px; font-size: 14px; }
   .sn-cab { grid-template-columns: 1fr auto; padding-top: calc(18px + env(safe-area-inset-top, 0px)); } .sn-cab nav { display: none; } .sn-cab .sn-cita { height: 38px; padding: 0 16px; font-size: 14px; }
   .snv { height: 460svh; } .snv-nombre { top: calc(82px + env(safe-area-inset-top, 0px)); --sube: 58px; }
   .snl { height: 380svh; } .snl-pie { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); font-size: 16px; align-items: end; } .snl-pie p + p { opacity: .72; text-align: right; white-space: pre-line; max-width: 5.4em; } .snl-mundo.e .snl-pie button { height: 44px; padding: 0 17px; font-size: 14px; } .snl-barra path { stroke-width: 11px; }
