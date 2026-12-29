@@ -74,7 +74,8 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
     const x0 = E.x; const y0 = E.y; const x1 = E.x + W * E.k; const y1 = E.y + H * E.k; const tamaño = (falta) => tope(falta * 2.6, 24 * dpr, 0.1 * W * E.k);
     let m;
     if (x0 > 0.5) { m = tamaño(x0); orilla(x0 - 1, 0, m, ch, x0, 0, x0 + m, 0); } if (x1 < cw - 0.5) { m = tamaño(cw - x1); orilla(x1 - m, 0, m + 1, ch, x1, 0, x1 - m, 0); } if (y0 > 0.5) { m = tamaño(y0); orilla(0, y0 - 1, cw, m, 0, y0, 0, y0 + m); } if (y1 < ch - 0.5) { m = tamaño(ch - y1); orilla(0, y1 - m, cw, m + 1, 0, y1, 0, y1 - m); }
-    if (alto) { const p = pie(); const d = c.createLinearGradient(0, ch - p * 2, 0, ch - p * 0.92); d.addColorStop(0, nada); d.addColorStop(1, fondo); c.fillStyle = d; c.fillRect(0, ch - p * 2, cw, p * 2 + 1); }
+    // el texto de abajo: de cerca las piernas se pierden antes; de lejos la palabra se ve completa hasta el piso
+    if (alto) { const p = pie(); const q = modo === 'cerca' ? 0 : modo === 'viaje' ? calma(s.v * 1.3) : 1; const y0_ = ch - p * mezcla(2, 1.02, q); const d = c.createLinearGradient(0, y0_, 0, ch - p * mezcla(0.92, 0.6, q)); d.addColorStop(0, nada); d.addColorStop(1, fondo); c.fillStyle = d; c.fillRect(0, y0_, cw, ch - y0_ + 1); }
     if (grano) { const p = c.createPattern(grano, 'repeat'); const q = dpr * 0.9; c.save(); c.scale(q, q); const dx = Math.random() * 220; const dy = Math.random() * 220; c.translate(-dx, -dy); c.fillStyle = p; c.fillRect(0, 0, cw / q + 220, ch / q + 220); c.restore(); }
     s.pintado = s.pintado || !!img; return !!img;
   }
@@ -97,6 +98,6 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
     /** Dónde empieza el hueco negro de abajo a la izquierda, para poner ahí el texto sin tapar a la persona. */
     hueco: () => { const d = deCerca(); return alto ? 0 : (d.x + g.hueco * W * d.k) / dpr; },
     estado: () => ({ ...s, llegaron: Object.fromEntries(Object.entries(R).map(([k, r]) => [k, r.llegaron])) }),
-    soltar() { corte.abort(); M.cierra(); quietas.forEach((q) => q?.close()); },
+    soltar() { corte.abort(); M.cierra(); quietas.forEach((q) => q?.close?.()); },
   };
 }

@@ -3,6 +3,7 @@ python empaca.py <h|v> <cerca|viaje|elite|lejos|quietas> [--q 62]   -> public/sa
 import sys,os,json,argparse,glob,io,numpy as np,cv2
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0,'/home/claude/persona/foto'); from tono import grada
 ap=argparse.ArgumentParser(); ap.add_argument('o'); ap.add_argument('que'); ap.add_argument('--q',type=int,default=80); ap.add_argument('--dest',default='/home/claude/demos/public/santuario/pelicula/'); A=ap.parse_args()
 FO='/home/claude/persona/foto/an/'; O=A.o; HO=O=='h'; DE=A.dest+O+'/'; os.makedirs(DE,exist_ok=True); GU=os.environ.get('TR',FO)+f'guion-{O}.json'; g=json.load(open(GU)) if os.path.exists(GU) else {}
 N={'cerca':71,'viaje':60,'elite':36,'lejos':36}; W,H=(1600,900) if HO else (810,1440); g['ancho'],g['alto']=W,H; g['persona']=.70 if HO else .56; g['viga']=0 if HO else .185; g['hueco']=.137 if HO else 0
@@ -44,7 +45,7 @@ else:
         yy,xx=np.mgrid[0:C['h'],0:C['w']]; bo=np.clip(np.minimum(np.minimum(xx,C['w']-1-xx),np.minimum(yy,C['h']-1-yy))/(C['w']*.08),0,1)[...,None]
         for i in range(36):
             Wi=limpio(exr(FO+f'{O}-lejos/{i:03d}.exr')); a=np.clip(exr(FO+f'{O}-suelto/{i:03d}.exr')['Combined'][...,3:4],0,1)
-            a=np.where(a>.985,1,np.where(a<.02,0,a)); d=(Wi-B); lu=d.mean(-1,keepdims=True); bl=B.mean(-1,keepdims=True)
+            a=np.where(a>.985,1,np.where(a<.02,0,a)); Wi=grada(Wi.astype(np.float64),a[...,0]); d=(Wi-B); lu=d.mean(-1,keepdims=True); bl=B.mean(-1,keepdims=True)
             # fuera de la persona: su sombra sobre la T es negro con transparencia; lo que aclara, blanco con transparencia
             so=np.where(lu<0,np.clip(-lu/np.maximum(bl,.02),0,1),np.clip(lu/np.maximum(1-bl,.02),0,1))*(np.abs(lu)>.006); ce=cv2.dilate((a[...,0]>0).astype('u1'),np.ones((9,9),'u1'))[...,None]>0; so=np.where(ce&(lu>=0),0,so); so=cv2.GaussianBlur(so.astype(np.float32),(0,0),.8)[...,None]*bo; cs=np.where(lu<0,0.,1.)
             al=a+(1-a)*so; m=(a>.92).astype(np.float32); bl_=lambda x:cv2.GaussianBlur(x,(0,0),1.6); m2=bl_(m[...,0])[...,None]; de=bl_((Wi*m).astype(np.float32))/np.maximum(m2,1e-3); k=np.clip((a-.55)/.3,0,1); col=np.clip(np.where(m2>2e-3,de*(1-k)+np.clip((Wi-(1-a)*B)/np.maximum(a,.3),0,1)*k,Wi),0,1); co=(col*a+cs*(1-a)*so)/np.maximum(al,1e-4); tr.append(webp(np.dstack([u8(co[...,::-1]),u8(al)]),min(A.q+6,90),True))
