@@ -8,7 +8,8 @@ export const sesion = (s, id, dia) => {
 };
 export const mideTxt = (x) => { const m = EJERCICIOS[x.ej].mide; return m === 'seg' ? `${x.meta} segundos` : `${x.meta} ${x.meta === 1 ? 'repetición' : 'repeticiones'}`; };
 export const corto = (x) => { const m = EJERCICIOS[x.ej].mide; return `${x.series} × ${x.meta}${m === 'seg' ? ' s' : ''}${x.kg ? `, ${x.kg} kg` : ''}`; };
-export const kgTxt = (x) => (x.kg ? `+${x.kg} kg` : 'Sin peso');
+// El «+» es peso extra colgado del cuerpo; en pierna se carga tal cual.
+export const kgTxt = (x) => (x.kg ? `${EJERCICIOS[x.ej].grupo === 'Pierna' ? '' : '+'}${x.kg} kg` : 'Sin peso');
 
 /** Qué hay que saber de esta persona ahorita, y qué tan urgente es (0 es lo primero). */
 export function pulso(s, c, dia) {
