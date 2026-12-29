@@ -44,7 +44,7 @@ export default function Barra() {
         {falla && ['cerca', 'santuario', 'elite'].map((n, i) => <picture key={n} ref={(y) => { fotos.current[i] = y; }} className="snb-foto"><source media="(max-aspect-ratio: 4/5)" srcSet={`/santuario/barra-v-${n}.webp`} /><img src={`/santuario/barra-h-${n}.webp`} alt="" /></picture>)}
         <Cabeza marca={enElite ? 'Elite' : 'Santuario'} enlaces={enElite ? ['Coaches', 'El lugar', 'Recuperación', 'Planes'] : undefined} className="snb-cab" />
         <div ref={pieA} className="snb-pie a"><p>Calistenia en grupo,<br />desde cero.</p><p>Baja despacio</p></div>
-        <div ref={pieB} className="snb-pie b"><p>Clases en grupo, a la hora que llegues.</p><button type="button" onClick={() => avisar()}>Ver horarios</button></div>
+        <div ref={pieB} className="snb-pie b"><p>Clases en grupo. Llegas y entrenas.</p><button type="button" onClick={() => avisar()}>Ver horarios</button></div>
         <div ref={pieC} className="snb-pie c"><p>Un coach para ti, con tu plan y tus avances.</p><button type="button" onClick={() => avisar()}>Conoce a los coaches</button></div>
         {!listo && !falla && <div className="snb-carga" role="progressbar" aria-label="Cargando" aria-valuenow={Math.round(van * 100)}><i style={{ transform: `scaleX(${van})` }} /></div>}
       </div>
