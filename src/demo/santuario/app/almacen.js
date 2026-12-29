@@ -4,7 +4,7 @@ import { ahora } from '../sitio/piezas';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_3';
+const LLAVE = 'santuario_seguimiento_4';
 const nuevo = () => {
   const { dia } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy

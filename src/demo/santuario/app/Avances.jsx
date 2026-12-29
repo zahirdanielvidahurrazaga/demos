@@ -1,12 +1,13 @@
 import { HABILIDADES } from './datos';
 
 // AVANCES: kilos en su dominada, el camino a cada habilidad y los días que ha venido. Lo ven igual el coach y el cliente.
-export function Kilos({ sube }) {
+export function Kilos({ sube, cuenta = false }) {
   const tope = Math.max(...sube, 10); const ultimo = sube.length - 1; const gano = sube[ultimo] - sube[0];
+  const que = cuenta ? '' : ' kg'; const dice = cuenta ? `${gano} más que hace diez semanas` : `${gano} kg más que hace diez semanas`;
   return (
     <figure className="sa-kilos">
-      <figcaption><b>Dominada con peso</b><strong>+{sube[ultimo]}<small> kg</small></strong><span>{gano > 0 ? `${gano} kg más que hace diez semanas` : 'Igual que hace diez semanas'}</span></figcaption>
-      <div role="img" aria-label={`Kilos por semana: ${sube.join(', ')}`}>{sube.map((v, i) => <i key={i} className={i === ultimo ? 'hoy' : ''} style={{ '--v': Math.max(v / tope, 0.03), '--i': i }}><em>{i === 0 || i === ultimo || v !== sube[i - 1] ? v : ''}</em></i>)}</div>
+      <figcaption><b>{cuenta ? 'Dominadas seguidas' : 'Dominada con peso'}</b><strong>{cuenta ? '' : '+'}{sube[ultimo]}{que && <small>{que}</small>}</strong><span>{gano > 0 ? dice : 'Igual que hace diez semanas'}</span></figcaption>
+      <div role="img" aria-label={`${cuenta ? 'Dominadas' : 'Kilos'} por semana: ${sube.join(', ')}`}>{sube.map((v, i) => <i key={i} className={i === ultimo ? 'hoy' : ''} style={{ '--v': Math.max(v / tope, 0.03), '--i': i }}><em>{i === 0 || i === ultimo || v !== sube[i - 1] ? v : ''}</em></i>)}</div>
       <p><span>Hace 10 semanas</span><span>Esta semana</span></p>
     </figure>
   );
@@ -22,7 +23,7 @@ export default function Avances({ c }) {
   const dias = c.vino.reduce((a, b) => a + b, 0);
   return (
     <div className="sa-avances">
-      <Kilos sube={c.sube} />
+      <Kilos sube={c.sube} cuenta={c.cuenta} />
       <section>{Object.keys(HABILIDADES).map((k) => <Camino key={k} id={k} va={c.habil[k]} />)}</section>
       <section className="sa-vino"><b>Vino {dias} días en cuatro semanas</b><div>{c.vino.map((n, i) => <span key={i}>{Array.from({ length: 5 }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}<em>{i === 3 ? 'Esta' : i === 2 ? 'La pasada' : `Hace ${3 - i}`}</em></span>)}</div></section>
     </div>

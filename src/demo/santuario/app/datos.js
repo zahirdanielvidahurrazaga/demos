@@ -38,18 +38,41 @@ const BASE = {
   2: { titulo: 'Empuje', ejs: [e('manos', 5, 30, 0, 60), e('fondo', 4, 6, 15, 150), e('pike', 3, 8, 0, 90), e('hollow', 3, 40, 0, 45)] },
   4: { titulo: 'Jalón y empuje', ejs: [e('muscle', 5, 2, 0, 120), e('dominadaLenta', 3, 5, 0, 90), e('fondoSolo', 3, 12, 0, 90)] },
 };
-const copia = (kgs = 1, sin = []) => Object.fromEntries(Object.entries(BASE).filter(([k]) => !sin.includes(Number(k))).map(([k, d]) => [k, { titulo: d.titulo, ejs: d.ejs.map((x) => ({ ...x, kg: Math.round((x.kg * kgs) / 2.5) * 2.5 })) }]));
+const copia = (kgs = 1) => Object.fromEntries(Object.entries(BASE).map(([k, d]) => [k, { titulo: d.titulo, ejs: d.ejs.map((x) => ({ ...x, kg: Math.round((x.kg * kgs) / 2.5) * 2.5 })) }]));
+
+// Cada quien entrena según lo que quiere lograr: quien va por sus primeras dominadas no hace muscle ups.
+const PIERNA = (a, b, reps = 6) => ({ titulo: 'Pierna', ejs: [e('sentadilla', 4, reps, a, 120), e('zancada', 3, 8, b, 90), e('femoral', 3, 4, 0, 90)] });
+const EMPIEZA = {
+  0: { titulo: 'Jalón', ejs: [e('dominadaSola', 5, 4, 0, 120), e('dominadaLenta', 3, 5, 0, 120), e('remo', 3, 10, 0, 90), e('hollow', 3, 30, 0, 45)] },
+  1: PIERNA(30, 7.5, 8),
+  3: { titulo: 'Empuje', ejs: [e('fondoSolo', 4, 6, 0, 120), e('lagartija', 3, 12, 0, 90), e('piernas', 3, 6, 0, 60)] },
+};
+const VUELVE = {
+  0: { titulo: 'Jalón', ejs: [e('escapular', 3, 10, 0, 60), e('dominadaLenta', 4, 3, 0, 120), e('remo', 3, 8, 0, 90)] },
+  1: PIERNA(20, 5, 10),
+  4: { titulo: 'Empuje', ejs: [e('lagartija', 4, 8, 0, 90), e('hollow', 3, 20, 0, 45), e('remo', 3, 8, 0, 90)] },
+};
+const MUSCLE = {
+  0: { titulo: 'Jalón', ejs: [e('dominada', 4, 4, 10, 150), e('dominadaSola', 3, 6, 0, 120), e('remo', 3, 10, 0, 90), e('piernas', 3, 8, 0, 60)] },
+  1: PIERNA(40, 10),
+  4: { titulo: 'Jalón y empuje', ejs: [e('muscle', 5, 2, 0, 150), e('fondo', 4, 5, 7.5, 120), e('lagartija', 3, 12, 0, 90)] },
+};
+const PLANCHE = {
+  0: { titulo: 'Empuje', ejs: [e('plancha', 5, 8, 0, 120), e('fondo', 4, 6, 15, 150), e('pike', 3, 8, 0, 90), e('hollow', 3, 45, 0, 45)] },
+  1: PIERNA(60, 15),
+  2: { titulo: 'Jalón', ejs: [e('dominada', 4, 5, 20, 150), e('remo', 3, 12, 0, 90), e('piernas', 3, 10, 0, 60)] },
+};
 
 export const COACHES = [{ id: 'andrea', nombre: 'Andrea', dias: 'Lunes a viernes' }, { id: 'iker', nombre: 'Iker', dias: 'Lunes a sábado' }, { id: 'marco', nombre: 'Marco', dias: 'Tardes' }];
 
-// `sube` = kilos en su dominada con peso, semana por semana. `vino` = días que ha venido estas últimas cuatro semanas.
+// `sube` = kilos en su dominada con peso, semana por semana (o cuántas dominadas seguidas, si `cuenta`). `vino` = días que ha venido estas últimas cuatro semanas.
 export const CLIENTES = [
   { id: 'daniel', nombre: 'Daniel Robles', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Front lever completo', desde: 'marzo', sube: [7.5, 7.5, 10, 10, 12.5, 15, 15, 17.5, 17.5, 20], vino: [4, 3, 4, 4], habil: { front: [2, 9], muscle: [3, 5], manos: [2, 12] }, semana: copia(1), vence: 12, nota: 'Entrena a las 7:30. Le cuesta soltar los hombros.' },
-  { id: 'emilio', nombre: 'Emilio Cárdenas', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Diez dominadas seguidas', desde: 'septiembre', sube: [0, 0, 0, 2.5, 2.5, 2.5, 5, 5, 5, 7.5], vino: [3, 3, 2, 3], habil: { front: [0, 14], muscle: [0, 6], manos: [0, 40] }, semana: copia(0.35), vence: 3, nota: 'Viaja los jueves.' },
-  { id: 'regina', nombre: 'Regina Solís', coach: 'andrea', plan: 'Personalizado Lite', meta: 'Primer muscle up', desde: 'julio', sube: [2.5, 5, 5, 5, 7.5, 7.5, 7.5, 10, 10, 10], vino: [3, 2, 3, 1], habil: { front: [1, 8], muscle: [1, 4], manos: [1, 20] }, semana: copia(0.5, [2]), vence: 20, nota: 'Prefiere que le escriba en la noche.' },
+  { id: 'emilio', nombre: 'Emilio Cárdenas', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Diez dominadas seguidas', desde: 'septiembre', cuenta: true, sube: [2, 2, 3, 3, 4, 4, 5, 6, 6, 7], vino: [3, 3, 2, 3], habil: { front: [0, 8], muscle: [0, 3], manos: [0, 25] }, semana: EMPIEZA, vence: 3, nota: 'Viaja los jueves.' },
+  { id: 'regina', nombre: 'Regina Solís', coach: 'andrea', plan: 'Personalizado Lite', meta: 'Primer muscle up', desde: 'julio', sube: [2.5, 5, 5, 5, 7.5, 7.5, 7.5, 10, 10, 10], vino: [3, 2, 3, 1], habil: { front: [1, 8], muscle: [1, 4], manos: [1, 20] }, semana: MUSCLE, vence: 20, nota: 'Prefiere que le escriba en la noche.' },
   { id: 'tomas', nombre: 'Tomás Arriaga', coach: 'andrea', plan: 'Personalizado Elite', meta: 'Parada de manos libre', desde: 'enero', sube: [15, 15, 17.5, 20, 20, 22.5, 22.5, 25, 25, 27.5], vino: [4, 4, 4, 4], habil: { front: [3, 6], muscle: [4, 3], manos: [2, 8] }, semana: copia(1.4), vence: 26, nota: 'Compite en febrero.' },
-  { id: 'valeria', nombre: 'Valeria Montes', coach: 'iker', plan: 'Personalizado Elite', meta: 'Volver a su fuerza de antes', desde: 'octubre', sube: [0, 0, 0, 0, 2.5, 2.5, 5, 5, 7.5, 7.5], vino: [2, 3, 3, 3], habil: { front: [0, 10], muscle: [0, 3], manos: [0, 25] }, semana: copia(0.35), vence: 9, nota: '' },
-  { id: 'bruno', nombre: 'Bruno Téllez', coach: 'iker', plan: 'Personalizado Lite', meta: 'Planche', desde: 'mayo', sube: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 17.5, 20], vino: [3, 3, 3, 3], habil: { front: [2, 10], muscle: [3, 6], manos: [3, 34] }, semana: copia(1, [4]), vence: 15, nota: '' },
+  { id: 'valeria', nombre: 'Valeria Montes', coach: 'iker', plan: 'Personalizado Elite', meta: 'Volver a su fuerza de antes', desde: 'octubre', cuenta: true, sube: [0, 0, 0, 1, 1, 1, 2, 2, 3, 3], vino: [2, 3, 3, 3], habil: { front: [0, 6], muscle: [0, 1], manos: [0, 20] }, semana: VUELVE, vence: 9, nota: '' },
+  { id: 'bruno', nombre: 'Bruno Téllez', coach: 'iker', plan: 'Personalizado Lite', meta: 'Planche', desde: 'mayo', sube: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 17.5, 20], vino: [3, 3, 3, 3], habil: { front: [2, 10], muscle: [3, 6], manos: [3, 34] }, semana: PLANCHE, vence: 15, nota: '' },
 ];
 
 export const MENSAJES = {
