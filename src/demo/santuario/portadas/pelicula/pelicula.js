@@ -17,6 +17,15 @@ export const etapas = (p) => ({ v: tope((p - 0.03) / 0.54), e: tope((p - 0.66) /
 const postura = (t, u) => { const x = ((t % VUELTA) + VUELTA) % VUELTA; if (x < SUBE) return (x / SUBE) * u; if (x < SUBE + ARRIBA) return u; if (x < SUBE + ARRIBA + BAJA) return (1 - (x - SUBE - ARRIBA) / BAJA) * u; return 0; };
 const T_ARRIBA = SUBE + 0.001;
 
+/** Dónde cae la imagen de cerca: llena la pantalla con la persona donde debe. La usa el lienzo y también la foto que se ve mientras carga, para que no brinque al cambiar. */
+export function encuadreCerca(alto, cw, ch, { W, H, persona, viga }, cabeza, aire) {
+  if (alto) { const k = Math.max(cw / W, (ch * 0.8) / H); return { k, x: (cw - k * W) / 2, y: Math.min(0, cabeza + aire - viga * k * H) }; }
+  const k = Math.max(cw / W, ch / H); return { k, x: tope(cw / 2 - persona * k * W, cw - k * W, 0), y: tope(ch * 0.44 - 0.42 * k * H, ch - k * H, 0) };
+}
+const HOLGURA = 0.045; // de cerca la imagen va un poquito más grande, para que al bajar el alejamiento responda luego luego
+const acerca = (de, z, persona, W, ch) => { const cx = persona * W * de.k + de.x; const cy = ch * 0.45; return { k: de.k * z, x: cx - (cx - de.x) * z, y: cy - (cy - de.y) * z }; };
+export function fotoCerca(alto, w, h, arriba) { const q = alto ? { W: 810, H: 1440, persona: 0.56, viga: 0.185 } : { W: 1600, H: 900, persona: 0.7, viga: 0 }; const e = acerca(encuadreCerca(alto, w, h, q, (alto ? 74 : 80) + arriba, 6), 1 + HOLGURA, q.persona, q.W, h); return { left: e.x, top: e.y, width: q.W * e.k, height: q.H * e.k }; }
+
 export async function montar(lienzo, { alto, alAvanzar, quieto }) {
   const base = `/santuario/pelicula/${alto ? 'v' : 'h'}/`; const g = await (await fetch(`${base}guion.json`)).json();
   const { ancho: W, alto: H } = g; const R = {}; for (const n of ['cerca', 'viaje', 'lejos', 'elite']) R[n] = rollo(n, `${base}${n}.bin`, g[n]);
@@ -34,10 +43,7 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
   // ── Encuadre: dónde cae la imagen en la pantalla ──
   // De cerca llena la pantalla. De lejos, la palabra completa cabe entre el encabezado y el texto de abajo, sea cual sea la forma de la pantalla.
   const cabeza = () => ((alto ? 74 : 80) + arriba) * dpr; const pie = () => (alto ? 128 : 104) * dpr;
-  function deCerca() {
-    if (alto) { const k = Math.max(cw / W, (ch * 0.8) / H); const h = k * H; return { k, x: (cw - k * W) / 2, y: Math.min(0, cabeza() + 6 * dpr - g.viga * h) }; }
-    const k = Math.max(cw / W, ch / H); return { k, x: tope(cw / 2 - g.persona * k * W, cw - k * W, 0), y: tope(ch * 0.44 - 0.42 * k * H, ch - k * H, 0) };
-  }
+  const deCerca = () => encuadreCerca(alto, cw, ch, { W, H, persona: g.persona, viga: g.viga }, cabeza(), 6 * dpr);
   function deLejos([x0, y0, x1, y1]) {
     const bw = (x1 - x0) * W; const bh = (y1 - y0) * H; const lleno = Math.max(cw / W, ch / H); const a = cabeza(); const b = ch - pie(); const orilla = alto ? 22 * dpr : cw * 0.02;
     const cabe = Math.min((cw - 2 * orilla) / bw, (b - a) / bh); const k = alto ? cabe : Math.min(lleno, cabe); let x = cw / 2 - ((x0 + x1) / 2) * W * k; let y = (a + b) / 2 - ((y0 + y1) / 2) * H * k;
@@ -52,7 +58,7 @@ export async function montar(lienzo, { alto, alAvanzar, quieto }) {
     const { modo } = s; const color = g.fondos[0].map((v, i) => Math.round(mezcla(v, g.fondos[1][i], calma((s.e - 0.2) / 0.6)))); const fondo = `rgb(${color})`; const nada = `rgba(${color},0)`;
     let E; let img; const pide = [];
     if (modo === 'cerca') {
-      const paso = s.lento ? 2 : 1; const cual = (t) => Math.round(postura(t, arribaC) / paso) * paso; const i = cual(s.t); const x = M.toma(R.cerca, i); const de = deCerca(); const z = 1 + 0.045 * (1 - s.sale); const cx = g.persona * W * de.k + de.x; const cy = ch * 0.45; E = { k: de.k * z, x: cx - (cx - de.x) * z + s.px * dpr * 7, y: cy - (cy - de.y) * z + s.py * dpr * 4 }; img = x?.[0];
+      const paso = s.lento ? 2 : 1; const cual = (t) => Math.round(postura(t, arribaC) / paso) * paso; const i = cual(s.t); const x = M.toma(R.cerca, i); E = acerca(deCerca(), 1 + HOLGURA * (1 - s.sale), g.persona, W, ch); E.x += s.px * dpr * 7; E.y += s.py * dpr * 4; img = x?.[0];
       pide.push([R.cerca, i]); for (let k = 1; k <= (movil ? 9 : 16); k += 1) pide.push([R.cerca, cual(s.t + k * 0.021 * paso)]); if (s.t % VUELTA > SUBE * 0.6 || s.sale > 0) for (let k = 0; k < 5; k += 1) pide.push([R.viaje, k]);
     } else {
       const lista = modo === 'viaje' ? g.viaje.barra : g.elite.barra; const r = R[modo === 'viaje' ? 'viaje' : 'elite']; const f = (modo === 'viaje' ? s.v : s.e) * (r.n - 1); const i = Math.ceil(f - 0.02);

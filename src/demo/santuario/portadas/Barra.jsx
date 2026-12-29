@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Cabeza, QUIETO, avance, fijo, ir, limpio, mezcla, suave, tramo, useCiclo } from './comun';
 import { pideVisita } from '../sitio/Visita';
-import { etapas, montar } from './pelicula/pelicula';
+import { etapas, fotoCerca, montar } from './pelicula/pelicula';
 
 // PORTADA · LA BARRA (idea de Zahir, aprobada el 29-dic-2026). Abre de cerca con una persona haciendo dominadas; al bajar, la cámara se aleja y se ve que la barra es la T
 // de una palabra gigante: SANTUARIO. Si sigues bajando, las letras giran, se abre ELITE y la misma T se queda: él nunca se suelta.
@@ -15,6 +15,12 @@ const parado = () => window.innerWidth / window.innerHeight < 0.9;
 export default function Barra() {
   const caja = useRef(null); const lienzo = useRef(null); const motor = useRef(null); const pieA = useRef(null); const pieB = useRef(null); const pieC = useRef(null); const fotos = useRef([]);
   const m = useRef({ p: 0, cursor: { x: 0, y: 0 } }); const [alto, setAlto] = useState(parado); const [van, setVan] = useState(0); const [pintado, setPintado] = useState(false); const [falla, setFalla] = useState(QUIETO); const [enElite, setEnElite] = useState(false);
+
+  // la foto que se ve mientras carga cae justo donde va a caer el primer cuadro
+  useLayoutEffect(() => {
+    const pon = () => { const e = caja.current?.querySelector('.snb-escena'); const i = fotos.current[0]?.querySelector('img'); if (!e || !i) return; const q = fotoCerca(parado(), e.clientWidth, e.clientHeight, parseFloat(getComputedStyle(caja.current).getPropertyValue('--barra')) || 0); for (const k in q) i.style[k] = `${q[k]}px`; i.style.right = i.style.bottom = 'auto'; i.style.maxWidth = 'none'; };
+    pon(); window.addEventListener('resize', pon); return () => window.removeEventListener('resize', pon);
+  }, []);
 
   useEffect(() => {
     if (falla) return undefined;
