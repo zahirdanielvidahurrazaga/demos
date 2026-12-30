@@ -90,14 +90,38 @@ if A.k=='toalla':
     q=o.modifiers.new('m','SUBSURF'); q.levels=q.render_levels=2; q.subdivision_type='SIMPLE'; tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.0045; w=o.modifiers.new('d','DISPLACE'); w.texture=tx; w.strength=.0034; w.texture_coords='GLOBAL'; bpy.context.view_layer.objects.active=o; o.rotation_euler=(0,0,-.5); [setattr(x,'rotation_euler',(0,0,-.5)) for x in s.objects if x.name.startswith('f')]
     camara((.18,-1.10,.52),(0,0,.056),94)
 if A.k=='playera':
-    suelo=False; d=np.load(D+'playera.npz'); m=mat('algodon',hueso,.88,bump=('trama',620,.22),pelusa=.35,img=('simbolo-oscuro.png',0,.105,.115)); V=d['V']; V=V+rnd.normal(0,.0006,V.shape); o=malla('p',V,d['F'],m); co=o.modifiers.new('c','CLOTH'); q=co.settings; q.quality=6; q.mass=.18; q.tension_stiffness=q.compression_stiffness=22; q.shear_stiffness=9; q.bending_stiffness=.10; q.use_pressure=True; q.uniform_pressure_force=1.5; q.air_damping=4; q.effector_weights.gravity=.55; co.collision_settings.use_collision=False
+    suelo=False; d=np.load(D+'playera.npz'); m=mat('algodon',hueso,.88,bump=('trama',620,.22),pelusa=.35,img=('simbolo-oscuro.png',0,.105,.115)); V=d['V']; V=V+rnd.normal(0,.0003,V.shape); o=malla('p',V,d['F'],m); co=o.modifiers.new('c','CLOTH'); q=co.settings; q.quality=6; q.mass=.18; q.tension_stiffness=q.compression_stiffness=22; q.shear_stiffness=9; q.bending_stiffness=.45; q.use_pressure=True; q.uniform_pressure_force=1.3; q.air_damping=4; q.effector_weights.gravity=.55; co.collision_settings.use_collision=False
     vg=o.vertex_groups.new(name='fijo'); fi=[i for i,v in enumerate(d['V']) if v[2]>.335 and abs(v[0])>.07]; vg.add(fi,1.,'REPLACE'); q.vertex_group_mass='fijo'; q.shrink_min=-.035
     co.point_cache.frame_end=70
     for f in range(1,46): s.frame_set(f)
     bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.modifier_apply(modifier='c'); q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.0022; q.offset=0; q=o.modifiers.new('u','SUBSURF'); q.levels=q.render_levels=1
-    # el cuello: una tira de punto alrededor del escote
-    W=np.array([v.co for v in o.data.vertices]); print('playera',W.min(0),W.max(0))
-    o.rotation_euler=(0,0,.10); camara((.0,-2.45,.05),(0,0,-.006),92)
+    q=o.modifiers.new('l','SMOOTH'); q.factor=.5; q.iterations=8
+    # la costura: se empareja sola para que no quede ondulada
+    vv=d['V']; me_=o.data; nb=[[] for _ in me_.vertices]; [(nb[e.vertices[0]].append(e.vertices[1]),nb[e.vertices[1]].append(e.vertices[0])) for e in me_.edges]; co_=np.array([v.co for v in me_.vertices]); se=[i for i in range(len(vv)) if abs(vv[i][1])<1e-6]; ss=set(se); v1={i:[j for j in nb[i] if j in ss] for i in se}
+    for _ in range(40):
+        n_=co_.copy()
+        for i in se:
+            if len(v1[i])==2: n_[i]=co_[i]*.5+(co_[v1[i][0]]+co_[v1[i][1]])*.25
+        co_=n_
+    me_.vertices.foreach_set('co',co_.ravel().astype('f4')); me_.update()
+    # el cuello y los dobladillos: una tira por cada orilla abierta
+    W=np.array([v.co for v in o.data.vertices]); E=[tuple(e.vertices) for e in o.data.edges]; cu_={}
+    for p in o.data.polygons:
+        for e in p.edge_keys: cu_[e]=cu_.get(e,0)+1
+    ve={}; [(ve.setdefault(a_,[]).append(b_),ve.setdefault(b_,[]).append(a_)) for (a_,b_),n_ in cu_.items() if n_==1]; vis=set(); todo=[o]
+    for i0 in list(ve):
+        if i0 in vis: continue
+        L=[i0]; vis.add(i0)
+        while True:
+            sg=[x for x in ve[L[-1]] if x not in vis]
+            if not sg: break
+            L.append(sg[0]); vis.add(sg[0])
+        P=W[L]; N=len(P)
+        if N<20: continue
+        for _ in range(5): P=(np.roll(P,1,0)+2*P+np.roll(P,-1,0))/4
+        cu0=P.mean(0); cuello_=cu0[2]>.25 and abs(cu0[0])<.05; k=bpy.data.curves.new('o','CURVE'); k.dimensions='3D'; k.twist_mode='Z_UP'; k.extrude=.0075 if cuello_ else 0; k.bevel_depth=.0024 if cuello_ else .0021; k.bevel_resolution=3; sp=k.splines.new('POLY'); sp.points.add(N-1); sp.points.foreach_set('co',np.c_[P+([0,0,.004] if cuello_ else [0,0,0]),np.ones(N)].ravel().astype('f4')); sp.use_cyclic_u=True; ob=bpy.data.objects.new('o',k); s.collection.objects.link(ob); k.materials.append(mat('punto',(.70,.68,.63),.9,bump=('trama',900,.5),pelusa=.35)); todo.append(ob); print('orilla',N,cu0.round(2),cuello_)
+    for x in todo: x.rotation_euler=(0,0,.10)
+    camara((.0,-2.45,.05),(0,0,-.006),92)
 # estudio: fondo casi negro, una luz grande arriba a la izquierda, orilla a la derecha
 if suelo:
     b=mat('piso',(.010,.012,.015),.52); L=np.linspace(0,1,40); V=[]; F=[]
