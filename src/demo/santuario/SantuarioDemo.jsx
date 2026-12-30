@@ -23,6 +23,7 @@ import './app/app.css';
 // Sin base de datos: el seguimiento vive en este navegador (app/almacen.js) y lo que cambia el coach le sale al cliente.
 //   ?rol=sitio    la portada (portadas/Portada.jsx) y el inicio: qué es la calistenia, ejercicios, servicios, sucursales y preguntas (sitio/Sitio.jsx)
 //     &en=santuario | elite | cancun   la página de esa sucursal (sitio/Sucursal.jsx). No se comparan entre sí: cada una habla solo de lo suyo
+//     ?rol=cliente&en=elite&ve=reloj   abre la app de esa sucursal en esa pantalla (hoy, avances, membresia, billetera, reloj…); con ?rol=direccion, la sección
 //   ?rol=direccion  las tres sucursales en números, clientes, pagos, equipo, reportes y avisos (app/direccion/) · ?rol=recepcion  el lector de la entrada
 //   ?rol=cliente  la app del cliente, en un teléfono, con la cara de cada sucursal (app/cliente/): Camila en Santuario, Daniel en Elite y Paola en Cancún
 //   ?rol=coach    la pantalla del coach
@@ -53,7 +54,7 @@ export default function SantuarioDemo() {
     window.history.pushState(window.history.state, '', u); setEn(id); requestAnimationFrame(() => requestAnimationFrame(() => { if (ancla) document.getElementById(ancla)?.scrollIntoView(); else window.scrollTo({ top: id ? 0 : donde.current, behavior: 'instant' }); }));
   }, !id), []);
   useEffect(() => { const v = (e) => abre(e.detail.de, e.detail.a); const atras = () => { setEn(enDe()); setRol(rolDe()); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: enDe() ? 0 : donde.current, behavior: 'instant' }))); }; window.addEventListener('sn-ir', v); window.addEventListener('popstate', atras); return () => { window.removeEventListener('sn-ir', v); window.removeEventListener('popstate', atras); }; }, [abre]);
-  const ir = (r) => { const u = new URL(window.location.href); u.searchParams.set('rol', r); u.searchParams.delete('en'); setEn(null); window.history.replaceState(window.history.state, '', u); setRol(r); setGuia(false); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  const ir = (r) => { const u = new URL(window.location.href); u.searchParams.set('rol', r); u.searchParams.delete('en'); u.searchParams.delete('ve'); setEn(null); window.history.replaceState(window.history.state, '', u); setRol(r); setGuia(false); window.scrollTo({ top: 0, behavior: 'instant' }); };
   return (
     <div className={`sn ${sola ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
       {!sola && <div ref={barra} className={`sn-kaizen ${rol} ${rol === 'cliente' ? suya : ''}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />

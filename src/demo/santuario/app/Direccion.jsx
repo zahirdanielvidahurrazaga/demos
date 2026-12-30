@@ -38,7 +38,7 @@ function Resumen({ s, t, de, setDe, alCoach, ir }) {
 }
 
 export default function Direccion({ alCoach }) {
-  const s = useSeguimiento(); const t = useAhora(); const [de, setDe] = useState('elite'); const [ve, setVe] = useState('resumen'); const [dato, setDato] = useState(null); const ir = (k, x = null) => { setDato(x); setVe(k); window.scrollTo({ top: 0 }); }; const avisosPago = socios(s).filter((q) => debe(s, q.id)).length;
+  const s = useSeguimiento(); const t = useAhora(); const [de, setDe] = useState('elite'); const [ve, setVe] = useState(() => { const k = new URLSearchParams(window.location.search).get('ve'); return SECC.some(([x]) => x === k) ? k : 'resumen'; }); const [dato, setDato] = useState(null); const ir = (k, x = null) => { setDato(x); setVe(k); window.scrollTo({ top: 0 }); }; const avisosPago = socios(s).filter((q) => debe(s, q.id)).length;
   return (
     <div className="sd">
       <header><h1>Dirección</h1><nav aria-label="Secciones">{SECC.map(([k, n]) => <button key={k} type="button" aria-current={ve === k} onClick={() => ir(k)}>{n}{k === 'pagos' && avisosPago > 0 && <em>{avisosPago}</em>}</button>)}</nav><div aria-label="Sucursal" role="group">{['todas', ...TRES].map((k) => <button key={k} type="button" aria-pressed={de === k} onClick={() => setDe(k)}>{nom(k)}</button>)}</div></header>
