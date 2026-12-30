@@ -1,6 +1,6 @@
 /* SANTUARIO: coach y cliente. Prefijos sa- (pantalla del coach y lo compartido) y sc- (app del cliente). El rojo es la barra: lo que va avanzando y lo que está escogido. */
 .sa, .sc { --rojo: #d0141a; --tubo: linear-gradient(#e8353a, var(--rojo) 40%, #9c0c11); --tinta: #0d0d0e; --raya: rgba(13, 13, 14, .13); --suave: rgba(13, 13, 14, .055); font-family: 'Mona Sans', sans-serif; font-size: 15px; line-height: 1.35; }
-.sa :is(h2, h3, p, ul, ol, dl, dd, figure), .sc :is(h1, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; } .sa :is(ul, ol), .sc :is(ul, ol) { list-style: none; } .sa :is(i, em, u), .sc :is(i, em, u) { font-style: normal; text-decoration: none; }
+.sa :is(h2, h3, p, ul, ol, dl, dd, figure), :where(.sc) :where(h1, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; } .sa :is(ul, ol), .sc :is(ul, ol) { list-style: none; } .sa :is(i, em, u), .sc :is(i, em, u) { font-style: normal; text-decoration: none; }
 .sa-llena { position: relative; display: block; height: 5px; border-radius: 9px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; } .sa-llena > i { position: absolute; inset: 0; border-radius: 9px; background: var(--tubo); transform-origin: 0 0; transition: transform .6s var(--sn-sale); }
 
 .sa { display: grid; grid-template-columns: 330px minmax(0, 1fr); height: calc(100dvh - var(--barra, 0px)); background: #eceae5; color: var(--tinta); }

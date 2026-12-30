@@ -70,7 +70,7 @@ export default function App({ suc = 'elite', empieza = 'hoy', alSalir, alSuc }) 
         <button type="button" className="sc-boton" onClick={() => { setPase(false); setTimeout(() => { setI(en('perfil')); setPant('membresia'); }, 380); }}>Ver mi membresía</button><p>Toca el pase para ver tu plan. Deslízalo para guardarlo.</p>
       </Pase>
       <AnimatePresence>
-        {ent && <M.div key="e" className="sc-encima" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 32 }}><Entrena titulo={ent.titulo} lista={lista} quien={MI?.nombre || 'tu coach'} alCerrar={() => setEnt(null)} alMarcar={(j, n) => (ent.lista ? marcaGrupo(yo.id, ent.k, j, n) : marcaSerie(yo.id, t.dia, j, n))} alGuardar={(r) => { guardaSesion(yo.id, { ...r, titulo: ent.titulo }); setEnt(null); }} /></M.div>}
+        {ent && <M.div key="e" className="sc-encima" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 32 }}><Entrena suc={suc} titulo={ent.titulo} lista={lista} quien={MI?.nombre || 'tu coach'} alCerrar={() => setEnt(null)} alMarcar={(j, n) => (ent.lista ? marcaGrupo(yo.id, ent.k, j, n) : marcaSerie(yo.id, t.dia, j, n))} alGuardar={(r) => { guardaSesion(yo.id, { ...r, titulo: ent.titulo }); setEnt(null); }} /></M.div>}
         {agua && <M.div key="a" className="sc-encima" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}><Contraste alCerrar={() => setAgua(false)} /></M.div>}
       </AnimatePresence>
     </div>
