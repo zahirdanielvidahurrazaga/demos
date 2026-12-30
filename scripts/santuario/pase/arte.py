@@ -6,7 +6,7 @@ def guarda(a,n):
     im=Image.fromarray(np.clip(a,0,255).astype('uint8')); im.save(P+f'pase/{n}.webp',quality=84,method=6); return im
 rng=np.random.default_rng(3); yy,xx=np.mgrid[0:H,0:W].astype('float32')
 # Santuario: negro, luz de arriba y la barra roja de orilla a orilla
-m=272; by=int(H*.205); cx=W/2
+m=230; by=int(H*.195); cx=W/2
 luz=np.exp(-(((xx-cx)/(W*.46))**2+((yy-H*.33)/(H*.30))**2))
 a=np.stack([9+34*luz,9+33*luz,10+35*luz],-1); a+=rng.normal(0,1.3,a.shape[:2])[...,None]
 g=np.interp(np.arange(11),[0,2.6,7.7,10],[0,1,2,3]); c=np.array([[255,128,120],[233,38,43],[165,14,20],[80,6,10]],'float32')
