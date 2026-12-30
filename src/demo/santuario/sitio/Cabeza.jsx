@@ -37,7 +37,7 @@ export default function Cabeza({ de = 'santuario', enlaces, alInicio, visita }) 
   const lleva = (a) => { setAbierto(false); requestAnimationFrame(() => baja(a)); }; const pide = () => { setAbierto(false); pideVisita(visita); }; const cuenta = () => { setAbierto(false); pideEntrar({ de }); };
   return (
     <header ref={barra} className={`sn-cab ${de} ${dia ? 'dia' : ''} ${abierto ? 'abierta' : ''}`}>
-      <Vidrio radio={31} bisel={24} grueso={34} />
+      <Vidrio radio={31} bisel={26} grueso={44} borroso={5} />
       <button type="button" className="sn-logo" aria-label={alInicio ? 'Ir al inicio de Santuario' : 'Subir al principio'} onClick={() => { setAbierto(false); if (alInicio) alInicio(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }}><LogoBarra de={de} /></button>
       <nav ref={nav} aria-label="Partes de la página"><Gota nav={nav} va={va} />{alInicio && <button type="button" onClick={alInicio}>Inicio</button>}{enlaces.map(([a, t]) => <button key={a} type="button" data-a={a} aria-current={a === va || undefined} onClick={() => lleva(a)}>{t}</button>)}</nav>
       <button type="button" className="sn-entra" onClick={cuenta} aria-label={yo ? `Abrir la app de ${yo.nombre}` : 'Iniciar sesión'}>{yo ? <i>{yo.nombre[0]}</i> : <UserRound size={19} />}<span>{yo ? yo.nombre.split(' ')[0] : 'Iniciar sesión'}</span></button>

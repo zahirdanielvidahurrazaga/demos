@@ -13,8 +13,8 @@ export default function Portada() {
   const escena = useRef(null); const pie = useRef(null); const lienzo = useRef(null); const motor = useRef(null); const [parada, setParada] = useState(esParada); const [lugar, setLugar] = useState(null); const [pintado, setPintado] = useState(false); const [quieta, setQuieta] = useState(QUIETO); const simbolo = integrado() && !parada;
 
   useLayoutEffect(() => {
-    const pon = () => { const e = escena.current; const p = esParada(); const arriba = parseFloat(getComputedStyle(e).getPropertyValue('--barra')) || 0; const barra = document.querySelector('.sn-cab'); const cab = barra?.offsetHeight || 64; const enl = barra?.querySelector('nav')?.getBoundingClientRect(); const cabe = !enl?.width || enl.left > e.clientWidth / 2 + 24; // la punta del símbolo sube junto a los enlaces solo si no los toca
-      setParada(p); setLugar(acomoda({ parada: p, simbolo: integrado() && !p, w: e.clientWidth, h: e.clientHeight, arriba: arriba + (p ? cab + 14 : integrado() ? (cabe ? 24 : cab + 8) : cab + 22), abajo: pie.current.offsetHeight + (p ? 26 : 34) })); };
+    const pon = () => { const e = escena.current; const p = esParada(); const barra = document.querySelector('.sn-cab'); const cab = barra ? parseFloat(getComputedStyle(barra).top) + barra.offsetHeight : 84; // todo va abajo de la barra, también la punta del símbolo
+      setParada(p); setLugar(acomoda({ parada: p, simbolo: integrado() && !p, w: e.clientWidth, h: e.clientHeight, arriba: cab + (p ? 14 : 16), abajo: pie.current.offsetHeight + (p ? 26 : 34) })); };
     pon(); const ojo = new ResizeObserver(pon); ojo.observe(escena.current); ojo.observe(pie.current); return () => ojo.disconnect();
   }, []);
   useEffect(() => {
