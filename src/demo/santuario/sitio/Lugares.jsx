@@ -35,7 +35,7 @@ const EN_ELITE = [
 ];
 function EnElite({ alEntrar }) {
   const [ref, asoma] = useAsoma('0px 0px -12% 0px');
-  return <section ref={ref} className={`st-enelite ${asoma}`} aria-label="Qué hay en Elite"><ul>{EN_ELITE.map(([a, n, t, f], i) => <li key={n} style={{ '--i': i }}><button type="button" onClick={() => alEntrar('elite', a)}><span className="st-enelite-foto">{f ? <img src={f} alt="" loading="lazy" draggable="false" /> : <Telefono><Rutina /></Telefono>}</span><b>{n}<ArrowRight size={22} /></b><span>{t}</span></button></li>)}</ul></section>;
+  return <section ref={ref} className={`st-enelite ${asoma}`} aria-label="Qué hay en Elite"><ul>{EN_ELITE.map(([a, n, t, f], i) => <li key={n} style={{ '--i': i }}><div className="st-enelite-foto" aria-hidden="true" inert>{f ? <img src={f} alt="" loading="lazy" draggable="false" /> : <Telefono><Rutina /></Telefono>}</div><button type="button" onClick={() => alEntrar('elite', a)}><b>{n}<ArrowRight size={22} /></b><span>{t}</span></button></li>)}</ul></section>;
 }
 export default function Lugares({ alEntrar }) {
   return (
