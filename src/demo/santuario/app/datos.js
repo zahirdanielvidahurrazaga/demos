@@ -76,7 +76,11 @@ export const CLIENTES = [
 ];
 
 export const MENSAJES = {
-  daniel: [{ de: 'coach', texto: 'El front lever de hoy va con la cadera más arriba. Mejor 9 segundos bien que 12 doblado.', cuando: 'Ayer, 8:10 p.m.' }, { de: 'cliente', texto: 'Va. Te mando video de la última serie.', cuando: 'Ayer, 8:22 p.m.' }],
+  daniel: [
+    { de: 'coach', texto: 'Hoy sube hasta pasar la barbilla y baja en tres segundos. Mándame video de la última serie.', cuando: 'Ayer, 6:10 p.m.' },
+    { de: 'cliente', texto: 'Va, aquí está.', video: true, cuando: 'Ayer, 7:22 p.m.' },
+    { de: 'coach', texto: 'Muy bien la altura. Aquí se te abren los codos: llévalos hacia las costillas.', dibujo: { seg: 0.8, lineas: [[[22, 86], [24, 93], [28, 100], [33.5, 106]], [[27.5, 106.5], [33.5, 106], [33, 100]], [[83, 83], [82, 91], [78.5, 99], [73, 105]], [[79, 106], [73, 105], [74, 99]]] }, cuando: 'Ayer, 8:05 p.m.' },
+  ],
   emilio: [{ de: 'cliente', texto: 'El jueves no llego, ¿la paso al viernes?', cuando: 'Hoy, 7:05 a.m.' }],
   regina: [{ de: 'coach', texto: '¿Todo bien? No te vi esta semana.', cuando: 'Ayer, 9:00 p.m.' }],
   tomas: [], valeria: [], bruno: [],

@@ -5,7 +5,7 @@ import { escribe } from './almacen';
 
 // LA PLÁTICA entre coach y cliente, con video. El cliente manda su serie; el coach la detiene donde quiere, dibuja encima y se la regresa con un comentario en ese segundo.
 // El video es de la persona hecha en 3D de la portada: aquí no sale nadie real.
-const VIDEO = '/santuario/pelicula/serie.mp4';
+const VIDEO = '/santuario/pelicula/serie.mp4'; const CUADRO = '/santuario/pelicula/serie.webp';
 const trazo = (l) => l.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
 
 export function Revisa({ alMandar, alCerrar }) {
@@ -15,7 +15,7 @@ export function Revisa({ alMandar, alCerrar }) {
   return (
     <div className="sa-revisa">
       <div ref={caja} className="sa-video" onPointerDown={(e) => { if (!v.current.paused) { v.current.pause(); setCorre(false); } dibuja.current = true; e.currentTarget.setPointerCapture(e.pointerId); const p = donde(e); setLineas((l) => [...l, [p]]); }} onPointerMove={(e) => { if (!dibuja.current) return; const p = donde(e); setLineas((l) => [...l.slice(0, -1), [...l[l.length - 1], p]]); }} onPointerUp={() => { dibuja.current = false; }}>
-        <video ref={v} src={VIDEO} muted loop playsInline autoPlay onTimeUpdate={(e) => setSeg(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDura(e.currentTarget.duration)} />
+        <video ref={v} src={VIDEO} poster={CUADRO} muted loop playsInline autoPlay onTimeUpdate={(e) => setSeg(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDura(e.currentTarget.duration)} />
         <svg viewBox="0 0 100 177.8" aria-hidden="true">{lineas.map((l, i) => <path key={i} d={trazo(l)} />)}</svg>
       </div>
       <div className="sa-tiempo"><button type="button" onClick={alterna}>{corre ? 'Detener' : 'Seguir'}</button><input type="range" aria-label="Segundo del video" min={0} max={dura} step={0.03} value={seg} onChange={(e) => { v.current.pause(); setCorre(false); v.current.currentTime = Number(e.target.value); setSeg(Number(e.target.value)); }} /><span>0:0{Math.floor(seg)}</span></div>
@@ -25,8 +25,8 @@ export function Revisa({ alMandar, alCerrar }) {
   );
 }
 function Cuadro({ dibujo }) {
-  const v = useRef(null); const seg = dibujo?.seg ?? 0.6;
-  return <div className="sa-video chico"><video ref={v} src={`${VIDEO}#t=${seg}`} muted loop playsInline preload="metadata" onLoadedMetadata={(e) => { e.currentTarget.currentTime = seg; }} />{dibujo && <svg viewBox="0 0 100 177.8" aria-hidden="true">{dibujo.lineas.map((l, i) => <path key={i} d={trazo(l)} />)}</svg>}</div>;
+  const v = useRef(null); const seg = dibujo?.seg ?? 0.8;
+  return <div className="sa-video chico"><video ref={v} src={`${VIDEO}#t=${seg}`} poster={CUADRO} muted loop playsInline preload="metadata" onLoadedMetadata={(e) => { e.currentTarget.currentTime = seg; }} />{dibujo && <svg viewBox="0 0 100 177.8" aria-hidden="true">{dibujo.lineas.map((l, i) => <path key={i} d={trazo(l)} />)}</svg>}</div>;
 }
 export default function Mensajes({ c, s, soy }) {
   const [texto, setTexto] = useState(''); const [revisa, setRevisa] = useState(false); const fin = useRef(null); const lista = s.mensajes[c.id] || []; const otro = soy === 'coach' ? 'cliente' : 'coach';

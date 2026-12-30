@@ -18,6 +18,7 @@ import { Avance, Bascula, Reto } from './Avance';
 import { HojaPago, PantallasPerfil, Perfil } from './Perfil';
 import Entrena from './Entrena';
 import Contraste from './Contraste';
+import '../app.css'; // antes que cliente.css: esa cara manda sobre la base
 import './cliente.css';
 
 // LA APP DEL CLIENTE. La misma en las tres sucursales, con la cara y las pestañas de cada una: Elite gira alrededor de su coach, Santuario de las clases y el reto, Cancún de las clases y el Hyrox.

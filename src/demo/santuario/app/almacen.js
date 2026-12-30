@@ -8,7 +8,7 @@ import { CHECKIN, FASES, HABITOS_HECHOS, RETO } from './cuentasApp';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_9';
+const LLAVE = 'santuario_seguimiento_10';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {}; const abierto = min >= 360 && min < 1290; // de noche ya no hay nadie adentro
   // lo que ya entrenaron esta semana antes de hoy
