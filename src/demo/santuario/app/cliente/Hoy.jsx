@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronRight, Dumbbell, Flame, Play, Waves } from 'lucide-react';
+import { Check, ChevronRight, Clapperboard, Dumbbell, Flame, Play, Waves } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { DIAS, SUCURSALES, hora } from '../../sucursales';
 import { enMin } from '../../sitio/piezas';
@@ -8,6 +8,7 @@ import { COACHES, EJERCICIOS } from '../datos';
 import { EN_CLASE, HABITOS, PREGUNTAS, VERSION } from '../cuentasApp';
 import { adentro, diSintio, mandaCheckin, marcaSerie, ponHabito, ponVersion, voyA } from '../almacen';
 import { corto, kgTxt, mideTxt, sesion } from '../cuentas';
+import { Foto } from '../Video';
 import { HORAS, ahorita, alCalendario, dice, hoyK, masDias } from '../dia';
 import { daClase, horario, primero, queToca, sigueClase } from '../equipo';
 
@@ -31,7 +32,7 @@ function Racha({ yo, hechos, tocan, dia }) {
 function Heroe({ suc, alto, titulo, texto, children }) { return <section className="ch-heroe"><div className="ch-foto"><img src={FOTO[suc]} alt="" draggable="false" /></div><p>{alto}</p><h1>{titulo}</h1>{texto && <strong>{texto}</strong>}{children}</section>; }
 
 const seg = (min) => (min < 60 ? `${min} minutos` : `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}`.trim());
-export function HoyClase({ yo, s, t, alEntrena, alClases }) {
+export function HoyClase({ yo, s, t, alEntrena, alClases, alEj, alVideos }) {
   const { suc, id } = yo; const cierra = useCierres(suc); const x = sigueClase(suc, t, cierra); const h = hoyK(); if (!x) return <Gente s={s} t={t} suc={suc} />;
   const k = masDias(h, x.faltan); const [a] = x.clase; const coach = daClase(s, suc, x.dia, a); const toca = queToca(suc, x.dia, x.clase); const voy = (s.voy[id] || []).includes(`${k}|${a}`); const van = enMin(a) - t.min; const lista = EN_CLASE[toca] || EN_CLASE.Calistenia; const mio = s.grupo[id]?.[k] || { v: {}, n: {} }; const hizo = s.esfuerzo[id]?.find((q) => q.k === h); const cerrado = cierra(0); const hechos = [0, 1, 2, 3, 4, 5].filter((d) => d < t.dia && (d + yo.racha) % 3 !== 2); if (hizo) hechos.push(t.dia);
   return (
@@ -42,8 +43,9 @@ export function HoyClase({ yo, s, t, alEntrena, alClases }) {
       <Racha yo={yo} dia={t.dia} hechos={hechos} tocan={[0, 1, 2, 3, 4]} />
       {hizo && <p className="ch-hizo"><Check size={20} strokeWidth={3} />Hoy entrenaste {hizo.min} minutos. Quedó en tus avances.</p>}
       <section className="ch-clase"><header><h2>Lo que se hace en la clase</h2><p>Escoge tu versión de cada ejercicio. Tu coach también la ve.</p></header>
-        <ol>{lista.map((q, i) => { const v = mio.v[i] ?? 1; return <li key={q.nombre}><b>{q.nombre}</b><span>{q.series} × {q.meta}</span><p key={v}>{q.versiones[v]}</p><div role="group" aria-label={`Versión de ${q.nombre}`}>{VERSION.map((n, j) => <button key={n} type="button" aria-pressed={v === j} onClick={() => { toque(); ponVersion(id, k, i, j); }}>{n}</button>)}</div></li>; })}</ol>
+        <ol>{lista.map((q, i) => { const v = mio.v[i] ?? 1; return <li key={q.nombre} className={q.como ? 'cine' : ''}>{q.como && <button type="button" className="ch-cine" aria-label={`Ver el video de ${q.nombre}`} onClick={() => { toque(); alEj({ id: q.como, nombre: q.nombre, linea: `${q.series} series de ${q.meta}. Tu versión: ${q.versiones[v].toLowerCase()}.` }); }}><Foto id={q.como} /><i><Play size={13} fill="currentColor" /></i></button>}<b>{q.nombre}</b><span>{q.series} × {q.meta}</span><p key={v}>{q.versiones[v]}</p><div role="group" aria-label={`Versión de ${q.nombre}`}>{VERSION.map((n, j) => <button key={n} type="button" aria-pressed={v === j} onClick={() => { toque(); ponVersion(id, k, i, j); }}>{n}</button>)}</div></li>; })}</ol>
         <button type="button" className="sc-boton" onClick={() => alEntrena({ k, toca, lista })}><Play size={18} fill="currentColor" />Empezar a entrenar</button></section>
+      <Videos alAbrir={alVideos} />
       <Gente s={s} t={t} suc={suc} />
     </>
   );
@@ -61,7 +63,9 @@ function Checkin({ yo, s, coach }) {
       {abre ? <>{PREGUNTAS.map(([k, q, ops]) => <fieldset key={k}><legend>{q}</legend><div>{ops.map((o, i) => <button key={o} type="button" aria-pressed={v[k] === i} onClick={() => { toque(); setV({ ...v, [k]: i }); }}>{o}</button>)}</div></fieldset>)}<textarea rows={2} value={v.nota} placeholder="¿Algo más que deba saber?" aria-label="Nota para tu coach" onChange={(e) => setV({ ...v, nota: e.target.value })} /><button type="button" className="sc-boton" disabled={!listo} onClick={() => { toque(); mandaCheckin(yo.id, v); }}>Mandar a {coach}</button></> : <button type="button" className="sc-boton claro" onClick={() => setAbre(true)}>Contestar</button>}</section>
   );
 }
-export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste }) {
+/** La entrada a la biblioteca, con tres cuadros de muestra. */
+function Videos({ alAbrir }) { return <button type="button" className="ch-videos" onClick={() => { toque(); alAbrir(); }}><span><b><Clapperboard size={19} />Videos de ejercicios</b>Cómo se hace cada uno, con cámara lenta</span><i aria-hidden="true">{['frontAhora', 'plancha', 'muscle'].map((k) => <Foto key={k} id={k} />)}</i></button>; }
+export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos }) {
   const { dia } = t; const MI = COACHES.find((c) => c.id === yo.coach); const x = sesion(s, yo.id, dia); const [visto, setVisto] = useState(s.cambio?.n || 0); const nuevo = s.cambio?.id === yo.id && s.cambio.n > visto ? s.cambio : null;
   const hechos = Object.entries(s.hechas[yo.id] || {}).filter(([, l]) => l?.some((f) => f?.n)).map(([k]) => Number(k)); const tocan = Object.keys(s.semanas[yo.id]).map(Number); const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[yo.id][d]);
   return (
@@ -71,12 +75,13 @@ export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContr
       {nuevo && <button type="button" className="sc-aviso" onClick={() => setVisto(nuevo.n)}><b>{MI.nombre} cambió tu sesión</b><span>{nuevo.todo ? 'Ajustó tu semana completa.' : nuevo.dia === dia && x?.ejs[nuevo.i] ? `${EJERCICIOS[x.ejs[nuevo.i].ej].nombre}: ${corto(x.ejs[nuevo.i])}` : `Revisa tu ${DIAS[nuevo.dia]?.toLowerCase() || 'semana'}.`}</span></button>}
       <Racha yo={yo} dia={dia} hechos={hechos} tocan={tocan} />
       {x && <section className="ch-rutina">{x.ejs.map((q, i) => { const E = EJERCICIOS[q.ej]; const n = Math.min(x.h[i]?.n || 0, q.series); const ya = n >= q.series; return (
-        <article key={`${q.ej}${i}`} className={`st-ej ${ya ? 'ya' : ''}`}><button type="button" className="sc-ej" onClick={() => alEj(q)}><b>{E.nombre}</b><span>{mideTxt(q)}{E.peso ? ` · ${kgTxt(q)}` : ''}</span><ChevronRight size={20} /></button>
+        <article key={`${q.ej}${i}`} className={`st-ej ${ya ? 'ya' : ''}`}><button type="button" className="sc-ej" onClick={() => { toque(); alEj({ id: q.ej, nombre: E.nombre, linea: `${q.series} series de ${mideTxt(q)}${E.peso ? `, ${kgTxt(q).toLowerCase()}` : ''}. Descansa ${q.descanso >= 120 ? `${q.descanso / 60} minutos` : `${q.descanso} segundos`} entre series.`, nota: q.nota }); }}><i className="ch-cine"><Foto id={q.ej} /><i><Play size={13} fill="currentColor" /></i></i><b>{E.nombre}</b><span>{mideTxt(q)}{E.peso ? ` · ${kgTxt(q)}` : ''}</span><ChevronRight size={20} /></button>
           <div className="st-series">{Array.from({ length: q.series }, (_, k) => <button key={k} type="button" aria-pressed={k < n} aria-label={`${E.nombre}, serie ${k + 1}`} onClick={() => { toque(); marcaSerie(yo.id, dia, i, k + 1); alPausa(k + 1 > n && x.van + 1 < x.total ? Date.now() + q.descanso * 1000 : null); }}>{k < n ? <Check size={20} strokeWidth={3} /> : k + 1}</button>)}</div>
           {ya && <div className="st-sentir"><span>¿Cómo se sintió?</span>{SENTIR.map((v) => <button key={v} type="button" aria-pressed={x.h[i]?.sintio === v} onClick={() => diSintio(yo.id, dia, i, v)}>{v}</button>)}</div>}
         </article>
       ); })}</section>}
       <button type="button" className="ch-contraste" onClick={alContraste}><img src="/santuario/lugares/sauna.webp" alt="" draggable="false" /><span><Waves size={20} />Sauna y agua fría</span><b>Tres vueltas, con reloj</b><ChevronRight size={22} /></button>
+      <Videos alAbrir={alVideos} />
       <Habitos yo={yo} s={s} /><Checkin yo={yo} s={s} coach={MI.nombre} />
       <Gente s={s} t={t} suc="elite" />
     </>

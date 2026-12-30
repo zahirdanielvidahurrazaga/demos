@@ -35,7 +35,7 @@ const e = (ej, series, meta, kg = 0, descanso = 90) => ({ ej, series, meta, kg, 
 const BASE = {
   0: { titulo: 'Jalón', ejs: [e('frontAhora', 4, 12, 0, 120), e('dominada', 4, 5, 20, 150), e('remo', 3, 10, 0, 90), e('piernas', 3, 8, 0, 60)] },
   1: { titulo: 'Pierna', ejs: [e('sentadilla', 4, 6, 60, 150), e('zancada', 3, 8, 16, 90), e('femoral', 3, 5, 0, 90)] },
-  2: { titulo: 'Empuje', ejs: [e('manos', 5, 30, 0, 60), e('fondo', 4, 6, 15, 150), e('pike', 3, 8, 0, 90), e('hollow', 3, 40, 0, 45)] },
+  2: { titulo: 'Empuje', ejs: [e('manos', 5, 30, 0, 60), { ...e('fondo', 4, 6, 15, 150), nota: 'Baja hasta el ángulo recto y sube sin prisa. Si te molesta el hombro, avísame.' }, e('pike', 3, 8, 0, 90), e('hollow', 3, 40, 0, 45)] },
   4: { titulo: 'Jalón y empuje', ejs: [e('muscle', 5, 2, 0, 120), e('dominadaLenta', 3, 5, 0, 90), e('fondoSolo', 3, 12, 0, 90)] },
 };
 const copia = (kgs = 1) => Object.fromEntries(Object.entries(BASE).map(([k, d]) => [k, { titulo: d.titulo, ejs: d.ejs.map((x) => ({ ...x, kg: Math.round((x.kg * kgs) / 2.5) * 2.5 })) }]));
@@ -80,8 +80,9 @@ export const MENSAJES = {
     { de: 'coach', texto: 'Hoy sube hasta pasar la barbilla y baja en tres segundos. Mándame video de la última serie.', cuando: 'Ayer, 6:10 p.m.' },
     { de: 'cliente', texto: 'Va, aquí está.', video: true, cuando: 'Ayer, 7:22 p.m.' },
     { de: 'coach', texto: 'Muy bien la altura. Aquí se te abren los codos: llévalos hacia las costillas.', dibujo: { seg: 0.8, lineas: [[[22, 86], [24, 93], [28, 100], [33.5, 106]], [[27.5, 106.5], [33.5, 106], [33, 100]], [[83, 83], [82, 91], [78.5, 99], [73, 105]], [[79, 106], [73, 105], [74, 99]]] }, cuando: 'Ayer, 8:05 p.m.' },
+    { de: 'coach', voz: { seg: 10, dice: 'Vas muy bien, Daniel. Hoy en los fondos baja hasta que el codo haga un ángulo recto. Si te molesta el hombro, quítale peso.' }, cuando: 'Hoy, 6:50 a.m.' },
   ],
-  emilio: [{ de: 'cliente', texto: 'El jueves no llego, ¿la paso al viernes?', cuando: 'Hoy, 7:05 a.m.' }],
+  emilio: [{ de: 'cliente', voz: { seg: 5, dice: 'Coach, el jueves no llego. ¿La paso al viernes?' }, cuando: 'Hoy, 7:05 a.m.' }],
   regina: [{ de: 'coach', texto: '¿Todo bien? No te vi esta semana.', cuando: 'Ayer, 9:00 p.m.' }],
   tomas: [], valeria: [], bruno: [],
 };

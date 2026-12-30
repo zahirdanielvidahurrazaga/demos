@@ -1,7 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Check, Pause, X } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
-import { Aro, Pose, fotoDe } from './Pose';
+import { Aro } from './Pose';
+import { Clip } from '../Video';
+import { HAY } from '../videos';
 import { mueveDescanso, trasSerie, useDescanso } from './rutina';
 
 // EL MODO ENTRENAR. Un ejercicio a la vez, en grande, para leerlo desde el piso: la serie que sigue, el descanso con reloj y, al terminar, qué tan pesada estuvo la sesión (eso lo ve el coach).
@@ -23,8 +25,8 @@ function Descanso({ seg, sigue, alAcabar }) {
 }
 
 /** `lista`: [{ nombre, meta, peso, series, hechas, descanso }]. `alMarcar(i, n)` guarda la serie. */
-export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, quien, suc }) {
-  const total = lista.reduce((n, x) => n + x.series, 0); const van = lista.reduce((n, x) => n + Math.min(x.hechas, x.series), 0); const i = lista.findIndex((x) => x.hechas < x.series); const x = lista[i]; const foto = x && suc !== 'cancun' ? fotoDe(x.nombre) : null; const [pausa, setPausa] = useState(null); const [quieto, setQuieto] = useState(false); const [nivel, setNivel] = useState(null); const t = useSegundos(!quieto && i >= 0); useDespierta();
+export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, quien }) {
+  const total = lista.reduce((n, x) => n + x.series, 0); const van = lista.reduce((n, x) => n + Math.min(x.hechas, x.series), 0); const i = lista.findIndex((x) => x.hechas < x.series); const x = lista[i]; const foto = HAY.has(x?.id) ? x.id : null; const [pausa, setPausa] = useState(null); const [quieto, setQuieto] = useState(false); const [nivel, setNivel] = useState(null); const t = useSegundos(!quieto && i >= 0); useDespierta();
   const hecha = () => { toque(); alMarcar(i, x.hechas + 1); };
   // el descanso arranca al subir la cuenta, la haya marcado aquí o en el reloj
   const [antes, setAntes] = useState(van); if (van !== antes) { setAntes(van); setPausa(van > antes ? trasSerie(lista) : null); }
@@ -36,8 +38,8 @@ export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, 
           <fieldset><legend>¿Qué tan pesada estuvo?</legend><div>{NIVEL.map((n, k) => <button key={n} type="button" aria-pressed={nivel === k} aria-label={n} onClick={() => { toque(); setNivel(k); }}>{k + 1}</button>)}</div><p>{nivel === null ? `Con esto ${quien} ajusta tu siguiente sesión.` : NIVEL[nivel]}</p></fieldset>
           <button type="button" className="ce-hecha" disabled={nivel === null} onClick={() => alGuardar({ min: Math.max(1, Math.round(t / 60)), nivel })}>Guardar</button></div>
       ) : pausa ? <Descanso key={van} seg={pausa.seg} sigue={pausa.sigue} alAcabar={() => setPausa(null)} /> : (
-        <div className={`ce-ahora ${foto ? 'con-foto' : ''}`} key={foto ? i : `${i}${x.hechas}`}><p>{titulo}. Ejercicio {i + 1} de {lista.length}</p><h2>{x.nombre}</h2>{foto ? <Pose id={foto} /> : <Aro series={x.series} hechas={x.hechas} />}<dl>{foto && <div><dt>Serie</dt><dd>{x.hechas + 1}<small> de {x.series}</small></dd></div>}<div className={!foto && !x.peso ? 'ancho meta' : ''}><dt>Meta</dt><dd>{x.meta.split(' ')[0]}<small> {x.meta.split(' ').slice(1).join(' ')}</small></dd></div>{x.peso && <div className={foto ? 'ancho' : 'peso'}><dt>{x.pesoDice || 'Peso'}</dt><dd>{x.peso}</dd></div>}</dl>
-          {x.nota && <p className="ce-nota">{x.nota}</p>}<button type="button" className="ce-hecha" onClick={hecha}><Check size={26} strokeWidth={3} />Serie hecha</button></div>
+        <div className={`ce-ahora ${foto ? 'con-foto' : ''}`} key={foto ? i : `${i}${x.hechas}`}><p>{titulo}. Ejercicio {i + 1} de {lista.length}</p><h2>{x.nombre}</h2>{foto ? <div className="ce-pose cine"><Clip key={foto} id={foto} /></div> : <Aro series={x.series} hechas={x.hechas} />}<dl>{foto && <div><dt>Serie</dt><dd>{x.hechas + 1}<small> de {x.series}</small></dd></div>}<div className={!foto && !x.peso ? 'ancho meta' : ''}><dt>Meta</dt><dd>{x.meta.split(' ')[0]}<small> {x.meta.split(' ').slice(1).join(' ')}</small></dd></div>{x.peso && <div className={foto ? 'ancho' : 'peso'}><dt>{x.pesoDice || 'Peso'}</dt><dd>{x.peso}</dd></div>}</dl>
+          {x.nota && <p className="ce-nota">{x.de && <b>{x.de}: </b>}{x.nota}</p>}<button type="button" className="ce-hecha" onClick={hecha}><Check size={26} strokeWidth={3} />Serie hecha</button></div>
       )}
     </section>
   );
