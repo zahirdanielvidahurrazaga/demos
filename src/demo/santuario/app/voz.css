@@ -8,3 +8,4 @@
 .sa-platica li:has(.vz) { max-width: 100%; } .sa-platica li.yo .vz { margin-left: auto; }
 .sc[data-suc='elite'] .yo .vz { --vz: #dcebf6; --vzt: #0a1722; --vzb: #0f3a57; } .sc[data-suc='elite'] .el .vz { --vz: rgba(150, 195, 230, .15); --vzb: #2f7cab; }
 .sa.coach .yo .vz { --vz: #0c1f2e; --vzt: #f1f5f8; --vzb: #2f7cab; } .sa.coach .el .vz { --vz: #edf3f8; --vzb: #0c1f2e; } .sa.coach .vz-graba { background: #edf3f8; }
+@media (min-width: 901px) { .sa .sa-platica > :is(form, .gz) { margin-right: 58px; } } .se .sa-platica > :is(form, .gz) { margin-right: 0 !important; }

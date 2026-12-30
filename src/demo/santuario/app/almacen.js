@@ -7,12 +7,12 @@ import { EQUIPO, llegadasDeArranque, turnosDeArranque } from './equipo';
 import { CHECKIN, FASES, HABITOS_HECHOS, RETO } from './cuentasApp';
 import { EVALUACIONES, TIEMPOS } from './evaluacion';
 import { comidaDeArranque, planesDeArranque } from './nutricion';
-import { saludDeArranque } from './salud';
+import { conSueno, saludDeArranque } from './salud';
 import { tiendaDeArranque } from './tienda';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_16';
+const LLAVE = 'santuario_seguimiento_17';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {}; const DEJO = { emilio: 2, valeria: 1, bruno: 1 }; // series que dejaron sin hacer del último ejercicio
   const abierto = min >= 360 && min < 1290; // de noche ya no hay nadie adentro
@@ -20,7 +20,7 @@ const nuevo = () => {
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: Math.max(1, x.series - (i === d.ejs.length - 1 ? DEJO[c.id] || 0 : 0)), sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
   return { nace: hoyK(), semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: abierto ? Math.max(360, min - m) : 1230 - m, sale: abierto ? null : 1290 - m })),
     pagos: Object.fromEntries(SOCIOS.filter((q) => q.hoy).map((q) => [q.id, { hora: '12:05 a.m.', k: hoyK(), monto: PRECIO[q.plan], forma: 'Tarjeta', de: 'el cobro automático' }])), // los que se cobraron solos en la madrugada
-    avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], propios: {}, plan: planesDeArranque(), comida: comidaDeArranque(), super: {}, salud: saludDeArranque(), tienda: tiendaDeArranque(), grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, tiempos: TIEMPOS(), billetera: {}, reto: RETO, perfiles: {}, nuevos: [], responsivas: Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
+    avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: conSueno(HABITOS_HECHOS()), consultas: [], propios: {}, plan: planesDeArranque(), comida: comidaDeArranque(), super: {}, salud: saludDeArranque(), tienda: tiendaDeArranque(), grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, tiempos: TIEMPOS(), billetera: {}, reto: RETO, perfiles: {}, nuevos: [], responsivas: Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas && deK(hoyK()) - deK(x.nace) < 3 * 864e5) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
