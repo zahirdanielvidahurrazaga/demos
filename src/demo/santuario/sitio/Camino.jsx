@@ -5,7 +5,7 @@ import { QUIETO, avance, fijo, suave, tope, tramo, useCiclo } from '../portadas/
 // La barra es de la página; las posturas son fotos sin fondo con el hueco de la barra, todas a la misma escala (`--m` = un metro). Por eso nunca brinca.
 // ancho, alto y centro (cx, cz) en metros, como salieron de scripts/santuario/lugares; `barra` = a qué altura de la pantalla queda; `letra` = a cuántos metros abajo de la barra va la palabra, partida en `partes` para que su cuerpo quede en medio y no tape nada. En celular la palabra va abajo de él; `alto` y `mideAlto` son lo mismo para celular.
 const PASOS = [
-  { id: 'colgado', nombre: 'Colgarte', partes: ['Colg', 'arte'], dice: 'Treinta segundos. Por aquí empiezan todos.', w: 1.1, h: 2.7, cx: 0, cz: -1.2, barra: 17, letra: 1.35, mide: 24, alto: 14, mideAlto: 28.5 },
+  { id: 'colgado', nombre: 'Colgarte', partes: ['Colg', 'arte'], dice: 'Treinta segundos. Por aquí empiezan todos.', w: 1.1, h: 2.7, cx: 0, cz: -1.2, barra: 17, letra: 1.35, mide: 24, alto: 14, mideAlto: 27.1 },
   { id: 'dominada', nombre: 'Dominada', partes: ['Domi', 'nada'], dice: 'La primera es la difícil.', w: 1.2, h: 2.3, cx: 0, cz: -0.85, barra: 24, letra: 1.15, mide: 24, alto: 22, mideAlto: 26.5 },
   { id: 'front', nombre: 'Front lever', dice: 'El cuerpo recto, como una tabla.', w: 2.4, h: 1.1, cx: 0.35, cz: -0.42, barra: 24, letra: 1.24, mide: 20.5, alto: 30, mideAlto: 20.5 },
   { id: 'arriba', nombre: 'Muscle up', partes: ['Muscle', 'up'], dice: 'De abajo de la barra a arriba, de un jalón.', w: 1.2, h: 2.5, cx: 0, cz: -0.1, barra: 46, letra: 0.72, mide: 15.5, alto: 38, mideAlto: 25 },
