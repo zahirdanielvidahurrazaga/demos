@@ -8,8 +8,8 @@ const PASOS = [
   { id: 'colgado', nombre: 'Colgarte', partes: ['Colg', 'arte'], dice: 'Treinta segundos. Por aquí empiezan todos.', w: 1.1, h: 2.7, cx: 0, cz: -1.2, barra: 17, letra: 1.35, mide: 24, alto: 14, mideAlto: 27.1 },
   { id: 'dominada', nombre: 'Dominada', partes: ['Domi', 'nada'], dice: 'La primera es la difícil.', w: 1.2, h: 2.3, cx: 0, cz: -0.85, barra: 24, letra: 1.15, mide: 24, alto: 22, mideAlto: 25.2 },
   { id: 'front', nombre: 'Front lever', dice: 'El cuerpo recto, como una tabla.', w: 2.4, h: 1.1, cx: 0.35, cz: -0.42, barra: 24, letra: 1.24, mide: 20.5, alto: 30, mideAlto: 20.5 },
-  { id: 'arriba', nombre: 'Muscle up', partes: ['Muscle', 'up'], dice: 'De abajo de la barra a arriba, de un jalón.', w: 1.2, h: 2.5, cx: 0, cz: -0.1, barra: 46, letra: 0.72, mide: 15.5, alto: 38, mideAlto: 25 },
-  { id: 'manos', nombre: 'Parada de manos', partes: ['Parada', 'de manos'], dice: 'De cabeza y sin temblar.', w: 1.2, h: 2.6, cx: 0, cz: 1.12, barra: 83, letra: -1.42, mide: 11.7, alto: 64, mideAlto: 15.2 },
+  { id: 'arriba', nombre: 'Muscle up', partes: ['Muscle', 'up'], dice: 'De abajo de la barra a arriba, de un jalón.', w: 1.2, h: 2.5, cx: 0, cz: -0.1, barra: 46, letra: 0.72, mide: 15.5, alto: 38, mideAlto: 24.4 },
+  { id: 'manos', nombre: 'Parada de manos', partes: ['Parada', 'de manos'], dice: 'De cabeza y sin temblar.', w: 1.2, h: 2.6, cx: 0, cz: 1.12, barra: 83, letra: -1.42, mide: 11.7, alto: 64, mideAlto: 14.2 },
 ];
 const N = PASOS.length; const parado = () => window.innerWidth / window.innerHeight < 0.9;
 const altura = (p, v) => { const i = Math.floor(tope(p, 0, N - 1)); const j = Math.min(i + 1, N - 1); const [a, b] = [PASOS[i], PASOS[j]].map((x) => (v ? x.alto : x.barra)); return a + (b - a) * suave(tramo(p - i, 0.22, 0.78)); };
