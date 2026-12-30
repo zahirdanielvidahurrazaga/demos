@@ -16,15 +16,16 @@ export default function Entrar({ alAbrir }) {
   const listo = async (c) => { setDice(null); setFase('entra'); await espera(650); entraA(c.id); setFase('listo'); await espera(620); cierra(); alAbrir(c.rol, c.de); };
   const manda = (e) => {
     e.preventDefault(); if (fase) return; const q = correo.trim().toLowerCase(); const c = CUENTAS.find((x) => x.correo === q);
-    if (!/^\S+@\S+\.\S+$/.test(q)) { setDice({ mal: true, t: 'Escribe tu correo completo.' }); return; } if (clave.length < 4) { setDice({ mal: true, t: 'Escribe tu contraseña.' }); return; } if (!c) { setDice({ mal: true, t: 'No hay una cuenta con ese correo. Entra con una de ejemplo, aquí abajo.' }); return; } listo(c);
+    if (!/^\S+@\S+\.\S+$/.test(q)) { setDice({ mal: true, t: 'Escribe tu correo completo.' }); return; } if (clave.length < 4) { setDice({ mal: true, t: 'Escribe tu contraseña.' }); return; } if (!c) { setDice({ mal: true, t: 'No hay una cuenta con ese correo. Entra con una de ejemplo.' }); return; } listo(c);
   };
   // la cuenta de ejemplo se escribe sola, para que se vea cómo entra alguien
   const prueba = async (c) => { if (fase) return; setDice(null); setFase('escribe'); setClave(''); for (let i = 1; i <= c.correo.length; i += 2) { setCorreo(c.correo.slice(0, i)); await espera(16); } setCorreo(c.correo); for (let i = 1; i <= 8; i += 1) { setClave('•'.repeat(i)); await espera(26); } await espera(180); listo(c); };
   return (
     <dialog ref={caja} className={`st-visita se-entrar ${de === 'elite' ? 'e' : 's'} ${fase}`} aria-label="Iniciar sesión" onClick={(e) => e.target === caja.current && cierra()}>
+      <div className="se-lado"><img src={`/santuario/secciones/fondo-${de}.webp`} alt="" draggable="false" /><div className="se-marca">{de === 'elite' ? <Marca de="elite" /> : <Simbolo />}</div>
+        {!(yo && !fase) && <fieldset className="se-prueba"><legend>Entra con una cuenta de ejemplo</legend>{CUENTAS.map((c) => <button key={c.id} type="button" onClick={() => prueba(c)}><i>{c.nombre[0]}</i><b>{c.nombre}</b><span>{c.que}</span><ArrowRight size={18} /></button>)}</fieldset>}</div>
       <div>
         <button type="button" className="st-cerrar" aria-label="Cerrar" onClick={cierra}><X size={22} /></button>
-        <div className="se-marca">{de === 'elite' ? <Marca de="elite" /> : <Simbolo />}</div>
         {yo && !fase ? (
           <div className="se-ya"><h2>Hola, {yo.nombre.split(' ')[0]}</h2><p>{yo.que}. Tu sesión sigue abierta en este equipo.</p><button type="button" className="st-boton" onClick={() => { cierra(); alAbrir(yo.rol, yo.de); }}>{yo.rol === 'cliente' ? 'Abrir mi app' : 'Abrir mi pantalla'} <ArrowRight size={18} /></button><button type="button" className="se-liga" onClick={() => { sal(); setCorreo(''); }}>Cerrar sesión</button></div>
         ) : (
@@ -35,7 +36,6 @@ export default function Entrar({ alAbrir }) {
             <button type="submit" className="st-boton" disabled={!!fase}>{fase === 'listo' ? <><Check size={20} strokeWidth={3} /> Listo</> : fase === 'entra' ? <i className="se-gira" role="status" aria-label="Entrando" /> : 'Entrar'}</button>
             <p className="se-dice" role="alert" data-mal={dice?.mal || undefined}>{dice?.t}</p>
             <button type="button" className="se-liga" onClick={() => setDice(/^\S+@\S+\.\S+$/.test(correo.trim()) ? { t: `Mandamos a ${correo.trim()} una liga para poner una contraseña nueva. Es una demo: no llega ningún correo.` } : { mal: true, t: 'Escribe tu correo arriba y te mandamos una liga para cambiarla.' })}>Olvidé mi contraseña</button>
-            <fieldset className="se-prueba"><legend>Cuentas de ejemplo</legend>{CUENTAS.map((c) => <button key={c.id} type="button" onClick={() => prueba(c)}><i>{c.nombre[0]}</i><b>{c.nombre}</b><span>{c.que}</span><ArrowRight size={18} /></button>)}</fieldset>
             <p className="se-pie">¿Todavía no entrenas aquí? <button type="button" className="se-liga" onClick={() => { cierra(); pideVisita(de === 'santuario' ? {} : { de, fija: true }); }}>Agenda tu visita</button></p>
           </form>
         )}
