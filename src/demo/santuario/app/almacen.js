@@ -28,6 +28,8 @@ const toma = () => (estado ??= lee());
 const avisa = () => oyen.forEach((f) => f());
 export function cambia(fn) { const s = structuredClone(toma()); fn(s); estado = s; try { localStorage.setItem(LLAVE, JSON.stringify(s)); } catch { /* sigue en memoria */ } avisa(); }
 export const reinicia = () => { try { localStorage.removeItem(LLAVE); } catch { /* nada */ } estado = nuevo(); avisa(); };
+// lo que dejaron las versiones anteriores ya no sirve y ocupa lugar en el navegador
+if (typeof window !== 'undefined') try { for (const k of Object.keys(localStorage)) if (k.startsWith('santuario_seguimiento_') && k !== LLAVE) localStorage.removeItem(k); } catch { /* sin permiso para guardar */ }
 if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === LLAVE) { estado = lee(); avisa(); } });
 const oye = (f) => { oyen.add(f); return () => oyen.delete(f); };
 export const useSeguimiento = () => useSyncExternalStore(oye, toma, toma);
