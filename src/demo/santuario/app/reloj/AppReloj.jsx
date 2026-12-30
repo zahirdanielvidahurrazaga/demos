@@ -6,7 +6,7 @@ import { escribe, guardaTiempo, llegaDelReloj, useSeguimiento } from '../almacen
 import { APP } from '../cuentasApp';
 import { COACHES } from '../datos';
 import { Pose, fotoDe } from '../cliente/Pose';
-import { conDecimas, mmss, trasSerie, useRutina } from '../cliente/rutina';
+import { conDecimas, mmss, mueveDescanso, trasSerie, useDescanso, useRutina } from '../cliente/rutina';
 import Marco, { Hora } from './Marco';
 
 // LA APP PARA EL RELOJ, UNA VISTA DE EJEMPLO. No existe como app: se haría aparte (Apple Watch en Swift, Wear OS en Kotlin) y se conecta con la del teléfono. Aquí sí funciona contra los mismos datos: la serie que marcas y el tiempo que guardas le salen al cliente y a su coach.
@@ -24,9 +24,10 @@ function Series({ rut, suc }) {
   return <><header><span>{rut ? `${i + 1} de ${lista.length}` : 'Hoy descansas'}</span><Hora /></header><h3>{x.nombre}</h3>{foto ? <><Pose id={foto} corta /><ol className="sw-series" aria-label={`Serie ${x.hechas + 1} de ${x.series}`}>{Array.from({ length: x.series }, (_, k) => <li key={k} className={k < x.hechas ? 'ya' : k === x.hechas ? 'va' : ''} />)}</ol><p><b>Serie {x.hechas + 1}</b>, {x.meta}</p></> : <><Aro v={x.hechas / x.series}><b key={x.hechas}>{x.hechas + 1}</b><small>de {x.series}</small></Aro><p>{x.meta}</p></>}{boton}</>;
 }
 function Descanso({ seg, sigue, alAcabar }) {
-  const [queda, setQueda] = useState(seg); const acaba = useEffectEvent(alAcabar);
-  useEffect(() => { const fin = Date.now() + seg * 1000; const i = setInterval(() => { const q = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); setQueda(q); if (!q) { clearInterval(i); toque(); acaba(); } }, 200); return () => clearInterval(i); }, [seg]);
-  return <><header><span>Descansa</span><Hora /></header><Aro v={queda / seg}><b className="reloj">{mmss(queda)}</b></Aro><p>Sigue {sigue}</p><button type="button" onClick={alAcabar}>Ya, seguir</button></>;
+  const [queda, setQueda] = useState(seg); const [total, setTotal] = useState(seg); const fin = useRef(0); const acaba = useEffectEvent(alAcabar);
+  useEffect(() => { fin.current = Date.now() + seg * 1000; const i = setInterval(() => { const q = Math.max(0, Math.ceil((fin.current - Date.now()) / 1000)); setQueda(q); if (!q) { clearInterval(i); toque(); acaba(); } }, 200); return () => clearInterval(i); }, [seg]);
+  useDescanso((q) => { if (q === 'sigue') alAcabar(); else { fin.current += q * 1000; setTotal((x) => x + q); } });
+  return <><header><span>Descansa</span><Hora /></header><Aro v={queda / total}><b className="reloj">{mmss(queda)}</b></Aro><p>Sigue {sigue}</p><button type="button" onClick={() => { toque(); mueveDescanso('sigue'); }}>Ya, seguir</button></>;
 }
 function Tiempo({ suc, id }) {
   const [q, setQ] = useState(0); const [ms, setMs] = useState(0); const [corre, setCorre] = useState(false); const [vueltas, setVueltas] = useState([]); const [ya, setYa] = useState(false); const base = useRef(0);

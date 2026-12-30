@@ -1,3 +1,4 @@
+import { useEffect, useEffectEvent } from 'react';
 import { useCierres } from '../../sitio/cierres';
 import { useAhora } from '../../sitio/piezas';
 import { marcaGrupo, marcaSerie, useSeguimiento } from '../almacen';
@@ -16,5 +17,8 @@ export function useRutina(suc) {
 }
 /** El descanso que toca después de marcar una serie, venga del teléfono o del reloj. */
 export function trasSerie(lista) { const i = lista.findIndex((x) => x.hechas < x.series); if (i < 0) return null; const x = lista[i]; return x.hechas ? { seg: x.descanso || 60, sigue: `${x.nombre}, serie ${x.hechas + 1}` } : { seg: lista[i - 1]?.descanso || 60, sigue: x.nombre }; }
+/** El descanso es uno solo: si lo saltas o lo alargas en el reloj, también cambia en el teléfono. `que` = 'sigue' o los segundos de más. */
+export const mueveDescanso = (que) => window.dispatchEvent(new CustomEvent('sn-descanso', { detail: que }));
+export function useDescanso(alMover) { const f = useEffectEvent((e) => alMover(e.detail)); useEffect(() => { const g = (e) => f(e); window.addEventListener('sn-descanso', g); return () => window.removeEventListener('sn-descanso', g); }, []); }
 export const mmss = (seg) => `${Math.floor(seg / 60)}:${String(Math.floor(seg % 60)).padStart(2, '0')}`;
 export const conDecimas = (ms) => `${mmss(ms / 1000)}.${Math.floor((ms % 1000) / 100)}`;
