@@ -8,12 +8,12 @@ import { CHECKIN, FASES, HABITOS_HECHOS, RETO } from './cuentasApp';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_7';
+const LLAVE = 'santuario_seguimiento_8';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, reto: RETO, perfiles: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, reto: RETO, perfiles: {}, nuevos: [], responsivas: Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -40,10 +40,13 @@ export const pasaDia = (id, de, a) => cambia((s) => { const w = s.semanas[id]; i
 export const escribe = (id, de, texto, extra = {}) => cambia((s) => { (s.mensajes[id] ??= []).push({ de, texto, cuando: `Hoy, ${hora()}`, ...extra }); s.leido[id] = de === 'coach'; });
 export const lei = (id) => { if (toma().leido[id] === false) cambia((s) => { s.leido[id] = true; }); };
 export const ponNota = (id, v) => cambia((s) => { s.notas[id] = v; });
+/** Pone un programa completo con un toque: una plantilla o la semana de otro cliente. Lo ya entrenado esta semana se queda. */
+export const ponPrograma = (id, semana, fase) => cambia((s) => { s.semanas[id] = structuredClone(semana); if (fase) s.fases[id] = fase; const { dia } = ahora(); for (const k of Object.keys(s.hechas[id])) if (Number(k) >= dia) delete s.hechas[id][k]; s.cambio = { id, todo: true, n: (s.cambio?.n || 0) + 1 }; });
+export const ponFase = (id, f) => cambia((s) => { s.fases[id] = { ...s.fases[id], ...f }; });
 // Recepción: quién entró y a qué hora se fue. Volver a pasar el pase registra la salida.
 export const entra = (id, visita) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null, ...(visita && { visita }) }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
 /** Cuántos están adentro ahorita en una sucursal: el mismo número en Recepción, en Dirección y en la app. */
-export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (e.visita || SOCIOS.find((q) => q.id === e.id))?.de === suc).length;
+export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (e.visita || socios(s).find((q) => q.id === e.id))?.de === suc).length;
 export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
 /** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
 export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => {
@@ -63,6 +66,15 @@ export const mide = (id, m) => cambia((s) => { s.medidas[id] = [...(s.medidas[id
 export const ponVisita = (cuando, v) => cambia((s) => { s.visitas[cuando] = v; });
 export const apuntaVisita = (v) => { try { localStorage.setItem('santuario_visitas', JSON.stringify([v, ...visitas()].slice(0, 20))); } catch { /* sin permiso para guardar */ } avisa(); };
 export const visitas = () => { try { return JSON.parse(localStorage.getItem('santuario_visitas') || '[]'); } catch { return []; } };
+
+/** Todos los clientes: los de muestra y los que se inscriben en la demo. */
+export const socios = (s) => (s.nuevos.length ? [...SOCIOS, ...s.nuevos] : SOCIOS);
+export const inscribe = ({ nombre, de, plan, forma, monto }) => { const id = `n${Date.now()}`; cambia((s) => {
+  s.nuevos = [...s.nuevos, { id, nombre, de, plan, vence: 30, nuevo: true }]; s.responsivas[id] = false;
+  s.membresias[id] = { plan, estado: 'activa', auto: false, tarjeta: null, proximo: masMes(hoyK()), historial: [{ id: `c${id}`, k: hoyK(), hora: hora(), monto, con: forma, estado: 'pagado', solo: false }] }; s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de: 'dirección' };
+}); return id; };
+export const ponResponsiva = (id) => cambia((s) => { s.responsivas[id] = !s.responsivas[id]; });
+export const ponMeta = (de, n) => cambia((s) => { s.metas[de] = n; });
 
 // ── lo que hace el cliente en su app ──
 /** «Voy a esta clase»: solo le avisa al coach cuántos vienen. No aparta lugar, porque las clases no tienen cupo. */

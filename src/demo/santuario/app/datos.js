@@ -121,6 +121,12 @@ export const SOCIOS = [
 export const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000, Clases: 3800, 'Full Access': 4000 };
 export const FORMAS = ['Efectivo', 'Tarjeta', 'Transferencia'];
 
+// Los últimos seis meses, para los reportes de Dirección. INVENTADOS. `de` = de dónde sale el dinero, en porcentaje.
+export const MESES = {
+  santuario: { entra: [198600, 212300, 221900, 236500, 249900, 268400], activos: [149, 153, 158, 165, 171, 186], meta: 280000, de: [['Clases', 71], ['Gimnasio abierto', 16], ['Entrenamiento personal', 8], ['Visitas e inscripciones', 5]] },
+  elite: { entra: [318000, 339500, 356000, 381200, 402000, 431600], activos: [44, 47, 50, 54, 58, 64], meta: 450000, de: [['Entrenamiento personal', 74], ['Clases', 14], ['Gimnasio abierto', 8], ['Visitas e inscripciones', 4]] },
+  cancun: { entra: [31200, 44900, 52300, 61700, 74800, 98300], activos: [24, 33, 39, 47, 55, 72], meta: 110000, de: [['Clases', 88], ['Visitas e inscripciones', 12]] },
+};
 // Números de cada sucursal para Dirección. INVENTADOS. `horas` = cuánta gente llega en promedio a cada clase de lunes a viernes.
 export const NUMEROS = {
   santuario: { activos: 186, antes: 171, entra: 268400, entraAntes: 249900, nuevos: 24, bajas: 9, regresa: 91, horas: [['6:00', 21], ['7:30', 18], ['9:00', 11], ['17:00', 16], ['18:30', 38], ['20:00', 27]] },

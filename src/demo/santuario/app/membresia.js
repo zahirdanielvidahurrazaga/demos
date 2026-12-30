@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { PRECIO, SOCIOS } from './datos';
-import { cambia, hora, useSeguimiento } from './almacen';
+import { cambia, hora, socios, useSeguimiento } from './almacen';
 import { aK, deK, dice, hoyK, masDias } from './dia';
 
 // LA MEMBRESÍA Y SUS COBROS AUTOMÁTICOS, con las mismas reglas que Be Fit: el plan se cobra solo cada mes a la tarjeta guardada; si el banco rechaza el cobro se vuelve a intentar; al pausar se
@@ -50,5 +50,15 @@ export function resumen(m) {
 }
 export const useMembresia = (id) => { const s = useSeguimiento(); const m = s.membresias[id]; return useMemo(() => ({ ...m, monto: PRECIO[m.plan], despues: PRECIO[m.cambio || m.plan], ...resumen(m) }), [m]); };
 /** Los cobros automáticos que vienen, del más cercano al más lejano. */
-export const porCobrar = (s, dias = 7) => SOCIOS.map((q) => ({ q, m: s.membresias[q.id] })).filter(({ m }) => m.auto && m.tarjeta && m.estado === 'activa' && faltan(m.proximo) >= 0 && faltan(m.proximo) <= dias).sort((a, b) => (a.m.proximo < b.m.proximo ? -1 : 1));
-export const rechazados = (s) => SOCIOS.map((q) => ({ q, m: s.membresias[q.id] })).filter(({ m }) => m.estado === 'rechazada');
+export const porCobrar = (s, dias = 7) => socios(s).map((q) => ({ q, m: s.membresias[q.id] })).filter(({ m }) => m.auto && m.tarjeta && m.estado === 'activa' && faltan(m.proximo) >= 0 && faltan(m.proximo) <= dias).sort((a, b) => (a.m.proximo < b.m.proximo ? -1 : 1));
+export const rechazados = (s) => socios(s).map((q) => ({ q, m: s.membresias[q.id] })).filter(({ m }) => m.estado === 'rechazada');
+/** ¿Debe? Cuenta igual un cobro que rechazó el banco que un mes vencido de quien paga en recepción. En pausa o cancelada no debe nada. */
+export const debe = (s, id) => { const m = s.membresias[id]; return !!m && (m.estado === 'rechazada' || (m.estado === 'activa' && faltan(m.proximo) < 0)); };
+/** Cuántos días lleva vencido. */
+export const atraso = (s, id) => Math.max(0, -faltan(s.membresias[id].proximo));
+/** En qué va, en pocas palabras, para las listas de Dirección y Recepción. */
+export function comoVa(s, id) {
+  const m = s.membresias[id]; if (!m) return { t: 'Visita', tono: 'gris' }; const n = faltan(m.proximo);
+  if (m.estado === 'pausa') return { t: 'En pausa', tono: 'gris' }; if (m.estado === 'termina') return { t: 'Ya no renueva', tono: 'gris' }; if (m.estado === 'rechazada') return { t: 'Pago rechazado', tono: 'mal' }; if (n < 0) return { t: `Debe, ${-n} ${n === -1 ? 'día' : 'días'}`, tono: 'mal' };
+  return { t: m.auto && m.tarjeta ? (n === 0 ? 'Se cobra hoy' : `Se cobra en ${n} ${n === 1 ? 'día' : 'días'}`) : n === 0 ? 'Vence hoy' : `Vence en ${n} ${n === 1 ? 'día' : 'días'}`, tono: 'bien' };
+}

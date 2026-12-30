@@ -4,7 +4,8 @@ import { DIAS } from '../sucursales';
 import { useAhora } from '../sitio/piezas';
 import { CLIENTES, COACHES, EJERCICIOS, GRUPOS } from './datos';
 import { agregaEj, lei, mueveEj, pasaDia, ponEj, ponNota, quitaEj, subeTodo, useSeguimiento } from './almacen';
-import { corto, ordenados, sesion } from './cuentas';
+import { corto, cumple, ordenados, sesion } from './cuentas';
+import Programa, { Revision } from './Programa';
 import Avances from './Avances';
 import Mensajes from './Mensajes';
 
@@ -43,6 +44,7 @@ function Semana({ c, s, hoy }) {
   const [dia, setDia] = useState(() => (s.semanas[c.id][hoy] ? hoy : Number(Object.keys(s.semanas[c.id])[0] ?? hoy)));
   return (
     <>
+      <Programa key={c.id} c={c} s={s} />
       <div className="sa-semana">{DIAS.map((d, i) => { const x = sesion(s, c.id, i); return (
         <button key={d} type="button" aria-pressed={i === dia} className={`${i === hoy ? 'hoy' : ''} ${x?.acabo ? 'ya' : ''}`} onClick={() => setDia(i)}>
           <span>{i === hoy ? 'Hoy' : d.slice(0, 3)}</span><b>{x ? x.titulo : 'Descansa'}</b>{x && <ul>{x.ejs.map((q, k) => <li key={k}><u>{EJERCICIOS[q.ej].nombre}</u><em>{corto(q)}</em></li>)}</ul>}
@@ -60,7 +62,7 @@ export default function Coach({ empieza = 'andrea' }) {
   const s = useSeguimiento(); const { dia } = useAhora(); const [coach, setCoach] = useState(empieza); const [abierto, setAbierto] = useState(false); const [ve, setVe] = useState('semana'); const lista = ordenados(s, coach, dia); const [cual, setCual] = useState(() => lista[0].c.id);
   const c = CLIENTES.find((x) => x.id === cual); const sinLeer = s.leido[c.id] === false;
   useEffect(() => { if (ve === 'mensajes' && (abierto || window.innerWidth > 900)) lei(c.id); }, [ve, c.id, abierto, sinLeer]);
-  const falta = lista.filter((x) => x.p.orden < 4).length;
+  const va = cumple(s, c.id, dia); const falta = lista.filter((x) => x.p.orden < 4).length;
   return (
     <div className={`sa ${abierto ? 'con' : ''}`}>
       <aside>
@@ -68,9 +70,9 @@ export default function Coach({ empieza = 'andrea' }) {
         <ul>{lista.map(({ c: q, p }) => { const x = sesion(s, q.id, dia); return <li key={q.id}><button type="button" aria-current={q.id === c.id} className={p.vivo ? 'vivo' : ''} onClick={() => { setCual(q.id); setAbierto(true); if (p.orden === 1) setVe('mensajes'); }}><b>{q.nombre}</b><span>{p.texto}</span>{x && <i className="sa-llena" aria-hidden="true"><i style={{ transform: `scaleX(${x.total ? x.van / x.total : 0})` }} /></i>}</button></li>; })}</ul>
       </aside>
       <section aria-label={c.nombre}>
-        <header className="sa-quien"><button type="button" className="sa-atras" onClick={() => setAbierto(false)}><ArrowLeft size={20} /> Clientes</button><div><h2>{c.nombre}</h2><p>{c.plan}. Entrena contigo desde {c.desde}.</p></div><dl><dt>Quiere</dt><dd>{c.meta}</dd></dl></header>
-        <nav role="tablist" className="sa-pest">{[['semana', 'Semana'], ['avances', 'Avances'], ['mensajes', 'Mensajes']].map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={ve === k} onClick={() => setVe(k)}>{t}{k === 'mensajes' && sinLeer && <i aria-label="sin leer" />}</button>)}</nav>
-        <div className="sa-cuerpo" key={`${c.id}${ve}`}>{ve === 'semana' ? <Semana c={c} s={s} hoy={dia} /> : ve === 'avances' ? <Avances c={c} s={s} /> : <Mensajes c={c} s={s} soy="coach" />}</div>
+        <header className="sa-quien"><button type="button" className="sa-atras" onClick={() => setAbierto(false)}><ArrowLeft size={20} /> Clientes</button><div><h2>{c.nombre}</h2><p>{c.plan}. Entrena contigo desde {c.desde}.</p></div><dl><div><dt>Quiere</dt><dd>{c.meta}</dd></div>{va !== null && <div><dt>Cumple</dt><dd>{va}%</dd></div>}</dl></header>
+        <nav role="tablist" className="sa-pest">{[['semana', 'Programa'], ['revision', 'Check-in'], ['avances', 'Avances'], ['mensajes', 'Mensajes']].map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={ve === k} onClick={() => setVe(k)}>{t}{((k === 'mensajes' && sinLeer) || (k === 'revision' && ((s.checkin[c.id] && !s.checkin[c.id].leido) || s.consultas.some((q) => q.id === c.id && q.estado === 'pide')))) && <i aria-label="sin leer" />}</button>)}</nav>
+        <div className="sa-cuerpo" key={`${c.id}${ve}`}>{ve === 'semana' ? <Semana c={c} s={s} hoy={dia} /> : ve === 'revision' ? <Revision c={c} /> : ve === 'avances' ? <Avances c={c} s={s} /> : <Mensajes c={c} s={s} soy="coach" />}</div>
       </section>
     </div>
   );

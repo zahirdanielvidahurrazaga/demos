@@ -33,7 +33,7 @@ function Heroe({ suc, alto, titulo, texto, children }) { return <section classNa
 const seg = (min) => (min < 60 ? `${min} minutos` : `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}`.trim());
 export function HoyClase({ yo, s, t, alEntrena, alClases }) {
   const { suc, id } = yo; const cierra = useCierres(suc); const x = sigueClase(suc, t, cierra); const h = hoyK(); if (!x) return <Gente s={s} t={t} suc={suc} />;
-  const k = masDias(h, x.faltan); const [a] = x.clase; const coach = daClase(s, suc, x.dia, a); const toca = queToca(suc, x.dia, x.clase); const voy = (s.voy[id] || []).includes(`${k}|${a}`); const van = enMin(a) - t.min; const lista = EN_CLASE[toca] || EN_CLASE.Calistenia; const mio = s.grupo[id]?.[k] || { v: {}, n: {} }; const hizo = s.esfuerzo[id]?.find((q) => q.k === h); const cerrado = cierra(0); const hechos = [0, 1, 2, 3, 4, 5].filter((d) => d < t.dia && (d + yo.racha) % 3 !== 1); if (hizo) hechos.push(t.dia);
+  const k = masDias(h, x.faltan); const [a] = x.clase; const coach = daClase(s, suc, x.dia, a); const toca = queToca(suc, x.dia, x.clase); const voy = (s.voy[id] || []).includes(`${k}|${a}`); const van = enMin(a) - t.min; const lista = EN_CLASE[toca] || EN_CLASE.Calistenia; const mio = s.grupo[id]?.[k] || { v: {}, n: {} }; const hizo = s.esfuerzo[id]?.find((q) => q.k === h); const cerrado = cierra(0); const hechos = [0, 1, 2, 3, 4, 5].filter((d) => d < t.dia && (d + yo.racha) % 3 !== 2); if (hizo) hechos.push(t.dia);
   return (
     <>
       <Heroe suc={suc} alto={x.faltan ? (x.faltan === 1 ? 'Mañana' : DIAS[x.dia]) : van <= 0 ? 'Está empezando' : van < 180 ? `Empieza en ${seg(van)}` : 'Tu siguiente clase'} titulo={toca} texto={`${hora(a)}${coach ? `, con ${primero(coach.nombre)}` : ''}`}>
@@ -97,7 +97,7 @@ export function Fechas({ fechas }) { return fechas.length > 0 && <section classN
 
 /** Las clases de la semana: se escoge el día y se avisa a cuál se va. */
 export function Clases({ yo, s, t, fechas }) {
-  const { suc, id } = yo; const cierra = useCierres(suc); const [d, setD] = useState(0); const dia = (t.dia + d) % 7; const k = masDias(hoyK(), d); const cerrado = cierra(d); const clases = cerrado ? [] : horario(suc, dia); const mias = s.voy[id] || [];
+  const { suc, id } = yo; const cierra = useCierres(suc); const [d, setD] = useState(() => sigueClase(suc, t, cierra)?.faltan ?? 0); const dia = (t.dia + d) % 7; const k = masDias(hoyK(), d); const cerrado = cierra(d); const clases = cerrado ? [] : horario(suc, dia); const mias = s.voy[id] || [];
   return (
     <>
       <header className="sc-alto"><h1>Clases</h1><p>No hay que apartar lugar. Si marcas «Voy», tu coach sabe cuántos llegan.</p></header>
