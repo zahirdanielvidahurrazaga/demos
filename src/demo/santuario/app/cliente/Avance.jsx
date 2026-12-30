@@ -3,8 +3,9 @@ import { AnimatePresence, motion as M } from 'framer-motion';
 import { Hand, Minus, Plus, Trophy } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { Camino, Kilos } from '../Avances';
+import { MiEvaluacion, MisFotos } from '../Evaluacion';
 import { HYROX } from '../cuentasApp';
-import { SOCIOS } from '../datos';
+import { COACHES, SOCIOS } from '../datos';
 import { choca, mide, sumaReto, useSeguimiento } from '../almacen';
 import { dice, hoyK, masDias } from '../dia';
 
@@ -39,7 +40,7 @@ function Hyrox() {
   return <section className="cv-hyrox"><header><p>Tus estaciones de Hyrox</p><h2>{mmss(total)}</h2><span>{mmss(antes - total)} menos que la primera vez</span></header><ol>{HYROX.map(([n, q, a, b], i) => <li key={n} style={{ '--i': i }}><b>{n}</b><span>{q}</span><em>{mmss(b)}</em><i style={{ '--a': a / tope, '--b': b / tope }} /></li>)}</ol><small>Suma de tus mejores marcas por estación, sin contar los tramos de carrera.</small></section>;
 }
 export function Avance({ yo, s, dia, alPesar }) {
-  const hechas = s.esfuerzo[yo.id] || [];
+  const hechas = s.esfuerzo[yo.id] || []; const coach = COACHES.find((c) => c.id === yo.coach)?.nombre || 'tu coach';
   return (
     <>
       <header className="sc-alto"><h1>Tus avances</h1><p>Tu meta: {yo.meta[0].toLowerCase() + yo.meta.slice(1)}.</p></header>
@@ -47,8 +48,10 @@ export function Avance({ yo, s, dia, alPesar }) {
       <Kilos sube={yo.sube} cuenta={yo.cuenta} />
       <section className="cv-records"><h2>Tus récords</h2><ul>{yo.records.map(([n, v, c]) => <li key={n}><Trophy size={19} strokeWidth={1.9} /><b>{n}</b><span>{c}</span><strong>{v}</strong></li>)}</ul></section>
       {hechas.length > 0 && <section className="cv-sesiones"><h2>Tus sesiones</h2><ul>{hechas.map((q) => <li key={q.k}><b>{q.titulo}</b><span>{dice(q.k)}</span><strong>{q.min} min</strong><i>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i <= q.nivel ? 'si' : ''} />)}</i></li>)}</ul></section>}
+      <MiEvaluacion yo={yo} coach={coach} />
       <Asistencia yo={yo} s={s} dia={dia} />
       {yo.suc === 'elite' && <Medidas yo={yo} s={s} alPesar={alPesar} />}
+      <MisFotos yo={yo} coach={coach} />
       {yo.suc !== 'cancun' && <><Camino id="front" va={yo.habil.front} /><Camino id="muscle" va={yo.habil.muscle} /><Camino id="manos" va={yo.habil.manos} /></>}
     </>
   );

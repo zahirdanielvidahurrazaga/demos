@@ -34,3 +34,10 @@ export function ahorita(suc, t) {
 }
 /** A qué horas hay clase ese día, para marcarlas en la gráfica. */
 export const horasDeClase = (suc, dia) => (SUCURSALES[suc].clases ? clasesDe(SUCURSALES[suc], dia).map(([a]) => Math.floor(enMin(a) / 60)) : []);
+
+/** Baja la clase como evento: el teléfono la abre en su calendario y avisa una hora antes. */
+export function alCalendario({ titulo, k, min, dura = 60, lugar }) {
+  const p = (n) => String(n).padStart(2, '0'); const f = (m) => `${k.replaceAll('-', '')}T${p(Math.floor(m / 60))}${p(m % 60)}00`;
+  const x = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Santuario//Demo//ES', 'BEGIN:VEVENT', `UID:${k}-${min}@santuario`, `DTSTART:${f(min)}`, `DTEND:${f(min + dura)}`, `SUMMARY:${titulo}`, `LOCATION:${lugar}`, 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', `DESCRIPTION:${titulo}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const u = URL.createObjectURL(new Blob([x], { type: 'text/calendar' })); const a = document.createElement('a'); a.href = u; a.download = 'clase.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}

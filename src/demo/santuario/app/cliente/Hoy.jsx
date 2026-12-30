@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Check, ChevronRight, Dumbbell, Flame, Play, Waves } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
-import { DIAS, hora } from '../../sucursales';
+import { DIAS, SUCURSALES, hora } from '../../sucursales';
 import { enMin } from '../../sitio/piezas';
 import { useCierres } from '../../sitio/cierres';
 import { COACHES, EJERCICIOS } from '../datos';
 import { EN_CLASE, HABITOS, PREGUNTAS, VERSION } from '../cuentasApp';
 import { adentro, diSintio, mandaCheckin, marcaSerie, ponHabito, ponVersion, voyA } from '../almacen';
 import { corto, kgTxt, mideTxt, sesion } from '../cuentas';
-import { HORAS, ahorita, dice, hoyK, masDias } from '../dia';
+import { HORAS, ahorita, alCalendario, dice, hoyK, masDias } from '../dia';
 import { daClase, horario, primero, queToca, sigueClase } from '../equipo';
 
 // HOY. En Elite manda la rutina que armó su coach; en Santuario y en Cancún, la clase que sigue. Los tres comparten la semana, la racha y cuánta gente hay.
@@ -37,7 +37,7 @@ export function HoyClase({ yo, s, t, alEntrena, alClases }) {
   return (
     <>
       <Heroe suc={suc} alto={x.faltan ? (x.faltan === 1 ? 'Mañana' : DIAS[x.dia]) : van <= 0 ? 'Está empezando' : van < 180 ? `Empieza en ${seg(van)}` : 'Tu siguiente clase'} titulo={toca} texto={`${hora(a)}${coach ? `, con ${primero(coach.nombre)}` : ''}`}>
-        <button type="button" className={`ch-voy ${voy ? 'si' : ''}`} aria-pressed={voy} onClick={() => { toque(); voyA(id, k, a); }}>{voy ? <><Check size={20} strokeWidth={3} /> Te esperamos</> : 'Voy a esta clase'}</button><button type="button" className="ch-otras" onClick={alClases}>Ver otras horas</button></Heroe>
+        <button type="button" className={`ch-voy ${voy ? 'si' : ''}`} aria-pressed={voy} onClick={() => { toque(); voyA(id, k, a); }}>{voy ? <><Check size={20} strokeWidth={3} /> Te esperamos</> : 'Voy a esta clase'}</button>{voy ? <button type="button" className="ch-otras" onClick={() => { toque(); alCalendario({ titulo: `${toca} en ${SUCURSALES[suc].nombre}`, k, min: enMin(a), lugar: SUCURSALES[suc].nombre }); }}>Ponerla en mi calendario</button> : <button type="button" className="ch-otras" onClick={alClases}>Ver otras horas</button>}</Heroe>
       {cerrado && <p className="ch-cerrado"><b>Hoy está cerrado.</b> {cerrado.titulo}</p>}
       <Racha yo={yo} dia={t.dia} hechos={hechos} tocan={[0, 1, 2, 3, 4]} />
       {hizo && <p className="ch-hizo"><Check size={20} strokeWidth={3} />Hoy entrenaste {hizo.min} minutos. Quedó en tus avances.</p>}
