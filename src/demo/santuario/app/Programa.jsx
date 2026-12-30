@@ -5,6 +5,7 @@ import { CLIENTES } from './datos';
 import { HABITOS, PLANTILLAS, PREGUNTAS } from './cuentasApp';
 import { leiCheckin, ponConsulta, ponFase, ponPrograma, quitaConsulta, useSeguimiento } from './almacen';
 import { dice, hoyK, masDias } from './dia';
+import Salud from './Salud';
 
 // EL PROGRAMA COMPLETO del cliente: en qué semana va, las plantillas del coach y copiar la semana de alguien más. Y la revisión: su check-in, sus hábitos, sus sesiones y las consultas que pide.
 export default function Programa({ c, s }) {
@@ -25,6 +26,7 @@ export function Revision({ c }) {
   return (
     <div className="sa-revision">
       {pide && <section className={`sa-pide ${pide.estado}`}><div><b>{pide.estado === 'va' ? 'Consulta confirmada' : `${nombre} pide una consulta`}</b><span>{dice(pide.k)}, {hora(pide.h)}. Quince minutos.</span></div><div className="sa-junto">{pide.estado !== 'va' && <button type="button" className="lleno" onClick={() => ponConsulta(pide.n, 'va')}>Confirmar</button>}<button type="button" onClick={() => quitaConsulta(pide.n)}>{pide.estado === 'va' ? 'Quitar' : 'No puedo'}</button></div></section>}
+      <Salud c={c} />
       <section><h3>Check-in de la semana</h3>{q ? <><p>{q.k === hoyK() ? 'Lo mandó hoy' : dice(q.k)}</p><dl>{PREGUNTAS.map(([k, t, ops]) => <div key={k} className={(k === 'molestia' ? q[k] === 2 : q[k] === 0) ? 'ojo' : ''}><dt>{t.replace('Tienes', 'Tiene').replace('dormiste', 'durmió').replace('entrenaste', 'entrenó')}</dt><dd>{ops[q[k]].replace('Me duele', 'Le duele')}</dd></div>)}</dl>{q.nota && <blockquote>{q.nota}</blockquote>}{q.leido ? <p className="sa-listo"><Check size={18} strokeWidth={3} />Ya lo leíste. A {nombre} le sale en su app.</p> : <button type="button" className="sa-lleno" onClick={() => leiCheckin(c.id)}>Marcar como leído</button>}</> : <p>{nombre} todavía no contesta el de esta semana. La app se lo recuerda.</p>}</section>
       <section><h3>Hábitos, últimos 14 días</h3><ul className="sa-habitos">{HABITOS.map(([k, t]) => { const n = dias.filter((d) => h[d]?.[k]).length; return <li key={k}><b>{t}</b><span>{n} de 14</span><div>{dias.map((d) => <i key={d} title={dice(d)} className={h[d]?.[k] ? 'si' : ''} />)}</div></li>; })}</ul></section>
       <section className="ancho"><h3>Qué tan pesadas siente sus sesiones</h3>{hechas.length ? <ul className="sa-sesiones">{hechas.slice(0, 6).map((x) => <li key={x.k}><b>{x.titulo}</b><span>{dice(x.k)}, {x.min} minutos</span><em>{NIVEL[x.nivel]}</em></li>)}</ul> : <p>Al terminar de entrenar, la app le pregunta qué tan pesada estuvo la sesión y sale aquí.</p>}</section>

@@ -6,10 +6,10 @@ RIT=dict(dominadaLenta=(.9,.2,4.2,.3),frontAhora=(1.5,1.9,1.3,.4),plancha=(1.5,1
 PORT=dict(lagartija=.55,pistol=.8,sentadilla=.8,zancada=.8,fondo=.75,fondoSolo=.75,pike=.7,muscle=.5)
 def flujo(a,b): d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); return d.calc(cv2.cvtColor(a,6),cv2.cvtColor(b,6),None)
 def clip(k):
-    f=sorted(x for x in glob.glob(V+f'f/{k}/*.png') if '.tmp' not in x); I=[cv2.imread(x) for x in f]; n=len(I); h,w=I[0].shape[:2]; gy,gx=np.mgrid[0:h,0:w].astype('f4')
-    FL=[(flujo(I[i],I[i+1]),flujo(I[i+1],I[i])) for i in range(n-1)]
+    f=sorted(x for x in glob.glob(V+f'f/{k}/*.png') if '.tmp' not in x); I=[cv2.imread(x) for x in f]; N_=np.array([int(os.path.basename(x)[:2]) for x in f],float); n=int(N_[-1])+1; h,w=I[0].shape[:2]; gy,gx=np.mgrid[0:h,0:w].astype('f4')
+    FL=[(flujo(I[i],I[i+1]),flujo(I[i+1],I[i])) for i in range(len(I)-1)]
     def cuadro(x):
-        i=min(int(x),n-2); t=x-i
+        i=min(max(int(np.searchsorted(N_,x,'right'))-1,0),len(I)-2); t=float((x-N_[i])/(N_[i+1]-N_[i]))
         if t<.03: return I[i]
         if t>.97: return I[i+1]
         a,b=FL[i]; A=cv2.remap(I[i],gx-a[...,0]*t,gy-a[...,1]*t,1,borderMode=1); B=cv2.remap(I[i+1],gx-b[...,0]*(1-t),gy-b[...,1]*(1-t),1,borderMode=1); return cv2.addWeighted(A,1-t,B,t,0)
@@ -20,6 +20,6 @@ def clip(k):
     for x in L: p.stdin.write(cuadro(max(0,min(x,n-1))).tobytes())
     p.stdin.close(); p.wait(); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',SAL+k+'.mp4','-c:v','libvpx-vp9','-crf','38','-b:v','0','-row-mt','1','-an',SAL+k+'.webm'])
     from PIL import Image
-    im=I[round((n-1)*PORT.get(k,1.))]; Image.fromarray(im[:,:,::-1]).save(SAL+k+'.webp',quality=82,method=6); print(k,n,round(len(L)/FPS,1),'s',*(os.path.getsize(SAL+k+e)//1024 for e in('.mp4','.webm','.webp')),'KB',flush=True)
+    im=I[int(np.argmin(abs(N_-(n-1)*PORT.get(k,1.))))]; Image.fromarray(im[:,:,::-1]).save(SAL+k+'.webp',quality=82,method=6); print(k,n,round(len(L)/FPS,1),'s',*(os.path.getsize(SAL+k+e)//1024 for e in('.mp4','.webm','.webp')),'KB',flush=True)
 for k in sys.argv[1:]: clip(k)
 hay=sorted(x[:-5] for x in os.listdir(SAL) if x.endswith('.webp')); open('/home/claude/demos/src/demo/santuario/app/clips.js','w').write("// Lo escribe scripts/santuario/videos/arma.py: los ejercicios que ya tienen su clip en public/santuario/ejercicios.\nexport const HAY = new Set(["+', '.join(f"'{h}'" for h in hay)+"]);\n"); print('clips',len(hay))

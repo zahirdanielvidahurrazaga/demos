@@ -10,6 +10,7 @@ import { adentro, diSintio, mandaCheckin, marcaSerie, ponHabito, ponVersion, voy
 import { corto, kgTxt, mideTxt, sesion } from '../cuentas';
 import { Foto } from '../Video';
 import { ComidaHoy } from './Nutricion';
+import { SaludHoy } from './Salud';
 import { HORAS, ahorita, alCalendario, dice, hoyK, masDias } from '../dia';
 import { daClase, horario, primero, queToca, sigueClase } from '../equipo';
 
@@ -33,7 +34,7 @@ function Racha({ yo, hechos, tocan, dia }) {
 function Heroe({ suc, alto, titulo, texto, children }) { return <section className="ch-heroe"><div className="ch-foto"><img src={FOTO[suc]} alt="" draggable="false" /></div><p>{alto}</p><h1>{titulo}</h1>{texto && <strong>{texto}</strong>}{children}</section>; }
 
 const seg = (min) => (min < 60 ? `${min} minutos` : `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}`.trim());
-export function HoyClase({ yo, s, t, alEntrena, alClases, alEj, alVideos }) {
+export function HoyClase({ yo, s, t, alEntrena, alClases, alEj, alVideos, alSalud }) {
   const { suc, id } = yo; const cierra = useCierres(suc); const x = sigueClase(suc, t, cierra); const h = hoyK(); if (!x) return <Gente s={s} t={t} suc={suc} />;
   const k = masDias(h, x.faltan); const [a] = x.clase; const coach = daClase(s, suc, x.dia, a); const toca = queToca(suc, x.dia, x.clase); const voy = (s.voy[id] || []).includes(`${k}|${a}`); const van = enMin(a) - t.min; const lista = EN_CLASE[toca] || EN_CLASE.Calistenia; const mio = s.grupo[id]?.[k] || { v: {}, n: {} }; const hizo = s.esfuerzo[id]?.find((q) => q.k === h); const cerrado = cierra(0); const hechos = [0, 1, 2, 3, 4, 5].filter((d) => d < t.dia && (d + yo.racha) % 3 !== 2); if (hizo) hechos.push(t.dia);
   return (
@@ -46,6 +47,7 @@ export function HoyClase({ yo, s, t, alEntrena, alClases, alEj, alVideos }) {
       <section className="ch-clase"><header><h2>Lo que se hace en la clase</h2><p>Escoge tu versión de cada ejercicio. Tu coach también la ve.</p></header>
         <ol>{lista.map((q, i) => { const v = mio.v[i] ?? 1; return <li key={q.nombre} className={q.como ? 'cine' : ''}>{q.como && <button type="button" className="ch-cine" aria-label={`Ver el video de ${q.nombre}`} onClick={() => { toque(); alEj({ id: q.como, nombre: q.nombre, linea: `${q.series} series de ${q.meta}. Tu versión: ${q.versiones[v].toLowerCase()}.` }); }}><Foto id={q.como} /><i><Play size={13} fill="currentColor" /></i></button>}<b>{q.nombre}</b><span>{q.series} × {q.meta}</span><p key={v}>{q.versiones[v]}</p><div role="group" aria-label={`Versión de ${q.nombre}`}>{VERSION.map((n, j) => <button key={n} type="button" aria-pressed={v === j} onClick={() => { toque(); ponVersion(id, k, i, j); }}>{n}</button>)}</div></li>; })}</ol>
         <button type="button" className="sc-boton" onClick={() => alEntrena({ k, toca, lista })}><Play size={18} fill="currentColor" />Empezar a entrenar</button></section>
+      <SaludHoy yo={yo} s={s} alAbrir={alSalud} />
       <Videos alAbrir={alVideos} />
       <Gente s={s} t={t} suc={suc} />
     </>
@@ -66,7 +68,7 @@ function Checkin({ yo, s, coach }) {
 }
 /** La entrada a la biblioteca, con tres cuadros de muestra. */
 function Videos({ alAbrir }) { return <button type="button" className="ch-videos" onClick={() => { toque(); alAbrir(); }}><span><b><Clapperboard size={19} />Videos de ejercicios</b>Cómo se hace cada uno, con cámara lenta</span><i aria-hidden="true">{['frontAhora', 'plancha', 'muscle'].map((k) => <Foto key={k} id={k} />)}</i></button>; }
-export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos, alComida }) {
+export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos, alComida, alSalud }) {
   const { dia } = t; const MI = COACHES.find((c) => c.id === yo.coach); const x = sesion(s, yo.id, dia); const [visto, setVisto] = useState(s.cambio?.n || 0); const nuevo = s.cambio?.id === yo.id && s.cambio.n > visto ? s.cambio : null;
   const hechos = Object.entries(s.hechas[yo.id] || {}).filter(([, l]) => l?.some((f) => f?.n)).map(([k]) => Number(k)); const tocan = Object.keys(s.semanas[yo.id]).map(Number); const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[yo.id][d]);
   return (
@@ -75,6 +77,7 @@ export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContr
         : <Heroe suc="elite" alto="Hoy" titulo="Descansas" texto={sig === undefined ? `${MI.nombre} todavía no arma tu semana.` : `Sigue ${s.semanas[yo.id][sig].titulo.toLowerCase()}, el ${DIAS[sig].toLowerCase()}`}><button type="button" className="ch-voy" onClick={alSemana}>Ver mi semana</button></Heroe>}
       {nuevo && <button type="button" className="sc-aviso" onClick={() => setVisto(nuevo.n)}><b>{MI.nombre} cambió tu sesión</b><span>{nuevo.todo ? 'Ajustó tu semana completa.' : nuevo.dia === dia && x?.ejs[nuevo.i] ? `${EJERCICIOS[x.ejs[nuevo.i].ej].nombre}: ${corto(x.ejs[nuevo.i])}` : `Revisa tu ${DIAS[nuevo.dia]?.toLowerCase() || 'semana'}.`}</span></button>}
       <Racha yo={yo} dia={dia} hechos={hechos} tocan={tocan} />
+      <SaludHoy yo={yo} s={s} alAbrir={alSalud} />
       {x && <section className="ch-rutina">{x.ejs.map((q, i) => { const E = EJERCICIOS[q.ej]; const n = Math.min(x.h[i]?.n || 0, q.series); const ya = n >= q.series; return (
         <article key={`${q.ej}${i}`} className={`st-ej ${ya ? 'ya' : ''}`}><button type="button" className="sc-ej" onClick={() => { toque(); alEj({ id: q.ej, nombre: E.nombre, linea: `${q.series} series de ${mideTxt(q)}${E.peso ? `, ${kgTxt(q).toLowerCase()}` : ''}. Descansa ${q.descanso >= 120 ? `${q.descanso / 60} minutos` : `${q.descanso} segundos`} entre series.`, nota: q.nota }); }}><i className="ch-cine"><Foto id={q.ej} /><i><Play size={13} fill="currentColor" /></i></i><b>{E.nombre}</b><span>{mideTxt(q)}{E.peso ? ` · ${kgTxt(q)}` : ''}</span><ChevronRight size={20} /></button>
           <div className="st-series">{Array.from({ length: q.series }, (_, k) => <button key={k} type="button" aria-pressed={k < n} aria-label={`${E.nombre}, serie ${k + 1}`} onClick={() => { toque(); marcaSerie(yo.id, dia, i, k + 1); alPausa(k + 1 > n && x.van + 1 < x.total ? Date.now() + q.descanso * 1000 : null); }}>{k < n ? <Check size={20} strokeWidth={3} /> : k + 1}</button>)}</div>
