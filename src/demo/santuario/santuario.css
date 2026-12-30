@@ -4,7 +4,7 @@
 .sn *, .sn *::before { box-sizing: border-box; }
 .sn button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .sn button:focus-visible, .sn a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.sn h1, .sn h2, .sn h3, .sn p { margin: 0; color: inherit; }
+:where(.sn) :is(h1, h2, h3, p) { margin: 0; color: inherit; }
 .sn-solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* la barra de arriba del sitio: logo a la izquierda. Al bajar se pone sólida; en celular las partes van en un menú */

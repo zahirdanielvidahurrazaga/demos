@@ -31,7 +31,7 @@ export default function Ejercicios() {
   const lleva = (i) => { const c = caja.current; const r = c.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top + ((r.height - window.innerHeight) * i) / (N - 1), behavior: quieto ? 'auto' : 'smooth' }); };
   return (
     <section id="ejercicios" className="st-ejer" aria-label="Ejercicios que se entrenan">
-      <Titulo texto="Estos son cinco de los ejercicios que se entrenan en clase, de menor a mayor dificultad. La fuerza que ganas en uno te sirve para el siguiente, y el coach te dice en cuál empezar.">Ejercicios que vas a entrenar</Titulo>
+      <Titulo texto="Estos son cinco de los ejercicios que se entrenan en clase. El coach te dice en cuál empezar, y la fuerza que ganas en uno te sirve para los demás.">Ejercicios que vas a entrenar</Titulo>
       <div ref={caja} className="st-largo" style={{ height: `${N * 100}svh` }}>
         <div className="st-fijo">
           <div ref={linea} className="st-linea" aria-hidden="true">
