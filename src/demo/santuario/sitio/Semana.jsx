@@ -11,8 +11,8 @@ const SE_HACE = { // DE MUESTRA: qué se trabaja en cada día
 const en = (m) => (m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 
 export default function Semana({ s }) {
-  const t = useAhora(); const [dia, setDia] = useState(t.dia); const [ref, asoma] = useAsoma(); const toca = s.programa[dia]; const lista = clasesDe(s, dia); const sigue = proxima(s, t); const abierto = dia < 5 ? s.abierto.semana : dia === 5 ? s.abierto.sabado : s.abierto.domingo;
-  const cuando = dia === t.dia ? 'Hoy' : DIAS[dia];
+  const t = useAhora(); const [dia, setDia] = useState(() => (clasesDe(s, t.dia).some(([a]) => enMin(a) > t.min) ? t.dia : (t.dia + 1) % 7)); /* ya que pasó la última clase del día, abre en mañana */ const [ref, asoma] = useAsoma(); const toca = s.programa[dia]; const lista = clasesDe(s, dia); const sigue = proxima(s, t); const abierto = dia < 5 ? s.abierto.semana : dia === 5 ? s.abierto.sabado : s.abierto.domingo;
+  const cuando = dia === t.dia ? 'Hoy' : dia === (t.dia + 1) % 7 ? 'Mañana' : DIAS[dia];
   return (
     <section ref={ref} className={`st-semana ${asoma}`} aria-label="Horarios">
       <header>
