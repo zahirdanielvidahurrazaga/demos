@@ -6,6 +6,7 @@ import Planes from './Planes';
 import Seguimiento from './Seguimiento';
 import Semana from './Semana';
 import { pideVisita } from './Visita';
+import { useCierres } from './cierres';
 import { Logo, Titulo, proxima, useAhora, useAsoma } from './piezas';
 
 // LA PÁGINA DE CADA SUCURSAL. Todo lo de esa sucursal y nada de las otras: se puede poner en la biografía de su propio Instagram.
@@ -13,7 +14,7 @@ const MENU = { santuario: [['horarios', 'Horarios'], ['planes', 'Planes'], ['lle
 const CLASES = [['Calistenia', 'Entrenamiento de fuerza con tu propio peso: dominadas, fondos, lagartijas y sentadillas. Sirve para empezar desde cero y para seguir avanzando.'], ['Hyrox', 'Preparación para esta competencia, que combina ocho tramos de carrera con ocho estaciones de trabajo, como remo, trineo y zancadas con peso.'], ['Kids', 'Clases para niños. Aprenden a colgarse, saltar y mantener el equilibrio con un coach.']];
 
 function Proxima({ s }) {
-  const t = useAhora(); if (!s.clases) return null; const x = proxima(s, t); if (!x) return null;
+  const t = useAhora(); const cierra = useCierres(s.id); if (!s.clases) return null; const x = proxima(s, t, cierra); if (!x) return null;
   return <p className="st-prox">Próxima clase: {x.faltan === 0 ? 'hoy' : x.faltan === 1 ? 'mañana' : `el ${DIAS[x.dia].toLowerCase()}`} a las {hora(x.clase[0])}</p>;
 }
 function Llegar({ s }) {

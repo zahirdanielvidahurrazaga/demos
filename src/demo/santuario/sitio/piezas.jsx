@@ -47,8 +47,8 @@ export function clasesDe(s, dia) {
   if (dia === 6) return s.clases.domingo; if (dia === 5) return s.clases.sabado;
   return s.clases.semana.filter(([, , , nota]) => !(dia === 4 && nota === 'sin viernes'));
 }
-/** La próxima clase desde este momento, aunque sea otro día. */
-export function proxima(s, { dia, min }) {
-  for (let d = 0; d < 8; d += 1) { const k = (dia + d) % 7; const c = clasesDe(s, k).find(([e]) => d > 0 || enMin(e) > min); if (c) return { dia: k, faltan: d, clase: c }; }
+/** La próxima clase desde este momento, aunque sea otro día. `cierra(d)` dice si dentro de d días está cerrado. */
+export function proxima(s, { dia, min }, cierra = () => null) {
+  for (let d = 0; d < 8; d += 1) { const k = (dia + d) % 7; const c = !cierra(d) && clasesDe(s, k).find(([e]) => d > 0 || enMin(e) > min); if (c) return { dia: k, faltan: d, clase: c }; }
   return null;
 }
