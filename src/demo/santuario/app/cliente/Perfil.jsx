@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bell, Camera, ChevronRight, CreditCard, FileText, IdCard, LogOut, MessageCircle, Repeat, Snowflake } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { SUCURSALES, pesos } from '../../sucursales';
@@ -45,10 +45,10 @@ export function Perfil({ yo, abre, alHoja, alSalir, alSuc }) {
 
 const HIST = { pagado: 'Pagado', rechazado: 'Rechazado' };
 function Membresia({ yo, abre, alHoja }) {
-  const m = useMembresia(yo.id); const [dijo, setDijo] = useState(null); const prueba = (pasa) => { toque(); const con = conQue(m.tarjeta); const monto = m.despues; cobroSolo(yo.id, pasa); setDijo(pasa ? `Se cobraron ${pesos(monto)} a tu ${con}.` : `El banco rechazó el cobro de ${pesos(monto)}. Así le avisa la app.`); };
+  const m = useMembresia(yo.id); const [dijo, setDijo] = useState(null); const arriba = useRef(null); const prueba = (pasa) => { toque(); arriba.current?.closest('[data-rollo]')?.scrollTo({ top: 0, behavior: 'smooth' }); const con = conQue(m.tarjeta); const monto = m.despues; cobroSolo(yo.id, pasa); setDijo(pasa ? `Se cobraron ${pesos(monto)} a tu ${con}.` : `El banco rechazó el cobro de ${pesos(monto)}. Así le avisa la app.`); };
   return (
     <>
-      <Credencial yo={yo} />
+      <div ref={arriba}><Credencial yo={yo} /></div>
       {m.estado === 'rechazada' && <div className="cp-alerta"><b>No pudimos cobrar tu mes</b><p>Intento {m.intento} de 4. Mientras se resuelve, sigues entrando normal.</p><div><button type="button" className="sc-boton" onClick={() => alHoja('tarjeta')}>Cambiar tarjeta</button><button type="button" className="sc-boton claro" onClick={() => { cobroSolo(yo.id, true); setDijo('Listo, ya pasó el cobro.'); }}>Intentar ahorita</button></div></div>}
       {(m.estado === 'pausa' || m.estado === 'termina') && <button type="button" className="sc-boton" onClick={() => { toque(); reactiva(yo.id); setDijo(m.estado === 'pausa' ? `Bienvenido de vuelta. Te regresamos tus ${m.guardados} días.` : 'Tu membresía sigue activa. Se renueva sola.'); }}>Reactivar mi membresía</button>}
       {dijo && <p className="cp-dijo" role="status">{dijo}</p>}
