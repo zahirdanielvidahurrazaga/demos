@@ -5,7 +5,7 @@ import { Titulo } from './piezas';
 // SAUNA Y AGUA FRÍA. Un cuarto de piedra negra con el sauna de madera atrás y la tina al frente (scripts/santuario/lugares/spa.py). Al bajar, la cámara entra al sauna, el vapor tapa todo y del otro lado está el agua.
 // El reflejo se mueve de verdad: en un lienzo se pinta el agua renglón por renglón y cada uno se corre un poco. `agua` = desde qué parte de la foto empieza; en la de cerca la orilla va en diagonal.
 const parado = () => window.innerWidth / window.innerHeight < 0.9;
-const ORILLA = { ancha: [[0, 0.735], [1, 0.742]], alta: [[0, 0.60], [1, 0.602]], cerca: [[0, 0.372], [0.172, 0.336], [1, 0.578]] };
+const ORILLA = { ancha: [[0, 0.722], [1, 0.734]], alta: [[0, 0.626], [1, 0.638]], cerca: [[0, 0.372], [0.172, 0.336], [1, 0.578]] };
 
 function Agua({ foto, orilla, ve, fuerza = 1 }) {
   const ref = useRef(null); const t = useRef(0);

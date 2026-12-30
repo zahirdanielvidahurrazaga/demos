@@ -98,21 +98,27 @@ export const TECNICA = {
   hollow: ['Pega la espalda baja al piso.', 'Levanta piernas y hombros.', 'Respira corto, sin soltar el abdomen.'], piernas: ['Cuélgate con los hombros activos.', 'Sube los pies hasta tocar la barra.', 'Baja sin columpiarte.'], frontAhora: ['Jala con los brazos estirados.', 'Mete la cadera y aprieta los glúteos.', 'Si se cae la cadera, encoge una pierna.'], plancha: ['Brazos estirados y manos hacia los lados.', 'Inclina los hombros al frente.', 'Encoge las piernas hasta despegar los pies.'], manos: ['Manos al ancho de los hombros.', 'Empuja el piso y aprieta el abdomen.', 'Corrige el equilibrio con los dedos.'], muscle: ['Jala explosivo hasta el pecho.', 'Pasa los codos por arriba de la barra.', 'Termina con los brazos estirados.'],
 };
 
-// Los que pasan por la entrada. Los de Elite son los mismos clientes de arriba; `debe` = días que lleva vencido su pago.
+// Los que pasan por la entrada. Los de Elite son los mismos clientes de arriba; `debe` = días que lleva vencido su pago; `caja` = paga en recepción, sin cobro automático; `falta` = días que lleva sin venir.
 export const SOCIOS = [
   ...CLIENTES.map((c) => ({ id: c.id, nombre: c.nombre, de: 'elite', plan: c.plan, vence: c.vence, coach: c.coach })),
   { id: 'camila', nombre: 'Camila Duarte', de: 'santuario', plan: 'Clases ilimitadas', vence: 18 },
-  { id: 'jorge', nombre: 'Jorge Ibarra', de: 'santuario', plan: '3 clases a la semana', vence: 6, usa: [2, 3] },
+  { id: 'jorge', nombre: 'Jorge Ibarra', de: 'santuario', plan: '3 clases a la semana', vence: 6, usa: [2, 3], caja: true },
   { id: 'lucia', nombre: 'Lucía Ferrer', de: 'santuario', plan: '2 clases a la semana', vence: 22, usa: [2, 2] },
   { id: 'mateo', nombre: 'Mateo Galván', de: 'santuario', plan: 'Gimnasio abierto', vence: 11 },
-  { id: 'andres', nombre: 'Andrés Villa', de: 'santuario', plan: '3 clases a la semana', vence: 0, debe: 2, usa: [1, 3] },
+  { id: 'andres', nombre: 'Andrés Villa', de: 'santuario', plan: '3 clases a la semana', vence: 0, debe: 2, usa: [1, 3], caja: true },
   { id: 'renata', nombre: 'Renata Paz', de: 'santuario', plan: 'Clases ilimitadas', vence: 0, debe: 4 },
   { id: 'hugo', nombre: 'Hugo Medina', de: 'santuario', plan: 'Clases ilimitadas', vence: 27 },
+  { id: 'pablo', nombre: 'Pablo Neri', de: 'santuario', plan: 'Clases ilimitadas', vence: 2, falta: 16 },
+  { id: 'noemi', nombre: 'Noemí Castro', de: 'santuario', plan: '3 clases a la semana', vence: 4, usa: [1, 3] },
+  { id: 'sofia', nombre: 'Sofía Barrera', de: 'elite', plan: 'Full Access', vence: 5 },
+  { id: 'arturo', nombre: 'Arturo Leal', de: 'elite', plan: 'Clases', vence: 21, falta: 11 },
   { id: 'paola', nombre: 'Paola Quiroz', de: 'cancun', plan: 'Clases ilimitadas', vence: 14 },
+  { id: 'gael', nombre: 'Gael Pech', de: 'cancun', plan: 'Clases ilimitadas', vence: 3 },
+  { id: 'ximena', nombre: 'Ximena Robledo', de: 'cancun', plan: '3 clases a la semana', vence: 25, usa: [2, 3] },
 ];
 
 // Lo que cuesta cada plan, para cobrar en Recepción y en Dirección.
-export const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000 };
+export const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000, Clases: 3800, 'Full Access': 4000 };
 export const FORMAS = ['Efectivo', 'Tarjeta', 'Transferencia'];
 
 // Números de cada sucursal para Dirección. INVENTADOS. `horas` = cuánta gente llega en promedio a cada clase de lunes a viernes.

@@ -2,15 +2,18 @@ import { useSyncExternalStore } from 'react';
 import { AVISOS, CLIENTES, MEDIDAS, MENSAJES, SOCIOS } from './datos';
 import { ahora } from '../sitio/piezas';
 import { fechasDeArranque, hoyK } from './dia';
+import { deArranque, masMes } from './membresia';
+import { EQUIPO, llegadasDeArranque, turnosDeArranque } from './equipo';
+import { CHECKIN, HABITOS_HECHOS, RETO } from './cuentasApp';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_5';
+const LLAVE = 'santuario_seguimiento_6';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {} };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, reto: RETO, perfiles: {}, fases: {} };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -24,7 +27,7 @@ export const useSeguimiento = () => useSyncExternalStore(oye, toma, toma);
 
 // ── lo que se puede hacer ──
 export const horaDe = (min) => { const h = Math.floor(min / 60) % 24; return `${h % 12 || 12}:${String(Math.floor(min % 60)).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
-const hora = () => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()).replace(/\s?([ap])\.?\s?m\.?/i, (_, a) => ` ${a.toLowerCase()}.m.`);
+export const hora = () => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()).replace(/\s?([ap])\.?\s?m\.?/i, (_, a) => ` ${a.toLowerCase()}.m.`);
 const fila = (s, id, dia, i) => { const d = (s.hechas[id][dia] ??= []); return (d[i] ??= { n: 0, sintio: '' }); };
 export const marcaSerie = (id, dia, i, n) => cambia((s) => { const f = fila(s, id, dia, i); f.n = f.n === n ? n - 1 : n; if (f.n < n) f.sintio = ''; });
 export const diSintio = (id, dia, i, v) => cambia((s) => { fila(s, id, dia, i).sintio = v; });
@@ -43,8 +46,11 @@ export const entra = (id, visita) => cambia((s) => { s.entradas = [{ id, min: ah
 export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (e.visita || SOCIOS.find((q) => q.id === e.id))?.de === suc).length;
 export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
 /** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
-export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => { s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; });
-export const quitaPago = (id) => cambia((s) => { delete s.pagos[id]; });
+export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => {
+  s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; const m = s.membresias[id]; if (!m || monto < 1000) return;
+  m.historial.unshift({ id: `c${Date.now()}`, k: hoyK(), hora: hora(), monto, con: forma, estado: 'pagado', solo: false }); m.proximo = masMes(m.proximo < hoyK() ? hoyK() : m.proximo); m.estado = 'activa'; delete m.intento; delete m.otraVez;
+});
+export const quitaPago = (id) => cambia((s) => { delete s.pagos[id]; const m = s.membresias[id]; if (m?.historial[0]?.k === hoyK() && m.historial[0].estado === 'pagado') { m.historial.shift(); m.proximo = masMes(m.proximo, -1); } });
 // Dirección: avisos y fechas. Les salen a los clientes en su app.
 export const avisar = (a) => cambia((s) => { s.avisos = [{ id: `a${Date.now()}`, cuando: `Hoy, ${hora()}`, ...a }, ...s.avisos]; });
 export const borraAviso = (id) => cambia((s) => { s.avisos = s.avisos.filter((x) => x.id !== id); });

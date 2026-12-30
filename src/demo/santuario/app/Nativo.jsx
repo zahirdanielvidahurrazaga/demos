@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { toque } from '../../arda/app/nativo';
-import { crearBoleto, crearHoja, crearPaginas } from '../../alma/movil/motores';
+import { crearBoleto, crearHoja, crearPaginas, crearPantalla } from '../../alma/movil/motores';
 
 // LO QUE HACE QUE SE SIENTA DE TELÉFONO. Los motores (pestañas que siguen al dedo, hoja que se jala para cerrar y pase que se voltea) son los de la app de Studio Alma; aquí solo van sus piezas con la cara de Santuario.
 
@@ -49,3 +49,12 @@ function PaseAbierto({ abierta, alCerrar, alFin, frente, reverso, children }) {
 }
 /** El pase: baja de arriba, se voltea con el dedo y se avienta para guardarlo. */
 export function Pase(p) { const [montada, quita] = usePresencia(p.abierta); return montada ? <PaseAbierto {...p} alFin={quita} /> : null; }
+
+function PantallaAbierta({ abierta, alCerrar, alFin, titulo, encima, children }) {
+  const caja = useRef(null); const [bajo, setBajo] = useState(false); useCapa((q) => crearPantalla(caja.current, { modo: 'lado', debajo: encima ? caja.current.closest('.sc').querySelector('.sc-pantalla') : fondo(caja.current), ...q }), abierta, alCerrar, alFin); useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
+  return <section ref={caja} className="sc-pantalla" role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1}><header className={bajo ? 'bajo' : ''}><button type="button" aria-label="Regresar" onClick={alCerrar}><ChevronLeft size={26} strokeWidth={2.2} /></button><b>{titulo}</b></header><div data-rollo className="sc-pantalla-in" onScroll={(e) => setBajo(e.currentTarget.scrollTop > 44)}><h1>{titulo}</h1>{children}</div></section>;
+}
+/** Una pantalla que entra por la derecha, encima de la app. Se regresa con la flecha o deslizando desde donde sea. `encima` = va sobre otra pantalla. */
+export function Pantalla(p) { const [montada, quita] = usePresencia(p.abierta); return montada ? <PantallaAbierta {...p} alFin={quita} /> : null; }
+/** Un interruptor. */
+export function Interruptor({ si, alCambiar, children, nota }) { return <button type="button" role="switch" aria-checked={si} className="sc-inter" onClick={() => { toque(); alCambiar(!si); }}><span><b>{children}</b>{nota && <small>{nota}</small>}</span><i /></button>; }
