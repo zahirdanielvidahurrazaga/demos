@@ -4,7 +4,7 @@ import { Bell, CalendarDays, Check, ChevronRight, Dumbbell, MessageCircle, QrCod
 import { DIAS, hora, pesos } from '../sucursales';
 import { Logo, useAhora } from '../sitio/piezas';
 import { CLIENTES, COACHES, EJERCICIOS, PRECIO, TECNICA } from './datos';
-import { cobra, diSintio, leiAvisos, marcaSerie, mide, useSeguimiento } from './almacen';
+import { adentro, cobra, diSintio, leiAvisos, marcaSerie, mide, useSeguimiento } from './almacen';
 import { corto, kgTxt, mideTxt, sesion } from './cuentas';
 import { HORAS, ahorita, dice, hoyK, masDias } from './dia';
 import { Camino, Kilos } from './Avances';
@@ -24,16 +24,16 @@ function Descanso({ hasta, alAcabar }) {
   return <div className="sc-descanso" role="timer"><span>Descansa</span><b>{Math.floor(t / 60)}:{String(t % 60).padStart(2, '0')}</b><button type="button" onClick={alAcabar}>Terminar</button></div>;
 }
 export function BarrasGente({ a }) { return <div className="sc-barras" role="img" aria-label="Personas por hora">{HORAS.map((h, k) => <i key={h} className={k === a.i ? 'ya' : ''} style={{ '--v': a.g[k] / a.max }}>{(h % 3 === 0) && <span>{horaCorta(h).replace('.m.', 'm')}</span>}</i>)}</div>; }
-function Gente({ t }) {
-  const a = ahorita(SUC, t); const manana = ahorita(SUC, { dia: (t.dia + 1) % 7, min: 0 });
+function Gente({ s, t }) {
+  const a = ahorita(SUC, t); const n = adentro(s, SUC); const manana = ahorita(SUC, { dia: (t.dia + 1) % 7, min: 0 });
   return (
     <section className="sc-tarjeta sc-gente"><h2>Gente en el gimnasio</h2>
-      <p>{a.abierto ? <><b>{a.n} personas ahorita.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` Mañana lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
+      <p>{a.abierto ? <><b>{n === 1 ? 'Una persona ahorita' : `${n} personas ahorita`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` Mañana lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
   );
 }
 function Hoy({ s, t, alSemana, alEj, alPausa }) {
   const { dia } = t; const x = sesion(s, YO.id, dia); const [visto, setVisto] = useState(s.cambio?.n || 0); const nuevo = s.cambio?.id === YO.id && s.cambio.n > visto ? s.cambio : null;
-  if (!x) { const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[YO.id][d]); return <><header className="sc-alto"><h1>Hoy descansas</h1><p>{sig === undefined ? `${MI.nombre} todavía no arma tu semana.` : `Tu siguiente sesión es ${s.semanas[YO.id][sig].titulo.toLowerCase()}, el ${DIAS[sig].toLowerCase()}.`}</p></header><button type="button" className="sc-boton" onClick={alSemana}>Ver mi semana</button><Gente t={t} /></>; }
+  if (!x) { const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[YO.id][d]); return <><header className="sc-alto"><h1>Hoy descansas</h1><p>{sig === undefined ? `${MI.nombre} todavía no arma tu semana.` : `Tu siguiente sesión es ${s.semanas[YO.id][sig].titulo.toLowerCase()}, el ${DIAS[sig].toLowerCase()}.`}</p></header><button type="button" className="sc-boton" onClick={alSemana}>Ver mi semana</button><Gente s={s} t={t} /></>; }
   return (
     <>
       <header className="sc-alto"><h1>{x.titulo}</h1><p>{x.acabo ? `Sesión completa. ${MI.nombre} ya la vio.` : `Con ${MI.nombre}. Llevas ${x.van} de ${x.total} series.`}</p><i className="sa-llena"><i style={{ transform: `scaleX(${x.van / x.total})` }} /></i></header>
@@ -44,7 +44,7 @@ function Hoy({ s, t, alSemana, alEj, alPausa }) {
           {ya && <div className="st-sentir"><span>¿Cómo se sintió?</span>{SENTIR.map((v) => <button key={v} type="button" aria-pressed={x.h[i]?.sintio === v} onClick={() => diSintio(YO.id, dia, i, v)}>{v}</button>)}</div>}
         </article>
       ); })}
-      <Gente t={t} />
+      <Gente s={s} t={t} />
     </>
   );
 }
