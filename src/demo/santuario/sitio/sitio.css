@@ -74,7 +74,7 @@
   .st-sigue { --tf: 280px; gap: 32px; padding: 84px var(--sn-pad); } .st-preg details p { padding-right: 0; }
 }
 @media (max-aspect-ratio: 9/10) {
-  .st-ejer { --m: min(16.6svh, 37vw); } .st-linea img { left: calc(var(--xv) * 1%); } .st-larga { left: 34%; } .st-linea img:nth-of-type(3) { left: 33%; }
+  .st-ejer { --m: min(15.4svh, 37vw); } .st-linea img { left: calc(var(--xv) * 1%); } .st-larga { left: 0; border-radius: 0; } .st-linea img:nth-of-type(3) { left: 33%; }
   .st-paso { top: auto; width: auto; right: var(--sn-pad); bottom: calc(52px + env(safe-area-inset-bottom, 0px)); justify-content: end; } .st .st-paso h3 { font-size: min(13.6vw, 7svh); } .st-paso h3 span { display: inline; white-space: normal; } .st-paso > b { margin-top: 6px; font-size: 16px; } .st-paso > p { margin-top: 10px; font-size: min(17px, 2.05svh); line-height: 1.42; } .st-paso dl { margin-top: 12px; padding-top: 11px; gap: 12px; } .st-paso dt { font-size: 13px; } .st-paso dd { font-size: 14px; }
   .st-fijo ol { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); gap: 6px; } .st-fijo ol span { display: none; } .sn .st-fijo ol button { padding: 12px 0; }
   .st-entrada.santuario > .st-lugar::after { content: ''; position: absolute; inset: 44% 0 0; background: linear-gradient(transparent, #000 62%); } .st-entrada.elite > .st-lugar::after { inset: 36% 0 0; background: linear-gradient(transparent, var(--azul) 66%); } .st-entrada.cancun > .st-lugar::after { content: ''; position: absolute; inset: 44% 0 0; background: linear-gradient(transparent, #c9c7c4 58%); }
