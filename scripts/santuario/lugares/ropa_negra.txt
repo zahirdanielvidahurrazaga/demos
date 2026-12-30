@@ -1,0 +1,4 @@
+for m in bpy.data.materials:
+    if m.use_nodes and m.name.startswith(('prenda','tela')):
+        b=m.node_tree.nodes.get('Principled BSDF')
+        if b: b.inputs['Sheen Weight'].default_value=.015; b.inputs['Specular IOR Level'].default_value=.22

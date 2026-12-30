@@ -32,3 +32,17 @@ POSTURAS={
  'arriba':dict(G=7.,hs=(0,.985,.10),al=100.,nud=1.55,codo=174.,polo=(0,0,-.75),pulgar=PUL_ARR,pierna=-3.),
  'manos':dict(G=180.,hs=(0,1.,.015),al=100.,nud=1.55,codo=174.,polo=(0,0,-.6),pulgar=PUL_ARR,dobla={'neck01':-4,'neck02':-10,'neck03':-16,'head':-22}),
 }
+# las etapas del front lever: encogido y una pierna
+import re as _re
+_s=src; assert "    if 'pierna' in Q:" in _s
+_s=_s.replace("    G=rot(ex,Q['G']); R=","""    for L,g in Q.get('cadera',{}).items():
+        for n in c.baja('upperleg01.'+L):
+            if n in R: R[n]=rot(ex,g)@R[n]
+    for L,g in Q.get('rodilla',{}).items():
+        for n in c.baja('lowerleg01.'+L):
+            if n in R: R[n]=rot(ex,g)@R[n]
+    G=rot(ex,Q['G']); R=""")
+_g=dict(vars(pose)); exec(compile(_s,'coloca2','exec'),_g); coloca2=_g['coloca2']
+_f=POSTURAS['front']
+POSTURAS['encogido']={**_f,'cadera':{'L':-118.,'R':-118.},'rodilla':{'L':128.,'R':128.}}
+POSTURAS['unapierna']={**_f,'cadera':{'R':-108.},'rodilla':{'R':118.}}

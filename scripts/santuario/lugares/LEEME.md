@@ -8,3 +8,5 @@ El mismo cuerpo de la portada (`../pelicula/`) en otras posturas y otros lugares
 - `finales.sh` y `finales2.sh` corren todo (unos 20 minutos en 4 núcleos; el grupo pide más de 8 GB de memoria) y `vuelca.py` lo pasa a webp.
 
 Las rutas apuntan a la máquina donde se hizo (`/home/claude/persona`).
+
+Segunda vuelta (29-dic): `lugar_santuario2.py` es la clase con una sola tira de luz; `simula.py` hace la playera con tela de verdad; `piel_fina.txt` y `ropa_negra.txt` afinan piel y ropa; `finales3.sh` corre todo eso.

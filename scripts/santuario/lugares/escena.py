@@ -1,6 +1,6 @@
 """Las entradas de cada sucursal: el mismo atleta en tres lugares. python escena.py <santuario|elite|cancun> <salida.png> --w --h --camara "((x,y,z),(x,y,z),lente)" """
 import sys,argparse,time,os
-ar=argparse.ArgumentParser(); ar.add_argument('lugar'); ar.add_argument('sal'); ar.add_argument('--w',type=int,default=960); ar.add_argument('--h',type=int,default=600); ar.add_argument('--m',type=int,default=16); ar.add_argument('--camara',required=True); ar.add_argument('--foco',type=float,default=0.); ar.add_argument('--f',type=float,default=4.); ar.add_argument('--umbral',type=float,default=.02); ar.add_argument('--hilos',type=int,default=0); ar.add_argument('--exp',type=float,default=0.); ar.add_argument('--gente',default="[('31',0,{})]"); ar.add_argument('--ex',default=''); ar.add_argument('--roll',type=float,default=0.)
+ar=argparse.ArgumentParser(); ar.add_argument('lugar'); ar.add_argument('sal'); ar.add_argument('--w',type=int,default=960); ar.add_argument('--h',type=int,default=600); ar.add_argument('--m',type=int,default=16); ar.add_argument('--camara',required=True); ar.add_argument('--foco',type=float,default=0.); ar.add_argument('--f',type=float,default=4.); ar.add_argument('--umbral',type=float,default=.02); ar.add_argument('--hilos',type=int,default=0); ar.add_argument('--exp',type=float,default=0.); ar.add_argument('--gente',default="[('31',0,{})]"); ar.add_argument('--ex',default=''); ar.add_argument('--pre',default=''); ar.add_argument('--roll',type=float,default=0.)
 AR=ar.parse_args(); FO='/home/claude/persona/foto/'; SI='/home/claude/persona/sitio/'; sys.path.insert(0,FO)
 RP_=lambda q:(FO+f'an/{q}{KK}.npz') if KK.isdigit() else (SI+f'{q}-{KK}.npz')
 src=open(FO+'foto_final.py').read().replace("d=np.load(FO+f'k{A.k}.npz')","d={**dict(np.load(FO+'an/fijo.npz')),**dict(np.load(RP_('p')))}").replace("dp=np.load(FO+f'k{A.k}.npz.pret.npz')['d']","dp=d['dist']").replace("p=np.load(FO+f'k{A.k}p.npz')","p=np.load(RP_('h'))")
@@ -42,7 +42,7 @@ def plano(tam,loc,rot_,m): bpy.ops.mesh.primitive_plane_add(size=tam,location=lo
 def soporte(x_,y0=.25):
     bpy.ops.mesh.primitive_cube_add(size=1,location=(x_,y0/2,0)); q=bpy.context.object; q.scale=(.012,y0,.05); q.data.materials.append(rojo); bpy.ops.mesh.primitive_cube_add(size=1,location=(x_,y0-.006,0)); q=bpy.context.object; q.scale=(.06,.012,.12); q.data.materials.append(rojo)
     for h_ in (-.042,.042): bpy.ops.mesh.primitive_cylinder_add(radius=.009,depth=.012,vertices=6,location=(x_,y0-.016,h_),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(simple('tor',(.1,.1,.1),.3,1.))
-exec(open(SI+f'lugar_{AR.lugar}.py').read())
+exec(AR.pre); exec(open(SI+f'lugar_{AR.lugar}.py').read())
 CA=eval(AR.camara); cam=bpy.data.cameras.new('c'); cam.lens=CA[2]; co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); co.location=CA[0]; co.rotation_mode='QUATERNION'; co.rotation_quaternion=(Vector(CA[1])-Vector(CA[0])).to_track_quat('-Z','Y'); s.camera=co
 if AR.foco: cam.dof.use_dof=True; cam.dof.focus_distance=AR.foco; cam.dof.aperture_fstop=AR.f
 r_=s.render; r_.resolution_x,r_.resolution_y=AR.w,AR.h; r_.filepath=AR.sal; s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'; s.view_settings.exposure=AR.exp
