@@ -30,7 +30,7 @@ function Calistenia() {
       <Titulo texto="Es entrenamiento de fuerza con el peso de tu propio cuerpo. En lugar de máquinas se usan barras, anillas, paralelas y el piso, con ejercicios como dominadas, fondos, lagartijas y sentadillas.">¿Qué es la calistenia?</Titulo>
       <ul className="sd-tres" onPointerLeave={() => setVa(null)}>{TRES.map(([id, n, t], i) => (
         <li key={id} className={`${id} ${va === i ? 'va' : va !== null ? 'no' : ''}`} style={{ '--i': i }} onPointerEnter={(e) => e.pointerType === 'mouse' && setVa(i)}>
-          <div className="sd-foto"><img src={`/santuario/secciones/${id}.webp`} alt="" loading="lazy" draggable="false" />{id === 'tecnica' && <svg viewBox="0 0 1200 1420" aria-hidden="true"><path d="M395 716 L1010 775" /><circle cx="395" cy="716" r="13" /><circle cx="690" cy="744" r="13" /><circle cx="1010" cy="775" r="13" /></svg>}</div>
+          <div className="sd-foto"><img src={`/santuario/secciones/${id}.webp`} alt="" loading="lazy" draggable="false" />{id === 'tecnica' && <svg viewBox="0 0 1200 1420" aria-hidden="true"><path d="M350 697 L925 745" /><circle cx="350" cy="697" r="13" /><circle cx="610" cy="719" r="13" /><circle cx="925" cy="745" r="13" /></svg>}</div>
           <div className="sd-dice"><h3>{n}</h3><p>{t}</p></div>
         </li>
       ))}</ul>
