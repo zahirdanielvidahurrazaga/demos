@@ -8,6 +8,7 @@ import { corto, cumple, ordenados, sesion } from './cuentas';
 import Programa, { Revision } from './Programa';
 import Avances from './Avances';
 import Mensajes from './Mensajes';
+import './coach.css';
 
 // LA PANTALLA DEL COACH. A la izquierda sus clientes, primero los que lo necesitan; a la derecha uno solo: su semana, sus avances y su plática.
 // La semana se edita ahí mismo y le cambia al cliente en su teléfono.
@@ -64,7 +65,7 @@ export default function Coach({ empieza = 'andrea', quien }) {
   useEffect(() => { if (ve === 'mensajes' && (abierto || window.innerWidth > 900)) lei(c.id); }, [ve, c.id, abierto, sinLeer]);
   const va = cumple(s, c.id, dia); const falta = lista.filter((x) => x.p.orden < 4).length;
   return (
-    <div className={`sa ${abierto ? 'con' : ''}`}>
+    <div className={`sa coach ${abierto ? 'con' : ''}`}>
       <aside>
         <header><p><select aria-label="Coach" value={coach} onChange={(e) => { setCoach(e.target.value); setCual(ordenados(s, e.target.value, dia)[0].c.id); setAbierto(false); }}>{COACHES.filter((x) => CLIENTES.some((q) => q.coach === x.id)).map((x) => <option key={x.id} value={x.id}>Coach {x.nombre}</option>)}</select></p><h2>{falta ? `${falta} te necesitan hoy` : 'Todos van al día'}</h2></header>
         <ul>{lista.map(({ c: q, p }) => { const x = sesion(s, q.id, dia); return <li key={q.id}><button type="button" aria-current={q.id === c.id} className={p.vivo ? 'vivo' : ''} onClick={() => { setCual(q.id); setAbierto(true); if (p.orden === 1) setVe('mensajes'); }}><b>{q.nombre}</b><span>{p.texto}</span>{x && <i className="sa-llena" aria-hidden="true"><i style={{ transform: `scaleX(${x.total ? x.van / x.total : 0})` }} /></i>}</button></li>; })}</ul>
