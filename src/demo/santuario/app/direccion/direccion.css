@@ -27,3 +27,5 @@
 @media (max-width: 860px) { .sd .sq-dos, .sd .sq-dos.con, .sd .sq-dos.fijo, .sd .sd-cuerpo.reportes { grid-template-columns: minmax(0, 1fr); } .sd .sq-dos.con > .sq-ficha { order: -1; position: relative; top: 0; max-height: none; } .sd .sq-dos > section, .sd .sq > section, .sd .sq-ficha, .sd .sg-izq > section { padding: 22px 16px; } .sd .sq section > header, .sd .sx-meses header { flex-wrap: wrap; } .sd .sx-barras { gap: 7px; } .sd .sx-barras span { font-size: 13px; } .sd .sq-cuenta li { grid-template-columns: 116px 1fr 28px; } .sd .sq-total { flex-wrap: wrap; } }
 .sd .sd-col { display: grid; gap: 14px; align-content: stretch; grid-template-rows: auto 1fr; min-width: 0; } .sd .sd-col > section { padding: 26px 28px 28px; background: #fff; border-radius: 3px; } .sd .sd-mapa:last-child { grid-column: 1 / -1; } .sd .sd-mapa:last-child i { aspect-ratio: auto; height: 34px; }
 @media (max-width: 860px) { .sd .sd-col > section { padding: 22px 16px; } }
+
+.sd h2 + p { margin-top: 7px; }
