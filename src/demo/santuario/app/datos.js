@@ -111,14 +111,16 @@ export const SOCIOS = [
   { id: 'mateo', nombre: 'Mateo Galván', de: 'santuario', plan: 'Gimnasio abierto', vence: 11 },
   { id: 'andres', nombre: 'Andrés Villa', de: 'santuario', plan: '3 clases a la semana', vence: 0, debe: 2, usa: [1, 3], caja: true },
   { id: 'renata', nombre: 'Renata Paz', de: 'santuario', plan: 'Clases ilimitadas', vence: 0, debe: 4 },
-  { id: 'hugo', nombre: 'Hugo Medina', de: 'santuario', plan: 'Clases ilimitadas', vence: 27 },
+  { id: 'hugo', nombre: 'Hugo Medina', de: 'santuario', plan: 'Clases ilimitadas', vence: 30, hoy: true },
   { id: 'pablo', nombre: 'Pablo Neri', de: 'santuario', plan: 'Clases ilimitadas', vence: 2, falta: 16 },
   { id: 'noemi', nombre: 'Noemí Castro', de: 'santuario', plan: '3 clases a la semana', vence: 4, usa: [1, 3] },
-  { id: 'sofia', nombre: 'Sofía Barrera', de: 'elite', plan: 'Full Access', vence: 5 },
+  { id: 'sofia', nombre: 'Sofía Barrera', de: 'elite', plan: 'Full Access', vence: 0, debe: 1 },
   { id: 'arturo', nombre: 'Arturo Leal', de: 'elite', plan: 'Clases', vence: 21, falta: 11 },
+  { id: 'lorena', nombre: 'Lorena Prado', de: 'elite', plan: 'Clases', vence: 2, caja: true },
+  { id: 'rodrigo', nombre: 'Rodrigo Peña', de: 'elite', plan: 'Full Access', vence: 30, hoy: true },
   { id: 'paola', nombre: 'Paola Quiroz', de: 'cancun', plan: 'Clases ilimitadas', vence: 14 },
   { id: 'gael', nombre: 'Gael Pech', de: 'cancun', plan: 'Clases ilimitadas', vence: 3 },
-  { id: 'ximena', nombre: 'Ximena Robledo', de: 'cancun', plan: '3 clases a la semana', vence: 25, usa: [2, 3] },
+  { id: 'ximena', nombre: 'Ximena Robledo', de: 'cancun', plan: '3 clases a la semana', vence: 30, hoy: true, usa: [2, 3] },
 ];
 
 // Lo que cuesta cada plan, para cobrar en Recepción y en Dirección.

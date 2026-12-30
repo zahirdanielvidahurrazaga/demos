@@ -16,7 +16,7 @@ export const conQue = (t) => `${t.marca} terminación ${t.fin}`;
 export function deArranque() {
   const hoy = hoyK(); const m = {};
   SOCIOS.forEach((q, i) => {
-    const proximo = masDias(hoy, q.debe ? -q.debe : q.vence); const tarjeta = q.caja ? null : TARJETAS[i % 2]; const monto = PRECIO[q.plan]; const mal = q.debe && !q.caja;
+    const proximo = q.hoy ? masMes(hoy) : masDias(hoy, q.debe ? -q.debe : q.vence); const tarjeta = q.caja ? null : TARJETAS[i % 2]; const monto = PRECIO[q.plan]; const mal = q.debe && !q.caja;
     const historial = [1, 2, 3, 4, 5].slice(0, 5 - (i % 3)).map((n) => ({ id: `${q.id}${n}`, k: masMes(proximo, -n), monto, con: tarjeta ? conQue(tarjeta) : 'Efectivo', estado: 'pagado', solo: !!tarjeta }));
     if (mal) historial.unshift({ id: `${q.id}x`, k: proximo, monto, con: conQue(tarjeta), estado: 'rechazado', solo: true });
     m[q.id] = { plan: q.plan, estado: mal ? 'rechazada' : 'activa', auto: !!tarjeta, tarjeta, proximo, historial, ...(mal && { intento: 1 + Math.floor(q.debe / CADA), otraVez: masDias(proximo, CADA * (1 + Math.floor(q.debe / CADA))) }) };

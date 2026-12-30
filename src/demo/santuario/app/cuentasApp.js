@@ -6,7 +6,7 @@ import { hoyK, masDias } from './dia';
 const daniel = CLIENTES[0];
 export const APP = {
   santuario: { suc: 'santuario', id: 'camila', nombre: 'Camila Duarte', plan: 'Clases ilimitadas', desde: 'mayo de 2026', meta: 'Hacer cinco dominadas seguidas', cuenta: true, sube: [0, 0, 1, 1, 1, 2, 2, 3, 3, 4], vino: [3, 4, 3, 5], racha: 6, habil: { front: [0, 12], muscle: [0, 2], manos: [1, 15] }, records: [['Dominadas seguidas', '4', 'Hace 3 días'], ['Suspensión en barra', '1:12', 'Hace 2 semanas'], ['Lagartijas seguidas', '18', 'Hace un mes']] },
-  elite: { ...daniel, suc: 'elite', desde: 'marzo de 2026', racha: 9, records: [['Dominada con peso', '+20 kg', 'Hace 4 días'], ['Front lever', '9 s', 'Hace una semana'], ['Fondo con peso', '+15 kg', 'Hace 3 semanas']] },
+  elite: { ...daniel, suc: 'elite', desde: 'marzo de 2026', racha: 9, records: [['Dominada con peso', '+20 kg', 'Hace 4 días'], ['Front lever', '9 s', 'Hace 2 días'], ['Fondo con peso', '+15 kg', 'Hace 3 semanas']] },
   cancun: { suc: 'cancun', id: 'paola', nombre: 'Paola Quiroz', plan: 'Clases ilimitadas', desde: 'junio de 2026', meta: 'Terminar un Hyrox completo', cuenta: true, sube: [1, 1, 2, 2, 3, 3, 4, 4, 5, 6], vino: [4, 3, 4, 4], racha: 4, habil: { front: [0, 6], muscle: [0, 1], manos: [0, 30] }, records: [['Correr 1 km', '4:48', 'Hace 5 días'], ['Remo, 1,000 m', '4:21', 'Hace 2 semanas'], ['Dominadas seguidas', '6', 'Hace una semana']] },
 };
 // Las ocho estaciones de un Hyrox, en su orden, con las marcas de Paola en segundos (la primera vez y la mejor).
