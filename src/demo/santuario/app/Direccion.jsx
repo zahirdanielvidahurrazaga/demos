@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DIAS, hora, pesos } from '../sucursales';
 import { useAhora } from '../sitio/piezas';
-import { CLIENTES, COACHES, NUMEROS } from './datos';
+import { CLIENTES, COACHES, MESES, NUMEROS } from './datos';
 import { adentro, socios, useSeguimiento, visitas } from './almacen';
 import { pulso, sesion } from './cuentas';
 import { debe } from './membresia';
@@ -13,7 +13,9 @@ import Pagos from './direccion/Pagos';
 import Equipo from './direccion/Equipo';
 import Reportes from './direccion/Reportes';
 import Avisos from './direccion/Avisos';
+import Personales from './direccion/Personales';
 import './direccion/direccion.css';
+import './direccion/caras.css';
 
 // DIRECCIÓN. Seis secciones: resumen, clientes, pagos, equipo, reportes y avisos. Se ven las tres sucursales juntas o una sola. Los números son de ejemplo.
 // De Cri Cri: los pendientes de hoy, los avisos ya escritos, el calendario de días cerrados y el mensaje de pago listo para mandar. De Atlas: gente adentro, el mapa de horas llenas y la ficha del cliente. De Alma: el camino de cada visita hasta que se inscribe. De Be Fit: los cobros que se hacen solos.
@@ -28,11 +30,12 @@ function Resumen({ s, t, de, setDe, alCoach, ir }) {
   return (
     <>
       <section className="sd-alto"><div><p>Ingresos del mes</p><strong>{pesos(entra)}</strong><span>{por(entra, suma(ks, 'entraAntes'))}% más que el mes pasado</span></div><div><p>Clientes activos</p><strong>{activos}</strong><span>{suma(ks, 'nuevos')} nuevos y {suma(ks, 'bajas')} bajas este mes</span></div><div><p>{!cerrado ? 'Adentro ahora' : cuando === dia ? 'Vinieron hoy' : cuando === (dia + 6) % 7 ? 'Vinieron ayer' : `Vinieron el ${DIAS[cuando].toLowerCase()}`}</p><strong>{hay}</strong><span>{de === 'todas' ? ahora.map(([k, a]) => `${nom(k)} ${a}`).join(', ') : 'Según el lector de la entrada'}</span></div></section>
+      {de === 'elite' && <Personales s={s} dia={dia} alCoach={alCoach} />}
       <section className="sd-toca"><h2>Pendientes de hoy</h2><ol>{toca.map((x) => <li key={x.t}><button type="button" onClick={x.ir}><b>{x.t}</b><span>{x.d}</span></button></li>)}{!toca.length && <li className="nada">No hay nada pendiente.</li>}</ol></section>
-      <div className="sd-col"><section className="sd-suc"><h2>Ingresos por sucursal</h2>{TRES.map((k) => { const n = NUMEROS[k]; return <button key={k} type="button" className={de !== 'todas' && de !== k ? 'no' : ''} onClick={() => setDe(de === k ? 'todas' : k)}><b>{nom(k)}</b><i style={{ '--v': n.entra / mas }} /><span>{pesos(n.entra)}</span><em>{n.activos} clientes</em></button>; })}</section>
+      <div className="sd-col">{de !== 'todas' ? <section className="sx-de"><h2>De dónde sale el dinero</h2><ul>{MESES[de].de.map(([n, p]) => <li key={n}><b>{n}</b><span>{pesos(Math.round((NUMEROS[de].entra * p) / 100))}</span><i style={{ '--v': p / MESES[de].de[0][1] }} /></li>)}</ul></section> : <section className="sd-suc"><h2>Ingresos por sucursal</h2>{TRES.map((k) => { const n = NUMEROS[k]; return <button key={k} type="button" onClick={() => setDe(k)}><b>{nom(k)}</b><i style={{ '--v': n.entra / mas }} /><span>{pesos(n.entra)}</span><em>{n.activos} clientes</em></button>; })}</section>}
       <section className="sd-turno"><h2>Trabajando ahorita</h2><ul>{enTurno.map((e) => <li key={e.id}><b>{e.nombre}</b><span>{e.puesto}, {nom(e.de)}</span><em>{andaEn(s, e, t).t}</em></li>)}{!enTurno.length && <li className="nada">No hay nadie en turno. {t.min < 360 || t.min > 1290 ? 'El gimnasio está cerrado.' : ''}</li>}</ul><button type="button" className="sd-boton claro" onClick={() => ir('equipo')}>Ver todo el equipo</button></section></div>
       <section className="sd-mapa"><h2>Horas con más gente en {nom(cual)}</h2><p>Lo más lleno es el {DIAS[llena[1]].toLowerCase()} a las {hora(`${HORAS[llena[2]]}:00`, true)}, con {llena[0]} personas. {llena[0] >= 40 ? 'Conviene tener dos coaches a esa hora.' : 'Un coach alcanza en todas las horas.'}</p><div role="img" aria-label={`Personas por día y hora en ${nom(cual)}`}><u />{HORAS.map((h) => <small key={h}>{h % 3 === 0 ? hora(`${h}:00`, true).replace('.m.', 'm') : ''}</small>)}{mapa.map((f, d) => [<b key={`d${d}`}>{DIAS[d].slice(0, 3)}</b>, ...f.map((n, h) => <i key={`${d}${h}`} title={`${DIAS[d]}, ${hora(`${HORAS[h]}:00`, true)}: ${n} personas`} className={d === t.dia && h === Math.floor(t.min / 60) - 6 ? 'ya' : ''} style={{ '--v': n / tope }} />)])}</div></section>
-      {(de === 'todas' || de === 'elite') && <section className="sd-coach"><h2>Seguimiento de clientes personales</h2>{coaches.map((c) => <button key={c.id} type="button" onClick={() => alCoach(c.id)}><b>{c.nombre}</b><span>{c.n} clientes</span><span>{c.hecho === null ? 'Empieza la semana' : `${c.hecho}% de las series hechas`}</span><em>{c.falta ? `${c.falta} por atender` : 'Al día'}</em></button>)}</section>}
+      {de === 'todas' && <section className="sd-coach"><h2>Seguimiento de clientes personales</h2>{coaches.map((c) => <button key={c.id} type="button" onClick={() => alCoach(c.id)}><b>{c.nombre}</b><span>{c.n} clientes</span><span>{c.hecho === null ? 'Empieza la semana' : `${c.hecho}% de las series hechas`}</span><em>{c.falta ? `${c.falta} por atender` : 'Al día'}</em></button>)}</section>}
     </>
   );
 }
@@ -40,7 +43,7 @@ function Resumen({ s, t, de, setDe, alCoach, ir }) {
 export default function Direccion({ alCoach }) {
   const s = useSeguimiento(); const t = useAhora(); const [de, setDe] = useState('elite'); const [ve, setVe] = useState(() => { const k = new URLSearchParams(window.location.search).get('ve'); return SECC.some(([x]) => x === k) ? k : 'resumen'; }); const [dato, setDato] = useState(null); const ir = (k, x = null) => { setDato(x); setVe(k); window.scrollTo({ top: 0 }); }; const avisosPago = socios(s).filter((q) => debe(s, q.id)).length;
   return (
-    <div className="sd">
+    <div className="sd" data-de={de}>
       <header><h1>Dirección</h1><nav aria-label="Secciones">{SECC.map(([k, n]) => <button key={k} type="button" aria-current={ve === k} onClick={() => ir(k)}>{n}{k === 'pagos' && avisosPago > 0 && <em>{avisosPago}</em>}</button>)}</nav><div aria-label="Sucursal" role="group">{['todas', ...TRES].map((k) => <button key={k} type="button" aria-pressed={de === k} onClick={() => setDe(k)}>{nom(k)}</button>)}</div></header>
       <div className={`sd-cuerpo ${ve}`} key={ve}>{ve === 'resumen' ? <Resumen s={s} t={t} de={de} setDe={setDe} alCoach={alCoach} ir={ir} /> : ve === 'clientes' ? <Clientes s={s} de={de} filtro={dato || 'todos'} alCoach={alCoach} ir={ir} /> : ve === 'pagos' ? <Pagos s={s} de={de} /> : ve === 'equipo' ? <Equipo s={s} t={t} de={de} alCoach={alCoach} /> : ve === 'reportes' ? <Reportes s={s} de={de} /> : <Avisos key={dato?.id || de} s={s} de={de} fecha={dato} />}</div>
     </div>

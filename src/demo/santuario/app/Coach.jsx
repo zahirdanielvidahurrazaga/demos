@@ -58,8 +58,8 @@ function Semana({ c, s, hoy }) {
   );
 }
 
-export default function Coach({ empieza = 'andrea' }) {
-  const s = useSeguimiento(); const { dia } = useAhora(); const [coach, setCoach] = useState(empieza); const [abierto, setAbierto] = useState(false); const [ve, setVe] = useState('semana'); const lista = ordenados(s, coach, dia); const [cual, setCual] = useState(() => lista[0].c.id);
+export default function Coach({ empieza = 'andrea', quien }) {
+  const s = useSeguimiento(); const { dia } = useAhora(); const [coach, setCoach] = useState(empieza); const [abierto, setAbierto] = useState(!!quien); const [ve, setVe] = useState('semana'); const lista = ordenados(s, coach, dia); const [cual, setCual] = useState(() => (lista.some((x) => x.c.id === quien) ? quien : lista[0].c.id));
   const c = CLIENTES.find((x) => x.id === cual); const sinLeer = s.leido[c.id] === false;
   useEffect(() => { if (ve === 'mensajes' && (abierto || window.innerWidth > 900)) lei(c.id); }, [ve, c.id, abierto, sinLeer]);
   const va = cumple(s, c.id, dia); const falta = lista.filter((x) => x.p.orden < 4).length;
