@@ -18,10 +18,10 @@ const horaCorta = (h) => hora(`${h}:00`, true);
 
 export function BarrasGente({ a }) { return <div className="sc-barras" role="img" aria-label="Personas por hora">{HORAS.map((h, k) => <i key={h} className={k === a.i ? 'ya' : ''} style={{ '--v': a.g[k] / a.max }}>{(h % 3 === 0) && <span>{horaCorta(h).replace('.m.', 'm')}</span>}</i>)}</div>; }
 export function Gente({ s, t, suc }) {
-  const a = ahorita(suc, t); const n = adentro(s, suc); const manana = ahorita(suc, { dia: (t.dia + 1) % 7, min: 0 });
+  const a = ahorita(suc, t); const n = adentro(s, suc); const antes = !a.abierto && a.i < 0 && a.calma !== null; const manana = antes ? a : ahorita(suc, { dia: (t.dia + 1) % 7, min: 0 });
   return (
     <section className="sc-tarjeta"><h2>Gente en el gimnasio</h2>
-      <p>{a.abierto ? <><b>{n === 0 ? 'Nadie ahorita' : n === 1 ? 'Una persona ahorita' : `${n} personas ahorita`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` Mañana lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
+      <p>{a.abierto ? <><b>{n === 0 ? 'Nadie ahorita' : n === 1 ? 'Una persona ahorita' : `${n} personas ahorita`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` ${antes ? 'Hoy' : 'Mañana'} lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
   );
 }
 /** Los siete días, con los que ya vino y los que le tocan. */
