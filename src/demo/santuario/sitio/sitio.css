@@ -72,7 +72,7 @@
   .st-ven { display: grid; padding-bottom: 60px; } .st-cierre .st-boton { justify-self: start; }
 }
 @media (max-aspect-ratio: 9/10) {
-  .st-camino { --m: min(22svh, 45vw); } .st-palabras b { top: 73svh; margin-top: 0; font-size: calc(var(--mide-alto) * 1vw); } .st-palabras b.en-dos { display: block; } .st-fijo ol { display: none; } .st-dichos p { right: var(--sn-pad); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); font-size: 30px; }
+  .st-camino { --m: min(22svh, 45vw); } .st-linea img[alt='Front lever'] { margin-left: -9vw; } .st-palabras b { top: 73svh; margin-top: 0; font-size: calc(var(--mide-alto) * 1vw); } .st-palabras b.en-dos { display: block; } .st-fijo ol { display: none; } .st-dichos p { right: var(--sn-pad); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); font-size: 30px; }
   .st-entrada.santuario > .st-lugar::after { content: ''; position: absolute; inset: 66% 0 0; background: linear-gradient(transparent, #000 70%); }
   .st-entrada > div, .st-entrada.santuario > div, .st-entrada.elite > div, .st-entrada.cancun > div, .st-entrada.dentro.santuario > div { left: var(--sn-pad); right: var(--sn-pad); top: auto; width: auto; bottom: calc(36px + env(safe-area-inset-bottom, 0px)); gap: 18px; } .st-entrada.elite > .st-lugar img { object-position: 50% 50%; } .st-nombre { font-size: 37.5vw; }
   .st-cab { grid-template-columns: 1fr auto; padding-top: 10px; } .st-cab nav { display: none; } .st-clases li { grid-template-columns: 1fr; gap: 8px; } .st-clases b { font-size: 25vw; } .st-clases > div { display: grid; justify-items: start; margin-top: 60px; } .st-llegar div { flex-wrap: wrap; } .st-pie { display: grid; justify-items: start; }
