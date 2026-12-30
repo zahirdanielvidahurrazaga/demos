@@ -51,3 +51,14 @@ export default function Seguimiento() {
     </section>
   );
 }
+
+/** La rutina sola, sin coach: la que se ve en el teléfono de «Programación en línea». */
+export function Rutina() {
+  const [hechas, setHechas] = useState({ dom: 4, rem: 1 }); const van = Object.values(hechas).reduce((n, x) => n + x, 0);
+  return (
+    <div className="st-app">
+      <div className="st-app-alto"><span>Hoy</span><b>Jalón</b><p>Llevas {van} de {TODAS} series</p><i className="st-app-barra"><Motion.i animate={{ scaleX: van / TODAS }} transition={{ type: 'spring', stiffness: 260, damping: 32 }} /></i></div>
+      {EJERCICIOS.map((e) => { const n = hechas[e.id] || 0; return <div key={e.id} className="st-ej"><div><b>{e.nombre}</b><span>{e.meta}{e.kg ? ` · +${e.kg} kg` : ''}</span></div><div className="st-series">{Array.from({ length: e.series }, (_, i) => <button key={i} type="button" aria-pressed={i < n} aria-label={`${e.nombre}, serie ${i + 1}`} onClick={() => setHechas((h) => ({ ...h, [e.id]: h[e.id] === i + 1 ? i : i + 1 }))}>{i < n ? <Check size={20} strokeWidth={3} /> : i + 1}</button>)}</div></div>; })}
+    </div>
+  );
+}

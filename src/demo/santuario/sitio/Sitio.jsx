@@ -1,4 +1,6 @@
-import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { MapPin, Plus } from 'lucide-react';
+import Telefono from '../../arda/app/Telefono';
 import { SUCURSALES } from '../sucursales';
 import { integrado } from '../portadas/comun';
 import Portada from '../portadas/Portada';
@@ -6,40 +8,54 @@ import Cabeza from './Cabeza';
 import Ejercicios from './Ejercicios';
 import Lugares from './Lugares';
 import { pideVisita } from './Visita';
+import { Rutina } from './Seguimiento';
 import { Logo, Titulo, useAsoma } from './piezas';
 import './sitio.css';
+import './diseno.css';
 
 // EL INICIO. En orden: qué es la calistenia, qué ejercicios se entrenan, qué servicios hay, dónde están y las preguntas que hace todo el que llega. Cada parte abre igual: un título que dice
 // de qué se trata y un párrafo que lo explica (Zahir, 29-dic: «títulos y párrafos adecuados y no conceptuales»). Horarios y precios viven en la página de cada sucursal (Sucursal.jsx).
 const ENLACES = [['calistenia', 'Calistenia'], ['ejercicios', 'Ejercicios'], ['servicios', 'Servicios'], ['sucursales', 'Sucursales'], ['preguntas', 'Preguntas']];
 
+// Tres fotos altas, juntas. La que se toca o se señala se abre; las otras se hacen a un lado. En «Técnica» se dibuja la línea que el coach corrige: hombro, cadera y tobillo.
+const TRES = [
+  ['fuerza', 'Fuerza', 'Aprendes a jalar, empujar y sostener tu propio peso. Trabajas varios músculos en cada ejercicio, no uno por uno.'],
+  ['tecnica', 'Técnica', 'Un coach revisa tu postura en cada clase y te corrige antes de subir la dificultad, para que avances sin lastimarte.'],
+  ['niveles', 'Para todos los niveles', 'Cada ejercicio tiene una versión más fácil y otra más difícil. En la misma clase entrena quien empieza y quien ya compite.'],
+];
 function Calistenia() {
-  const [ref, asoma] = useAsoma();
+  const [ref, asoma] = useAsoma(); const [va, setVa] = useState(null);
   return (
     <section id="calistenia" ref={ref} className={`st-sec st-que ${asoma}`} aria-label="Qué es la calistenia">
       <Titulo texto="Es entrenamiento de fuerza con el peso de tu propio cuerpo. En lugar de máquinas se usan barras, anillas, paralelas y el piso, con ejercicios como dominadas, fondos, lagartijas y sentadillas.">¿Qué es la calistenia?</Titulo>
-      <ul>
-        <li><h3>Fuerza</h3><p>Aprendes a jalar, empujar y sostener tu propio peso. Trabajas varios músculos en cada ejercicio, no uno por uno.</p></li>
-        <li><h3>Técnica</h3><p>Un coach revisa tu postura en cada clase y te corrige antes de subir la dificultad, para que avances sin lastimarte.</p></li>
-        <li><h3>Para todos los niveles</h3><p>Cada ejercicio tiene una versión más fácil y otra más difícil. En la misma clase entrena quien empieza y quien ya compite.</p></li>
-      </ul>
+      <ul className="sd-tres" onPointerLeave={() => setVa(null)}>{TRES.map(([id, n, t], i) => (
+        <li key={id} className={`${id} ${va === i ? 'va' : va !== null ? 'no' : ''}`} style={{ '--i': i }} onPointerEnter={(e) => e.pointerType === 'mouse' && setVa(i)}>
+          <div className="sd-foto"><img src={`/santuario/secciones/${id}.webp`} alt="" loading="lazy" draggable="false" />{id === 'tecnica' && <svg viewBox="0 0 1200 1420" aria-hidden="true"><path d="M395 716 L1010 775" /><circle cx="395" cy="716" r="13" /><circle cx="690" cy="744" r="13" /><circle cx="1010" cy="775" r="13" /></svg>}</div>
+          <div className="sd-dice"><h3>{n}</h3><p>{t}</p></div>
+        </li>
+      ))}</ul>
     </section>
   );
 }
 
+// Los servicios se apilan: cada uno llena la pantalla con su foto y el siguiente se le sube encima.
 const SERVICIOS = [
-  ['Clases en grupo', 'Las dirige un coach y duran hora y media. Cada día se trabaja una parte distinta del cuerpo. No se aparta lugar: llegas a la hora de la clase y entrenas.', 'Santuario, Elite y Cancún'],
-  ['Gimnasio abierto', 'Usas las barras, las anillas y el equipo a la hora que quieras, con tu propia rutina. Es para alumnos que ya entrenan por su cuenta.', 'Santuario y Elite'],
-  ['Entrenamiento personal', 'Un coach revisa cómo estás, arma tu programa y entrena contigo. Tus sesiones, tus pesos y tus avances quedan en la app.', 'Santuario y Elite'],
-  ['Programación en línea', 'Recibes tu rutina en la app, marcas lo que hiciste y mandas video de tus series para que tu coach las corrija. Sirve si vives en otra ciudad o viajas mucho.', 'En línea'],
-  ['Kids', 'Clases para niños de 6 a 12 años. Aprenden a colgarse, saltar, rodar y mantener el equilibrio, con un coach.', 'Elite y Cancún'],
+  ['clases', 'Clases en grupo', 'Las dirige un coach y duran hora y media. Cada día se trabaja una parte distinta del cuerpo. No se aparta lugar: llegas a la hora de la clase y entrenas.', ['santuario', 'elite', 'cancun']],
+  ['abierto', 'Gimnasio abierto', 'Usas las barras, las anillas y el equipo a la hora que quieras, con tu propia rutina. Es para alumnos que ya entrenan por su cuenta.', ['santuario', 'elite']],
+  ['personal', 'Entrenamiento personal', 'Un coach revisa cómo estás, arma tu programa y entrena contigo. Tus sesiones, tus pesos y tus avances quedan en la app.', ['santuario', 'elite']],
+  ['linea', 'Programación en línea', 'Recibes tu rutina en la app, marcas lo que hiciste y mandas video de tus series para que tu coach las corrija. Sirve si vives en otra ciudad o viajas mucho.', []],
+  ['kids', 'Kids', 'Clases para niños de 6 a 12 años. Aprenden a colgarse, saltar, rodar y mantener el equilibrio, con un coach.', ['elite', 'cancun']],
 ];
-function Servicios() {
-  const [ref, asoma] = useAsoma();
+function Servicios({ alEntrar }) {
   return (
-    <section id="servicios" ref={ref} className={`st-sec st-serv ${asoma}`} aria-label="Servicios">
+    <section id="servicios" className="st-sec st-serv" aria-label="Servicios">
       <Titulo texto="Puedes entrenar en grupo, por tu cuenta o con un coach para ti. Si no sabes cuál te conviene, agenda una visita y lo platicas con un coach.">Servicios</Titulo>
-      <ul>{SERVICIOS.map(([n, t, d]) => <li key={n}><h3>{n}</h3><p>{t}</p><span>{d}</span></li>)}</ul>
+      <ul className="sd-pila">{SERVICIOS.map(([id, n, t, d], i) => (
+        <li key={id} className={id} style={{ '--i': i }}><article>
+          {id === 'linea' ? <div className="sd-tel"><Telefono><Rutina /></Telefono></div> : <img src={`/santuario/secciones/${id}.webp`} alt="" loading="lazy" draggable="false" />}
+          <div className="sd-dice"><h3>{n}</h3><p>{t}</p><div className="sd-donde">{d.map((k) => <button key={k} type="button" onClick={() => alEntrar(k)}><MapPin size={16} strokeWidth={2.2} />{SUCURSALES[k].nombre}</button>)}{!d.length && <span>En línea</span>}</div></div>
+        </article></li>
+      ))}</ul>
     </section>
   );
 }
@@ -55,8 +71,9 @@ function Preguntas() {
   const [ref, asoma] = useAsoma();
   return (
     <section id="preguntas" ref={ref} className={`st-sec st-preg ${asoma}`} aria-label="Preguntas frecuentes">
-      <Titulo texto="Lo que más nos preguntan antes de venir por primera vez. Si tu duda no está aquí, escríbenos por Instagram.">Preguntas frecuentes</Titulo>
-      <div>{PREGUNTAS.map(([p, r], i) => <details key={p} name="st-preg" open={i === 0}><summary>{p}<Plus size={24} /></summary><p>{r}</p></details>)}</div>
+      <div className="sd-cuelga" aria-hidden="true"><i className="sd-barra" /><img src="/santuario/camino/colgado.webp" alt="" loading="lazy" draggable="false" /></div>
+      <div className="sd-dudas"><Titulo texto="Lo que más nos preguntan antes de venir por primera vez. Si tu duda no está aquí, escríbenos por Instagram.">Preguntas frecuentes</Titulo>
+        <div>{PREGUNTAS.map(([p, r], i) => <details key={p} name="st-preg" open={i === 0}><summary>{p}<Plus size={24} /></summary><p>{r}</p></details>)}</div></div>
     </section>
   );
 }
@@ -71,4 +88,4 @@ function Cierre({ alEntrar }) {
     </footer>
   );
 }
-export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }
+export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }

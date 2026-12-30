@@ -5,6 +5,9 @@ import { cargarLetras, limpio } from './portadas/comun';
 import Sitio from './sitio/Sitio';
 import Sucursal from './sitio/Sucursal';
 import Visita from './sitio/Visita';
+import Entrar from './sitio/Entrar';
+import Cortina, { pasa } from './sitio/Cortina';
+import BotonCompleta, { useCompleta } from './sitio/Completa';
 import Coach from './app/Coach';
 import Direccion from './app/Direccion';
 import Recepcion from './app/Recepcion';
@@ -23,7 +26,9 @@ import './app/app.css';
 //   ?rol=cliente  la app del cliente de Elite, en un teléfono
 //   ?rol=coach    la pantalla del coach
 // ?logo=barra deja el logo solo en la barra de arriba (sin él, va integrado: también en la portada y al final).
-// ?limpio=1 quita la barra de KaiZen, para capturas. Los datos de las sucursales están en `sucursales.js`; las personas de ejemplo, en `app/datos.js`.
+// El botón de abajo a la derecha llena la pantalla y esconde la barra de KaiZen (sitio/Completa.jsx). ?limpio=1 las quita desde el principio, para capturas.
+// Desde el sitio se inicia sesión con una cuenta de ejemplo (sitio/Entrar.jsx, app/sesion.js) y se abre la app, el coach o Dirección.
+// Al entrar a una sucursal, cada una tiene su paso (sitio/Cortina.jsx). Los datos de las sucursales están en `sucursales.js`; las personas de ejemplo, en `app/datos.js`.
 // ─────────────────────────────────────────────────────────────────────────────
 const ROLES = [{ id: 'sitio', etiqueta: 'Sitio', Icon: Globe }, { id: 'direccion', etiqueta: 'Dirección', Icon: LayoutDashboard }, { id: 'recepcion', etiqueta: 'Recepción', Icon: ScanLine }, { id: 'coach', etiqueta: 'Coach', Icon: ClipboardList }, { id: 'cliente', etiqueta: 'Cliente', Icon: Smartphone }];
 const GUIA = {
@@ -37,22 +42,24 @@ const enDe = () => { const e = new URLSearchParams(window.location.search).get('
 const rolDe = () => { const r = new URLSearchParams(window.location.search).get('rol'); return ROLES.some((x) => x.id === r) ? r : 'sitio'; };
 
 export default function SantuarioDemo() {
-  const [rol, setRol] = useState(rolDe); const [en, setEn] = useState(enDe); const [guia, setGuia] = useState(false); const [coach, setCoach] = useState('andrea'); const barra = useRef(null); const [alto, setAlto] = useState(limpio() ? 0 : 76); useState(cargarLetras);
+  const [rol, setRol] = useState(rolDe); const [en, setEn] = useState(enDe); const [guia, setGuia] = useState(false); const [coach, setCoach] = useState('andrea'); const barra = useRef(null); const [mide, setMide] = useState(limpio() ? 0 : 76); const [completa, alterna] = useCompleta(); const sola = completa || limpio(); const alto = sola ? 0 : mide; useState(cargarLetras);
   useEffect(() => { const t = document.title; const f = document.body.style.background; document.title = 'Santuario · Demo'; document.body.style.background = '#000'; if (limpio()) document.documentElement.style.scrollbarWidth = 'none'; window.scrollTo(0, 0); return () => { document.title = t; document.body.style.background = f; }; }, []);
-  useLayoutEffect(() => { const x = barra.current; if (!x) return undefined; const o = new ResizeObserver(() => setAlto(x.offsetHeight || 76)); o.observe(x); return () => o.disconnect(); }, []);
+  useLayoutEffect(() => { const x = barra.current; if (!x) return undefined; const o = new ResizeObserver(() => setMide(x.offsetHeight || 76)); o.observe(x); return () => o.disconnect(); }, [sola]);
   // entrar a una sucursal y volver: cambia la dirección, para que «atrás» del navegador también funcione. Al volver, regresa a donde iba en el inicio
   const donde = useRef(0);
-  const abre = useCallback((id, ancla) => {
+  const abre = useCallback((id, ancla) => pasa(id || 'inicio', () => {
     const u = new URL(window.location.href); if (id) { if (!u.searchParams.get('en')) donde.current = window.scrollY; u.searchParams.set('en', id); } else u.searchParams.delete('en');
     window.history.pushState(window.history.state, '', u); setEn(id); requestAnimationFrame(() => requestAnimationFrame(() => { if (ancla) document.getElementById(ancla)?.scrollIntoView(); else window.scrollTo({ top: id ? 0 : donde.current, behavior: 'instant' }); }));
-  }, []);
+  }, !id), []);
   useEffect(() => { const v = (e) => abre(e.detail.de, e.detail.a); const atras = () => { setEn(enDe()); setRol(rolDe()); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: enDe() ? 0 : donde.current, behavior: 'instant' }))); }; window.addEventListener('sn-ir', v); window.addEventListener('popstate', atras); return () => { window.removeEventListener('sn-ir', v); window.removeEventListener('popstate', atras); }; }, [abre]);
   const ir = (r) => { const u = new URL(window.location.href); u.searchParams.set('rol', r); u.searchParams.delete('en'); setEn(null); window.history.replaceState(window.history.state, '', u); setRol(r); setGuia(false); window.scrollTo({ top: 0, behavior: 'instant' }); };
   return (
-    <div className={`sn ${limpio() ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
-      {!limpio() && <div ref={barra} className={`sn-kaizen ${rol}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />
+    <div className={`sn ${sola ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
+      {!sola && <div ref={barra} className={`sn-kaizen ${rol}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />
         {guia && <div className="sn-guia"><b>Prueba esto</b><ol>{GUIA[rol].map((p) => <li key={p}>{p}</li>)}</ol><button type="button" onClick={() => setGuia(false)}>Cerrar</button></div>}</div>}
-      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /></> : rol === 'coach' ? <Coach key={coach} empieza={coach} /> : rol === 'direccion' ? <Direccion alCoach={(c) => { setCoach(c); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : <PantallaCliente />}</div>
+      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><Entrar alAbrir={(r) => pasa('puertas', () => { if (r === 'coach') setCoach('andrea'); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={coach} empieza={coach} /> : rol === 'direccion' ? <Direccion alCoach={(c) => { setCoach(c); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : <PantallaCliente />}</div>
+      <Cortina />
+      {!limpio() && <BotonCompleta completa={completa} alterna={alterna} />}
     </div>
   );
 }

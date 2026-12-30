@@ -1,0 +1,8 @@
+/* EL VIDRIO: lo de atrás doblado, una tinta muy leve para que se lea lo de encima y una orilla que brilla donde le pega la luz. --vd-* se cambia desde la pieza que lo usa. */
+.vd { --giro: 315deg; position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.vd > * { position: absolute; inset: 0; border-radius: inherit; } .vd > svg { width: 0; height: 0; }
+.vd-atras { -webkit-backdrop-filter: blur(9px) saturate(170%); backdrop-filter: blur(9px) saturate(170%); }
+.vd-espejo { width: 100%; height: 100%; filter: blur(1.1px) saturate(1.25); }
+.vd-tinta { background: linear-gradient(var(--vd-alto, rgba(255, 255, 255, .13)), var(--vd-bajo, rgba(255, 255, 255, .045)) 55%, var(--vd-pie, rgba(255, 255, 255, .09))); transition: background .4s; }
+.vd-orilla { box-shadow: inset 0 0 0 .5px var(--vd-raya, rgba(255, 255, 255, .22)), inset 0 1px 1px rgba(255, 255, 255, .28), inset 0 -8px 16px -10px rgba(255, 255, 255, .32), inset 0 8px 16px -12px rgba(255, 255, 255, .35); }
+.vd-orilla::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px; background: conic-gradient(from var(--giro), rgba(255, 255, 255, .95), rgba(255, 255, 255, .12) 16%, rgba(255, 255, 255, .06) 34%, rgba(255, 255, 255, .7) 50%, rgba(255, 255, 255, .08) 66%, rgba(255, 255, 255, .14) 86%, rgba(255, 255, 255, .95)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
