@@ -38,7 +38,7 @@ export const escribe = (id, de, texto, extra = {}) => cambia((s) => { (s.mensaje
 export const lei = (id) => { if (toma().leido[id] === false) cambia((s) => { s.leido[id] = true; }); };
 export const ponNota = (id, v) => cambia((s) => { s.notas[id] = v; });
 // Recepción: quién entró y a qué hora se fue. Volver a pasar el pase registra la salida.
-export const entra = (id) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
+export const entra = (id, visita) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null, ...(visita && { visita }) }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
 export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
 /** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
 export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => { s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; });

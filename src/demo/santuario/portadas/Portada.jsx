@@ -13,7 +13,7 @@ export default function Portada() {
   const escena = useRef(null); const pie = useRef(null); const lienzo = useRef(null); const motor = useRef(null); const [parada, setParada] = useState(esParada); const [lugar, setLugar] = useState(null); const [pintado, setPintado] = useState(false); const [quieta, setQuieta] = useState(QUIETO); const simbolo = integrado() && !parada;
 
   useLayoutEffect(() => {
-    const pon = () => { const e = escena.current; const p = esParada(); const arriba = parseFloat(getComputedStyle(e).getPropertyValue('--barra')) || 0; const cab = document.querySelector('.sn-cab')?.getBoundingClientRect().height || 64; setParada(p); setLugar(acomoda({ parada: p, simbolo: integrado() && !p, w: e.clientWidth, h: e.clientHeight, arriba: arriba + cab + (p ? 14 : 22), abajo: pie.current.offsetHeight + (p ? 26 : 34) })); };
+    const pon = () => { const e = escena.current; const p = esParada(); const arriba = parseFloat(getComputedStyle(e).getPropertyValue('--barra')) || 0; const cab = document.querySelector('.sn-cab')?.getBoundingClientRect().height || 64; setParada(p); setLugar(acomoda({ parada: p, simbolo: integrado() && !p, w: e.clientWidth, h: e.clientHeight, arriba: arriba + (p ? cab + 14 : integrado() ? 24 : cab + 22), abajo: pie.current.offsetHeight + (p ? 26 : 34) })); };
     pon(); const ojo = new ResizeObserver(pon); ojo.observe(escena.current); ojo.observe(pie.current); return () => ojo.disconnect();
   }, []);
   useEffect(() => {

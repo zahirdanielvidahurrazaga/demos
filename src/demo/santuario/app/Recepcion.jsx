@@ -1,44 +1,74 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { LogOut, Maximize, Search, UserPlus, Volume2, VolumeX } from 'lucide-react';
+import { useLector } from '../../escuela/util';
+import { enSilencio, ponerSilencio, sonar } from '../../escuela/puerta/sonido';
 import { SUCURSALES, hora, pesos } from '../sucursales';
-import { proxima, useAhora } from '../sitio/piezas';
-import { COACHES, SOCIOS } from './datos';
-import { cobra, entra, useSeguimiento, visitas } from './almacen';
+import { clasesDe, enMin, proxima, useAhora } from '../sitio/piezas';
+import { COACHES, FORMAS, PRECIO, SOCIOS } from './datos';
+import { apuntaVisita, cobra, entra, horaDe, ponVisita, saleDe, useSeguimiento, visitas } from './almacen';
 import { sesion } from './cuentas';
 
-// RECEPCIÓN. Un lector de QR conectado por USB escribe el código solo: la caja de arriba siempre está lista para recibirlo. Nunca se usa la cámara.
-// No hay cupos, así que aquí no se pasa lista: se ve quién entró, si va al corriente y a qué viene.
-const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000 };
+// RECEPCIÓN. Un lector de QR conectado por USB escribe el código solo, sin tocar nada antes. Nunca se usa la cámara. No hay cupos, así que aquí no se pasa lista: se ve quién entró, si va al corriente y a qué viene.
+// De la puerta de Cri Cri: el lector que escucha en cualquier parte de la pantalla, los sonidos (se pueden callar), pantalla completa, buscar por nombre a quien no trae su código y registrar una visita.
+// De Atlas: quién está adentro, la salida y el cobro en el mostrador con su forma de pago.
+const TRES = [['santuario', 'Santuario'], ['elite', 'Elite'], ['cancun', 'Cancún']]; const nom = (k) => TRES.find((x) => x[0] === k)[1]; const quienEs = (id) => SOCIOS.find((q) => q.id === id);
+
+function Cobro({ x, monto, alListo }) { return <div className="sr-cobro"><p>¿Cómo paga {pesos(monto)}?</p><div>{FORMAS.map((f) => <button key={f} type="button" onClick={() => { cobra(x.id, monto, f); sonar('entra', [5]); alListo?.(); }}>{f}</button>)}</div></div>; }
+
+function Nueva({ de, alCerrar, alEntrar }) {
+  const [v, setV] = useState({ nombre: '', abierto: false, forma: 'Efectivo' }); const s = SUCURSALES[de]; const gratis = de === 'cancun'; const monto = gratis ? 0 : (v.abierto ? s.sueltos.find(([n]) => /gimnasio abierto/i.test(n)) : s.sueltos.find(([n]) => n === 'Visita'))?.[1] ?? 0; const hayAbierto = s.sueltos?.some(([n]) => /gimnasio abierto/i.test(n));
+  return (
+    <form className="sr-nueva" onSubmit={(e) => { e.preventDefault(); if (!v.nombre.trim()) return; alEntrar({ nombre: v.nombre.trim(), de, monto, forma: v.forma }); }}>
+      <h2>Registrar visita</h2><label>Nombre<input autoFocus value={v.nombre} onChange={(e) => setV({ ...v, nombre: e.target.value })} autoComplete="off" /></label>
+      {hayAbierto && <div className="sr-ops">{[[false, 'Una clase'], [true, 'Gimnasio abierto']].map(([k, t]) => <button key={t} type="button" aria-pressed={v.abierto === k} onClick={() => setV({ ...v, abierto: k })}>{t}</button>)}</div>}
+      {!gratis && <div className="sr-ops">{FORMAS.map((f) => <button key={f} type="button" aria-pressed={v.forma === f} onClick={() => setV({ ...v, forma: f })}>{f}</button>)}</div>}
+      <div className="sr-junto"><button type="submit" disabled={!v.nombre.trim()}>{gratis ? 'Registrar, primera clase gratis' : `Cobrar ${pesos(monto)} y registrar`}</button><button type="button" className="claro" onClick={alCerrar}>Cancelar</button></div>
+    </form>
+  );
+}
 
 export default function Recepcion() {
-  const s = useSeguimiento(); const t = useAhora(); const caja = useRef(null); const [lee, setLee] = useState(''); const [quien, setQuien] = useState(null); const [mal, setMal] = useState(''); const [de, setDe] = useState('todas'); const [apuntadas] = useState(visitas);
-  useEffect(() => { const f = (e) => { if (e.key.length === 1 && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) caja.current?.focus(); }; window.addEventListener('keydown', f); caja.current?.focus({ preventScroll: true }); return () => window.removeEventListener('keydown', f); }, []);
+  const s = useSeguimiento(); const t = useAhora(); const [busca, setBusca] = useState(''); const [quien, setQuien] = useState(null); const [mal, setMal] = useState(''); const [de, setDe] = useState('todas'); const [nueva, setNueva] = useState(false); const [callada, setCallada] = useState(enSilencio); const [vis, setVis] = useState(visitas); const reloj = useRef(0);
+  const debeYa = (x) => x?.debe && !s.pagos[x.id];
   const pasa = (texto) => {
-    const id = texto.trim().replace(/^SANTUARIO.?/i, '').toLowerCase(); const x = SOCIOS.find((q) => q.id === id) || SOCIOS.find((q) => id.length > 2 && q.nombre.toLowerCase().includes(id)); setLee('');
-    if (!x) { setMal(texto.trim() ? 'No encontré a nadie con ese pase.' : ''); return; } setMal(''); setQuien({ id: x.id, n: (quien?.n || 0) + 1 }); entra(x.id);
+    const id = texto.trim().replace(/^SANTUARIO.?/i, '').toLowerCase(); const x = quienEs(id); setBusca(''); setNueva(false); clearTimeout(reloj.current);
+    if (!x) { setMal('Ese código no es de ningún cliente. Búscalo por su nombre.'); setQuien(null); sonar('no'); return; }
+    const dentro = s.entradas.find((e) => e.id === x.id && e.sale === null); setMal(''); const sale = dentro && t.min - dentro.min >= 10; if (sale) saleDe(x.id); else if (!dentro) entra(x.id);
+    setQuien({ id: x.id, n: (quien?.n || 0) + 1, sale }); sonar(sale ? 'sale' : debeYa(x) || (x.usa && x.usa[0] >= x.usa[1]) ? 'llama' : 'entra', [4]);
+    reloj.current = setTimeout(() => setQuien((q) => (q?.id === x.id && !debeYa(x) ? null : q)), 14000);
   };
-  const x = quien && SOCIOS.find((q) => q.id === quien.id); const debe = x?.debe && !s.pagos[x.id]; const usadas = x?.usa && x.usa[0] >= x.usa[1]; const suc = x && SUCURSALES[x.de]; const clase = suc?.clases && proxima(suc, t); const suya = x?.coach && sesion(s, x.id, t.dia);
-  const dentro = s.entradas.map((e) => ({ ...e, q: SOCIOS.find((k) => k.id === e.id) })).filter((e) => e.q && (de === 'todas' || e.q.de === de));
+  useLector(pasa); useEffect(() => () => clearTimeout(reloj.current), []);
+  const halla = useMemo(() => { const n = busca.trim().toLowerCase(); return n.length < 2 ? [] : SOCIOS.filter((q) => q.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(n.normalize('NFD').replace(/[̀-ͯ]/g, ''))).slice(0, 5); }, [busca]);
+  const x = quien && (quien.visita || quienEs(quien.id)); const debe = !quien?.visita && debeYa(x); const usadas = x?.usa && x.usa[0] >= x.usa[1]; const suc = x && SUCURSALES[x.de]; const clase = suc?.clases && proxima(suc, t); const suya = x?.coach && sesion(s, x.id, t.dia); const pago = x && s.pagos[x.id];
+  const filtra = (e) => e.q && (de === 'todas' || e.q.de === de); const todos = s.entradas.map((e) => ({ ...e, q: e.visita || quienEs(e.id) })).filter(filtra); const dentro = todos.filter((e) => e.sale === null); const salieron = todos.length - dentro.length;
+  const clases = de === 'todas' ? null : proxima(SUCURSALES[de].clases ? SUCURSALES[de] : SUCURSALES.santuario, t); const enCurso = de !== 'todas' && SUCURSALES[de].clases && clasesDe(SUCURSALES[de], t.dia).find(([a, b]) => enMin(a) <= t.min && enMin(b) > t.min);
+  const llego = (v) => { ponVisita(v.cuando, 'vino'); const q = { id: v.cuando, nombre: v.nombre, plan: 'Visita', de: v.de }; entra(v.cuando, q); setQuien({ id: q.id, n: (quien?.n || 0) + 1, visita: q }); sonar('entra', [6]); };
   return (
     <div className="sr">
       <section className="sr-lee">
-        <form onSubmit={(e) => { e.preventDefault(); pasa(lee); }}><label htmlFor="sr-pase">Pasa la credencial por el lector o escribe un nombre</label><input id="sr-pase" ref={caja} value={lee} onChange={(e) => setLee(e.target.value)} autoComplete="off" spellCheck={false} /></form>
+        <header><div><h1>Entrada</h1><p>Pasa el código por el lector. Si alguien no lo trae, busca su nombre.</p></div>
+          <div className="sr-util"><button type="button" aria-pressed={callada} onClick={() => { ponerSilencio(!callada); setCallada(!callada); }}>{callada ? <VolumeX size={19} /> : <Volume2 size={19} />}{callada ? 'Sin sonido' : 'Con sonido'}</button>{typeof document !== 'undefined' && document.documentElement.requestFullscreen && <button type="button" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}><Maximize size={18} />Pantalla completa</button>}</div></header>
+        <div className="sr-busca"><Search size={21} /><input data-lector value={busca} onChange={(e) => { setBusca(e.target.value); setMal(''); }} onKeyDown={(e) => { if (e.key === 'Enter' && halla[0] && !/^SANTUARIO/i.test(busca)) pasa(`SANTUARIO:${halla[0].id}`); }} placeholder="Buscar por nombre" aria-label="Buscar por nombre" autoComplete="off" spellCheck={false} /><button type="button" onClick={() => { setNueva(true); setQuien(null); }}><UserPlus size={19} />Registrar visita</button>
+          {halla.length > 0 && <ul>{halla.map((q) => <li key={q.id}><button type="button" onClick={() => pasa(`SANTUARIO:${q.id}`)}><b>{q.nombre}</b><span>{q.plan}, {nom(q.de)}</span><em>{debeYa(q) ? 'Debe su mes' : 'Al corriente'}</em></button></li>)}</ul>}</div>
         {mal && <p role="alert" className="sr-mal">{mal}</p>}
-        {x ? (
-          <article key={quien.n} className={debe || usadas ? 'ojo' : 'bien'} aria-live="polite">
-            <i className="st-tubo" /><h2>{x.nombre}</h2><p>{x.plan}, {suc.id === 'cancun' ? 'Cancún' : suc.nombre}</p>
-            <strong>{debe ? `Debe ${pesos(PRECIO[x.plan])}` : usadas ? 'Ya usó sus clases' : 'Adelante'}</strong>
-            <p>{debe ? `Su pago venció hace ${x.debe} días.` : usadas ? `Lleva ${x.usa[0]} de ${x.usa[1]} esta semana. Puede pagar una visita de ${pesos(200)}.` : suya ? `Hoy le toca ${suya.titulo.toLowerCase()} con ${COACHES.find((q) => q.id === x.coach).nombre}.` : clase?.faltan === 0 ? `La próxima clase es a las ${hora(clase.clase[0])}.` : `Su plan vence en ${x.vence} días.`}</p>
-            {debe && <button type="button" onClick={() => cobra(x.id)}>Ya pagó</button>}{s.pagos[x.id] && <p>Pagó hoy a las {s.pagos[x.id]}.</p>}
-          </article>
-        ) : <div className="sr-vacio"><h2>Lista para recibir</h2><p>Prueba con las credenciales de abajo.</p></div>}
-        <div className="sr-pases">{SOCIOS.filter((q) => ['daniel', 'camila', 'renata', 'lucia'].includes(q.id)).map((q) => <button key={q.id} type="button" onClick={() => pasa(`SANTUARIO:${q.id}`)}><QRCodeSVG value={`SANTUARIO:${q.id}`} size={62} bgColor="#fff" fgColor="#0d0d0e" /><span><b>{q.nombre}</b>{q.plan}</span></button>)}</div>
+        {nueva ? <Nueva de={de === 'todas' ? 'santuario' : de} alCerrar={() => setNueva(false)} alEntrar={(v) => { const id = `v${Date.now()}`; const q = { id, nombre: v.nombre, plan: 'Visita', de: v.de }; entra(id, q); if (v.monto) cobra(id, v.monto, v.forma); setNueva(false); setQuien({ id, n: (quien?.n || 0) + 1, visita: q }); sonar('entra', [6]); }} />
+          : x ? (
+            <article key={quien.n} className={quien.sale ? 'sale' : debe || usadas ? 'ojo' : 'bien'} aria-live="polite">
+              <i className="st-tubo" /><h2>{x.nombre}</h2><p>{x.plan}, {nom(x.de)}</p>
+              <strong>{quien.sale ? 'Hasta luego' : debe ? `Debe ${pesos(PRECIO[x.plan])}` : usadas ? 'Ya usó sus clases' : 'Adelante'}</strong>
+              <p>{quien.sale ? 'Quedó registrada su salida.' : debe ? `Su pago venció hace ${x.debe} días.` : usadas ? `Lleva ${x.usa[0]} de ${x.usa[1]} clases esta semana. Puede pagar una visita de ${pesos(200)}.` : pago ? `Pagó ${pesos(pago.monto)} con ${pago.forma.toLowerCase()} a las ${pago.hora}.` : suya ? `Hoy le toca ${suya.titulo.toLowerCase()} con ${COACHES.find((q) => q.id === x.coach).nombre}.` : clase?.faltan === 0 ? `La próxima clase es a las ${hora(clase.clase[0])}.` : x.vence ? `Su plan vence en ${x.vence} días.` : 'Quedó registrada su entrada.'}</p>
+              {!quien.sale && debe && <Cobro x={x} monto={PRECIO[x.plan]} />}{!quien.sale && !debe && usadas && !pago && <Cobro x={x} monto={200} />}
+            </article>
+          ) : <div className="sr-vacio"><h2>Lista para recibir</h2><p>{clases?.faltan === 0 ? `${nom(de)}: la próxima clase es a las ${hora(clases.clase[0])}.` : 'El lector está conectado y escuchando.'}</p></div>}
+        <div className="sr-prueba"><p>Códigos de prueba, para verla sin lector</p><div className="sr-pases">{['daniel', 'camila', 'renata', 'lucia'].map((id) => { const q = quienEs(id); return <button key={id} type="button" onClick={() => pasa(`SANTUARIO:${id}`)}><QRCodeSVG value={`SANTUARIO:${id}`} size={58} bgColor="#fff" fgColor="#0d0d0e" /><span><b>{q.nombre}</b>{debeYa(q) ? 'Debe su mes' : q.usa?.[0] >= q.usa?.[1] ? 'Ya usó sus clases' : 'Al corriente'}</span></button>; })}</div></div>
       </section>
       <aside>
-        <header><h2>{dentro.length} {dentro.length === 1 ? 'entró' : 'entraron'} hoy</h2><div>{[['todas', 'Todas'], ['santuario', 'Santuario'], ['elite', 'Elite'], ['cancun', 'Cancún']].map(([k, n]) => <button key={k} type="button" aria-pressed={de === k} onClick={() => setDe(k)}>{n}</button>)}</div></header>
-        <ul>{dentro.map((e) => <li key={e.id}><b>{e.q.nombre}</b><span>{e.q.plan}</span><time>{e.hora}</time></li>)}{!dentro.length && <li className="nada">Todavía no entra nadie.</li>}</ul>
-        <header><h2>Visitas apartadas</h2></header>
-        <ul>{apuntadas.slice(0, 6).map((v, i) => <li key={i}><b>{v.nombre}</b><span>{SUCURSALES[v.de]?.nombre}{v.plan ? `. Le interesa: ${v.plan}` : ''}</span><time>{v.dia}{v.hora ? `, ${hora(v.hora)}` : ''}</time></li>)}{!apuntadas.length && <li className="nada">Cuando alguien aparte su visita en el sitio, sale aquí.</li>}</ul>
+        <div className="sr-suc">{[['todas', 'Todas'], ...TRES].map(([k, n]) => <button key={k} type="button" aria-pressed={de === k} onClick={() => setDe(k)}>{n}</button>)}</div>
+        <header><h2>Adentro ahora</h2><strong>{dentro.length}</strong><p>{enCurso ? `Hay clase hasta las ${hora(enCurso[1])}. ` : ''}{salieron ? `Hoy ya salieron ${salieron}.` : 'Nadie ha salido todavía.'}</p></header>
+        <ul>{dentro.map((e) => <li key={e.id}><b>{e.q.nombre}</b><span>{e.q.plan}, {nom(e.q.de)}</span><time>{horaDe(e.min)}</time><button type="button" aria-label={`Registrar salida de ${e.q.nombre}`} onClick={() => { saleDe(e.id); sonar('sale', [4]); }}><LogOut size={17} /></button></li>)}{!dentro.length && <li className="nada">No hay nadie adentro.</li>}</ul>
+        <header><h2>Visitas agendadas</h2><p>Las que apartan en el sitio salen aquí.</p></header>
+        <ul>{vis.filter((v) => de === 'todas' || v.de === de).slice(0, 6).map((v) => <li key={v.cuando}><b>{v.nombre}</b><span>{nom(v.de)}. {v.dia}{v.hora ? `, ${hora(v.hora)}` : ''}{v.plan ? `. Le interesa ${v.plan.toLowerCase()}` : ''}</span>{s.visitas[v.cuando] ? <time>Ya vino</time> : <button type="button" className="texto" onClick={() => llego(v)}>Ya llegó</button>}</li>)}{!vis.length && <li className="nada">Todavía no hay visitas. <button type="button" onClick={() => { apuntaVisita({ de: 'santuario', plan: '', dia: 'Hoy', hora: '18:30', nombre: 'Sofía Luna', cel: '2220000000', cuando: new Date().toISOString() }); setVis(visitas()); }}>Poner una de ejemplo</button></li>}</ul>
       </aside>
     </div>
   );
