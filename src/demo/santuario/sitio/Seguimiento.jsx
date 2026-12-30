@@ -27,7 +27,7 @@ export default function Seguimiento() {
       <div className="st-tel">
         <Telefono>
           <div className="st-app">
-            <div className="st-app-alto"><span>Martes</span><b>Jalón</b><p>Con Andrea, tu coach</p><i className="st-app-barra"><Motion.i animate={{ scaleX: van / TODAS }} transition={{ type: 'spring', stiffness: 260, damping: 32 }} /></i></div>
+            <div className="st-app-alto"><span>Hoy</span><b>Jalón</b><p>Con Andrea, tu coach</p><i className="st-app-barra"><Motion.i animate={{ scaleX: van / TODAS }} transition={{ type: 'spring', stiffness: 260, damping: 32 }} /></i></div>
             {EJERCICIOS.map((e) => { const n = hechas[e.id] || 0; const ya = n >= e.series; return (
               <div key={e.id} className={`st-ej ${ya ? 'ya' : ''}`}>
                 <div><b>{e.nombre}</b><span>{e.meta} · <Motion.em key={cambio?.id === e.id ? cambio.n : 0} initial={cambio?.id === e.id ? { backgroundColor: '#d0141a', color: '#fff' } : false} animate={{ backgroundColor: 'rgba(208,20,26,0)', color: 'inherit' }} transition={{ duration: 1.6 }}>{pesa(e)}</Motion.em></span></div>
