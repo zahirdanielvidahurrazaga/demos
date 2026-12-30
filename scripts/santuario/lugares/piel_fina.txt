@@ -1,0 +1,6 @@
+exec(open(SI+'ropa_negra.txt').read())
+for m in bpy.data.materials:
+    if m.name.startswith('piel') and m.use_nodes:
+        b=m.node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value=.34; b.inputs['Coat Roughness'].default_value=.20
+        for n in m.node_tree.nodes:
+            if n.type=='TEX_NOISE' and abs(n.inputs['Scale'].default_value-9)<.1: n.inputs['Scale'].default_value=26; n.inputs['Detail'].default_value=12

@@ -1,4 +1,5 @@
 import { CLIENTES, EJERCICIOS } from './datos';
+import { faltan } from './membresia';
 
 // Lo que se calcula con el seguimiento: cuánto lleva cada quien hoy y a quién hay que voltear a ver primero.
 export const sesion = (s, id, dia) => {
@@ -17,8 +18,11 @@ export function pulso(s, c, dia) {
   if (x?.van && !x.acabo) return { orden: 0, texto: `Entrenando ahora, ${x.van} de ${x.total} series`, vivo: true };
   if (s.leido[c.id] === false) return { orden: 1, texto: 'Te escribió' };
   if (debia >= 1 && !hechas) return { orden: 2, texto: 'No ha venido esta semana' };
-  if (c.vence <= 5) return { orden: 3, texto: `Su plan se acaba en ${c.vence} días` };
+  const q = s.checkin[c.id]; if (q && !q.leido) return { orden: 3, texto: q.molestia === 2 ? 'Mandó su check-in: le duele algo' : 'Mandó su check-in' };
+  const m = s.membresias[c.id]; if (m && !m.auto && faltan(m.proximo) <= 5) return { orden: 3, texto: 'Su plan está por vencer' };
   if (x?.acabo) return { orden: 5, texto: 'Ya terminó la de hoy' };
   return x ? { orden: 4, texto: `Hoy le toca ${x.titulo.toLowerCase()}` } : { orden: 6, texto: 'Hoy descansa' };
 }
+/** Qué tanto cumple su programa: series hechas de las que tocaban antes de hoy, en porcentaje. */
+export const cumple = (s, id, dia) => { let van = 0; let total = 0; Object.keys(s.semanas[id]).filter((k) => Number(k) < dia).forEach((k) => { const x = sesion(s, id, k); van += x.van; total += x.total; }); return total ? Math.round((van / total) * 100) : null; };
 export const ordenados = (s, coach, dia) => CLIENTES.filter((c) => c.coach === coach).map((c) => ({ c, p: pulso(s, c, dia) })).sort((a, b) => a.p.orden - b.p.orden);

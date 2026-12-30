@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { Check, Minus, Plus } from 'lucide-react';
 import Telefono from '../../arda/app/Telefono';
-import { useAsoma } from './piezas';
+import { Titulo, useAsoma } from './piezas';
 
-// TU COACH LO VE AL MOMENTO. A la izquierda el teléfono del cliente, a la derecha la pantalla del coach, y las dos son la misma sesión: lo que se marca en una sale en la otra.
+// ENTRENAMIENTO PERSONAL. A la izquierda el teléfono del cliente, a la derecha la pantalla del coach, y las dos son la misma sesión: lo que se marca en una sale en la otra.
 // Se puede jugar de los dos lados. Si nadie toca, se marcan solas dos series para que se entienda. Nombres y pesos DE MUESTRA.
 const EJERCICIOS = [
   { id: 'dom', nombre: 'Dominada con peso', series: 4, meta: '5 repeticiones', kg: 20 },
@@ -22,12 +22,12 @@ export default function Seguimiento() {
   const suyo = (fn) => () => { tocado.current = true; fn(); };
   const pesa = (e) => (kg[e.id] ? `+${kg[e.id]} kg` : 'Sin peso');
   return (
-    <section ref={ref} className={`st-sigue ${asoma}`} aria-label="Seguimiento entre coach y cliente">
-      <header><h2>Tú entrenas.<br />Tu coach lo ve.</h2><p>Marcas una serie en tu teléfono y le llega al momento. Si te cambia el peso, te cambia ahí mismo. Pruébalo de los dos lados.</p></header>
+    <section ref={ref} id="personal" className={`st-sigue ${asoma}`} aria-label="Entrenamiento personal">
+      <Titulo texto="Un coach revisa cómo estás, arma tu programa del mes y lo ajusta contigo. En la app ves qué te toca cada día y marcas tus series; tu coach las recibe al momento y puede subirte o bajarte el peso. Prueba a marcar una serie en el teléfono.">Entrenamiento personal</Titulo>
       <div className="st-tel">
         <Telefono>
           <div className="st-app">
-            <div className="st-app-alto"><span>Martes</span><b>Jalón</b><p>Con Andrea, tu coach</p><i className="st-app-barra"><Motion.i animate={{ scaleX: van / TODAS }} transition={{ type: 'spring', stiffness: 260, damping: 32 }} /></i></div>
+            <div className="st-app-alto"><span>Hoy</span><b>Jalón</b><p>Con Andrea, tu coach</p><i className="st-app-barra"><Motion.i animate={{ scaleX: van / TODAS }} transition={{ type: 'spring', stiffness: 260, damping: 32 }} /></i></div>
             {EJERCICIOS.map((e) => { const n = hechas[e.id] || 0; const ya = n >= e.series; return (
               <div key={e.id} className={`st-ej ${ya ? 'ya' : ''}`}>
                 <div><b>{e.nombre}</b><span>{e.meta} · <Motion.em key={cambio?.id === e.id ? cambio.n : 0} initial={cambio?.id === e.id ? { backgroundColor: '#d0141a', color: '#fff' } : false} animate={{ backgroundColor: 'rgba(208,20,26,0)', color: 'inherit' }} transition={{ duration: 1.6 }}>{pesa(e)}</Motion.em></span></div>
@@ -49,5 +49,16 @@ export default function Seguimiento() {
         ); })}
       </div>
     </section>
+  );
+}
+
+/** La rutina sola, sin coach: la que se ve en el teléfono de «Programación en línea». */
+export function Rutina() {
+  const [hechas, setHechas] = useState({ dom: 4, rem: 1 }); const van = Object.values(hechas).reduce((n, x) => n + x, 0);
+  return (
+    <div className="st-app">
+      <div className="st-app-alto"><span>Hoy</span><b>Jalón</b><p>Llevas {van} de {TODAS} series</p><i className="st-app-barra"><Motion.i animate={{ scaleX: van / TODAS }} transition={{ type: 'spring', stiffness: 260, damping: 32 }} /></i></div>
+      {EJERCICIOS.map((e) => { const n = hechas[e.id] || 0; return <div key={e.id} className="st-ej"><div><b>{e.nombre}</b><span>{e.meta}{e.kg ? ` · +${e.kg} kg` : ''}</span></div><div className="st-series">{Array.from({ length: e.series }, (_, i) => <button key={i} type="button" aria-pressed={i < n} aria-label={`${e.nombre}, serie ${i + 1}`} onClick={() => setHechas((h) => ({ ...h, [e.id]: h[e.id] === i + 1 ? i : i + 1 }))}>{i < n ? <Check size={20} strokeWidth={3} /> : i + 1}</button>)}</div></div>; })}
+    </div>
   );
 }

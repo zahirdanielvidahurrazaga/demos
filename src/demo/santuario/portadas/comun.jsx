@@ -1,16 +1,17 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef } from 'react';
 
-// Lo que usa la portada: letra, reloj de animación, avance del scroll y encabezado.
+// Lo que comparten la portada y el sitio: letra, reloj de animación, avance del scroll y cómo se usa el logo.
 export const tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const mezcla = (a, b, t) => a + (b - a) * t;
 export const suave = (t) => { const x = tope(t); return x * x * x * (x * (x * 6 - 15) + 10); };
 export const tramo = (p, a, b) => tope((p - a) / (b - a));
 export const QUIETO = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// Los títulos van en «Templo», una letra propia dibujada con las reglas de las ocho letras del logo (public/santuario/letra, se carga en santuario.css). Lo demás, en Mona Sans.
 export function cargarLetras() {
   if (typeof document === 'undefined' || document.getElementById('letras-santuario')) return;
-  const l = document.createElement('link'); l.id = 'letras-santuario'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&family=Teko:wght@500..600&display=swap'; document.head.appendChild(l);
+  const l = document.createElement('link'); l.id = 'letras-santuario'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=swap'; document.head.appendChild(l);
 }
 
 /** Corre `fn(dt, t)` en cada cuadro (dt en segundos). Se detiene con la pestaña oculta. */
@@ -35,16 +36,11 @@ const enDireccion = (c) => { const v = new URLSearchParams(window.location.searc
 export const fijo = () => { const v = enDireccion('p'); return v === null ? null : tope(v); };
 export const limpio = () => enDireccion('limpio') !== null;
 
-/** Lleva a una parte del sitio: sucursales, horarios, planes o coaches. */
+/** Lleva a la página de una sucursal (`de`) y, si se pide, a una parte de ella (`a`: horarios, planes, coaches o llegar). */
 export const ir = (a, de) => window.dispatchEvent(new CustomEvent('sn-ir', { detail: { a, de } }));
 
-const ENLACES = ['Sucursales', 'Horarios', 'Coaches', 'Planes'];
-export function Cabeza({ marca, className = '', alIr, alBoton }) {
-  return (
-    <header className={`sn-cab ${className}`}>
-      <span className="sn-marca">{marca}</span>
-      <nav>{ENLACES.map((e) => <button key={e} type="button" onClick={() => alIr(e)}>{e}</button>)}</nav>
-      <button type="button" className="sn-cita" onClick={alBoton}>Agenda tu visita</button>
-    </header>
-  );
-}
+/** Cómo se usa el logo: integrado en el sitio (portada y cierre) o solo en la barra de arriba. `?logo=barra` enseña la segunda. Se decide al abrir. */
+const LOGO = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('logo');
+export const integrado = () => LOGO !== 'barra';
+/** Baja hasta una parte de la página que se está viendo. */
+export const baja = (a) => document.getElementById(a)?.scrollIntoView({ behavior: QUIETO() ? 'auto' : 'smooth' });
