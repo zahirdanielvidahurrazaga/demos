@@ -48,7 +48,7 @@ export const SECTORES = [
         tipo: 'gimnasio',
         clave: 'santuario',
         nombre: 'Santuario',
-        detalle: 'Calistenia · dos sucursales y seguimiento de cada coach con su cliente',
+        detalle: 'Calistenia · una página por sucursal y seguimiento de cada coach con su cliente',
         nota: 'propuesta para Santuario',
       },
     ],

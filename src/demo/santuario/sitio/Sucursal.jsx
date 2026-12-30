@@ -25,7 +25,7 @@ function Llegar({ s }) {
     </section>
   );
 }
-function Agua() { const [ref, asoma] = useAsoma(); return <section ref={ref} className={`st-agua ${asoma}`} aria-label="Sauna y agua fría"><Lugar id="agua" /><h2>Al terminar,<br />sauna y agua fría.</h2></section>; }
+function Agua() { const [ref, asoma] = useAsoma(); return <section ref={ref} className={`st-agua ${asoma}`} aria-label="Sauna y agua fría"><Lugar id="agua" /><h2>Sauna<br />y agua fría.</h2></section>; }
 
 export default function Sucursal({ id, alInicio }) {
   const s = SUCURSALES[id]; const [dice] = DICE[id]; const baja = (a) => document.querySelector(`[data-ancla='${a}']`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const visita = () => pideVisita({ de: id, fija: true });
