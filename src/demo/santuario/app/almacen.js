@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { AVISOS, CLIENTES, MEDIDAS, MENSAJES } from './datos';
+import { AVISOS, CLIENTES, MEDIDAS, MENSAJES, SOCIOS } from './datos';
 import { ahora } from '../sitio/piezas';
 import { fechasDeArranque, hoyK } from './dia';
 
@@ -10,7 +10,7 @@ const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 34], ['mateo', 51], ['bruno', 58], ['paola', 66]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {} };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {} };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -39,6 +39,8 @@ export const lei = (id) => { if (toma().leido[id] === false) cambia((s) => { s.l
 export const ponNota = (id, v) => cambia((s) => { s.notas[id] = v; });
 // Recepción: quién entró y a qué hora se fue. Volver a pasar el pase registra la salida.
 export const entra = (id, visita) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null, ...(visita && { visita }) }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
+/** Cuántos están adentro ahorita en una sucursal: el mismo número en Recepción, en Dirección y en la app. */
+export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (e.visita || SOCIOS.find((q) => q.id === e.id))?.de === suc).length;
 export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
 /** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
 export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => { s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; });
