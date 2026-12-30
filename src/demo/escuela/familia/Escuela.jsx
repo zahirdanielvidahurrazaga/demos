@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CAMPOS, MESES, MES_ACTUAL, PERIODOS, adeudo, claveMes, cuotaDe, deClave, editarAlumno, evaluacion, fechaCorta, folioRecibo, nombreMes, pagar, pagoDe, peso, promedio, proximos } from '../datos';
+import { CAMPOS, MESES, MES_ACTUAL, PERIODOS, adeudo, claveMes, cuotaDe, editarAlumno, evaluacion, folioRecibo, nombreMes, pagar, pagoDe, peso, promedio } from '../datos';
 import { Interruptor } from '../comun';
 import { Sube } from './piezas';
 
@@ -38,7 +38,6 @@ export default function Escuela({ e, a, g, hijos }) {
           <p className="cc-fa-nota">{debe.length ? `${a.nombre}: ${peso(nivel)} al mes${hijos[0].id === a.id ? ', ya con el descuento de hermanos' : ''}.` : ''}</p>
         </section>
         <section><h2>Permisos</h2><Interruptor prendido={a.fotos !== false} alCambiar={(x) => editarAlumno(a.id, { fotos: x })} nota="Su maestra lo ve al momento.">{a.nombre} puede salir en fotos de la escuela</Interruptor></section>
-        <section><h2>Calendario</h2><ul className="cc-fa-cal">{proximos(6).map((x) => <li key={x.f}><b>{fechaCorta(deClave(x.f))}</b><span>{x.t}</span></li>)}</ul></section>
       </div>
       {paga && <Pagar e={e} hijos={hijos} alCerrar={() => setPaga(false)} />}
     </>

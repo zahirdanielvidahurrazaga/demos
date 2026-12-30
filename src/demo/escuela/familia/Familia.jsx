@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { BellRing, Castle, IdCard, NotebookPen } from 'lucide-react';
+import { BellRing, CalendarDays, Castle, IdCard, NotebookPen } from 'lucide-react';
 import { FAMILIA, MOMENTOS, adulto, ahoraMin, alumno, dia, entregar, grado, hora, irA, llamar, meToca, momentoDe, obtener, pedirPermiso, registrarEntrada, useEscuela, useReloj, yaVa } from '../datos';
 import Iphone from '../../cafeteria/Iphone';
 import { crearRollos, toque } from '../../alma/movil/gestos';
@@ -9,6 +9,7 @@ import { Opciones } from '../comun';
 import { useMedia } from '../util';
 import Hoy from './Hoy';
 import Recoger from './Recoger';
+import Calendario from './Calendario';
 import AvisosApp from './AvisosApp';
 import Escuela from './Escuela';
 import { Permiso } from './piezas';
@@ -24,7 +25,7 @@ import './familia.css';
 // cerrarlas y la página rebota (los motores son los de la app de Studio Alma).
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PESTANAS = [{ id: 'hoy', nombre: 'Hoy', Icono: Castle }, { id: 'recoger', nombre: 'Recoger', Icono: IdCard }, { id: 'avisos', nombre: 'Avisos', Icono: BellRing }, { id: 'escuela', nombre: 'Escuela', Icono: NotebookPen }];
+const PESTANAS = [{ id: 'hoy', nombre: 'Hoy', Icono: Castle }, { id: 'recoger', nombre: 'Recoger', Icono: IdCard }, { id: 'calendario', nombre: 'Calendario', Icono: CalendarDays }, { id: 'avisos', nombre: 'Avisos', Icono: BellRing }, { id: 'escuela', nombre: 'Escuela', Icono: NotebookPen }];
 
 // La barra de arriba del teléfono con la hora de la escuela (la del iPhone de Barista siempre dice 9:41 y aquí se contradice)
 const Estado = ({ min }) => (
@@ -62,11 +63,11 @@ function App({ e, min, id, alHijo, marco }) {
   const props = { e, min, a, g, hijos, ir, alHijo };
   // de quién se está hablando: las caras de los hijos, siempre en el mismo lugar
   const quien = <div className="cc-fa-hijos" role="group" aria-label="Escoge a quién ver">{hijos.map((h) => { const gh = grado(h.grado); return <button key={h.id} type="button" aria-pressed={h.id === id} onClick={() => { toque(); alHijo(h.id); }} style={{ '--q': gh.papel }}><Amigo de={gh.animal} cara />{h.nombre}</button>; })}</div>;
-  const paginas = { hoy: <Hoy {...props} />, recoger: <Recoger {...props} />, avisos: <AvisosApp {...props} />, escuela: <Escuela {...props} /> };
+  const paginas = { hoy: <Hoy {...props} />, recoger: <Recoger {...props} />, calendario: <Calendario />, avisos: <AvisosApp {...props} />, escuela: <Escuela {...props} /> };
   return (
     <div ref={raiz} className={`cc-fa ${PESTANAS[ve].id} ${permiso ? 'pregunta' : ''}`} style={{ '--p': g.suave, '--a': g.papel, '--b': g.sobre, '--s': g.tinta, '--h': g.hondo }}>
       {marco && <Estado min={min} />}
-      <div className="cc-fa-pista" ref={pista}>{PESTANAS.map((p, i) => <section key={p.id} className={`cc-fa-pag ${p.id}`} data-rollo data-hule="actualiza" inert={ve !== i} aria-label={p.nombre}><div className="cc-fa-goma"><span className="cc-fa-jala" aria-hidden="true"><Amigo de={g.animal} vivo /></span>{p.id !== 'avisos' && quien}{paginas[p.id]}</div></section>)}</div>
+      <div className="cc-fa-pista" ref={pista}>{PESTANAS.map((p, i) => <section key={p.id} className={`cc-fa-pag ${p.id}`} data-rollo data-hule="actualiza" inert={ve !== i} aria-label={p.nombre}><div className="cc-fa-goma"><span className="cc-fa-jala" aria-hidden="true"><Amigo de={g.animal} vivo /></span>{!['avisos', 'calendario'].includes(p.id) && quien}{paginas[p.id]}</div></section>)}</div>
       <nav className="cc-fa-tabs" ref={barra} aria-label="Secciones"><i />{PESTANAS.map((p, i) => <button key={p.id} type="button" aria-current={ve === i ? 'page' : undefined} onClick={() => { toque(); ir(p.id); }}><span><p.Icono size={22} strokeWidth={2.4} />{p.id === 'avisos' && pendientes > 0 && <em>{pendientes}</em>}</span>{p.nombre}</button>)}</nav>
       <Cae e={e} hijos={FAMILIA.hijos} alTocar={(x) => { alHijo(x); ir('hoy'); }} />
       {permiso && <Permiso e={e} p={permiso} />}

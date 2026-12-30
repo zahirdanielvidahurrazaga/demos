@@ -1,24 +1,22 @@
 import { useState } from 'react';
 import { Printer } from 'lucide-react';
-import { ESCUELA, EVENTOS, HOY_K, clave, deClave, fechaCorta, hayClases, proximos } from '../datos';
+import { ESCUELA, EVENTOS, HOY_K, deClave, fechaCorta, proximos } from '../datos';
+import { CICLO, cuadros, nombreDelMes } from '../calendario/fechas';
 import { Logo } from '../marca';
 import Imprenta from '../imprenta';
 import './papeles.css';
 
-const MESES = [[2026, 8], [2026, 9], [2026, 10], [2026, 11], [2026, 12], [2027, 1], [2027, 2], [2027, 3], [2027, 4], [2027, 5], [2027, 6], [2027, 7]];
-const eventoDe = (k) => EVENTOS.find((x) => x.f === k || (x.a && k >= x.f && k <= x.a));
-
-function Mes({ m: [a, m] }) {
-  const n = new Date(a, m, 0).getDate(); const hueco = (new Date(a, m - 1, 1).getDay() + 6) % 7;
+function Mes({ i }) {
+  const { hueco, dias } = cuadros(i);
   return (
-    <section className="cc-cal-mes"><h3>{new Date(a, m - 1, 1).toLocaleDateString('es-MX', { month: 'long' })}</h3>
-      <div>{['l', 'm', 'm', 'j', 'v', 's', 'd'].map((d, i) => <b key={i}>{d}</b>)}{Array.from({ length: hueco }, (_, i) => <span key={`h${i}`} />)}
-        {Array.from({ length: n }, (_, i) => { const f = new Date(a, m - 1, i + 1); const k = clave(f); const ev = eventoDe(k); const fuera = k < '2026-08-31' || k > '2027-07-09'; const t = fuera ? 'nada' : ev && ev.tipo !== 'libre' ? ev.tipo : hayClases(f) ? '' : [0, 6].includes(f.getDay()) ? 'fin' : 'libre'; return <span key={k} className={`${t} ${k === HOY_K ? 'hoy' : ''}`} title={!fuera && ev ? ev.t : undefined}>{i + 1}</span>; })}</div>
+    <section className="cc-cal-mes"><h3>{nombreDelMes(i)}</h3>
+      <div>{['l', 'm', 'm', 'j', 'v', 's', 'd'].map((d, j) => <b key={j}>{d}</b>)}{Array.from({ length: hueco }, (_, j) => <span key={`h${j}`} />)}
+        {dias.map((x) => <span key={x.k} className={`${x.tipo} ${x.k === HOY_K ? 'hoy' : ''}`} title={x.que.map((y) => y.t).join('. ') || undefined}>{x.d}</span>)}</div>
     </section>
   );
 }
-const Ciclo = () => <div className="cc-cal-meses">{MESES.map((m) => <Mes key={m.join()} m={m} />)}</div>;
-const Claves = () => <p className="cc-cal-claves"><i className="libre" />sin clases<i className="colegio" />de la escuela<i className="visita" />puertas abiertas<i className="sep" />inicio y fin</p>;
+const Ciclo = () => <div className="cc-cal-meses">{CICLO.map((m, i) => <Mes key={m.join()} i={i} />)}</div>;
+const Claves = () => <p className="cc-cal-claves"><i className="libre" />sin clases<i className="colegio" />fiestas<i className="junta" />juntas<i className="visita" />puertas abiertas y preinscripciones<i className="sep" />inicio y fin</p>;
 
 export default function Calendario() {
   const [papel, setPapel] = useState(false);
