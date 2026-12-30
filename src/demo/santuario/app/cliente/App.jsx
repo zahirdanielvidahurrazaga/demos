@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { AnimatePresence, motion as M } from 'framer-motion';
+import { Bell, CalendarDays, Dumbbell, MessageCircle, QrCode, TrendingUp, Trophy, UserRound } from 'lucide-react';
+import { toque } from '../../../arda/app/nativo';
+import { hora } from '../../sucursales';
+import { Logo, useAhora } from '../../sitio/piezas';
+import { COACHES, EJERCICIOS, TECNICA } from '../datos';
+import { APP } from '../cuentasApp';
+import { guardaSesion, leiAvisos, marcaGrupo, marcaSerie, pideConsulta, useSeguimiento } from '../almacen';
+import { useMembresia } from '../membresia';
+import { kgTxt, mideTxt, sesion } from '../cuentas';
+import { dice, hoyK, masDias } from '../dia';
+import { Hoja, Paginas, Pase } from '../Nativo';
+import Mensajes from '../Mensajes';
+import { Clases, HoyClase, HoyCoach, SemanaCoach } from './Hoy';
+import { Avance, Bascula, Reto } from './Avance';
+import { HojaPago, PantallasPerfil, Perfil } from './Perfil';
+import Entrena from './Entrena';
+import Contraste from './Contraste';
+import './cliente.css';
+
+// LA APP DEL CLIENTE. La misma en las tres sucursales, con la cara y las pestañas de cada una: Elite gira alrededor de su coach, Santuario de las clases y el reto, Cancún de las clases y el Hyrox.
+// Se dibuja a 393 puntos dentro del teléfono y, en un celular de verdad, a pantalla completa. De Studio Alma: pestañas que siguen al dedo, pantallas que entran por la derecha, hojas que suben y el pase que se voltea. De Be Fit: la membresía que se cobra sola.
+const TABS = {
+  santuario: [['hoy', 'Hoy', Dumbbell], ['clases', 'Clases', CalendarDays], ['avances', 'Avances', TrendingUp], ['reto', 'Reto', Trophy], ['perfil', 'Perfil', UserRound]],
+  elite: [['hoy', 'Hoy', Dumbbell], ['semana', 'Semana', CalendarDays], ['avances', 'Avances', TrendingUp], ['coach', 'Coach', MessageCircle], ['perfil', 'Perfil', UserRound]],
+  cancun: [['hoy', 'Hoy', Dumbbell], ['clases', 'Clases', CalendarDays], ['avances', 'Avances', TrendingUp], ['perfil', 'Perfil', UserRound]],
+};
+const HOJAS = { avisos: 'Avisos', bascula: 'Medirme', tarjeta: 'Forma de pago', pausar: 'Pausar tu membresía', cancelar: 'Cancelar tu membresía', recibo: 'Recibo', consulta: 'Agendar una consulta', invita: 'Invita a alguien' };
+
+function Descanso({ hasta, alAcabar }) {
+  const [t, setT] = useState(() => Math.max(0, Math.ceil((hasta - Date.now()) / 1000)));
+  useEffect(() => { const i = setInterval(() => { const v = Math.max(0, Math.ceil((hasta - Date.now()) / 1000)); setT(v); if (!v) alAcabar(); }, 250); return () => clearInterval(i); }, [hasta, alAcabar]);
+  return <div className="sc-descanso" role="timer"><span>Descansa</span><b>{Math.floor(t / 60)}:{String(t % 60).padStart(2, '0')}</b><button type="button" onClick={alAcabar}>Terminar</button></div>;
+}
+function Consulta({ yo, coach, alListo }) {
+  const s = useSeguimiento(); const mia = s.consultas.find((q) => q.id === yo.id); const dias = [1, 2, 3, 4, 5, 6].map((n) => masDias(hoyK(), n)).filter((k) => ![0, 6].includes(new Date(`${k}T12:00:00`).getDay())).slice(0, 3); const [k, setK] = useState(dias[0]); const [h, setH] = useState(null);
+  if (mia) return <div className="cp-hoja"><p><b>{dice(mia.k)}, {hora(mia.h)}.</b> {mia.estado === 'va' ? `${coach} ya la confirmó.` : `${coach} te la confirma por mensaje.`}</p><button type="button" className="sc-boton" onClick={alListo}>Listo</button></div>;
+  return <div className="cp-hoja"><p>Quince minutos con {coach} para revisar tu programa, en el gimnasio o por videollamada.</p><div className="cc-ops">{dias.map((d) => <button key={d} type="button" aria-pressed={k === d} onClick={() => setK(d)}>{dice(d, 'corto')}</button>)}</div><div className="cc-ops">{['10:30', '11:00', '11:30', '12:00'].map((x) => <button key={x} type="button" aria-pressed={h === x} onClick={() => setH(x)}>{hora(x)}</button>)}</div><button type="button" className="sc-boton" disabled={!h} onClick={() => { toque(); pideConsulta(yo.id, { k, h }); }}>Agendar</button></div>;
+}
+
+export default function App({ suc = 'elite', empieza = 'hoy', alSalir, alSuc }) {
+  const s = useSeguimiento(); const t = useAhora(); const yo = APP[suc]; const tabs = TABS[suc]; const MI = COACHES.find((c) => c.id === yo.coach); const m = useMembresia(yo.id); const en = (k) => Math.max(0, tabs.findIndex(([x]) => x === k));
+  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const [ent, setEnt] = useState(null); const [agua, setAgua] = useState(false);
+  const abre = (que, dato = null) => { setUltima({ que, dato }); setHoja(que); }; const cierra = () => setHoja(null); const mio = (x) => x.para === 'todas' || x.para === suc; const avisos = s.avisos.filter(mio); const nuevos = avisos.filter((a) => !s.leidos.includes(a.id)).length; const fechas = s.fechas.filter((f) => mio(f) && f.k >= hoyK()).slice(0, 4);
+  const q = ultima.que === 'ej' ? ultima.dato : null; const x = suc === 'elite' ? sesion(s, yo.id, t.dia) : null;
+  // lo que se entrena: en Elite, la rutina del coach; en las clases, la versión que escogió de cada ejercicio
+  const lista = !ent ? [] : ent.lista ? ent.lista.map((e, j) => { const g = s.grupo[yo.id]?.[ent.k]; return { nombre: e.nombre, series: e.series, meta: e.meta, peso: e.versiones[g?.v[j] ?? 1], pesoDice: 'Tu versión', hechas: g?.n[j] || 0, descanso: 60, nota: e.como && TECNICA[e.como]?.[1] }; }) : x?.ejs.map((e, j) => ({ nombre: EJERCICIOS[e.ej].nombre, series: e.series, meta: mideTxt(e), peso: e.kg ? kgTxt(e) : null, hechas: Math.min(x.h[j]?.n || 0, e.series), descanso: e.descanso, nota: TECNICA[e.ej][1] })) || [];
+  const hojas = {
+    hoy: suc === 'elite' ? <HoyCoach yo={yo} s={s} t={t} alSemana={() => setI(1)} alEj={(e) => abre('ej', e)} alPausa={setPausa} alEntrena={() => setEnt({ titulo: x.titulo })} alContraste={() => setAgua(true)} /> : <HoyClase yo={yo} s={s} t={t} alClases={() => setI(1)} alEntrena={(e) => setEnt({ ...e, titulo: e.toca })} />,
+    clases: <Clases yo={yo} s={s} t={t} fechas={fechas} />, semana: <SemanaCoach yo={yo} s={s} dia={t.dia} fechas={fechas} />, avances: <Avance yo={yo} s={s} dia={t.dia} alPesar={() => abre('bascula')} />, reto: <Reto yo={yo} />,
+    coach: MI && <><header className="sc-alto"><h1>{MI.nombre}</h1><p>Tu coach, {MI.dias.toLowerCase()}. Mándale video de tus series para que las corrija.</p></header><Mensajes c={yo} s={s} soy="cliente" /></>,
+    perfil: <Perfil yo={yo} abre={setPant} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
+  };
+  return (
+    <div className="sc" data-suc={suc}>
+      <div className="sc-mundo">
+        <header className="sc-cab"><span><b>Hola, {(s.perfiles[yo.id]?.nombre || yo.nombre).split(' ')[0]}</b>{dice(hoyK())}</span><button type="button" aria-label={nuevos ? `Avisos, ${nuevos} nuevos` : 'Avisos'} onClick={() => { abre('avisos'); setTimeout(leiAvisos, 900); }}><Bell size={21} />{nuevos > 0 && <em>{nuevos}</em>}</button><button type="button" aria-label="Tu pase" onClick={() => setPase(true)}><QrCode size={21} /></button></header>
+        <Paginas i={i} alIr={setI} botones={tabs}>{tabs.map(([k]) => <div key={k} className={`sc-hoja ${k === 'coach' ? 'llena' : ''}`}>{hojas[k]}</div>)}</Paginas>
+        {pausa && <Descanso key={pausa} hasta={pausa} alAcabar={vuelve} />}
+      </div>
+      <PantallasPerfil yo={yo} cual={pant} planes={planes} abre={(k) => (k === 'planes' ? setPlanes(true) : setPant(k))} cierra={() => setPant(null)} cierraPlanes={() => setPlanes(false)} alHoja={abre} />
+      <Hoja abierta={!!hoja} titulo={q ? EJERCICIOS[q.ej].nombre : HOJAS[ultima.que] || ''} alCerrar={cierra}>
+        {ultima.que === 'avisos' ? <>{avisos.map((a) => <article key={a.id} className="sc-nota"><b>{a.titulo}</b><p>{a.texto}</p><time>{a.cuando}</time></article>)}{!avisos.length && <p>No hay avisos.</p>}</>
+          : q ? <><p>{q.series} series de {mideTxt(q)}{EJERCICIOS[q.ej].peso ? `, ${kgTxt(q).toLowerCase()}` : ''}. Descansa {q.descanso >= 120 ? `${q.descanso / 60} minutos` : `${q.descanso} segundos`} entre series.</p><h3>Cómo se hace</h3><ol>{TECNICA[q.ej].map((y) => <li key={y}>{y}</li>)}</ol><button type="button" className="sc-boton" onClick={() => { cierra(); setI(en('coach')); }}>Preguntarle a {MI?.nombre}</button></>
+            : ultima.que === 'bascula' ? <Bascula id={yo.id} alListo={cierra} /> : ultima.que === 'consulta' ? <Consulta yo={yo} coach={MI?.nombre} alListo={cierra} /> : <HojaPago yo={yo} que={ultima.que} dato={ultima.dato} alListo={cierra} />}
+      </Hoja>
+      <Pase abierta={pase} alCerrar={() => setPase(false)} frente={<><Logo de={suc === 'elite' ? 'elite' : 'santuario'} /><QRCodeSVG value={`SANTUARIO:${yo.id}`} size={214} bgColor="#f4f4f2" fgColor="#0b0b0c" /><b>{yo.nombre}</b><span>Acércalo al lector de la entrada</span></>} reverso={<><h2>{m.plan}</h2><dl><div><dt>Membresía</dt><dd>{m.corto}</dd></div><div><dt>{m.auto && m.tarjeta ? 'Se renueva' : 'Vence'}</dt><dd>{dice(m.proximo, 'corto')}</dd></div>{MI && <div><dt>Coach</dt><dd>{MI.nombre}</dd></div>}<div><dt>Este mes viniste</dt><dd>{yo.vino.reduce((a, b) => a + b, 0)} días</dd></div><div><dt>Meta</dt><dd>{yo.meta}</dd></div></dl></>}>
+        <button type="button" className="sc-boton" onClick={() => { setPase(false); setTimeout(() => { setI(en('perfil')); setPant('membresia'); }, 380); }}>Ver mi membresía</button><p>Toca el pase para ver tu plan. Deslízalo para guardarlo.</p>
+      </Pase>
+      <AnimatePresence>
+        {ent && <M.div key="e" className="sc-encima" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 32 }}><Entrena titulo={ent.titulo} lista={lista} quien={MI?.nombre || 'tu coach'} alCerrar={() => setEnt(null)} alMarcar={(j, n) => (ent.lista ? marcaGrupo(yo.id, ent.k, j, n) : marcaSerie(yo.id, t.dia, j, n))} alGuardar={(r) => { guardaSesion(yo.id, { ...r, titulo: ent.titulo }); setEnt(null); }} /></M.div>}
+        {agua && <M.div key="a" className="sc-encima" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}><Contraste alCerrar={() => setAgua(false)} /></M.div>}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -36,6 +36,15 @@ export function turnosDeArranque() {
 /** Los que ya llegaron hoy, según su horario y la hora que es. */
 export function llegadasDeArranque({ dia, min }) { return Object.fromEntries(EQUIPO.filter((e) => e.dias.includes(dia) && enMin(e.entra) <= min).map((e, i) => [e.id, { k: hoyK(), min: enMin(e.entra) + [-6, -3, 4, -8, 2, -1][i % 6], sale: enMin(e.sale) <= min ? enMin(e.sale) + (i % 5) : null }])); }
 
+/** Lo que se entrena en una clase: el nombre propio de esa hora o lo que marca el programa de ese día. */
+export const queToca = (suc, dia, c) => c?.[2] || SUCURSALES[suc].programa?.[dia] || 'Calistenia';
+/** La clase que sigue, sin contar los días cerrados. `faltan` = en cuántos días. */
+export function sigueClase(suc, { dia, min }, cierra = () => null) {
+  for (let d = 0; d < 8; d += 1) { const k = (dia + d) % 7; const c = !cierra(d) && horario(suc, k).filter((x) => x[2] !== 'Kids').find(([h]) => d > 0 || enMin(h) > min - 10); if (c) return { dia: k, faltan: d, clase: c }; }
+  return null;
+}
+export const daClase = (s, suc, dia, h) => s.equipo.find((e) => e.id === s.turnos[suc]?.[dia]?.[h]);
+
 export const primero = (nombre) => nombre.split(' ')[0];
 export const clasesQueDa = (s, id) => Object.entries(s.turnos).flatMap(([suc, dias]) => Object.entries(dias).flatMap(([d, hs]) => Object.entries(hs).filter(([, q]) => q === id).map(([h]) => ({ suc, dia: Number(d), h })))).sort((a, b) => a.dia - b.dia || enMin(a.h) - enMin(b.h));
 /** Lo que se le paga esta quincena: sueldo, clases y su parte de entrenamiento personal. */

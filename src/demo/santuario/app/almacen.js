@@ -4,16 +4,16 @@ import { ahora } from '../sitio/piezas';
 import { fechasDeArranque, hoyK } from './dia';
 import { deArranque, masMes } from './membresia';
 import { EQUIPO, llegadasDeArranque, turnosDeArranque } from './equipo';
-import { CHECKIN, HABITOS_HECHOS, RETO } from './cuentasApp';
+import { CHECKIN, FASES, HABITOS_HECHOS, RETO } from './cuentasApp';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_6';
+const LLAVE = 'santuario_seguimiento_7';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, reto: RETO, perfiles: {}, fases: {} };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, reto: RETO, perfiles: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -63,3 +63,19 @@ export const mide = (id, m) => cambia((s) => { s.medidas[id] = [...(s.medidas[id
 export const ponVisita = (cuando, v) => cambia((s) => { s.visitas[cuando] = v; });
 export const apuntaVisita = (v) => { try { localStorage.setItem('santuario_visitas', JSON.stringify([v, ...visitas()].slice(0, 20))); } catch { /* sin permiso para guardar */ } avisa(); };
 export const visitas = () => { try { return JSON.parse(localStorage.getItem('santuario_visitas') || '[]'); } catch { return []; } };
+
+// ── lo que hace el cliente en su app ──
+/** «Voy a esta clase»: solo le avisa al coach cuántos vienen. No aparta lugar, porque las clases no tienen cupo. */
+export const voyA = (id, k, h) => cambia((s) => { const c = `${k}|${h}`; const l = (s.voy[id] ??= []); s.voy[id] = l.includes(c) ? l.filter((x) => x !== c) : [...l, c].slice(-12); });
+const deGrupo = (s, id, k) => ((s.grupo[id] ??= {})[k] ??= { v: {}, n: {} });
+export const ponVersion = (id, k, i, v) => cambia((s) => { deGrupo(s, id, k).v[i] = v; });
+export const marcaGrupo = (id, k, i, n) => cambia((s) => { deGrupo(s, id, k).n[i] = n; });
+export const guardaSesion = (id, x) => cambia((s) => { s.esfuerzo[id] = [{ k: hoyK(), hora: hora(), ...x }, ...(s.esfuerzo[id] || []).filter((q) => q.k !== hoyK())].slice(0, 20); });
+export const ponHabito = (id, cual) => cambia((s) => { const d = ((s.habitos[id] ??= {})[hoyK()] ??= {}); d[cual] = !d[cual]; });
+export const mandaCheckin = (id, x) => cambia((s) => { s.checkin[id] = { k: hoyK(), hora: hora(), ...x }; });
+export const leiCheckin = (id) => cambia((s) => { if (s.checkin[id]) s.checkin[id].leido = true; });
+export const pideConsulta = (id, x) => cambia((s) => { s.consultas = [{ n: `q${Date.now()}`, id, estado: 'pide', ...x }, ...s.consultas.filter((q) => q.id !== id)]; });
+export const ponConsulta = (n, estado) => cambia((s) => { const q = s.consultas.find((x) => x.n === n); if (q) q.estado = estado; });
+export const quitaConsulta = (n) => cambia((s) => { s.consultas = s.consultas.filter((x) => x.n !== n); });
+export const sumaReto = (id, n) => cambia((s) => { s.reto.va[id] = Math.max(0, (s.reto.va[id] || 0) + n); });
+export const choca = (id) => cambia((s) => { s.reto.choca = s.reto.choca.includes(id) ? s.reto.choca.filter((x) => x !== id) : [...s.reto.choca, id]; });

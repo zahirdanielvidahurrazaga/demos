@@ -12,6 +12,7 @@ import Coach from './app/Coach';
 import Direccion from './app/Direccion';
 import Recepcion from './app/Recepcion';
 import PantallaCliente from './app/PantallaCliente';
+import { cuentaDe } from './app/sesion';
 import { SUCURSALES } from './sucursales';
 import './santuario.css';
 import './app/app.css';
@@ -42,7 +43,7 @@ const enDe = () => { const e = new URLSearchParams(window.location.search).get('
 const rolDe = () => { const r = new URLSearchParams(window.location.search).get('rol'); return ROLES.some((x) => x.id === r) ? r : 'sitio'; };
 
 export default function SantuarioDemo() {
-  const [rol, setRol] = useState(rolDe); const [en, setEn] = useState(enDe); const [guia, setGuia] = useState(false); const [coach, setCoach] = useState('andrea'); const barra = useRef(null); const [mide, setMide] = useState(limpio() ? 0 : 76); const [completa, alterna] = useCompleta(); const sola = completa || limpio(); const alto = sola ? 0 : mide; useState(cargarLetras);
+  const [rol, setRol] = useState(rolDe); const [en, setEn] = useState(enDe); const [guia, setGuia] = useState(false); const [coach, setCoach] = useState('andrea'); const [suya, setSuya] = useState(() => cuentaDe(localStorage.getItem('santuario_sesion'))?.de || 'santuario'); const barra = useRef(null); const [mide, setMide] = useState(limpio() ? 0 : 76); const [completa, alterna] = useCompleta(); const sola = completa || limpio(); const alto = sola ? 0 : mide; useState(cargarLetras);
   useEffect(() => { const t = document.title; const f = document.body.style.background; document.title = 'Santuario · Demo'; document.body.style.background = '#000'; if (limpio()) document.documentElement.style.scrollbarWidth = 'none'; window.scrollTo(0, 0); return () => { document.title = t; document.body.style.background = f; }; }, []);
   useLayoutEffect(() => { const x = barra.current; if (!x) return undefined; const o = new ResizeObserver(() => setMide(x.offsetHeight || 76)); o.observe(x); return () => o.disconnect(); }, [sola]);
   // entrar a una sucursal y volver: cambia la dirección, para que «atrás» del navegador también funcione. Al volver, regresa a donde iba en el inicio
@@ -57,7 +58,7 @@ export default function SantuarioDemo() {
     <div className={`sn ${sola ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
       {!sola && <div ref={barra} className={`sn-kaizen ${rol}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />
         {guia && <div className="sn-guia"><b>Prueba esto</b><ol>{GUIA[rol].map((p) => <li key={p}>{p}</li>)}</ol><button type="button" onClick={() => setGuia(false)}>Cerrar</button></div>}</div>}
-      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><Entrar alAbrir={(r) => pasa('puertas', () => { if (r === 'coach') setCoach('andrea'); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={coach} empieza={coach} /> : rol === 'direccion' ? <Direccion alCoach={(c) => { setCoach(c); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : <PantallaCliente />}</div>
+      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') setCoach('andrea'); if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={coach} empieza={coach} /> : rol === 'direccion' ? <Direccion alCoach={(c) => { setCoach(c); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : <PantallaCliente suc={suya} alSitio={() => ir('sitio')} />}</div>
       <Cortina />
       {!limpio() && <BotonCompleta completa={completa} alterna={alterna} />}
     </div>
