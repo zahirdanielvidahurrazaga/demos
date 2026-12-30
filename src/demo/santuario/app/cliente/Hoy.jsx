@@ -9,6 +9,7 @@ import { EN_CLASE, HABITOS, PREGUNTAS, VERSION } from '../cuentasApp';
 import { adentro, diSintio, mandaCheckin, marcaSerie, ponHabito, ponVersion, voyA } from '../almacen';
 import { corto, kgTxt, mideTxt, sesion } from '../cuentas';
 import { Foto } from '../Video';
+import { ComidaHoy } from './Nutricion';
 import { HORAS, ahorita, alCalendario, dice, hoyK, masDias } from '../dia';
 import { daClase, horario, primero, queToca, sigueClase } from '../equipo';
 
@@ -65,7 +66,7 @@ function Checkin({ yo, s, coach }) {
 }
 /** La entrada a la biblioteca, con tres cuadros de muestra. */
 function Videos({ alAbrir }) { return <button type="button" className="ch-videos" onClick={() => { toque(); alAbrir(); }}><span><b><Clapperboard size={19} />Videos de ejercicios</b>Cómo se hace cada uno, con cámara lenta</span><i aria-hidden="true">{['frontAhora', 'plancha', 'muscle'].map((k) => <Foto key={k} id={k} />)}</i></button>; }
-export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos }) {
+export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos, alComida }) {
   const { dia } = t; const MI = COACHES.find((c) => c.id === yo.coach); const x = sesion(s, yo.id, dia); const [visto, setVisto] = useState(s.cambio?.n || 0); const nuevo = s.cambio?.id === yo.id && s.cambio.n > visto ? s.cambio : null;
   const hechos = Object.entries(s.hechas[yo.id] || {}).filter(([, l]) => l?.some((f) => f?.n)).map(([k]) => Number(k)); const tocan = Object.keys(s.semanas[yo.id]).map(Number); const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[yo.id][d]);
   return (
@@ -80,6 +81,7 @@ export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContr
           {ya && <div className="st-sentir"><span>¿Cómo se sintió?</span>{SENTIR.map((v) => <button key={v} type="button" aria-pressed={x.h[i]?.sintio === v} onClick={() => diSintio(yo.id, dia, i, v)}>{v}</button>)}</div>}
         </article>
       ); })}</section>}
+      <ComidaHoy yo={yo} s={s} alAbrir={alComida} />
       <button type="button" className="ch-contraste" onClick={alContraste}><img src="/santuario/lugares/sauna.webp" alt="" draggable="false" /><span><Waves size={20} />Sauna y agua fría</span><b>Tres vueltas, con reloj</b><ChevronRight size={22} /></button>
       <Videos alAbrir={alVideos} />
       <Habitos yo={yo} s={s} /><Checkin yo={yo} s={s} coach={MI.nombre} />

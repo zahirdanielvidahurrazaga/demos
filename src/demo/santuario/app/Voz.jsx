@@ -27,7 +27,7 @@ export function NotaVoz({ voz, de }) {
     <div className={`vz ${corre ? 'corre' : ''}`}><button type="button" className="vz-toca" aria-label={corre ? 'Detener la nota de voz' : `Oír la nota de voz, ${voz.seg} segundos`} onClick={toca}>{corre ? <Pause size={19} fill="currentColor" strokeWidth={0} /> : <Play size={19} fill="currentColor" strokeWidth={0} />}</button>
       <div className="vz-onda" aria-hidden="true">{onda.map((h, i) => <i key={i} className={i / BARRAS < va ? 'ya' : ''} style={{ '--h': h.toFixed(2) }} />)}</div>
       <span>{mmss(corre || va ? va * voz.seg : voz.seg)}</span><button type="button" className="vz-rapido" aria-label={`Velocidad ${rapido}`} onClick={cambia}>{rapido}×</button>
-      {voz.dice && <button type="button" className="vz-texto" aria-expanded={lee} onClick={() => setLee((x) => !x)}>{lee ? voz.dice : 'Leer en lugar de oír'}</button>}</div>
+      {voz.dice && <button type="button" className="vz-texto" aria-expanded={lee} onClick={() => setLee((x) => !x)}>{lee ? voz.dice : 'Ver el texto'}</button>}</div>
   );
 }
 
