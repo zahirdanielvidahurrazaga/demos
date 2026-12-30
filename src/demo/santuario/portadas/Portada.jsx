@@ -15,7 +15,8 @@ export default function Portada() {
   useLayoutEffect(() => {
     const pon = () => { const e = escena.current; const p = esParada(); const barra = document.querySelector('.sn-cab'); const cab = barra ? parseFloat(getComputedStyle(barra).top) + barra.offsetHeight : 84; // todo va abajo de la barra, también la punta del símbolo
       setParada(p); setLugar(acomoda({ parada: p, simbolo: integrado() && !p, w: e.clientWidth, h: e.clientHeight, arriba: cab + (p ? 14 : 16), abajo: pie.current.offsetHeight + (p ? 26 : 34) })); };
-    pon(); const ojo = new ResizeObserver(pon); ojo.observe(escena.current); ojo.observe(pie.current); return () => ojo.disconnect();
+    // la barra de KaiZen termina de medirse un poco después: se vuelve a acomodar cuando ya bajó la barra del sitio
+    let t = 0; const luego = () => { pon(); clearTimeout(t); t = setTimeout(pon, 140); }; pon(); const ojo = new ResizeObserver(luego); ojo.observe(escena.current); ojo.observe(pie.current); const k = document.querySelector('.sn-kaizen'); if (k) ojo.observe(k); return () => { clearTimeout(t); ojo.disconnect(); };
   }, []);
   useEffect(() => {
     if (quieta) return undefined; let vivo = true;

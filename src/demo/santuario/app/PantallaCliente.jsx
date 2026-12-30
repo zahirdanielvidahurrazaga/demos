@@ -12,9 +12,9 @@ const DICE = {
   elite: [['hoy', 'Rutina del día', 'Lo que le puso su coach, con reloj, hábitos y el check-in de la semana.'], ['semana', 'Su semana', 'Qué le toca cada día y en qué semana del programa va.'], ['avances', 'Avances y medidas', 'Se pesa en la báscula de recepción y llega solo.'], ['coach', 'Mensajes con su coach', 'Manda video de una serie y se lo regresan corregido.'], PAGO, PASE],
   cancun: [HOY, ['clases', 'Clases', 'Calistenia y Hyrox de cada día, con su coach.'], ['avances', 'Marcas de Hyrox', 'Su mejor tiempo en cada estación.'], PAGO, PASE],
 };
-export default function PantallaCliente({ suc: empieza = 'elite', alSitio }) {
-  const [suc, setSuc] = useState(empieza); const [ve, setVe] = useState({ k: 'hoy', n: 0 }); const sesion = useSesion(); const chico = window.matchMedia('(max-width: 600px)').matches;
-  const pon = (k) => { setSuc(k); setVe({ k: 'hoy', n: ve.n + 1 }); }; const app = <App key={`${suc}${ve.k}${ve.n}`} suc={suc} empieza={ve.k} alSuc={chico ? pon : undefined} alSalir={sesion ? () => { sal(); alSitio(); } : undefined} />;
+export default function PantallaCliente({ suc, alCara, alSitio }) {
+  const [ve, setVe] = useState({ k: 'hoy', n: 0 }); const sesion = useSesion(); const chico = window.matchMedia('(max-width: 600px)').matches;
+  const pon = (k) => { alCara(k); setVe({ k: 'hoy', n: ve.n + 1 }); }; const app = <App key={`${suc}${ve.k}${ve.n}`} suc={suc} empieza={ve.k} alSuc={chico ? pon : undefined} alSalir={sesion ? () => { sal(); alSitio(); } : undefined} />;
   return (
     <div className={`se ${suc}`}>
       <div><h1>La app del cliente</h1><p>Cada sucursal tiene su propia app: cambia el diseño, las pestañas y lo que se mide.</p><div className="se-suc" role="group" aria-label="Sucursal">{['santuario', 'elite', 'cancun'].map((k) => <button key={k} type="button" aria-pressed={suc === k} onClick={() => pon(k)}>{SUCURSALES[k].nombre}</button>)}</div></div>
