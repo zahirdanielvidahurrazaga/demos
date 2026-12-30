@@ -12,8 +12,8 @@ export const pideVisita = (detalle = {}) => window.dispatchEvent(new CustomEvent
 export default function Visita() {
   const caja = useRef(null); const t = useAhora(); const [de, setDe] = useState('santuario'); const [plan, setPlan] = useState(''); const [fija, setFija] = useState(false); const [dia, setDia] = useState(null); const [clase, setClase] = useState(''); const [nombre, setNombre] = useState(''); const [cel, setCel] = useState(''); const [lista, setLista] = useState(null); const [falta, setFalta] = useState('');
   useEffect(() => { const abre = (e) => { const x = e.detail || {}; if (x.de) setDe(x.de); setPlan(x.plan || ''); setFija(!!x.fija); setLista(null); setFalta(''); setClase(''); caja.current.showModal(); }; window.addEventListener('sn-visita', abre); return () => window.removeEventListener('sn-visita', abre); }, []);
-  const s = SUCURSALES[de]; const cierra = useCierres(de);
-  const dias = Array.from({ length: 8 }, (_, d) => { const k = (t.dia + d) % 7; const c = s.clases ? clasesDe(s, k).filter(([a]) => d > 0 || enMin(a) > t.min + 30) : k < 6 ? [['', '']] : []; return { d, k, c, nombre: d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : DIAS[k] }; }).filter((x) => x.c.length && !cierra(x.d)).slice(0, 7);
+  const s = SUCURSALES[de]; const cerrado = useCierres(de);
+  const dias = Array.from({ length: 8 }, (_, d) => { const k = (t.dia + d) % 7; const c = s.clases ? clasesDe(s, k).filter(([a]) => d > 0 || enMin(a) > t.min + 30) : k < 6 ? [['', '']] : []; return { d, k, c, nombre: d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : DIAS[k] }; }).filter((x) => x.c.length && !cerrado(x.d)).slice(0, 7);
   const cual = dias.find((x) => x.d === dia) || dias[0];
   const manda = (e) => {
     e.preventDefault(); const num = cel.replace(/\D/g, '');
