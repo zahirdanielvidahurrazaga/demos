@@ -35,15 +35,15 @@ const enDireccion = (c) => { const v = new URLSearchParams(window.location.searc
 export const fijo = () => { const v = enDireccion('p'); return v === null ? null : tope(v); };
 export const limpio = () => enDireccion('limpio') !== null;
 
-/** Lleva a una parte del sitio: sucursales, horarios, planes o coaches. */
+/** Lleva a la página de una sucursal (`de`) y, si se pide, a una parte de ella (`a`: horarios, planes, coaches o llegar). */
 export const ir = (a, de) => window.dispatchEvent(new CustomEvent('sn-ir', { detail: { a, de } }));
 
-const ENLACES = ['Sucursales', 'Horarios', 'Coaches', 'Planes'];
+const ENLACES = [['santuario', 'Santuario'], ['elite', 'Elite'], ['cancun', 'Cancún']];
 export function Cabeza({ marca, className = '', alIr, alBoton }) {
   return (
     <header className={`sn-cab ${className}`}>
       <span className="sn-marca">{marca}</span>
-      <nav>{ENLACES.map((e) => <button key={e} type="button" onClick={() => alIr(e)}>{e}</button>)}</nav>
+      <nav>{ENLACES.map(([id, n]) => <button key={id} type="button" onClick={() => alIr(id)}>{n}</button>)}</nav>
       <button type="button" className="sn-cita" onClick={alBoton}>Agenda tu visita</button>
     </header>
   );

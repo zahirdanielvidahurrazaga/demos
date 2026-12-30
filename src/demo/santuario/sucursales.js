@@ -64,16 +64,6 @@ export const SUCURSALES = {
   },
 };
 
-// Lo que cambia de una a otra, en una mirada. `true` = sí, `false` = no lo manejan ahí.
-export const DIFERENCIAS = [
-  { que: 'Al mes', santuario: 'Desde $1,250', elite: 'Desde $3,800' },
-  { que: 'Clases', santuario: 'Para quien llegue', elite: 'Para quien llegue' },
-  { que: 'Gym abierto', santuario: 'Con experiencia', elite: 'Incluido en Full Access' },
-  { que: 'Coach personal', santuario: 'Aparte', elite: 'Es la especialidad' },
-  { que: 'Sauna y agua fría', santuario: false, elite: true },
-  { que: 'Kids', santuario: false, elite: 'De 6 a 12 años' },
-];
-
 export const pesos = (n) => `$${Number(n).toLocaleString('en-US')}`;
 // '18:30' → '6:30 p.m.'
 export const hora = (h, corta) => { const [a, b] = h.split(':').map(Number); const t = `${a % 12 || 12}${b || !corta ? `:${String(b).padStart(2, '0')}` : ''}`; return `${t} ${a < 12 ? 'a.m.' : 'p.m.'}`; };

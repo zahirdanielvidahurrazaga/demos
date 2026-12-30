@@ -49,7 +49,7 @@ export default function Barra() {
         {(falla ? FOTOS : FOTOS.slice(0, 1)).map((n, i) => <picture key={n} ref={(y) => { fotos.current[i] = y; }} className={`snb-foto ${pintado ? 'no' : ''}`}><source media="(max-aspect-ratio: 9/10)" srcSet={`/santuario/pelicula/v/${n}.webp`} /><img src={`/santuario/pelicula/h/${n}.webp`} alt="" fetchPriority={i ? 'auto' : 'high'} /></picture>)}
         {!falla && <canvas ref={lienzo} className={pintado ? 'si' : ''} aria-label="Una persona hace dominadas colgada de la T de Santuario" role="img" />}
         <div className="snb-sombra" />
-        <Cabeza marca={enElite ? 'Elite' : 'Santuario'} alIr={(e) => ir(e.toLowerCase(), enElite ? 'elite' : 'santuario')} alBoton={() => pideVisita({ de: enElite ? 'elite' : 'santuario' })} className="snb-cab" />
+        <Cabeza marca={enElite ? 'Elite' : 'Santuario'} alIr={(id) => ir('', id)} alBoton={() => pideVisita({ de: enElite ? 'elite' : 'santuario' })} className="snb-cab" />
         <div ref={pieA} className="snb-pie a"><p>Calistenia en grupo,<br />desde cero.</p><span className="snb-baja" aria-hidden="true">Baja</span></div>
         <div ref={pieB} className="snb-pie b"><p>Clases en grupo. Llegas y entrenas.</p><button type="button" onClick={() => ir('horarios', 'santuario')}>Ver horarios</button></div>
         <div ref={pieC} className="snb-pie c"><p>Un coach para ti, con tu plan y tus avances.</p><button type="button" onClick={() => ir('coaches', 'elite')}>Conoce a tu coach</button></div>
