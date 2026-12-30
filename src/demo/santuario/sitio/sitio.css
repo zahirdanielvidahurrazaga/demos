@@ -16,7 +16,7 @@
 .st-serv ul { margin-top: clamp(48px, 8vh, 90px); } .st-serv li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 210px; gap: 14px clamp(24px, 4vw, 70px); padding: 28px 0 30px; border-top: 1px solid var(--raya); } .st-serv li span { font-weight: 600; font-size: 16px; text-align: right; }
 
 /* los ejercicios: el texto a la izquierda, la persona en la orilla derecha */
-.st-ejer { --m: min(31svh, 25vw); background: #000; border-top: 1px solid rgba(244, 244, 242, .12); } .st-ejer > .st-tit { padding: var(--aire) var(--sn-pad) 4svh; }
+.st-ejer { --m: min(28.5svh, 25vw); background: #000; border-top: 1px solid rgba(244, 244, 242, .12); } .st-ejer > .st-tit { padding: var(--aire) var(--sn-pad) 4svh; }
 .st-largo { position: relative; } .st-fijo { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .st-linea { position: absolute; left: 0; right: 0; top: 0; height: 0; will-change: transform; } .st-linea img { position: absolute; left: calc(var(--x) * 1%); max-width: none; opacity: 0; user-select: none; }
 .st-larga { position: absolute; left: 53%; right: 0; top: calc(var(--m) * -.021); height: calc(var(--m) * .042); border-radius: 99px 0 0 99px; background: linear-gradient(#ff6a5e 0, #e9262b 16%, #c01016 46%, #6d060a 84%, #40040a); }
