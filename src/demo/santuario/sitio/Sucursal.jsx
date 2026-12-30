@@ -42,15 +42,22 @@ function Llegar({ s }) {
   );
 }
 
+function Clases({ visita }) {
+  const [ref, asoma] = useAsoma(); const [va, setVa] = useState(null);
+  return (
+    <section id="clases" ref={ref} className={`st-sec st-clases ${asoma}`} aria-label="Clases"><Titulo texto="Se entrena de lunes a sábado con un coach. Los horarios se publican cada semana en su Instagram.">Clases</Titulo><ul className="sd-tres">{CLASES.map(([n, t], i) => <li key={n} className={`${va === i ? 'va' : va !== null ? 'no' : ''}`} style={{ '--i': i }} onPointerEnter={(e) => e.pointerType === 'mouse' && setVa(i)} onPointerLeave={() => setVa(null)}><div className="sd-foto"><img src={`/santuario/secciones/cancun-${i}.webp`} alt="" loading="lazy" draggable="false" /></div><div className="sd-dice"><h3>{n}</h3><p>{t}</p></div></li>)}</ul><div className="st-gratis"><Titulo nivel="h3" texto="Vienes, conoces el lugar y entrenas una clase completa sin pagar. Solo aparta el día para que te reciban.">Tu primera clase es gratis</Titulo><button type="button" className="st-boton" onClick={visita}>Aparta tu clase</button></div></section>
+  );
+}
+
 export default function Sucursal({ id, alInicio }) {
-  const [va, setVa] = useState(null); const s = SUCURSALES[id]; const visita = () => pideVisita({ de: id, fija: true });
+  const s = SUCURSALES[id]; const visita = () => pideVisita({ de: id, fija: true });
   return (
     <main className={`st st-suya ${id === 'elite' ? 'e' : id === 'cancun' ? 'c' : 's'}`}>
       <Cabeza de={id} enlaces={MENU[id]} alInicio={alInicio} visita={{ de: id, fija: true }} />
       <section className={`st-entrada ${id} asoma dentro`}><Lugar id={id} /><div><h1><Nombre id={id} /></h1><Donde id={id} /><p>{DICE[id]}</p><Proxima s={s} /></div></section>
       {id === 'elite' && <><Seguimiento /><Recuperacion /></>}
       {s.clases && <><Semana s={s} /><Planes s={s} /></>}
-      {id === 'cancun' && <section id="clases" className="st-sec st-clases"><Titulo texto="Se entrena de lunes a sábado con un coach. Los horarios se publican cada semana en su Instagram.">Clases</Titulo><ul className="sd-tres">{CLASES.map(([n, t], i) => <li key={n} className={`${va === i ? 'va' : va !== null ? 'no' : ''}`} style={{ '--i': i }} onPointerEnter={(e) => e.pointerType === 'mouse' && setVa(i)} onPointerLeave={() => setVa(null)}><div className="sd-foto"><img src={`/santuario/secciones/cancun-${i}.webp`} alt="" loading="lazy" draggable="false" /></div><div className="sd-dice"><h3>{n}</h3><p>{t}</p></div></li>)}</ul><div className="st-gratis"><Titulo nivel="h3" texto="Vienes, conoces el lugar y entrenas una clase completa sin pagar. Solo aparta el día para que te reciban.">Tu primera clase es gratis</Titulo><button type="button" className="st-boton" onClick={visita}>Aparta tu clase</button></div></section>}
+      {id === 'cancun' && <Clases visita={visita} />}
       <Llegar s={s} />
       <footer className="st-pie">{id !== 'cancun' && <Logo de={id} />}<Titulo nivel="h2" texto="Escoge el día y la hora, y te recibe un coach.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button></footer>
     </main>
