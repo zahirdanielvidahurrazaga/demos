@@ -31,7 +31,7 @@ function Gota({ nav, va }) {
   return q && <i className={`sn-gota ${q.hacia} ${q.ve ? 'si' : ''}`} style={{ left: q.i, right: q.d }} />;
 }
 
-export default function Cabeza({ de = 'santuario', enlaces, alInicio, visita }) {
+export default function Cabeza({ de = 'santuario', enlaces, alInicio, aElite, visita }) {
   const [abierto, setAbierto] = useState(false); const barra = useRef(null); const nav = useRef(null); const { va, dia } = useDonde(barra, enlaces); const yo = cuentaDe(useSesion());
   useEffect(() => { if (!abierto) return undefined; const k = (e) => e.key === 'Escape' && setAbierto(false); const f = (e) => { if (!barra.current?.contains(e.target)) setAbierto(false); }; window.addEventListener('keydown', k); window.addEventListener('pointerdown', f); return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', f); }; }, [abierto]);
   const lleva = (a) => { setAbierto(false); requestAnimationFrame(() => baja(a)); }; const pide = () => { setAbierto(false); pideVisita(visita); }; const cuenta = () => { setAbierto(false); pideEntrar({ de }); };
@@ -39,11 +39,11 @@ export default function Cabeza({ de = 'santuario', enlaces, alInicio, visita }) 
     <header ref={barra} className={`sn-cab ${de} ${dia ? 'dia' : ''} ${abierto ? 'abierta' : ''}`}>
       <Vidrio radio={31} bisel={26} grueso={44} borroso={5} />
       <button type="button" className="sn-logo" aria-label={alInicio ? 'Ir al inicio de Santuario' : 'Subir al principio'} onClick={() => { setAbierto(false); if (alInicio) alInicio(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }}><LogoBarra de={de} /></button>
-      <nav ref={nav} aria-label="Partes de la página"><Gota nav={nav} va={va} />{alInicio && <button type="button" onClick={alInicio}>Inicio</button>}{enlaces.map(([a, t]) => <button key={a} type="button" data-a={a} aria-current={a === va || undefined} onClick={() => lleva(a)}>{t}</button>)}</nav>
+      <nav ref={nav} aria-label="Partes de la página"><Gota nav={nav} va={va} />{alInicio && <button type="button" onClick={alInicio}>Inicio</button>}{aElite && <button type="button" onClick={aElite}>Elite</button>}{enlaces.map(([a, t]) => <button key={a} type="button" data-a={a} aria-current={a === va || undefined} onClick={() => lleva(a)}>{t}</button>)}</nav>
       <button type="button" className="sn-entra" onClick={cuenta} aria-label={yo ? `Abrir la app de ${yo.nombre}` : 'Iniciar sesión'}>{yo ? <i>{yo.nombre[0]}</i> : <UserRound size={19} />}<span>{yo ? yo.nombre.split(' ')[0] : 'Iniciar sesión'}</span></button>
       <button type="button" className="sn-cita" onClick={pide}>Agenda tu visita</button>
       <button type="button" className="sn-menu" aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={abierto} onClick={() => setAbierto((x) => !x)}>{abierto ? <X size={23} /> : <Menu size={23} />}</button>
-      {abierto && <div className="sn-panel"><Vidrio radio={32} bisel={28} grueso={40} borroso={13} />{alInicio && <button type="button" onClick={() => { setAbierto(false); alInicio(); }}>Inicio</button>}{enlaces.map(([a, t]) => <button key={a} type="button" onClick={() => lleva(a)}>{t}</button>)}<div><button type="button" className="sn-pildora" onClick={cuenta}>{yo ? 'Abrir mi app' : 'Iniciar sesión'}</button><button type="button" className="sn-pildora llena" onClick={pide}>Agenda tu visita</button></div></div>}
+      {abierto && <div className="sn-panel"><Vidrio radio={32} bisel={28} grueso={40} borroso={13} />{alInicio && <button type="button" onClick={() => { setAbierto(false); alInicio(); }}>Inicio</button>}{aElite && <button type="button" onClick={() => { setAbierto(false); aElite(); }}>Elite</button>}{enlaces.map(([a, t]) => <button key={a} type="button" onClick={() => lleva(a)}>{t}</button>)}<div><button type="button" className="sn-pildora" onClick={cuenta}>{yo ? 'Abrir mi app' : 'Iniciar sesión'}</button><button type="button" className="sn-pildora llena" onClick={pide}>Agenda tu visita</button></div></div>}
     </header>
   );
 }

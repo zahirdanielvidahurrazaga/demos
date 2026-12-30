@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ChevronLeft, Wallet, Watch } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { AnimatePresence, motion as M } from 'framer-motion';
 import { Bell, CalendarDays, Dumbbell, MessageCircle, QrCode, TrendingUp, Trophy, UserRound } from 'lucide-react';
@@ -18,6 +19,9 @@ import { Avance, Bascula, Reto } from './Avance';
 import { HojaPago, PantallasPerfil, Perfil } from './Perfil';
 import Entrena from './Entrena';
 import Contraste from './Contraste';
+import Billetera from './Billetera';
+import { useRutina } from './rutina';
+import { RelojDemo } from '../reloj/AppReloj';
 import '../app.css'; // antes que cliente.css: esa cara manda sobre la base
 import './cliente.css';
 
@@ -41,9 +45,19 @@ function Consulta({ yo, coach, alListo }) {
   return <div className="cp-hoja"><p>Quince minutos con {coach} para revisar tu programa, en el gimnasio o por videollamada.</p><div className="cc-ops">{dias.map((d) => <button key={d} type="button" aria-pressed={k === d} onClick={() => setK(d)}>{dice(d, 'corto')}</button>)}</div><div className="cc-ops">{['10:30', '11:00', '11:30', '12:00'].map((x) => <button key={x} type="button" aria-pressed={h === x} onClick={() => setH(x)}>{hora(x)}</button>)}</div><button type="button" className="sc-boton" disabled={!h} onClick={() => { toque(); pideConsulta(yo.id, { k, h }); }}>Agendar</button></div>;
 }
 
-export default function App({ suc = 'elite', empieza = 'hoy', alSalir, alSuc }) {
+// «Llegó del reloj»: baja, se lee y se va
+function Llego() {
+  const [x, setX] = useState(null); useEffect(() => { let n = 0; const f = (e) => setX({ n: (n += 1), t: e.detail }); window.addEventListener('sn-reloj', f); return () => window.removeEventListener('sn-reloj', f); }, []);
+  return x && <p key={x.n} className="sc-llego" role="status"><Watch size={17} />{x.t}</p>;
+}
+// En el celular, el reloj de ejemplo se ve dentro de la app; en compu va junto al teléfono (PantallaCliente.jsx).
+function PantallaReloj({ suc, alCerrar }) {
+  return <section className="cr" role="dialog" aria-modal="true" aria-label="App para el reloj"><header><button type="button" aria-label="Regresar" onClick={alCerrar}><ChevronLeft size={26} strokeWidth={2.2} /></button></header><h1>Tu entrenamiento en el reloj</h1><p>Marca la serie sin sacar el teléfono. Llega sola a tu app{suc === 'elite' ? ' y a tu coach' : ''}.</p><RelojDemo suc={suc} /><footer><b>Vista de ejemplo</b><span>Así se vería la app para el reloj. Todavía no está en ninguna tienda.</span></footer></section>;
+}
+
+export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, alSalir, alSuc }) {
   const s = useSeguimiento(); const t = useAhora(); const yo = APP[suc]; const tabs = TABS[suc]; const MI = COACHES.find((c) => c.id === yo.coach); const m = useMembresia(yo.id); const en = (k) => Math.max(0, tabs.findIndex(([x]) => x === k));
-  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const [ent, setEnt] = useState(null); const [agua, setAgua] = useState(false);
+  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const rut = useRutina(suc); const [ent, setEnt] = useState(() => (conReloj ? rut?.ent : null)); const [bill, setBill] = useState(empieza === 'billetera'); const [rel, setRel] = useState(empieza === 'reloj' && !conReloj); const [agua, setAgua] = useState(false);
   const abre = (que, dato = null) => { setUltima({ que, dato }); setHoja(que); }; const cierra = () => setHoja(null); const mio = (x) => x.para === 'todas' || x.para === suc; const avisos = s.avisos.filter(mio); const nuevos = avisos.filter((a) => !s.leidos.includes(a.id)).length; const fechas = s.fechas.filter((f) => mio(f) && f.k >= hoyK()).slice(0, 4);
   const q = ultima.que === 'ej' ? ultima.dato : null; const x = suc === 'elite' ? sesion(s, yo.id, t.dia) : null;
   // lo que se entrena: en Elite, la rutina del coach; en las clases, la versión que escogió de cada ejercicio
@@ -52,7 +66,7 @@ export default function App({ suc = 'elite', empieza = 'hoy', alSalir, alSuc }) 
     hoy: suc === 'elite' ? <HoyCoach yo={yo} s={s} t={t} alSemana={() => setI(1)} alEj={(e) => abre('ej', e)} alPausa={setPausa} alEntrena={() => setEnt({ titulo: x.titulo })} alContraste={() => setAgua(true)} /> : <HoyClase yo={yo} s={s} t={t} alClases={() => setI(1)} alEntrena={(e) => setEnt({ ...e, titulo: e.toca })} />,
     clases: <Clases yo={yo} s={s} t={t} fechas={fechas} />, semana: <SemanaCoach yo={yo} s={s} dia={t.dia} fechas={fechas} />, avances: <Avance yo={yo} s={s} dia={t.dia} alPesar={() => abre('bascula')} />, reto: <Reto yo={yo} />,
     coach: MI && <><header className="sc-alto"><h1>{MI.nombre}</h1><p>Tu coach, {MI.dias.toLowerCase()}. Mándale video de tus series para que las corrija.</p></header><Mensajes c={yo} s={s} soy="cliente" /></>,
-    perfil: <Perfil yo={yo} abre={setPant} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
+    perfil: <Perfil yo={yo} abre={(k) => (k === 'billetera' ? setBill(true) : k === 'reloj' ? setRel(true) : setPant(k))} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
   };
   return (
     <div className="sc" data-suc={suc}>
@@ -68,12 +82,15 @@ export default function App({ suc = 'elite', empieza = 'hoy', alSalir, alSuc }) 
             : ultima.que === 'bascula' ? <Bascula id={yo.id} alListo={cierra} /> : ultima.que === 'consulta' ? <Consulta yo={yo} coach={MI?.nombre} alListo={cierra} /> : <HojaPago yo={yo} que={ultima.que} dato={ultima.dato} alListo={cierra} />}
       </Hoja>
       <Pase abierta={pase} alCerrar={() => setPase(false)} frente={<><Logo de={suc === 'elite' ? 'elite' : 'santuario'} /><QRCodeSVG value={`SANTUARIO:${yo.id}`} size={214} bgColor="#f4f4f2" fgColor="#0b0b0c" /><b>{yo.nombre}</b><span>Acércalo al lector de la entrada</span></>} reverso={<><h2>{m.plan}</h2><dl><div><dt>Membresía</dt><dd>{m.corto}</dd></div><div><dt>{m.auto && m.tarjeta ? 'Se renueva' : 'Vence'}</dt><dd>{dice(m.proximo, 'corto')}</dd></div>{MI && <div><dt>Coach</dt><dd>{MI.nombre}</dd></div>}<div><dt>Este mes viniste</dt><dd>{yo.vino.reduce((a, b) => a + b, 0)} días</dd></div><div><dt>Meta</dt><dd>{yo.meta}</dd></div></dl></>}>
-        <button type="button" className="sc-boton" onClick={() => { setPase(false); setTimeout(() => { setI(en('perfil')); setPant('membresia'); }, 380); }}>Ver mi membresía</button><p>Toca el pase para ver tu plan. Deslízalo para guardarlo.</p>
+        <button type="button" className="sc-boton" onClick={() => { setPase(false); setTimeout(() => setBill(true), 320); }}><Wallet size={19} />{s.billetera[yo.id] ? 'Ver en la billetera' : 'Agregar a la billetera'}</button><p>Toca el pase para ver tu plan. Deslízalo para guardarlo.</p>
       </Pase>
       <AnimatePresence>
         {ent && <M.div key="e" className="sc-encima" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 32 }}><Entrena suc={suc} titulo={ent.titulo} lista={lista} quien={MI?.nombre || 'tu coach'} alCerrar={() => setEnt(null)} alMarcar={(j, n) => (ent.lista ? marcaGrupo(yo.id, ent.k, j, n) : marcaSerie(yo.id, t.dia, j, n))} alGuardar={(r) => { guardaSesion(yo.id, { ...r, titulo: ent.titulo }); setEnt(null); }} /></M.div>}
         {agua && <M.div key="a" className="sc-encima" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}><Contraste alCerrar={() => setAgua(false)} /></M.div>}
+        {bill && <M.div key="b" className="sc-encima" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 32 }}><Billetera yo={yo} alCerrar={() => setBill(false)} /></M.div>}
+        {rel && <M.div key="r" className="sc-encima" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}><PantallaReloj suc={suc} alCerrar={() => setRel(false)} /></M.div>}
       </AnimatePresence>
+      <Llego />
     </div>
   );
 }

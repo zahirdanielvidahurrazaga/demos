@@ -14,7 +14,7 @@ import { andaEn, checa, primero } from './equipo';
 // RECEPCIÓN. Un lector de QR conectado por USB escribe el código solo, sin tocar nada antes. Nunca se usa la cámara. No hay cupos, así que aquí no se pasa lista: se ve quién entró, si va al corriente y a qué viene.
 // De la puerta de Cri Cri: el lector que escucha en cualquier parte de la pantalla, los sonidos (se pueden callar), pantalla completa, buscar por nombre a quien no trae su código y registrar una visita.
 // De Atlas: quién está adentro, la salida y el cobro en el mostrador con su forma de pago.
-const TRES = [['santuario', 'Santuario'], ['elite', 'Elite'], ['cancun', 'Cancún']]; const nom = (k) => TRES.find((x) => x[0] === k)[1];
+const TRES = [['elite', 'Elite'], ['santuario', 'Santuario'], ['cancun', 'Cancún']]; const nom = (k) => TRES.find((x) => x[0] === k)[1];
 
 function Cobro({ x, monto, alListo }) { return <div className="sr-cobro"><p>¿Cómo paga {pesos(monto)}?</p><div>{FORMAS.map((f) => <button key={f} type="button" onClick={() => { cobra(x.id, monto, f); sonar('entra', [5]); alListo?.(); }}>{f}</button>)}</div></div>; }
 

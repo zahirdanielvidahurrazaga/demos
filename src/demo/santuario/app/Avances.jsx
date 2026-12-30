@@ -1,4 +1,5 @@
 import { HABILIDADES } from './datos';
+import Tiempos from './reloj/Tiempos';
 import Evaluacion, { FotosCoach } from './Evaluacion';
 
 // AVANCES: kilos en su dominada, el camino a cada habilidad y los días que ha venido. Lo ven igual el coach y el cliente.
@@ -26,7 +27,8 @@ export default function Avances({ c }) {
     <div className="sa-avances">
       <Kilos sube={c.sube} cuenta={c.cuenta} />
       <section>{Object.keys(HABILIDADES).map((k) => <Camino key={k} id={k} va={c.habil[k]} />)}</section>
-      <section className="sa-vino"><b>Vino {dias} días en cuatro semanas</b><div>{vino.map((n, i) => <span key={i}>{Array.from({ length: 5 }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}<em>{i === 3 ? 'Esta' : i === 2 ? 'La pasada' : `Hace ${3 - i}`}</em></span>)}</div></section>
+      <section className="sa-vino"><b>Vino {dias} días en cuatro semanas</b><div>{vino.map((n, i) => <span key={i}>{Array.from({ length: 5 }, (_, k) => <i key={k} className={k < n ? 'si' : ''} />)}<em>{i === 3 ? 'Esta semana' : i === 2 ? 'La semana pasada' : `Hace ${3 - i} semanas`}</em></span>)}</div></section>
+      <Tiempos id={c.id} titulo="Tiempos desde su reloj" clase="sa-tiempos" />
       <Evaluacion key={c.id} c={c} /><FotosCoach c={c} />
     </div>
   );

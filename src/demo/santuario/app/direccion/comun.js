@@ -1,8 +1,8 @@
-import { SUCURSALES } from '../../sucursales';
+import { ORDEN, SUCURSALES } from '../../sucursales';
 import { MESES, NUMEROS } from '../datos';
 
 // Lo que comparten las secciones de Dirección.
-export const TRES = ['santuario', 'elite', 'cancun'];
+export const TRES = ORDEN;
 export const nom = (k) => (k === 'cancun' ? 'Cancún' : k === 'todas' ? 'Todas' : SUCURSALES[k].nombre);
 export const suma = (l, c) => l.reduce((n, k) => n + NUMEROS[k][c], 0); export const por = (a, b) => Math.round((a / b - 1) * 100);
 export const cuales = (de) => (de === 'todas' ? TRES : [de]);

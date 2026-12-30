@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Check, Pause, X } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { Aro, Pose, fotoDe } from './Pose';
+import { trasSerie } from './rutina';
 
 // EL MODO ENTRENAR. Un ejercicio a la vez, en grande, para leerlo desde el piso: la serie que sigue, el descanso con reloj y, al terminar, qué tan pesada estuvo la sesión (eso lo ve el coach).
 // La pantalla no se apaga mientras está abierto, si el teléfono lo permite.
@@ -23,7 +24,9 @@ function Descanso({ seg, sigue, alAcabar }) {
 /** `lista`: [{ nombre, meta, peso, series, hechas, descanso }]. `alMarcar(i, n)` guarda la serie. */
 export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, quien, suc }) {
   const total = lista.reduce((n, x) => n + x.series, 0); const van = lista.reduce((n, x) => n + Math.min(x.hechas, x.series), 0); const i = lista.findIndex((x) => x.hechas < x.series); const x = lista[i]; const foto = x && suc !== 'cancun' ? fotoDe(x.nombre) : null; const [pausa, setPausa] = useState(null); const [quieto, setQuieto] = useState(false); const [nivel, setNivel] = useState(null); const t = useSegundos(!quieto && i >= 0); useDespierta();
-  const hecha = () => { toque(); alMarcar(i, x.hechas + 1); const otra = x.hechas + 1 < x.series; const s = otra ? x : lista.slice(i + 1).find((q) => q.hechas < q.series); if (s) setPausa({ seg: x.descanso || 60, sigue: otra ? `${x.nombre}, serie ${x.hechas + 2}` : s.nombre }); };
+  const hecha = () => { toque(); alMarcar(i, x.hechas + 1); };
+  // el descanso arranca al subir la cuenta, la haya marcado aquí o en el reloj
+  const [antes, setAntes] = useState(van); if (van !== antes) { setAntes(van); setPausa(van > antes ? trasSerie(lista) : null); }
   return (
     <section className="ce-entrena" role="dialog" aria-modal="true" aria-label="Entrenando">
       <header><button type="button" aria-label="Salir" onClick={alCerrar}><X size={24} /></button><div className="ce-tramos" aria-label={`${van} de ${total} series`}>{lista.map((q, k) => <i key={q.nombre + k} style={{ flexGrow: q.series }}><i style={{ transform: `scaleX(${Math.min(1, q.hechas / q.series)})` }} /></i>)}</div><button type="button" className="ce-tiempo" aria-label={quieto ? 'Seguir el reloj' : 'Detener el reloj'} onClick={() => setQuieto((q) => !q)}>{quieto ? <Pause size={15} fill="currentColor" /> : null}{reloj(t)}</button></header>

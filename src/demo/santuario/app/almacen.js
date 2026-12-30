@@ -5,16 +5,16 @@ import { fechasDeArranque, hoyK } from './dia';
 import { deArranque, masMes } from './membresia';
 import { EQUIPO, llegadasDeArranque, turnosDeArranque } from './equipo';
 import { CHECKIN, FASES, HABITOS_HECHOS, RETO } from './cuentasApp';
-import { EVALUACIONES } from './evaluacion';
+import { EVALUACIONES, TIEMPOS } from './evaluacion';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_11';
+const LLAVE = 'santuario_seguimiento_12';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {}; const abierto = min >= 360 && min < 1290; // de noche ya no hay nadie adentro
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: abierto ? Math.max(360, min - m) : 1230 - m, sale: abierto ? null : 1290 - m })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, reto: RETO, perfiles: {}, nuevos: [], responsivas: Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: abierto ? Math.max(360, min - m) : 1230 - m, sale: abierto ? null : 1290 - m })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: HABITOS_HECHOS(), consultas: [], grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, tiempos: TIEMPOS(), billetera: {}, reto: RETO, perfiles: {}, nuevos: [], responsivas: Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -96,3 +96,7 @@ export const choca = (id) => cambia((s) => { s.reto.choca = s.reto.choca.include
 export const guardaEvaluacion = (id, v) => cambia((s) => { const l = (s.evalua[id] ??= []); const k = hoyK(); if (l.at(-1)?.k === k) l.pop(); l.push({ k, v }); });
 export const ponFoto = (id, f) => cambia((s) => { const l = (s.fotos[id] ??= []); l.push({ n: (l.at(-1)?.n || 0) + 1, k: hoyK(), f }); if (l.length > 6) l.splice(1, 1); });
 export const quitaFoto = (id, n) => cambia((s) => { s.fotos[id] = (s.fotos[id] || []).filter((x) => x.n !== n); });
+export const guardaTiempo = (id, x) => cambia((s) => { const l = (s.tiempos[id] ??= []); l.unshift({ n: (l[0]?.n || 0) + 1, k: hoyK(), hora: hora(), ...x }); l.splice(12); });
+/** El reloj avisa a la app que algo llegó. */
+export const llegaDelReloj = (texto) => window.dispatchEvent(new CustomEvent('sn-reloj', { detail: texto }));
+export const guardaPase = (id, en) => cambia((s) => { if (en) s.billetera[id] = en; else delete s.billetera[id]; });

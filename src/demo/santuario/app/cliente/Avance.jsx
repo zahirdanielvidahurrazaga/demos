@@ -1,3 +1,4 @@
+import Tiempos from '../reloj/Tiempos';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as M } from 'framer-motion';
 import { Hand, Minus, Plus, Trophy } from 'lucide-react';
@@ -48,6 +49,7 @@ export function Avance({ yo, s, dia, alPesar }) {
       <Kilos sube={yo.sube} cuenta={yo.cuenta} />
       <section className="cv-records"><h2>Tus récords</h2><ul>{yo.records.map(([n, v, c]) => <li key={n}><Trophy size={19} strokeWidth={1.9} /><b>{n}</b><span>{c}</span><strong>{v}</strong></li>)}</ul></section>
       {hechas.length > 0 && <section className="cv-sesiones"><h2>Tus sesiones</h2><ul>{hechas.map((q) => <li key={q.k}><b>{q.titulo}</b><span>{dice(q.k)}</span><strong>{q.min} min</strong><i>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i <= q.nivel ? 'si' : ''} />)}</i></li>)}</ul></section>}
+      <Tiempos id={yo.id} />
       <MiEvaluacion yo={yo} coach={coach} />
       <Asistencia yo={yo} s={s} dia={dia} />
       {yo.suc === 'elite' && <Medidas yo={yo} s={s} alPesar={alPesar} />}

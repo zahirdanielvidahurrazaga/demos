@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MapPin, Plus } from 'lucide-react';
 import Telefono from '../../arda/app/Telefono';
-import { SUCURSALES } from '../sucursales';
+import { ORDEN, SUCURSALES } from '../sucursales';
 import { integrado } from '../portadas/comun';
 import Portada from '../portadas/Portada';
 import Cabeza from './Cabeza';
@@ -40,9 +40,9 @@ function Calistenia() {
 
 // Los servicios se apilan: cada uno llena la pantalla con su foto y el siguiente se le sube encima.
 const SERVICIOS = [
-  ['clases', 'Clases en grupo', 'Las dirige un coach y duran hora y media. Cada día se trabaja una parte distinta del cuerpo. No se aparta lugar: llegas a la hora de la clase y entrenas.', ['santuario', 'elite', 'cancun']],
-  ['abierto', 'Gimnasio abierto', 'Usas las barras, las anillas y el equipo a la hora que quieras, con tu propia rutina. Es para alumnos que ya entrenan por su cuenta.', ['santuario', 'elite']],
-  ['personal', 'Entrenamiento personal', 'Un coach revisa cómo estás, arma tu programa y entrena contigo. Tus sesiones, tus pesos y tus avances quedan en la app.', ['santuario', 'elite']],
+  ['clases', 'Clases en grupo', 'Las dirige un coach y duran hora y media. Cada día se trabaja una parte distinta del cuerpo. No se aparta lugar: llegas a la hora de la clase y entrenas.', ORDEN],
+  ['abierto', 'Gimnasio abierto', 'Usas las barras, las anillas y el equipo a la hora que quieras, con tu propia rutina. Es para alumnos que ya entrenan por su cuenta.', ['elite', 'santuario']],
+  ['personal', 'Entrenamiento personal', 'Un coach revisa cómo estás, arma tu programa y entrena contigo. Tus sesiones, tus pesos y tus avances quedan en la app.', ['elite', 'santuario']],
   ['linea', 'Programación en línea', 'Recibes tu rutina en la app, marcas lo que hiciste y mandas video de tus series para que tu coach las corrija. Sirve si vives en otra ciudad o viajas mucho.', []],
   ['kids', 'Kids', 'Clases para niños de 6 a 12 años. Aprenden a colgarse, saltar, rodar y mantener el equilibrio, con un coach.', ['elite', 'cancun']],
 ];
@@ -84,8 +84,8 @@ function Cierre({ alEntrar }) {
     <footer ref={ref} className={`st-cierre ${asoma} ${integrado() ? 'con-logo' : ''}`}>
       <div className="st-ven"><Titulo texto="Conoces el lugar, platicas con un coach y entrenas una clase. Escoge la sucursal, el día y la hora.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={() => pideVisita()}>Agenda tu visita</button></div>
       {integrado() && <Logo />}
-      <ul>{Object.values(SUCURSALES).map((s) => <li key={s.id}><h3>{s.nombre}</h3><p>{s.direccion}</p><button type="button" onClick={() => alEntrar(s.id)}>Ver la página</button><a href={`https://www.instagram.com/${s.instagram}/`} target="_blank" rel="noreferrer">@{s.instagram}</a></li>)}</ul>
+      <ul>{ORDEN.map((k) => SUCURSALES[k]).map((s) => <li key={s.id}><h3>{s.nombre}</h3><p>{s.direccion}</p><button type="button" onClick={() => alEntrar(s.id)}>Ver la página</button><a href={`https://www.instagram.com/${s.instagram}/`} target="_blank" rel="noreferrer">@{s.instagram}</a></li>)}</ul>
     </footer>
   );
 }
-export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }
+export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} aElite={() => alEntrar('elite')} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }

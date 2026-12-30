@@ -10,7 +10,7 @@ export const pideEntrar = (detalle = {}) => window.dispatchEvent(new CustomEvent
 const espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 export default function Entrar({ alAbrir }) {
-  const caja = useRef(null); const yo = cuentaDe(useSesion()); const [de, setDe] = useState('santuario'); const [correo, setCorreo] = useState(''); const [clave, setClave] = useState(''); const [ve, setVe] = useState(false); const [dice, setDice] = useState(null); const [fase, setFase] = useState('');
+  const caja = useRef(null); const yo = cuentaDe(useSesion()); const [de, setDe] = useState('elite'); const [correo, setCorreo] = useState(''); const [clave, setClave] = useState(''); const [ve, setVe] = useState(false); const [dice, setDice] = useState(null); const [fase, setFase] = useState('');
   useEffect(() => { const abre = (e) => { setDe(e.detail?.de || 'santuario'); setDice(null); setFase(''); setClave(''); caja.current.showModal(); }; window.addEventListener('sn-entrar', abre); return () => window.removeEventListener('sn-entrar', abre); }, []);
   const cierra = () => caja.current.close();
   const listo = async (c) => { setDice(null); setFase('entra'); await espera(650); entraA(c.id); setFase('listo'); await espera(620); cierra(); alAbrir(c.rol, c.de); };

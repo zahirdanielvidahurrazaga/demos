@@ -1,6 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { MapPin } from 'lucide-react';
-import { SUCURSALES } from '../sucursales';
+import { Fragment } from 'react';
+import { ArrowRight, MapPin } from 'lucide-react';
+import Telefono from '../../arda/app/Telefono';
+import { ORDEN, SUCURSALES } from '../sucursales';
+import { Rutina } from './Seguimiento';
 import { Marca, Titulo, useAsoma } from './piezas';
 
 // LAS SUCURSALES EN EL INICIO. Cada una llena la pantalla con su propio lugar, una después de la otra: nombre, dónde está, qué se hace ahí y la entrada a su página.
@@ -24,11 +27,21 @@ function Entrada({ id, alEntrar }) {
     </section>
   );
 }
+// Lo que hay en Elite, con su foto. Cada una abre su página justo en esa parte.
+const EN_ELITE = [
+  ['personal', 'Entrenamiento personal', 'Tu coach revisa cómo estás, arma tu programa y entrena contigo.', '/santuario/secciones/personal.webp'],
+  ['recuperacion', 'Sauna y agua fría', 'Primero calor y luego frío, para recuperarte el mismo día que entrenas.', '/santuario/lugares/agua.webp'],
+  ['personal', 'Tu programa en la app', 'Ves la rutina del día, marcas tus series y tu coach te corrige en video.', null],
+];
+function EnElite({ alEntrar }) {
+  const [ref, asoma] = useAsoma('0px 0px -12% 0px');
+  return <section ref={ref} className={`st-enelite ${asoma}`} aria-label="Qué hay en Elite"><ul>{EN_ELITE.map(([a, n, t, f], i) => <li key={n} style={{ '--i': i }}><button type="button" onClick={() => alEntrar('elite', a)}><span className="st-enelite-foto">{f ? <img src={f} alt="" loading="lazy" draggable="false" /> : <Telefono><Rutina /></Telefono>}</span><b>{n}<ArrowRight size={22} /></b><span>{t}</span></button></li>)}</ul></section>;
+}
 export default function Lugares({ alEntrar }) {
   return (
     <section id="sucursales" className="st-suc" aria-label="Sucursales">
       <div className="st-sec"><Titulo texto="Entrenamos en tres lugares. Entra a cada uno para ver qué clases tiene, sus horarios, sus planes y cómo llegar.">Sucursales</Titulo></div>
-      {['santuario', 'elite', 'cancun'].map((id) => <Entrada key={id} id={id} alEntrar={alEntrar} />)}
+      {ORDEN.map((id) => <Fragment key={id}><Entrada id={id} alEntrar={alEntrar} />{id === 'elite' && <EnElite alEntrar={alEntrar} />}</Fragment>)}
     </section>
   );
 }
