@@ -1,15 +1,16 @@
 import { useSyncExternalStore } from 'react';
-import { CLIENTES, MENSAJES } from './datos';
+import { AVISOS, CLIENTES, MEDIDAS, MENSAJES } from './datos';
 import { ahora } from '../sitio/piezas';
+import { fechasDeArranque, hoyK } from './dia';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_4';
+const LLAVE = 'santuario_seguimiento_5';
 const nuevo = () => {
-  const { dia } = ahora(); const hechas = {};
+  const { dia, min } = ahora(); const hechas = {};
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: x.series, sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
-  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [{ id: 'hugo', hora: '9:04 a.m.' }, { id: 'tomas', hora: '7:26 a.m.' }], pagos: {} };
+  return { semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 34], ['mateo', 51], ['bruno', 58], ['paola', 66]].map(([id, m]) => ({ id, min: Math.max(0, min - m), sale: null })), pagos: {}, avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {} };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
@@ -22,6 +23,7 @@ const oye = (f) => { oyen.add(f); return () => oyen.delete(f); };
 export const useSeguimiento = () => useSyncExternalStore(oye, toma, toma);
 
 // ── lo que se puede hacer ──
+export const horaDe = (min) => { const h = Math.floor(min / 60) % 24; return `${h % 12 || 12}:${String(Math.floor(min % 60)).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
 const hora = () => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()).replace(/\s?([ap])\.?\s?m\.?/i, (_, a) => ` ${a.toLowerCase()}.m.`);
 const fila = (s, id, dia, i) => { const d = (s.hechas[id][dia] ??= []); return (d[i] ??= { n: 0, sintio: '' }); };
 export const marcaSerie = (id, dia, i, n) => cambia((s) => { const f = fila(s, id, dia, i); f.n = f.n === n ? n - 1 : n; if (f.n < n) f.sintio = ''; });
@@ -35,6 +37,21 @@ export const pasaDia = (id, de, a) => cambia((s) => { const w = s.semanas[id]; i
 export const escribe = (id, de, texto, extra = {}) => cambia((s) => { (s.mensajes[id] ??= []).push({ de, texto, cuando: `Hoy, ${hora()}`, ...extra }); s.leido[id] = de === 'coach'; });
 export const lei = (id) => { if (toma().leido[id] === false) cambia((s) => { s.leido[id] = true; }); };
 export const ponNota = (id, v) => cambia((s) => { s.notas[id] = v; });
-export const entra = (id) => cambia((s) => { s.entradas = [{ id, hora: hora() }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 30); });
-export const cobra = (id) => cambia((s) => { s.pagos[id] = hora(); });
+// Recepción: quién entró y a qué hora se fue. Volver a pasar el pase registra la salida.
+export const entra = (id) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
+export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
+/** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
+export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => { s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; });
+export const quitaPago = (id) => cambia((s) => { delete s.pagos[id]; });
+// Dirección: avisos y fechas. Les salen a los clientes en su app.
+export const avisar = (a) => cambia((s) => { s.avisos = [{ id: `a${Date.now()}`, cuando: `Hoy, ${hora()}`, ...a }, ...s.avisos]; });
+export const borraAviso = (id) => cambia((s) => { s.avisos = s.avisos.filter((x) => x.id !== id); });
+export const leiAvisos = () => { const t = toma(); if (t.avisos.some((a) => !t.leidos.includes(a.id))) cambia((s) => { s.leidos = s.avisos.map((a) => a.id); }); };
+export const ponFecha = (f) => cambia((s) => { s.fechas = [...s.fechas, { id: `f${Date.now()}`, ...f }].sort((a, b) => (a.k < b.k ? -1 : 1)); });
+export const quitaFecha = (id) => cambia((s) => { s.fechas = s.fechas.filter((x) => x.id !== id); });
+/** Una medición de la báscula del gimnasio. */
+export const mide = (id, m) => cambia((s) => { s.medidas[id] = [...(s.medidas[id] || []), { k: hoyK(), ...m }]; });
+/** En qué va cada visita apartada en el sitio: 'vino' o 'quedó' (se inscribió). */
+export const ponVisita = (cuando, v) => cambia((s) => { s.visitas[cuando] = v; });
+export const apuntaVisita = (v) => { try { localStorage.setItem('santuario_visitas', JSON.stringify([v, ...visitas()].slice(0, 20))); } catch { /* sin permiso para guardar */ } avisa(); };
 export const visitas = () => { try { return JSON.parse(localStorage.getItem('santuario_visitas') || '[]'); } catch { return []; } };

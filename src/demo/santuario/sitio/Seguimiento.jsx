@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { Check, Minus, Plus } from 'lucide-react';
 import Telefono from '../../arda/app/Telefono';
-import { useAsoma } from './piezas';
+import { Titulo, useAsoma } from './piezas';
 
-// TU COACH LO VE AL MOMENTO. A la izquierda el teléfono del cliente, a la derecha la pantalla del coach, y las dos son la misma sesión: lo que se marca en una sale en la otra.
+// ENTRENAMIENTO PERSONAL. A la izquierda el teléfono del cliente, a la derecha la pantalla del coach, y las dos son la misma sesión: lo que se marca en una sale en la otra.
 // Se puede jugar de los dos lados. Si nadie toca, se marcan solas dos series para que se entienda. Nombres y pesos DE MUESTRA.
 const EJERCICIOS = [
   { id: 'dom', nombre: 'Dominada con peso', series: 4, meta: '5 repeticiones', kg: 20 },
@@ -22,8 +22,8 @@ export default function Seguimiento() {
   const suyo = (fn) => () => { tocado.current = true; fn(); };
   const pesa = (e) => (kg[e.id] ? `+${kg[e.id]} kg` : 'Sin peso');
   return (
-    <section ref={ref} className={`st-sigue ${asoma}`} aria-label="Seguimiento entre coach y cliente">
-      <header><h2>Tú entrenas.<br />Tu coach lo ve.</h2><p>Marcas una serie en tu teléfono y le llega al momento. Si te cambia el peso, te cambia ahí mismo. Pruébalo de los dos lados.</p></header>
+    <section ref={ref} id="personal" className={`st-sigue ${asoma}`} aria-label="Entrenamiento personal">
+      <Titulo texto="Un coach revisa cómo estás, arma tu programa del mes y lo ajusta contigo. En la app ves qué te toca cada día y marcas tus series; tu coach las recibe al momento y puede subirte o bajarte el peso. Prueba a marcar una serie en el teléfono.">Entrenamiento personal</Titulo>
       <div className="st-tel">
         <Telefono>
           <div className="st-app">

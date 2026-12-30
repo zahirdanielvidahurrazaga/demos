@@ -8,7 +8,7 @@ import { sesion } from './cuentas';
 
 // RECEPCIÓN. Un lector de QR conectado por USB escribe el código solo: la caja de arriba siempre está lista para recibirlo. Nunca se usa la cámara.
 // No hay cupos, así que aquí no se pasa lista: se ve quién entró, si va al corriente y a qué viene.
-const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gym abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000 };
+const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000 };
 
 export default function Recepcion() {
   const s = useSeguimiento(); const t = useAhora(); const caja = useRef(null); const [lee, setLee] = useState(''); const [quien, setQuien] = useState(null); const [mal, setMal] = useState(''); const [de, setDe] = useState('todas'); const [apuntadas] = useState(visitas);

@@ -26,13 +26,13 @@ export default function Visita() {
       <div>
         <button type="button" className="st-cerrar" aria-label="Cerrar" onClick={cierra}><X size={22} /></button>
         {lista ? (
-          <div className="st-listo"><i className="st-tubo" /><h2>Te esperamos, {lista.nombre.split(' ')[0]}.</h2><p>{lista.dia}{lista.hora ? ` a las ${hora(lista.hora)}` : ''} en {s.id === 'cancun' ? 'Santuario Cancún' : s.nombre}.<br />{s.direccion}</p><p>Trae ropa cómoda, toalla y agua.</p><button type="button" className="st-boton" onClick={cierra}>Listo</button></div>
+          <div className="st-listo"><i className="st-tubo" /><h2>Te esperamos, {lista.nombre.split(' ')[0]}.</h2><p>{lista.dia}{lista.hora ? ` a las ${hora(lista.hora)}` : ''} en {s.id === 'cancun' ? 'Santuario Cancún' : s.nombre}.<br />{s.direccion}</p><p>Trae ropa cómoda, tenis, toalla y agua. Llega diez minutos antes.</p><button type="button" className="st-boton" onClick={cierra}>Listo</button></div>
         ) : (
           <form onSubmit={manda} noValidate>
-            <h2>{fija ? `Agenda tu visita a ${s.nombre}` : 'Agenda tu visita'}</h2>{plan && <p className="st-plan">Te interesa: {plan}</p>}
-            {!fija && <fieldset><legend>¿A cuál vas?</legend><div className="st-ops tres">{Object.values(SUCURSALES).map((x) => <button key={x.id} type="button" aria-pressed={x.id === de} onClick={() => { setDe(x.id); setClase(''); }}>{x.nombre}</button>)}</div></fieldset>}
-            <fieldset><legend>¿Qué día?</legend><div className="st-ops fila">{dias.map((x) => <button key={x.d} type="button" aria-pressed={x.d === cual.d} onClick={() => { setDia(x.d); setClase(''); }}>{x.nombre}</button>)}</div></fieldset>
-            {s.clases && <fieldset><legend>¿A qué clase?</legend><div className="st-ops horas">{cual.c.map(([a]) => <button key={a} type="button" aria-pressed={a === clase} onClick={() => setClase(a)}>{hora(a)}</button>)}</div></fieldset>}
+            <h2>{fija ? `Agenda tu visita a ${s.nombre}` : 'Agenda tu visita'}</h2><p className="st-plan">Te recibe un coach, conoces el lugar y entrenas una clase.</p>{plan && <p className="st-plan">Te interesa: {plan}</p>}
+            {!fija && <fieldset><legend>Sucursal</legend><div className="st-ops tres">{Object.values(SUCURSALES).map((x) => <button key={x.id} type="button" aria-pressed={x.id === de} onClick={() => { setDe(x.id); setClase(''); }}>{x.nombre}</button>)}</div></fieldset>}
+            <fieldset><legend>Día</legend><div className="st-ops fila">{dias.map((x) => <button key={x.d} type="button" aria-pressed={x.d === cual.d} onClick={() => { setDia(x.d); setClase(''); }}>{x.nombre}</button>)}</div></fieldset>
+            {s.clases && <fieldset><legend>Hora de la clase</legend><div className="st-ops horas">{cual.c.map(([a]) => <button key={a} type="button" aria-pressed={a === clase} onClick={() => setClase(a)}>{hora(a)}</button>)}</div></fieldset>}
             <div className="st-datos"><label>Tu nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></label><label>WhatsApp<input value={cel} onChange={(e) => setCel(e.target.value)} inputMode="tel" autoComplete="tel-national" placeholder="10 números" /></label></div>
             <p className="st-falta" role="alert">{falta}</p>
             <button type="submit" className="st-boton">Apartar mi visita</button>

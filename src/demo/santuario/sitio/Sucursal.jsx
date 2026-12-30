@@ -1,43 +1,47 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { DIAS, SUCURSALES, hora } from '../sucursales';
-import { DICE, Lugar, Nombre } from './Entradas';
+import Cabeza from './Cabeza';
+import { DICE, Donde, Lugar, Nombre } from './Lugares';
 import Planes from './Planes';
 import Seguimiento from './Seguimiento';
 import Semana from './Semana';
 import { pideVisita } from './Visita';
-import { proxima, useAhora, useAsoma } from './piezas';
+import { Logo, Titulo, proxima, useAhora, useAsoma } from './piezas';
 
 // LA PÁGINA DE CADA SUCURSAL. Todo lo de esa sucursal y nada de las otras: se puede poner en la biografía de su propio Instagram.
-// Santuario: qué toca hoy, planes y cómo llegar. Elite: tu coach, sauna y agua fría, horarios, planes y cómo llegar. Cancún: qué se entrena, primera clase gratis y cómo llegar.
-const MENU = { santuario: [['horarios', 'Horarios'], ['planes', 'Planes'], ['llegar', 'Cómo llegar']], elite: [['coaches', 'Tu coach'], ['horarios', 'Horarios'], ['planes', 'Planes'], ['llegar', 'Cómo llegar']], cancun: [['clases', 'Clases'], ['llegar', 'Cómo llegar']] };
-const CLASES = [['Calistenia', 'Dominadas, fondos y tu propio peso, desde cero.'], ['Hyrox', 'Correr y cargar, para competir o para retarte.'], ['Kids', 'Para que los niños también se cuelguen.']];
+const MENU = { santuario: [['horarios', 'Horarios'], ['planes', 'Planes'], ['llegar', 'Cómo llegar']], elite: [['personal', 'Entrenamiento personal'], ['recuperacion', 'Recuperación'], ['horarios', 'Horarios'], ['planes', 'Planes'], ['llegar', 'Cómo llegar']], cancun: [['clases', 'Clases'], ['llegar', 'Cómo llegar']] };
+const CLASES = [['Calistenia', 'Entrenamiento de fuerza con tu propio peso: dominadas, fondos, lagartijas y sentadillas. Sirve para empezar desde cero y para seguir avanzando.'], ['Hyrox', 'Preparación para esta competencia, que combina ocho tramos de carrera con ocho estaciones de trabajo, como remo, trineo y zancadas con peso.'], ['Kids', 'Clases para niños. Aprenden a colgarse, saltar y mantener el equilibrio con un coach.']];
 
 function Proxima({ s }) {
   const t = useAhora(); if (!s.clases) return null; const x = proxima(s, t); if (!x) return null;
-  return <p className="st-prox">La próxima clase es {x.faltan === 0 ? 'hoy' : x.faltan === 1 ? 'mañana' : `el ${DIAS[x.dia].toLowerCase()}`} a las {hora(x.clase[0])}</p>;
+  return <p className="st-prox">Próxima clase: {x.faltan === 0 ? 'hoy' : x.faltan === 1 ? 'mañana' : `el ${DIAS[x.dia].toLowerCase()}`} a las {hora(x.clase[0])}</p>;
 }
 function Llegar({ s }) {
   const [ref, asoma] = useAsoma();
   return (
-    <section ref={ref} className={`st-llegar ${asoma}`} aria-label="Cómo llegar" data-ancla="llegar">
-      <h2>{s.zona}</h2><p>{s.direccion}</p>
-      <div><a className="st-boton" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.direccion)}`} target="_blank" rel="noreferrer">Cómo llegar <ArrowUpRight size={18} /></a><a href={`https://www.instagram.com/${s.instagram}/`} target="_blank" rel="noreferrer">@{s.instagram}</a></div>
+    <section id="llegar" ref={ref} className={`st-sec st-llegar ${asoma}`} aria-label="Cómo llegar">
+      <Titulo texto={s.llegar}>Cómo llegar</Titulo>
+      <dl><div><dt>Dirección</dt><dd>{s.direccion}</dd></div>{s.abre && <div><dt>Horario</dt><dd>{s.abre.map((x) => <span key={x}>{x}</span>)}</dd></div>}<div><dt>Instagram</dt><dd><a href={`https://www.instagram.com/${s.instagram}/`} target="_blank" rel="noreferrer">@{s.instagram}</a></dd></div></dl>
+      <a className="st-boton" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.direccion)}`} target="_blank" rel="noreferrer">Abrir en Google Maps <ArrowUpRight size={18} /></a>
     </section>
   );
 }
-function Agua() { const [ref, asoma] = useAsoma(); return <section ref={ref} className={`st-agua ${asoma}`} aria-label="Sauna y agua fría"><Lugar id="agua" /><h2>Sauna<br />y agua fría.</h2></section>; }
+function Recuperacion() {
+  const [ref, asoma] = useAsoma();
+  return <section id="recuperacion" ref={ref} className={`st-agua ${asoma}`} aria-label="Recuperación"><Lugar id="agua" /><Titulo texto="Al terminar de entrenar puedes entrar al sauna y a la tina de agua fría. Ayudan a que los músculos se recuperen y a llegar mejor a la siguiente sesión. Vienen incluidos en los planes de Clases y Full Access.">Sauna y agua fría</Titulo></section>;
+}
 
 export default function Sucursal({ id, alInicio }) {
-  const s = SUCURSALES[id]; const [dice] = DICE[id]; const baja = (a) => document.querySelector(`[data-ancla='${a}']`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const visita = () => pideVisita({ de: id, fija: true });
+  const s = SUCURSALES[id]; const visita = () => pideVisita({ de: id, fija: true });
   return (
     <main className={`st st-suya ${id === 'elite' ? 'e' : id === 'cancun' ? 'c' : 's'}`}>
-      <header className="st-cab"><button type="button" onClick={alInicio}><ArrowLeft size={18} /> Inicio</button><nav>{MENU[id].map(([a, t]) => <button key={a} type="button" onClick={() => baja(a)}>{t}</button>)}</nav><button type="button" className="sn-cita" onClick={visita}>Agenda tu visita</button></header>
-      <section className={`st-entrada ${id} asoma dentro`}><Lugar id={id} /><div><h1><Nombre id={id} /></h1><p>{dice}</p><Proxima s={s} /></div></section>
-      {id === 'elite' && <><div data-ancla="coaches"><Seguimiento /></div><Agua /></>}
-      {s.clases && <div className={`st-mundo ${id === 'elite' ? 'e' : 's'}`}><div data-ancla="horarios"><Semana s={s} /></div><div data-ancla="planes"><Planes s={s} /></div></div>}
-      {id === 'cancun' && <section className="st-clases" data-ancla="clases"><ul>{CLASES.map(([n, t]) => <li key={n}><b>{n}</b><span>{t}</span></li>)}</ul><div><h2>Tu primera clase es gratis.</h2><button type="button" className="st-boton" onClick={visita}>Aparta tu clase</button></div></section>}
+      <Cabeza de={id} enlaces={MENU[id]} alInicio={alInicio} visita={{ de: id, fija: true }} />
+      <section className={`st-entrada ${id} asoma dentro`}><Lugar id={id} /><div><h1><Nombre id={id} /></h1><Donde id={id} /><p>{DICE[id]}</p><Proxima s={s} /></div></section>
+      {id === 'elite' && <><Seguimiento /><Recuperacion /></>}
+      {s.clases && <><Semana s={s} /><Planes s={s} /></>}
+      {id === 'cancun' && <section id="clases" className="st-sec st-clases"><Titulo texto="Se entrena de lunes a sábado con un coach. Los horarios se publican cada semana en su Instagram.">Clases</Titulo><ul>{CLASES.map(([n, t]) => <li key={n}><h3>{n}</h3><p>{t}</p></li>)}</ul><div className="st-gratis"><Titulo nivel="h3" texto="Vienes, conoces el lugar y entrenas una clase completa sin pagar. Solo aparta el día para que te reciban.">Tu primera clase es gratis</Titulo><button type="button" className="st-boton" onClick={visita}>Aparta tu clase</button></div></section>}
       <Llegar s={s} />
-      <footer className="st-pie"><p>Ven un día y entrena con nosotros.</p><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button></footer>
+      <footer className="st-pie">{id !== 'cancun' && <Logo de={id} />}<Titulo nivel="h2" texto="Escoge el día y la hora, y te recibe un coach.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button></footer>
     </main>
   );
 }

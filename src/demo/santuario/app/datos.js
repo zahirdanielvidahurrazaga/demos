@@ -83,17 +83,37 @@ export const MENSAJES = {
 };
 export const LISTOS = ['Muy bien esa última serie.', 'Baja más lento, cuenta hasta tres.', 'Descansa dos minutos completos.', '¿Cómo amaneciste hoy?'];
 
+// Avisos de Dirección y mediciones de la báscula, DE MUESTRA. `para` = todas o una sucursal. `hace` = semanas.
+export const AVISOS = [
+  { id: 'sauna', para: 'elite', titulo: 'Mantenimiento del sauna', texto: 'El lunes por la mañana el sauna no se puede usar. Queda listo a las 2:00 p.m. La tina de agua fría sí está disponible.', cuando: 'Ayer, 6:15 p.m.' },
+  { id: 'horario', para: 'santuario', titulo: 'Cambia la clase del sábado', texto: 'Este sábado la clase de Habilidades empieza a las 8:30 a.m. y no a las 8:00.', cuando: 'Ayer, 5:40 p.m.' },
+];
+export const MEDIDAS = [{ hace: 12, peso: 79.4, grasa: 18.9, musculo: 36.8 }, { hace: 8, peso: 78.6, grasa: 17.6, musculo: 37.2 }, { hace: 4, peso: 78.1, grasa: 16.4, musculo: 37.9 }];
+// Cómo se hace cada ejercicio, en tres puntos. Sale en la app al tocar su nombre.
+export const TECNICA = {
+  dominada: ['Empieza con los brazos estirados y los hombros activos.', 'Sube hasta pasar la barbilla de la barra, sin columpiarte.', 'Baja en tres segundos.'], dominadaSola: ['Empieza con los brazos estirados y los hombros activos.', 'Sube hasta pasar la barbilla de la barra, sin columpiarte.', 'Baja en tres segundos.'], dominadaLenta: ['Sube con un salto o con liga.', 'Baja contando hasta cinco.', 'Termina con los brazos estirados.'],
+  remo: ['Pon las anillas a la altura de la cintura.', 'El cuerpo va recto, de los pies a la cabeza.', 'Lleva las anillas a las costillas, con los codos pegados.'], escapular: ['Cuélgate con los brazos estirados.', 'Baja los hombros sin doblar los codos.', 'Aguanta un segundo arriba.'],
+  fondo: ['Empieza con los brazos estirados.', 'Baja hasta que el codo haga un ángulo recto.', 'Sube sin encoger los hombros.'], fondoSolo: ['Empieza con los brazos estirados.', 'Baja hasta que el codo haga un ángulo recto.', 'Sube sin encoger los hombros.'], pike: ['Levanta la cadera hasta formar una V.', 'Baja la cabeza hacia adelante de las manos.', 'Empuja el piso hasta estirar los brazos.'], lagartija: ['Manos un poco más abiertas que los hombros.', 'El cuerpo va recto, sin hundir la cadera.', 'Baja hasta casi tocar el piso.'],
+  pistol: ['Estira una pierna al frente.', 'Baja con el talón siempre en el piso.', 'Sube sin impulsarte con los brazos.'], sentadilla: ['Pies al ancho de los hombros.', 'Baja hasta que la cadera pase la rodilla.', 'Las rodillas van hacia la punta de los pies.'], zancada: ['Apoya el pie de atrás en el banco.', 'Baja derecho, sin irte al frente.', 'Empuja con el talón de adelante.'], femoral: ['Engancha los talones.', 'Baja el cuerpo recto, lo más lento que puedas.', 'Usa las manos para regresar.'],
+  hollow: ['Pega la espalda baja al piso.', 'Levanta piernas y hombros.', 'Respira corto, sin soltar el abdomen.'], piernas: ['Cuélgate con los hombros activos.', 'Sube los pies hasta tocar la barra.', 'Baja sin columpiarte.'], frontAhora: ['Jala con los brazos estirados.', 'Mete la cadera y aprieta los glúteos.', 'Si se cae la cadera, encoge una pierna.'], plancha: ['Brazos estirados y manos hacia los lados.', 'Inclina los hombros al frente.', 'Encoge las piernas hasta despegar los pies.'], manos: ['Manos al ancho de los hombros.', 'Empuja el piso y aprieta el abdomen.', 'Corrige el equilibrio con los dedos.'], muscle: ['Jala explosivo hasta el pecho.', 'Pasa los codos por arriba de la barra.', 'Termina con los brazos estirados.'],
+};
+
 // Los que pasan por la entrada. Los de Elite son los mismos clientes de arriba; `debe` = días que lleva vencido su pago.
 export const SOCIOS = [
   ...CLIENTES.map((c) => ({ id: c.id, nombre: c.nombre, de: 'elite', plan: c.plan, vence: c.vence, coach: c.coach })),
   { id: 'camila', nombre: 'Camila Duarte', de: 'santuario', plan: 'Clases ilimitadas', vence: 18 },
   { id: 'jorge', nombre: 'Jorge Ibarra', de: 'santuario', plan: '3 clases a la semana', vence: 6, usa: [2, 3] },
   { id: 'lucia', nombre: 'Lucía Ferrer', de: 'santuario', plan: '2 clases a la semana', vence: 22, usa: [2, 2] },
-  { id: 'mateo', nombre: 'Mateo Galván', de: 'santuario', plan: 'Gym abierto', vence: 11 },
+  { id: 'mateo', nombre: 'Mateo Galván', de: 'santuario', plan: 'Gimnasio abierto', vence: 11 },
+  { id: 'andres', nombre: 'Andrés Villa', de: 'santuario', plan: '3 clases a la semana', vence: 0, debe: 2, usa: [1, 3] },
   { id: 'renata', nombre: 'Renata Paz', de: 'santuario', plan: 'Clases ilimitadas', vence: 0, debe: 4 },
   { id: 'hugo', nombre: 'Hugo Medina', de: 'santuario', plan: 'Clases ilimitadas', vence: 27 },
   { id: 'paola', nombre: 'Paola Quiroz', de: 'cancun', plan: 'Clases ilimitadas', vence: 14 },
 ];
+
+// Lo que cuesta cada plan, para cobrar en Recepción y en Dirección.
+export const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000 };
+export const FORMAS = ['Efectivo', 'Tarjeta', 'Transferencia'];
 
 // Números de cada sucursal para Dirección. INVENTADOS. `horas` = cuánta gente llega en promedio a cada clase de lunes a viernes.
 export const NUMEROS = {
