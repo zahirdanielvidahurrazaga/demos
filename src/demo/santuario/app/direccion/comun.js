@@ -13,3 +13,5 @@ export const ultimos = () => { const f = new Intl.DateTimeFormat('es-MX', { mont
 export function bajaTabla(nombre, filas) {
   const t = `\ufeff${filas.map((f) => f.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(',')).join('\r\n')}`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = `${nombre}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+/** «Clases ilimitadas, Santuario». Si el plan ya dice la sucursal, no se repite. */
+export const planEn = (plan, de) => (plan.includes(nom(de)) ? plan : `${plan}, ${nom(de)}`);

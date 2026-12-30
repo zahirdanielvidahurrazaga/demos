@@ -6,7 +6,7 @@ import { CLIENTES, COACHES, FORMAS, PRECIO } from '../datos';
 import { horaDe, inscribe, ponResponsiva, ponVisita, socios, visitas } from '../almacen';
 import { comoVa, conQue, debe, pausa, reactiva } from '../membresia';
 import { dice } from '../dia';
-import { TRES, nom } from './comun';
+import { TRES, nom, planEn } from './comun';
 
 // CLIENTES: la lista con en qué va cada quien, su ficha, los que ya no están viniendo y las visitas que se agendan en el sitio. Desde aquí también se inscribe a alguien.
 const FILTROS = [['todos', 'Todos'], ['deben', 'Deben'], ['faltan', 'No han venido'], ['pausa', 'En pausa'], ['firma', 'Sin responsiva']];
@@ -18,7 +18,7 @@ function Ficha({ s, q, alCerrar, alCoach, alPagos }) {
   return (
     <M.aside className="sq-ficha" initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 50, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}>
       <button type="button" className="sq-x" aria-label="Cerrar" onClick={alCerrar}><X size={20} /></button>
-      <header><i>{siglas(q.nombre)}</i><div><h2>{q.nombre}</h2><p>{m.plan}, {nom(q.de)}</p></div></header>
+      <header><i>{siglas(q.nombre)}</i><div><h2>{q.nombre}</h2><p>{planEn(m.plan, q.de)}</p></div></header>
       <div className={`sq-hoy ${v.tono}`}><b>{v.t}</b>{v.tono === 'mal' ? <button type="button" onClick={alPagos}>Cobrar</button> : m.estado === 'pausa' ? <button type="button" onClick={() => reactiva(q.id)}>Reactivar</button> : <button type="button" onClick={() => pausa(q.id)}>Pausar</button>}</div>
       <dl><div><dt>Paga cada mes</dt><dd>{pesos(PRECIO[m.plan])}</dd></div><div><dt>Cómo paga</dt><dd>{m.auto && m.tarjeta ? `Cobro automático, ${conQue(m.tarjeta)}` : 'En recepción'}</dd></div><div><dt>Hoy</dt><dd>{e ? (e.sale === null ? `Adentro desde las ${horaDe(e.min)}` : `Salió a las ${horaDe(e.sale)}`) : 'No ha venido'}</dd></div>{q.falta && <div><dt>Última vez</dt><dd>Hace {q.falta} días</dd></div>}{q.usa && <div><dt>Clases de la semana</dt><dd>{q.usa[0]} de {q.usa[1]}</dd></div>}{c && <><div><dt>Coach</dt><dd>{COACHES.find((k) => k.id === c.coach).nombre}</dd></div><div><dt>Meta</dt><dd>{c.meta}</dd></div><div><dt>Vino en cuatro semanas</dt><dd>{c.vino.reduce((a, b) => a + b, 0)} días</dd></div></>}{med && <div><dt>Última medición</dt><dd>{med.peso} kg, {med.grasa}% de grasa</dd></div>}</dl>
       {c && <button type="button" className="sd-boton" onClick={() => alCoach(c.coach)}>Ver su programa</button>}
@@ -42,7 +42,7 @@ export default function Clientes({ s, de, filtro = 'todos', alCoach, ir }) {
     <div className={`sq-dos ${abierto || nuevo ? 'con' : 'fijo'}`}>
       <section className="sd-lista"><header className="sq-alto"><h2>Clientes</h2><button type="button" className="sd-boton" onClick={() => { setNuevo({}); setVe(null); }}><Plus size={18} />Inscribir</button></header><label><Search size={19} /><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar por nombre" /></label>
         <div className="sd-ops">{FILTROS.map(([k, t]) => { const c = todos.filter(pasa[k]).length; return <button key={k} type="button" aria-pressed={solo === k} onClick={() => setSolo(k)}>{t}{k !== 'todos' && ` ${c}`}</button>; })}</div>
-        <ul>{lista.map((q) => { const v = comoVa(s, q.id); return <li key={q.id}><button type="button" aria-pressed={ve === q.id} onClick={() => { setNuevo(null); setVe(ve === q.id ? null : q.id); }}><b>{q.nombre}</b><span>{s.membresias[q.id].plan}, {nom(q.de)}{q.falta >= 10 ? `. No viene desde hace ${q.falta} días` : ''}</span><em className={v.tono}>{v.t}</em></button></li>; })}{!lista.length && <li className="nada">{n ? 'Nadie con ese nombre.' : 'Nadie en esta lista.'}</li>}</ul></section>
+        <ul>{lista.map((q) => { const v = comoVa(s, q.id); return <li key={q.id}><button type="button" aria-pressed={ve === q.id} onClick={() => { setNuevo(null); setVe(ve === q.id ? null : q.id); }}><b>{q.nombre}</b><span>{planEn(s.membresias[q.id].plan, q.de)}{q.falta >= 10 ? `. No viene desde hace ${q.falta} días` : ''}</span><em className={v.tono}>{v.t}</em></button></li>; })}{!lista.length && <li className="nada">{n ? 'Nadie con ese nombre.' : 'Nadie en esta lista.'}</li>}</ul></section>
       <AnimatePresence mode="popLayout" initial={false}>{nuevo ? <M.aside key="nuevo" className="sq-ficha" initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 50, opacity: 0 }}><Inscribir de={de} visita={nuevo.cuando ? nuevo : null} alListo={(id) => { setNuevo(null); setVe(id); }} /></M.aside>
         : abierto ? <Ficha key={ve} s={s} q={abierto} alCerrar={() => setVe(null)} alCoach={alCoach} alPagos={() => ir('pagos')} /> : (
           <M.section key="visitas" className="sd-visitas" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><h2>Visitas del sitio</h2><p>Cada persona que agenda una visita queda aquí hasta que se inscribe.</p>

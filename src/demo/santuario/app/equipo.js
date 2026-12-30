@@ -5,9 +5,9 @@ import { hoyK } from './dia';
 
 // EL EQUIPO. Quién trabaja en cada sucursal, qué clases da, a qué hora llegó y cuánto se le paga. Nombres, sueldos y horarios INVENTADOS (el repo es público: aquí no va nadie real).
 // `pago`: quincena = sueldo fijo cada quincena; clase = lo que gana por cada clase que da; parte = porcentaje de sus clientes de entrenamiento personal.
-export const PUESTOS = ['Coach', 'Recepción', 'Encargado', 'Limpieza'];
+export const PUESTOS = ['Coach', 'Recepción', 'Administración', 'Limpieza'];
 export const PERMISOS = [['clientes', 'Ver clientes'], ['programas', 'Cambiar programas'], ['cobrar', 'Registrar pagos'], ['avisos', 'Mandar avisos'], ['numeros', 'Ver ingresos y sueldos']];
-const DE = { Coach: ['clientes', 'programas'], Recepción: ['clientes', 'cobrar'], Encargado: ['clientes', 'programas', 'cobrar', 'avisos', 'numeros'], Limpieza: [] };
+const DE = { Coach: ['clientes', 'programas'], Recepción: ['clientes', 'cobrar'], Administración: ['clientes', 'programas', 'cobrar', 'avisos', 'numeros'], Limpieza: [] };
 export const permisosDe = (puesto) => DE[puesto] || [];
 const p = (id, nombre, puesto, de, desde, entra, sale, pago, mas = {}) => ({ id, nombre, puesto, de, desde, entra, sale, dias: [0, 1, 2, 3, 4], pago, permisos: DE[puesto], papeles: { contrato: true, identificacion: true, auxilios: puesto === 'Coach' }, ...mas });
 export const EQUIPO = [
@@ -15,7 +15,7 @@ export const EQUIPO = [
   p('mariana', 'Mariana Lozano', 'Coach', 'santuario', 'agosto de 2024', '16:45', '21:30', { quincena: 3500, clase: 170 }),
   p('sergio', 'Sergio Pineda', 'Coach', 'santuario', 'marzo de 2025', '8:45', '18:30', { quincena: 3500, clase: 170 }, { dias: [0, 1, 2, 3, 4, 5], papeles: { contrato: true, identificacion: true, auxilios: false } }),
   p('fernanda', 'Fernanda Rueda', 'Recepción', 'santuario', 'febrero de 2025', '6:00', '14:00', { quincena: 5200 }),
-  p('paulina', 'Paulina Soto', 'Encargado', 'santuario', 'enero de 2023', '9:00', '18:00', { quincena: 9500 }, { nota: 'Lleva Santuario y Elite.' }),
+  p('paulina', 'Paulina Soto', 'Administración', 'santuario', 'enero de 2023', '9:00', '18:00', { quincena: 9500 }, { nota: 'Lleva Santuario y Elite.' }),
   p('andrea', 'Andrea Luna', 'Coach', 'elite', 'junio de 2024', '6:00', '13:00', { quincena: 5000, clase: 220, parte: 40 }, { nota: 'Entrenamiento personal y clases de la mañana.' }),
   p('iker', 'Iker Zamora', 'Coach', 'elite', 'septiembre de 2024', '14:00', '20:00', { quincena: 5000, clase: 220, parte: 40 }, { dias: [0, 1, 2, 3, 4, 5] }),
   p('marco', 'Marco Beltrán', 'Coach', 'elite', 'abril de 2025', '16:00', '20:00', { quincena: 3500, clase: 200, parte: 35 }, { dias: [0, 1, 2, 3], papeles: { contrato: false, identificacion: true, auxilios: true } }),
