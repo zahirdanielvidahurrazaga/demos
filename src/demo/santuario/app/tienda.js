@@ -1,0 +1,79 @@
+import { cambia, hora, socios } from './almacen';
+import { deK, hoyK, masDias } from './dia';
+import { conQue } from './membresia';
+
+// LA TIENDA: productos que se recogen en recepción, programas que se abren en la app, cupones y el código para invitar. Lo que se compra en la app baja del inventario, sale en Recepción por entregar y entra al corte del día.
+// PRECIOS, EXISTENCIAS Y PEDIDOS INVENTADOS, y el cobro es de prueba. Ojo en producción: Apple deja cobrar con tarjeta lo que se recoge en el gimnasio; los programas digitales, dentro de la app de iPhone, van con la compra de Apple.
+export const FOTO = (p) => (p.tipo === 'programa' ? `/santuario/ejercicios/${p.portada}.webp` : `/santuario/tienda/${p.id}.webp`);
+export const TIPOS = [['equipo', 'Equipo'], ['ropa', 'Ropa'], ['programa', 'Programas']];
+export const PRODUCTOS = [
+  { id: 'anillas', tipo: 'equipo', nombre: 'Anillas de madera', precio: 1290, dice: 'El par, con correas de cuatro metros y las medidas marcadas para colgarlas parejas.' },
+  { id: 'paralelas', tipo: 'equipo', nombre: 'Paralelas de piso', precio: 980, dice: 'Barra de madera y patas de acero con goma. Para fondos, planche y parada de manos en tu casa.' },
+  { id: 'ligas', tipo: 'equipo', nombre: 'Ligas de resistencia', precio: 620, dice: 'Tres ligas: ligera, media y fuerte. Te ayudan en la dominada y sirven para calentar.' },
+  { id: 'munequeras', tipo: 'equipo', nombre: 'Muñequeras', precio: 340, dice: 'El par, de algodón con elástico. Dan firmeza en fondos y parada de manos.' },
+  { id: 'magnesia', tipo: 'equipo', nombre: 'Magnesia', precio: 190, dice: 'Un frasco líquido y dos bloques. Mejor agarre en la barra y en las anillas.' },
+  { id: 'termo', tipo: 'equipo', nombre: 'Termo', precio: 560, dice: 'De acero, 750 ml. Mantiene el agua fría todo el entrenamiento.' },
+  { id: 'playera', tipo: 'ropa', nombre: 'Playera', precio: 480, tallas: ['CH', 'M', 'G', 'XG'], dice: 'Algodón pesado, corte recto y el símbolo al frente.' },
+  { id: 'toalla', tipo: 'ropa', nombre: 'Toalla', precio: 290, dice: 'De algodón, 50 por 90 centímetros. Para entrenar y para el sauna.' },
+  { id: 'p-dominada', tipo: 'programa', portada: 'dominada', nombre: 'Tu primera dominada', precio: 690, semanas: 8, dice: 'Tres días a la semana. Empieza desde cero y termina con la barbilla arriba de la barra.', dias: [['Jalón', ['escapular', 'dominadaLenta', 'remo']], ['Pierna', ['sentadilla', 'zancada', 'femoral']], ['Empuje', ['lagartija', 'fondoSolo', 'hollow']]] },
+  { id: 'p-manos', tipo: 'programa', portada: 'manos', nombre: 'Parada de manos', precio: 590, semanas: 6, dice: 'Quince minutos al día. De la pared a sostenerte treinta segundos solo.', dias: [['Línea', ['hollow', 'pike', 'manos']], ['Fuerza', ['pike', 'lagartija', 'plancha']], ['Equilibrio', ['manos', 'hollow']]] },
+  { id: 'p-muscle', tipo: 'programa', portada: 'muscle', nombre: 'Primer muscle up', precio: 790, semanas: 10, dice: 'Tres días a la semana. Pide diez dominadas y diez fondos seguidos.', dias: [['Jalón explosivo', ['dominada', 'muscle', 'remo']], ['Empuje', ['fondo', 'fondoSolo', 'pike']], ['Centro', ['frontAhora', 'piernas', 'hollow']]] },
+];
+export const PROD = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p]));
+const H = (elite, santuario, cancun) => ({ elite, santuario, cancun });
+const quienEra = (id, nombre, de) => ({ id, nombre, de });
+export const PREMIO = 200; // lo que se abona por cada invitado que se inscribe
+export const tiendaDeArranque = () => {
+  const hoy = hoyK(); const P = (id, n, q, lineas, estado, cupon = null, menos = 0) => { const sub = lineas.reduce((a, l) => a + PROD[l[0]].precio * (l[1] || 1), 0); return { id, k: masDias(hoy, -n), hora: '7:20 p.m.', quien: q, lineas: lineas.map(([p, c = 1, talla]) => ({ id: p, n: c, talla })), sub, cupon, menos, saldo: 0, total: sub - menos, forma: 'Tarjeta', de: 'la app', estado }; };
+  return {
+    hay: { anillas: H(5, 3, 1), paralelas: H(4, 2, 2), ligas: H(9, 7, 5), munequeras: H(2, 6, 4), magnesia: H(14, 18, 11), termo: H(6, 1, 3), playera: H(12, 16, 7), toalla: H(8, 5, 6) },
+    pedidos: [P('1046', 0, quienEra('tomas', 'Tomás Arriaga', 'elite'), [['munequeras']], 'listo'), P('1045', 0, quienEra('camila', 'Camila Duarte', 'santuario'), [['playera', 1, 'M'], ['magnesia']], 'listo', 'ENERO15', 72), P('1044', 1, quienEra('sofia', 'Sofía Barrera', 'elite'), [['anillas'], ['ligas']], 'entregado'), P('1043', 2, quienEra('paola', 'Paola Quiroz', 'cancun'), [['termo']], 'entregado'), P('1042', 4, quienEra('valeria', 'Valeria Montes', 'elite'), [['p-manos']], 'entregado', 'PROGRAMA100', 100), P('1041', 6, quienEra('rodrigo', 'Rodrigo Peña', 'elite'), [['paralelas'], ['toalla', 2]], 'entregado'), P('1040', 9, quienEra('hugo', 'Hugo Medina', 'santuario'), [['p-dominada']], 'entregado')],
+    cupones: [{ id: 'ENERO15', titulo: 'En ropa', tipo: '%', valor: 15, para: 'ropa', hasta: masDias(hoy, 32), usos: 11, tope: 60, activo: true }, { id: 'RACHA10', titulo: 'En toda la tienda', tipo: '%', valor: 10, para: 'todo', hasta: masDias(hoy, 21), usos: 6, tope: null, activo: true, racha: 8 }, { id: 'PROGRAMA100', titulo: 'En programas', tipo: '$', valor: 100, para: 'programa', hasta: masDias(hoy, 14), usos: 4, tope: 40, activo: true }],
+    invitados: [{ n: 1, por: 'daniel', nombre: 'Marcos Téllez', estado: 'inscrito', k: masDias(hoy, -12) }, { n: 2, por: 'daniel', nombre: 'Inés Rojo', estado: 'vino', k: masDias(hoy, -3) }, { n: 3, por: 'camila', nombre: 'Aldo Rivas', estado: 'inscrito', k: masDias(hoy, -20) }, { n: 4, por: 'paola', nombre: 'Jimena Can', estado: 'inscrito', k: masDias(hoy, -9) }],
+    saldo: { daniel: PREMIO, camila: PREMIO, paola: PREMIO }, bolsa: {}, cupon: {}, sigue: 1047,
+  };
+};
+
+export const cuantos = (lineas) => lineas.reduce((n, l) => n + l.n, 0);
+export const sub = (lineas) => lineas.reduce((n, l) => n + PROD[l.id].precio * l.n, 0);
+export const bolsaDe = (s, id) => s.tienda.bolsa[id] || [];
+export const comprados = (s, id) => s.tienda.pedidos.filter((p) => p.quien.id === id).flatMap((p) => p.lineas).filter((l) => PROD[l.id].tipo === 'programa').map((l) => l.id);
+export const porEntregar = (s, id) => s.tienda.pedidos.filter((p) => p.estado === 'listo' && (!id || p.quien.id === id));
+export const nombraLinea = (l) => `${l.n > 1 ? `${l.n} ` : ''}${PROD[l.id].nombre.toLowerCase()}${l.talla ? `, talla ${l.talla}` : ''}`;
+export const nombraTodo = (p) => { const t = p.lineas.map(nombraLinea).join(' y '); return t[0].toUpperCase() + t.slice(1); };
+/** El código de cada quien para invitar: su nombre y un número suyo. */
+export const codigoDe = (yo) => `${yo.nombre.split(' ')[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()}${(yo.id.length * 7 + yo.id.charCodeAt(1)) % 90 + 10}`;
+const vale = (c, l) => c.para === 'todo' || PROD[l.id].tipo === c.para;
+/** Revisa un cupón contra lo que hay en la bolsa: cuánto quita o por qué no pasa. */
+export function revisa(s, codigo, lineas, quien) {
+  const c = s.tienda.cupones.find((x) => x.id === codigo.trim().toUpperCase()); if (!c) return { mal: 'Ese cupón no existe. Revisa cómo está escrito.' };
+  if (!c.activo) return { mal: 'Ese cupón ya no está activo.' }; if (c.hasta < hoyK()) return { mal: 'Ese cupón ya venció.' }; if (c.tope && c.usos >= c.tope) return { mal: 'Ese cupón ya se acabó.' };
+  if (quien && s.tienda.pedidos.some((p) => p.cupon === c.id && p.quien.id === quien.id)) return { mal: 'Ya usaste ese cupón.' }; if (c.racha && quien && (quien.racha ?? 0) < c.racha) return { mal: `Ese cupón se gana con ${c.racha} semanas seguidas.` };
+  const base = sub(lineas.filter((l) => vale(c, l))); if (!base) return { c, mal: `Ese cupón es solo para ${c.para === 'ropa' ? 'ropa' : c.para === 'equipo' ? 'equipo' : 'programas'}.` };
+  return { c, menos: c.tipo === '%' ? Math.round((base * c.valor) / 100) : Math.min(base, c.valor) };
+}
+export const dinero = (c) => (c.tipo === '%' ? `${c.valor}%` : `$${c.valor}`);
+export const cuanto = (s, lineas, codigo, quien, conSaldo = true) => { const a = sub(lineas); const r = codigo ? revisa(s, codigo, lineas, quien) : null; const menos = r?.menos || 0; const saldo = conSaldo && quien ? Math.min(s.tienda.saldo[quien.id] || 0, a - menos) : 0; return { sub: a, menos, saldo, total: a - menos - saldo, c: r?.c, mal: r?.mal }; };
+
+export const mete = (id, prod, talla) => cambia((s) => { const b = (s.tienda.bolsa[id] ??= []); const l = b.find((x) => x.id === prod && x.talla === talla); if (l) { if (PROD[prod].tipo !== 'programa') l.n += 1; } else b.push({ id: prod, talla, n: 1 }); });
+export const ponCuantos = (id, i, n) => cambia((s) => { const b = s.tienda.bolsa[id]; if (n < 1) b.splice(i, 1); else b[i].n = n; if (!b.length) delete s.tienda.cupon[id]; });
+export const ponCupon = (id, codigo) => cambia((s) => { if (codigo) s.tienda.cupon[id] = codigo; else delete s.tienda.cupon[id]; });
+/** Se compra: baja del inventario, cuenta el cupón, usa el saldo y entra al corte del día. Devuelve el número del pedido. */
+export function compra(quien, lineas, { cupon, conSaldo = true, forma, de = 'la app' }) {
+  let id; cambia((s) => {
+    const t = s.tienda; const q = cuanto(s, lineas, cupon, quien, conSaldo); id = String(t.sigue); t.sigue += 1; const fisico = lineas.some((l) => PROD[l.id].tipo !== 'programa'); const m = s.membresias[quien.id]; const con = forma || (m?.tarjeta ? 'Tarjeta' : 'Efectivo');
+    t.pedidos.unshift({ id, k: hoyK(), hora: hora(), quien: { id: quien.id, nombre: quien.nombre, de: quien.de }, lineas, sub: q.sub, cupon: q.menos ? q.c.id : null, menos: q.menos, saldo: q.saldo, total: q.total, forma: con, de, estado: fisico && de === 'la app' ? 'listo' : 'entregado' });
+    lineas.forEach((l) => { const h = t.hay[l.id]; if (h) h[quien.de] = Math.max(0, h[quien.de] - l.n); }); if (q.menos) t.cupones.find((c) => c.id === q.c.id).usos += 1; if (q.saldo) t.saldo[quien.id] -= q.saldo; delete t.bolsa[quien.id]; delete t.cupon[quien.id];
+    if (q.total) s.pagos[`t${id}`] = { hora: hora(), k: hoyK(), monto: q.total, forma: con, de, q: { nombre: `${quien.nombre}, tienda`, de: quien.de } };
+  }); return id;
+}
+export const conQuePaga = (s, id) => { const m = s.membresias[id]; return m?.tarjeta ? conQue(m.tarjeta) : null; };
+export const entrega = (id) => cambia((s) => { const p = s.tienda.pedidos.find((x) => x.id === id); if (p) p.estado = 'entregado'; });
+export const surte = (prod, suc, d) => cambia((s) => { const h = s.tienda.hay[prod]; h[suc] = Math.max(0, h[suc] + d); });
+export const creaCupon = (c) => cambia((s) => { s.tienda.cupones.unshift({ usos: 0, activo: true, ...c }); });
+export const prendeCupon = (id) => cambia((s) => { const c = s.tienda.cupones.find((x) => x.id === id); c.activo = !c.activo; });
+export const quienInvita = (s, codigo) => socios(s).find((q) => codigoDe(q) === codigo.trim().toUpperCase());
+export const llegaInvitado = (por, nombre) => cambia((s) => { s.tienda.invitados.unshift({ n: Date.now(), por, nombre, estado: 'vino', k: hoyK() }); });
+/** Se inscribió: a quien lo invitó se le abona en la tienda. */
+export const seInscribio = (n) => cambia((s) => { const x = s.tienda.invitados.find((q) => q.n === n); if (!x || x.estado === 'inscrito') return; x.estado = 'inscrito'; s.tienda.saldo[x.por] = (s.tienda.saldo[x.por] || 0) + PREMIO; });
+export const vencePronto = (k) => Math.round((deK(k) - deK(hoyK())) / 864e5);

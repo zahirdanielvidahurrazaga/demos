@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, Wallet, Watch } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { AnimatePresence, motion as M } from 'framer-motion';
-import { Bell, CalendarDays, Dumbbell, MessageCircle, QrCode, TrendingUp, Trophy, UserRound } from 'lucide-react';
+import { Bell, CalendarDays, Dumbbell, MessageCircle, QrCode, ShoppingBag, TrendingUp, Trophy, UserRound } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { hora } from '../../sucursales';
 import { Logo, useAhora } from '../../sitio/piezas';
@@ -14,6 +14,7 @@ import { useMembresia } from '../membresia';
 import { kgTxt, mideTxt, sesion } from '../cuentas';
 import { dice, hoyK, masDias } from '../dia';
 import { Hoja, Paginas, Pase } from '../Nativo';
+import { bolsaDe, cuantos } from '../tienda';
 import Mensajes from '../Mensajes';
 import { Clases, HoyClase, HoyCoach, SemanaCoach } from './Hoy';
 import { Avance, Bascula, Reto } from './Avance';
@@ -22,6 +23,7 @@ import Entrena from './Entrena';
 import Biblioteca, { Ficha } from './Biblioteca';
 import Nutricion from './Nutricion';
 import Salud from './Salud';
+import Tienda from './Tienda';
 import Contraste from './Contraste';
 import Billetera from './Billetera';
 import { useRutina } from './rutina';
@@ -61,7 +63,7 @@ function PantallaReloj({ suc, alCerrar }) {
 
 export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, alSalir, alSuc }) {
   const s = useSeguimiento(); const t = useAhora(); const yo = APP[suc]; const tabs = TABS[suc]; const MI = COACHES.find((c) => c.id === yo.coach); const m = useMembresia(yo.id); const en = (k) => Math.max(0, tabs.findIndex(([x]) => x === k));
-  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const rut = useRutina(suc); const [ent, setEnt] = useState(() => (conReloj ? rut?.ent : null)); const [bill, setBill] = useState(empieza === 'billetera'); const [rel, setRel] = useState(empieza === 'reloj' && !conReloj); const [agua, setAgua] = useState(false); const [bib, setBib] = useState(empieza === 'videos'); const [duda, setDuda] = useState(''); const [come, setCome] = useState(empieza === 'nutricion'); const [sal, setSal] = useState(empieza === 'salud');
+  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const rut = useRutina(suc); const [ent, setEnt] = useState(() => (conReloj ? rut?.ent : null)); const [bill, setBill] = useState(empieza === 'billetera'); const [rel, setRel] = useState(empieza === 'reloj' && !conReloj); const [agua, setAgua] = useState(false); const [bib, setBib] = useState(empieza === 'videos'); const [duda, setDuda] = useState(''); const [come, setCome] = useState(empieza === 'nutricion'); const [sal, setSal] = useState(empieza === 'salud'); const [tie, setTie] = useState(empieza === 'tienda' ? 'lista' : empieza === 'cupones' ? 'cupones' : null); const [ver, setVer] = useState(null); const bolsa = cuantos(bolsaDe(s, yo.id));
   const abre = (que, dato = null) => { setUltima({ que, dato }); setHoja(que); }; const cierra = () => setHoja(null); const mio = (x) => x.para === 'todas' || x.para === suc; const avisos = s.avisos.filter(mio); const nuevos = avisos.filter((a) => !s.leidos.includes(a.id)).length; const fechas = s.fechas.filter((f) => mio(f) && f.k >= hoyK()).slice(0, 4);
   const q = ultima.que === 'ej' ? ultima.dato : null; const pregunta = (k) => { setDuda(`Sobre ${EJERCICIOS[k].nombre.toLowerCase()}: `); cierra(); setBib(false); setI(en('coach')); }; const x = suc === 'elite' ? sesion(s, yo.id, t.dia) : null;
   // lo que se entrena: en Elite, la rutina del coach; en las clases, la versión que escogió de cada ejercicio
@@ -70,12 +72,12 @@ export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, 
     hoy: suc === 'elite' ? <HoyCoach yo={yo} s={s} t={t} alSemana={() => setI(1)} alEj={(e) => abre('ej', e)} alPausa={setPausa} alEntrena={() => setEnt({ titulo: x.titulo })} alContraste={() => setAgua(true)} alComida={() => setCome(true)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} /> : <HoyClase yo={yo} s={s} t={t} alClases={() => setI(1)} alEntrena={(e) => setEnt({ ...e, titulo: e.toca })} alEj={(e) => abre('ej', e)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} />,
     clases: <Clases yo={yo} s={s} t={t} fechas={fechas} />, semana: <SemanaCoach yo={yo} s={s} dia={t.dia} fechas={fechas} />, avances: <Avance yo={yo} s={s} dia={t.dia} alPesar={() => abre('bascula')} />, reto: <Reto yo={yo} />,
     coach: MI && <><header className="sc-alto"><h1>{MI.nombre}</h1><p>Tu coach, {MI.dias.toLowerCase()}. Mándale video de tus series para que las corrija.</p></header><Mensajes key={duda} c={yo} s={s} soy="cliente" borrador={duda} /></>,
-    perfil: <Perfil yo={yo} abre={(k) => (k === 'billetera' ? setBill(true) : k === 'reloj' ? setRel(true) : k === 'videos' ? setBib(true) : k === 'nutricion' ? setCome(true) : k === 'salud' ? setSal(true) : setPant(k))} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
+    perfil: <Perfil yo={yo} abre={(k) => (k === 'billetera' ? setBill(true) : k === 'reloj' ? setRel(true) : k === 'videos' ? setBib(true) : k === 'nutricion' ? setCome(true) : k === 'salud' ? setSal(true) : k === 'tienda' ? setTie('lista') : k === 'cupones' ? setTie('cupones') : setPant(k))} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
   };
   return (
     <div className="sc" data-suc={suc}>
       <div className="sc-mundo">
-        <header className="sc-cab"><span><b>Hola, {(s.perfiles[yo.id]?.nombre || yo.nombre).split(' ')[0]}</b>{dice(hoyK())}</span><button type="button" aria-label={nuevos ? `Avisos, ${nuevos} nuevos` : 'Avisos'} onClick={() => { abre('avisos'); setTimeout(leiAvisos, 900); }}><Bell size={21} />{nuevos > 0 && <em>{nuevos}</em>}</button><button type="button" aria-label="Tu pase" onClick={() => setPase(true)}><QrCode size={21} /></button></header>
+        <header className="sc-cab"><span><b>Hola, {(s.perfiles[yo.id]?.nombre || yo.nombre).split(' ')[0]}</b>{dice(hoyK())}</span><button type="button" aria-label={nuevos ? `Avisos, ${nuevos} nuevos` : 'Avisos'} onClick={() => { abre('avisos'); setTimeout(leiAvisos, 900); }}><Bell size={21} />{nuevos > 0 && <em>{nuevos}</em>}</button><button type="button" aria-label={bolsa ? `Tienda, ${bolsa} en tu bolsa` : 'Tienda'} onClick={() => setTie('lista')}><ShoppingBag size={21} />{bolsa > 0 && <em>{bolsa}</em>}</button><button type="button" aria-label="Tu pase" onClick={() => setPase(true)}><QrCode size={21} /></button></header>
         <Paginas i={i} alIr={setI} botones={tabs}>{tabs.map(([k]) => <div key={k} className={`sc-hoja ${k === 'coach' ? 'llena' : ''}`}>{hojas[k]}</div>)}</Paginas>
         {pausa && <Descanso key={pausa} hasta={pausa} alAcabar={vuelve} />}
       </div>
@@ -90,6 +92,8 @@ export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, 
       </Pase>
       <AnimatePresence>
         {ent && <M.div key="e" className="sc-encima" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 260, damping: 32 }}><Entrena suc={suc} titulo={ent.titulo} lista={lista} quien={MI?.nombre || 'tu coach'} alCerrar={() => setEnt(null)} alMarcar={(j, n) => (ent.lista ? marcaGrupo(yo.id, ent.k, j, n) : marcaSerie(yo.id, t.dia, j, n))} alGuardar={(r) => { guardaSesion(yo.id, { ...r, titulo: ent.titulo }); setEnt(null); }} /></M.div>}
+        {tie && <M.div key="t" className="sc-encima" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}><Tienda yo={yo} empieza={tie} alCerrar={() => setTie(null)} alPase={() => { setTie(null); setPase(true); }} alVideo={setVer} /></M.div>}
+        {ver && <M.div key="w" className="sc-encima" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}><Biblioteca semana={null} coach={MI?.nombre} abre={ver} alCerrar={() => setVer(null)} /></M.div>}
         {sal && <M.div key="s" className="sc-encima" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}><Salud yo={yo} coach={MI?.nombre} alCerrar={() => setSal(false)} /></M.div>}
         {come && <M.div key="n" className="sc-encima" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}><Nutricion yo={yo} coach={MI?.nombre} alCerrar={() => setCome(false)} /></M.div>}
         {bib && <M.div key="v" className="sc-encima" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}><Biblioteca semana={suc === 'elite' ? s.semanas[yo.id] : null} coach={MI?.nombre} alPreguntar={MI ? pregunta : undefined} alCerrar={() => setBib(false)} /></M.div>}
