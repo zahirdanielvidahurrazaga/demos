@@ -65,7 +65,7 @@ export default function SantuarioDemo() {
         {guia && <div className="sn-guia"><b>Prueba esto</b><ol>{GUIA[rol].map((p) => <li key={p}>{p}</li>)}</ol><button type="button" onClick={() => setGuia(false)}>Cerrar</button></div>}</div>}
       <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') { setCoach('andrea'); setQuien(null); } if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={`${coach}${quien}`} empieza={coach} quien={quien} /> : rol === 'direccion' ? <Direccion alCoach={(c, q = null) => { setCoach(c); setQuien(q); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : rol === 'reloj' ? <PantallaReloj suc={suya} alCara={setSuya} /> : <PantallaCliente suc={suya} alCara={setSuya} alSitio={() => ir('sitio')} alReloj={() => ir('reloj')} />}</div>
       <Cortina />
-      {!limpio() && <BotonCompleta completa={completa} alterna={alterna} />}
+      {!limpio() && <BotonCompleta completa={completa} alterna={alterna} enApp={rol === 'cliente' || rol === 'reloj'} />}
     </div>
   );
 }

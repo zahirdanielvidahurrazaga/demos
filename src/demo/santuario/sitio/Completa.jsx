@@ -14,8 +14,8 @@ export function useCompleta() {
   };
   return [completa, alterna];
 }
-export default function BotonCompleta({ completa, alterna }) {
+export default function BotonCompleta({ completa, alterna, enApp = false }) {
   const [avisa, setAvisa] = useState(false); const [antes, setAntes] = useState(completa); if (antes !== completa) { setAntes(completa); setAvisa(completa); }
   useEffect(() => { if (!avisa) return undefined; const i = setTimeout(() => setAvisa(false), 3600); return () => clearTimeout(i); }, [avisa]);
-  return <button type="button" className={`sn-completa ${avisa ? 'avisa' : ''}`} onClick={alterna} aria-pressed={completa} title={completa ? 'Salir de pantalla completa (Esc)' : 'Ver como sitio, a pantalla completa'}>{completa ? <Minimize2 size={16} /> : <Maximize2 size={16} />}<span>{completa ? 'Salir de pantalla completa' : 'Pantalla completa'}</span></button>;
+  return <button type="button" className={`sn-completa ${avisa ? 'avisa' : ''} ${enApp ? 'app' : ''}`} onClick={alterna} aria-pressed={completa} title={completa ? 'Salir de pantalla completa (Esc)' : 'Ver como sitio, a pantalla completa'}>{completa ? <Minimize2 size={16} /> : <Maximize2 size={16} />}<span>{completa ? 'Salir de pantalla completa' : 'Pantalla completa'}</span></button>;
 }
