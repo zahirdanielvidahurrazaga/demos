@@ -39,7 +39,7 @@ export const limpio = () => enDireccion('limpio') !== null;
 /** Lleva a la página de una sucursal (`de`) y, si se pide, a una parte de ella (`a`: horarios, planes, coaches o llegar). */
 export const ir = (a, de) => window.dispatchEvent(new CustomEvent('sn-ir', { detail: { a, de } }));
 
-/** Cómo se usa el logo: integrado en el sitio (portada y cierre) o solo en la barra de arriba. `?logo=barra` enseña la segunda. Se decide al abrir. */
+/** Cómo se usa el logo: integrado en la portada o solo en la barra de arriba. `?logo=barra` enseña la segunda. Se decide al abrir. */
 const LOGO = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('logo');
 export const integrado = () => LOGO !== 'barra';
 /** Baja hasta una parte de la página que se está viendo. */

@@ -31,7 +31,7 @@ export default function Semana({ s }) {
   const t = useAhora(); const cierra = useCierres(s.id); const [dia, setDia] = useState(() => (clasesDe(s, t.dia).some(([a]) => enMin(a) > t.min) ? t.dia : (t.dia + 1) % 7)); /* ya que pasó la última clase del día, abre en mañana */ const [ref, asoma] = useAsoma(); const toca = s.programa[dia]; const cerrado = cierra((dia - t.dia + 7) % 7); const lista = cerrado ? [] : clasesDe(s, dia); const sigue = proxima(s, t, cierra); const abierto = cerrado ? null : dia < 5 ? s.abierto.semana : dia === 5 ? s.abierto.sabado : s.abierto.domingo;
   return (
     <section id="horarios" ref={ref} className={`st-sec st-semana ${asoma}`} aria-label="Horario de clases">
-      <Titulo texto={TEXTO[s.id]}>Horario de clases</Titulo>
+      <Titulo texto={TEXTO[s.id]}>Horario de <b className="st-roja">clases</b></Titulo>
       <div className="sh-dias" role="tablist" aria-label="Día de la semana">
         {DIAS.map((d, i) => <button key={d} type="button" role="tab" aria-selected={i === dia} onClick={() => setDia(i)}>{i === dia && <Motion.i layoutId="sh-dia" className="sh-aqui" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}<b>{d}</b><span>{cierra((i - t.dia + 7) % 7) ? 'Cerrado' : i === t.dia ? 'Hoy' : i === (t.dia + 1) % 7 ? 'Mañana' : ''}</span></button>)}
       </div>

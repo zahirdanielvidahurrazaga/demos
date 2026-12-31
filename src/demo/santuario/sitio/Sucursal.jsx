@@ -14,7 +14,9 @@ import './sitio.css';
 import './diseno.css';
 
 // LA PÁGINA DE CADA SUCURSAL. Todo lo de esa sucursal y nada de las otras: se puede poner en la biografía de su propio Instagram.
-const MENU = { santuario: [['horarios', 'Horarios'], ['planes', 'Planes'], ['llegar', 'Cómo llegar']], elite: [['personal', 'Entrenamiento personal'], ['recuperacion', 'Recuperación'], ['horarios', 'Horarios'], ['planes', 'Planes'], ['llegar', 'Cómo llegar']], cancun: [['clases', 'Clases'], ['llegar', 'Cómo llegar']] };
+const S = '/santuario/secciones'; const G = '/santuario/lugares';
+const MENU = { santuario: [['horarios', 'Horarios', `${S}/clases.webp`], ['planes', 'Planes', `${S}/fuerza.webp`], ['llegar', 'Cómo llegar', `${S}/abierto.webp`]], elite: [['personal', 'Entrenamiento personal', `${S}/personal.webp`], ['recuperacion', 'Recuperación', `${G}/spa-h.webp`], ['horarios', 'Horarios', `${G}/elite-h.webp`], ['planes', 'Planes', `${G}/sauna.webp`], ['llegar', 'Cómo llegar', `${G}/agua-h.webp`]], cancun: [['clases', 'Clases', `${S}/cancun-0.webp`], ['llegar', 'Cómo llegar', `${S}/cancun-2.webp`]] };
+const FIJOS = { santuario: ['horarios', 'planes', 'llegar'], elite: ['personal', 'horarios', 'planes'], cancun: ['clases', 'llegar'] }; // los que van en la barra; los demás, en el menú
 const CLASES = [['Calistenia', 'Entrenamiento de fuerza con tu propio peso: dominadas, fondos, lagartijas y sentadillas. Sirve para empezar desde cero y para seguir avanzando.'], ['Hyrox', 'Preparación para esta competencia, que combina ocho tramos de carrera con ocho estaciones de trabajo, como remo, trineo y zancadas con peso.'], ['Kids', 'Clases para niños. Aprenden a colgarse, saltar y mantener el equilibrio con un coach.']];
 
 function Proxima({ s }) {
@@ -53,7 +55,7 @@ export default function Sucursal({ id, alInicio }) {
   const s = SUCURSALES[id]; const visita = () => pideVisita({ de: id, fija: true });
   return (
     <main className={`st st-suya ${id === 'elite' ? 'e' : id === 'cancun' ? 'c' : 's'}`}>
-      <Cabeza de={id} enlaces={MENU[id]} alInicio={alInicio} visita={{ de: id, fija: true }} />
+      <Cabeza de={id} enlaces={MENU[id]} fijos={FIJOS[id]} alInicio={alInicio} visita={{ de: id, fija: true }} />
       <section className={`st-entrada ${id} asoma dentro`}><Lugar id={id} /><div><h1><Nombre id={id} /></h1><Donde id={id} /><p>{DICE[id]}</p><Proxima s={s} /></div></section>
       {id === 'elite' && <><Seguimiento /><Recuperacion /></>}
       {s.clases && <><Semana s={s} /><Planes s={s} /></>}

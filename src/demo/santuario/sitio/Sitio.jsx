@@ -2,21 +2,22 @@ import { useState } from 'react';
 import { MapPin, Plus } from 'lucide-react';
 import Telefono from '../app/Telefono';
 import { ORDEN, SUCURSALES } from '../sucursales';
-import { integrado } from '../portadas/comun';
 import Portada from '../portadas/Portada';
 import Cabeza from './Cabeza';
 import Comunidad from './Comunidad';
 import Ejercicios from './Ejercicios';
 import Lugares from './Lugares';
+import Neon from './Neon';
 import { pideVisita } from './Visita';
 import { Rutina } from './Seguimiento';
-import { Logo, Titulo, useAsoma } from './piezas';
+import { Titulo, useAsoma } from './piezas';
 import './sitio.css';
 import './diseno.css';
 
 // EL INICIO. En orden: qué es la calistenia, qué ejercicios se entrenan, qué servicios hay, qué se hace en comunidad, dónde están y las preguntas que hace todo el que llega. Cada parte abre igual: un título que dice
 // de qué se trata y un párrafo que lo explica (Zahir, 29-dic: «títulos y párrafos adecuados y no conceptuales»). Horarios y precios viven en la página de cada sucursal (Sucursal.jsx).
-const ENLACES = [['calistenia', 'Calistenia'], ['ejercicios', 'Ejercicios'], ['servicios', 'Servicios'], ['comunidad', 'Comunidad'], ['sucursales', 'Sucursales'], ['preguntas', 'Preguntas']];
+const S = '/santuario/secciones'; const FIJOS = ['comunidad', 'sucursales'];
+const ENLACES = [['calistenia', 'Calistenia', `${S}/fuerza.webp`], ['ejercicios', 'Ejercicios', '/santuario/ejercicios/frontAhora.webp'], ['servicios', 'Servicios', `${S}/personal.webp`], ['comunidad', 'Comunidad', `${S}/clases.webp`], ['sucursales', 'Sucursales', `${S}/abierto.webp`], ['preguntas', 'Preguntas', `${S}/tecnica.webp`]];
 
 // Tres fotos altas, juntas. La que se toca o se señala se abre; las otras se hacen a un lado. En «Técnica» se dibuja la línea que el coach corrige: hombro, cadera y tobillo.
 const TRES = [
@@ -28,7 +29,7 @@ function Calistenia() {
   const [ref, asoma] = useAsoma(); const [va, setVa] = useState(null);
   return (
     <section id="calistenia" ref={ref} className={`st-sec st-que ${asoma}`} aria-label="Qué es la calistenia">
-      <Titulo texto="Es entrenamiento de fuerza con el peso de tu propio cuerpo. En lugar de máquinas se usan barras, anillas, paralelas y el piso, con ejercicios como dominadas, fondos, lagartijas y sentadillas.">¿Qué es la calistenia?</Titulo>
+      <Titulo texto="Es entrenamiento de fuerza con el peso de tu propio cuerpo. En lugar de máquinas se usan barras, anillas, paralelas y el piso, con ejercicios como dominadas, fondos, lagartijas y sentadillas.">¿Qué es la <b className="st-roja">calistenia</b>?</Titulo>
       <ul className="sd-tres" onPointerLeave={() => setVa(null)}>{TRES.map(([id, n, t], i) => (
         <li key={id} className={`${id} ${va === i ? 'va' : va !== null ? 'no' : ''}`} style={{ '--i': i }} onPointerEnter={(e) => e.pointerType === 'mouse' && setVa(i)}>
           <div className="sd-foto"><img src={`/santuario/secciones/${id}.webp`} alt="" loading="lazy" draggable="false" />{id === 'tecnica' && <svg viewBox="0 0 1200 1420" aria-hidden="true"><path d="M350 697 L925 745" /><circle cx="350" cy="697" r="13" /><circle cx="610" cy="719" r="13" /><circle cx="925" cy="745" r="13" /></svg>}</div>
@@ -82,11 +83,11 @@ function Preguntas() {
 function Cierre({ alEntrar }) {
   const [ref, asoma] = useAsoma('0px 0px -10% 0px');
   return (
-    <footer ref={ref} className={`st-cierre ${asoma} ${integrado() ? 'con-logo' : ''}`}>
+    <footer ref={ref} className={`st-cierre ${asoma}`}>
       <div className="st-ven"><Titulo texto="Conoces el lugar, platicas con un coach y entrenas una clase con la comunidad. Escoge la sucursal, el día y la hora.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={() => pideVisita()}>Agenda tu visita</button></div>
-      {integrado() && <Logo />}
+      <Neon />
       <ul>{ORDEN.map((k) => SUCURSALES[k]).map((s) => <li key={s.id}><h3>{s.nombre}</h3><p>{s.direccion}</p><button type="button" onClick={() => alEntrar(s.id)}>Ver la página</button><a href={`https://www.instagram.com/${s.instagram}/`} target="_blank" rel="noreferrer">@{s.instagram}</a></li>)}</ul>
     </footer>
   );
 }
-export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} aElite={() => alEntrar('elite')} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Comunidad /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }
+export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} fijos={FIJOS} aElite={() => alEntrar('elite')} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Comunidad /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }

@@ -12,6 +12,8 @@ export function Marca({ de, className = '' }) {
 }
 /** La aguja del logo, sola. */
 export function Simbolo({ className = '' }) { const { w, h, aguja, punto: [x, y, r] } = LOGOS.simbolo; return <svg className={className} viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={aguja} fill="currentColor" /><circle cx={x} cy={y} r={r} fill={ROJO} /></svg>; }
+/** El rayo de su lema, solo. Es la seña de Elite: va en rojo en las portadas de sus historias. */
+export function Rayo({ className = '' }) { return <svg className={`st-rayo ${className}`} viewBox="376.9 346.4 68.8 53.1" aria-hidden="true"><path d={LOGOS.elite.rayo} fill={ROJO} /></svg>; }
 /** El logo completo, tal como lo usan. */
 export function Logo({ de = 'santuario', className = '' }) {
   const l = LOGOS[de]; const e = de === 'elite';
@@ -23,7 +25,7 @@ export function Logo({ de = 'santuario', className = '' }) {
   );
 }
 /** El logo de la barra de arriba: en una línea, para que se lea chico. */
-export function LogoBarra({ de }) { return <span className={`st-lb ${de}`}>{de === 'elite' ? <Marca de="elite" /> : <><Simbolo /><Marca de="santuario" />{de === 'cancun' && <b>Cancún</b>}</>}</span>; }
+export function LogoBarra({ de }) { return <span className={`st-lb ${de}`}>{de === 'elite' ? <><Rayo /><Marca de="elite" /></> : <><Simbolo /><Marca de="santuario" />{de === 'cancun' && <b>Cancún</b>}</>}</span>; }
 
 /** El encabezado de cada parte del sitio: de qué se trata y un párrafo que lo explica. Todas empiezan igual. */
 export function Titulo({ children, texto, nivel = 'h2' }) { const H = nivel; return <header className="st-tit"><H>{children}</H>{texto && <p>{texto}</p>}</header>; }

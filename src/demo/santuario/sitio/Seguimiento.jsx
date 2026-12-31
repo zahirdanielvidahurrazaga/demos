@@ -23,7 +23,7 @@ export default function Seguimiento() {
   const pesa = (e) => (kg[e.id] ? `+${kg[e.id]} kg` : 'Sin peso');
   return (
     <section ref={ref} id="personal" className={`st-sigue ${asoma}`} aria-label="Entrenamiento personal">
-      <Titulo texto="Un coach revisa cómo estás, arma tu programa del mes y lo ajusta contigo. En la app ves qué te toca cada día y marcas tus series; tu coach las recibe al momento y puede subirte o bajarte el peso. Prueba a marcar una serie en el teléfono.">Entrenamiento personal</Titulo>
+      <Titulo texto="Un coach revisa cómo estás, arma tu programa del mes y lo ajusta contigo. En la app ves qué te toca cada día y marcas tus series; tu coach las recibe al momento y puede subirte o bajarte el peso. Prueba a marcar una serie en el teléfono.">Entrenamiento <b className="st-roja">personal</b></Titulo>
       <div className="st-tel">
         <Telefono>
           <div className="st-app">
