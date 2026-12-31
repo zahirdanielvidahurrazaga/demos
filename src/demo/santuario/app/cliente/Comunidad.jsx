@@ -31,7 +31,7 @@ export function Invita({ alInvita }) { return <button type="button" className="c
 /** En Elite la comunidad no va en la barra: es esta línea de Hoy, con cuántos entrenan ahorita y lo que sigue. */
 export function LineaComunidad({ s, t, suc, fechas, alAbrir }) {
   const n = ahorita(suc, t).abierto ? adentro(s, suc) : 0; const f = fechas.find((x) => x.tipo === 'evento');
-  return <button type="button" className="cu-linea" onClick={() => { toque(); alAbrir(); }}><i className={n ? 'vivo' : ''}>{n || <Icono de="comunidad" t={24} />}</i><span><b>Comunidad</b>{n ? `${n === 1 ? 'entrena' : 'entrenan'} ahorita` : 'Quién está y lo que viene'}{f && <><br />{f.titulo}, {dice(f.k, 'corto')}</>}</span><ChevronRight size={18} strokeWidth={1.8} /></button>;
+  return <button type="button" className="cu-linea" onClick={() => { toque(); alAbrir(); }}><i className={n ? 'vivo' : ''}>{n || <Icono de="comunidad" t={24} />}</i><span><b>Comunidad</b>{n ? `${n === 1 ? 'Una persona entrena' : `${n} personas entrenan`} ahorita` : 'Quién está y lo que viene'}{f && <><br />{f.titulo}, {dice(f.k, 'corto')}</>}</span><ChevronRight size={18} strokeWidth={1.8} /></button>;
 }
 export default function Comunidad({ yo, s, t, fechas, alInvita }) {
   const reto = yo.suc === 'santuario';
