@@ -6,6 +6,7 @@ import { DIAS, hora, pesos } from '../../sucursales';
 import { enMin } from '../../sitio/piezas';
 import { CLIENTES, PRECIO } from '../datos';
 import { PERMISOS, PUESTOS, andaEn, cambiaEmpleado, checa, clasesQueDa, contrata, daDeBaja, horario, nomina, pagaNomina, permisosDe, ponPapel, ponPermiso, ponTurno, primero, queToca } from '../equipo';
+import { deK, hoyK } from '../dia';
 import { TRES, bajaTabla, cuales, nom } from './comun';
 
 // EL EQUIPO: quién trabaja aquí, quién da cada clase y cuánto se le paga. Lo que se cambia en Clases le sale al cliente en su app. Personas y sueldos de ejemplo.
@@ -62,7 +63,7 @@ function Turnos({ s, t, de }) {
   );
 }
 function Nomina({ s, de }) {
-  const l = s.equipo.filter((e) => cuales(de).includes(e.de)).map((e) => ({ e, ...nomina(s, e, CLIENTES, PRECIO) })); const total = l.reduce((n, x) => n + x.total, 0); const pagado = l.filter((x) => s.nomina[x.e.id]).reduce((n, x) => n + x.total, 0); const m = new Date(); const q = `${m.getDate() <= 15 ? 'Primera' : 'Segunda'} quincena de ${new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(m)}`;
+  const l = s.equipo.filter((e) => cuales(de).includes(e.de)).map((e) => ({ e, ...nomina(s, e, CLIENTES, PRECIO) })); const total = l.reduce((n, x) => n + x.total, 0); const pagado = l.filter((x) => s.nomina[x.e.id]).reduce((n, x) => n + x.total, 0); const m = deK(hoyK()); const q = `${m.getDate() <= 15 ? 'Primera' : 'Segunda'} quincena de ${new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(m)}`;
   const baja = () => bajaTabla(`nomina-${nom(de).toLowerCase()}`, [['Nombre', 'Puesto', 'Sucursal', 'Sueldo', 'Clases dadas', 'Por clases', 'Por clientes personales', 'Total', 'Pagado'], ...l.map((x) => [x.e.nombre, x.e.puesto, nom(x.e.de), x.fijo, x.clases, x.porClase, x.personal, x.total, s.nomina[x.e.id] ? 'Sí' : 'No'])]);
   return (
     <section className="sq-nomina"><header><div><h2>{q}</h2><p>Se calcula sola con su sueldo, las clases que da y sus clientes personales.</p></div><button type="button" className="sd-boton claro" onClick={baja}><Download size={18} />Bajar para Excel</button></header>
