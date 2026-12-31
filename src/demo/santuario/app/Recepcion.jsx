@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { LogOut, Maximize, Search, ShoppingBag, UserPlus, Volume2, VolumeX } from 'lucide-react';
 import { useLector } from '../../escuela/util';
 import { enSilencio, ponerSilencio, sonar } from '../../escuela/puerta/sonido';
-import { SUCURSALES, hora, pesos } from '../sucursales';
+import { ORDEN, SUCURSALES, hora, pesos } from '../sucursales';
 import { clasesDe, enMin, proxima, useAhora } from '../sitio/piezas';
 import { COACHES, FORMAS, PRECIO } from './datos';
 import { apuntaVisita, cobra, entra, horaDe, ponVisita, saleDe, socios, useSeguimiento, visitas } from './almacen';
@@ -78,7 +78,7 @@ export default function Recepcion() {
         <ul>{dentro.map((e) => <li key={e.id}><b>{e.q.nombre}</b><span>{e.q.plan}, {nom(e.q.de)}</span><time>{horaDe(e.min)}</time><button type="button" aria-label={`Registrar salida de ${e.q.nombre}`} onClick={() => { saleDe(e.id); sonar('sale', [4]); }}><LogOut size={17} /></button></li>)}{!dentro.length && <li className="nada">No hay nadie adentro.</li>}</ul>
         {espera.length > 0 && <><header><h2>Pedidos por entregar</h2><p>Los compraron en la app. Se entregan al pasar su código.</p></header><ul>{espera.map((p) => <li key={p.id}><b>{p.quien.nombre}</b><span>{nombraTodo(p)}, {nom(p.quien.de)}</span><button type="button" className="texto" onClick={() => { entrega(p.id); sonar('entra', [4]); }}>Entregar</button></li>)}</ul></>}
         <header><h2>Equipo en turno</h2><p>Registran su llegada con su código, en este mismo lector.</p></header>
-        <ul>{s.equipo.filter((e) => (de === 'todas' || e.de === de) && andaEn(s, e, t).tono !== 'gris').map((e) => { const a = andaEn(s, e, t); return <li key={e.id}><b>{primero(e.nombre)}</b><span>{e.puesto}, {nom(e.de)}</span><time>{a.tono === 'mal' ? 'No ha llegado' : a.t.replace('Llegó a las ', '')}</time></li>; })}{!s.equipo.some((e) => (de === 'todas' || e.de === de) && andaEn(s, e, t).tono !== 'gris') && <li className="nada">Nadie en turno. <button type="button" onClick={() => pasa('EQUIPO:diego')}>Probar con el código de Diego</button></li>}</ul>
+        <ul>{s.equipo.filter((e) => (de === 'todas' || e.de === de) && andaEn(s, e, t).tono !== 'gris').sort((a, b) => ORDEN.indexOf(a.de) - ORDEN.indexOf(b.de)).map((e) => { const a = andaEn(s, e, t); return <li key={e.id}><b>{primero(e.nombre)}</b><span>{e.puesto}, {nom(e.de)}</span><time>{a.tono === 'mal' ? 'No ha llegado' : a.t.replace('Llegó a las ', '')}</time></li>; })}{!s.equipo.some((e) => (de === 'todas' || e.de === de) && andaEn(s, e, t).tono !== 'gris') && <li className="nada">Nadie en turno. <button type="button" onClick={() => pasa('EQUIPO:diego')}>Probar con el código de Diego</button></li>}</ul>
         <header><h2>Visitas agendadas</h2><p>Las que apartan en el sitio salen aquí.</p></header>
         <ul>{vis.filter((v) => de === 'todas' || v.de === de).slice(0, 6).map((v) => <li key={v.cuando}><b>{v.nombre}</b><span>{nom(v.de)}. {v.dia}{v.hora ? `, ${hora(v.hora)}` : ''}{v.plan ? `. Le interesa ${v.plan.toLowerCase()}` : ''}</span>{s.visitas[v.cuando] ? <time>Ya vino</time> : <button type="button" className="texto" onClick={() => llego(v)}>Ya llegó</button>}</li>)}{!vis.length && <li className="nada">Todavía no hay visitas. <button type="button" onClick={() => { apuntaVisita({ de: 'santuario', plan: '', dia: 'Hoy', hora: '18:30', nombre: 'Sofía Luna', cel: '2220000000', cuando: new Date().toISOString() }); setVis(visitas()); }}>Poner una de ejemplo</button></li>}</ul>
       </aside>
