@@ -14,6 +14,7 @@ import Heroe from './Heroe';
 import { Gente, LineaComunidad } from './Comunidad';
 import { SaludHoy } from './Salud';
 import { alCalendario, hoyK, masDias } from '../dia';
+import { estaSemana } from './asistencia';
 import { daClase, horario, primero, queToca, sigueClase } from '../equipo';
 
 // HOY. En Elite manda la rutina que armó su coach; en Santuario y en Cancún, la clase que sigue. Los tres comparten la semana, la racha y cuánta gente hay.
@@ -38,7 +39,7 @@ function Cinta({ cosas }) { return <section className="ch-mas"><h2>Más en tu ap
 const seg = (min) => (min < 60 ? `${min} minutos` : `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}`.trim());
 export function HoyClase({ yo, s, t, alEntrena, alClases, alEj, alVideos, alSalud, alTienda }) {
   const { suc, id } = yo; const cierra = useCierres(suc); const x = sigueClase(suc, t, cierra); const h = hoyK(); const [abre, setAbre] = useState(null); if (!x) return <Gente s={s} t={t} suc={suc} />;
-  const k = masDias(h, x.faltan); const [a] = x.clase; const coach = daClase(s, suc, x.dia, a); const toca = queToca(suc, x.dia, x.clase); const voy = (s.voy[id] || []).includes(`${k}|${a}`); const van = enMin(a) - t.min; const lista = EN_CLASE[toca] || EN_CLASE.Calistenia; const mio = s.grupo[id]?.[k] || { v: {}, n: {} }; const hizo = s.esfuerzo[id]?.find((q) => q.k === h); const cerrado = cierra(0); const hechos = [0, 1, 2, 3, 4, 5].filter((d) => d < t.dia && (d + yo.racha) % 3 !== 2); if (hizo) hechos.push(t.dia);
+  const k = masDias(h, x.faltan); const [a] = x.clase; const coach = daClase(s, suc, x.dia, a); const toca = queToca(suc, x.dia, x.clase); const voy = (s.voy[id] || []).includes(`${k}|${a}`); const van = enMin(a) - t.min; const lista = EN_CLASE[toca] || EN_CLASE.Calistenia; const mio = s.grupo[id]?.[k] || { v: {}, n: {} }; const hizo = s.esfuerzo[id]?.find((q) => q.k === h); const cerrado = cierra(0); const hechos = estaSemana(yo, s, t.dia);
   return (
     <>
       <Heroe foto={suc === 'cancun' ? 'cancun' : undefined} clip={suc === 'cancun' ? undefined : PORTADA[toca] || 'dominadaSola'} linea={x.faltan ? (x.faltan === 1 ? 'Mañana' : DIAS[x.dia]) : van <= 0 ? 'Está empezando' : van < 180 ? `Empieza en ${seg(van)}` : 'Tu siguiente clase'} titulo={toca} texto={`${hora(a)}${coach ? `, con ${primero(coach.nombre)}` : ''}`}>
@@ -81,7 +82,7 @@ function Rutina({ yo, x, dia, alEj, alPausa }) {
 }
 export function HoyCoach({ yo, s, t, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos, alComida, alSalud, alTienda, alComunidad, fechas }) {
   const { dia } = t; const MI = COACHES.find((c) => c.id === yo.coach); const x = sesion(s, yo.id, dia); const [visto, setVisto] = useState(s.cambio?.n || 0); const nuevo = s.cambio?.id === yo.id && s.cambio.n > visto ? s.cambio : null;
-  const hechos = Object.entries(s.hechas[yo.id] || {}).filter(([, l]) => l?.some((f) => f?.n)).map(([k]) => Number(k)); const tocan = Object.keys(s.semanas[yo.id]).map(Number); const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[yo.id][d]);
+  const hechos = estaSemana(yo, s, dia); const tocan = Object.keys(s.semanas[yo.id]).map(Number); const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => s.semanas[yo.id][d]);
   return (
     <>
       {x ? <Heroe foto="elite" linea={x.acabo ? 'Sesión completa' : x.van ? `Llevas ${x.van} de ${x.total} series` : 'Hoy te toca'} titulo={x.titulo} texto={x.acabo ? `${MI.nombre} ya la puede ver.` : `Con ${MI.nombre}, ${x.ejs.length} ejercicios`}>{x.van > 0 && <i className="sa-llena"><i style={{ transform: `scaleX(${x.van / x.total})` }} /></i>}{!x.acabo && <div className="ch-acciones"><button type="button" className="ch-voy" onClick={alEntrena}><Play size={16} fill="currentColor" />{x.van ? 'Seguir entrenando' : 'Empezar a entrenar'}</button></div>}</Heroe>

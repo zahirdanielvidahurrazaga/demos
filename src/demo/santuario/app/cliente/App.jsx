@@ -12,6 +12,7 @@ import { guardaSesion, leiAvisos, marcaGrupo, marcaSerie, pideConsulta, useSegui
 import { useMembresia } from '../membresia';
 import { kgTxt, mideTxt, sesion } from '../cuentas';
 import { dice, hoyK, masDias } from '../dia';
+import { asistencia } from './asistencia';
 import { Hoja, Paginas, Pase } from '../Nativo';
 import Mensajes from '../Mensajes';
 import { Clases, HoyClase, HoyCoach, SemanaCoach } from './Hoy';
@@ -73,7 +74,7 @@ export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, 
     hoy: suc === 'elite' ? <HoyCoach yo={yo} s={s} t={t} alSemana={() => setI(1)} alEj={(e) => abre('ej', e)} alPausa={setPausa} alEntrena={() => setEnt({ titulo: x.titulo })} alContraste={() => setAgua(true)} alComida={() => setCome(true)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} alTienda={setTie} alComunidad={() => setI(en('comunidad'))} fechas={fechas} /> : <HoyClase yo={yo} s={s} t={t} alClases={() => setI(1)} alEntrena={(e) => setEnt({ ...e, titulo: e.toca })} alEj={(e) => abre('ej', e)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} alTienda={setTie} />,
     clases: <Clases yo={yo} s={s} t={t} />, semana: <SemanaCoach yo={yo} s={s} dia={t.dia} />, avances: <Avance yo={yo} s={s} dia={t.dia} alPesar={() => abre('bascula')} />, comunidad: <Comunidad yo={yo} s={s} t={t} fechas={fechas} alInvita={() => setTie('cupones')} />,
     coach: MI && <><header className="sc-alto"><h1>{MI.nombre}</h1><p>Tu coach, {MI.dias.toLowerCase()}. Mándale video de tus series para que las corrija.</p></header><Mensajes key={duda} c={yo} s={s} soy="cliente" borrador={duda} /></>,
-    perfil: <Perfil yo={yo} abre={(k) => (k === 'billetera' ? setBill(true) : k === 'reloj' ? setRel(true) : k === 'videos' ? setBib(true) : k === 'nutricion' ? setCome(true) : k === 'salud' ? setSal(true) : k === 'tienda' ? setTie('lista') : k === 'cupones' ? setTie('cupones') : setPant(k))} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
+    perfil: <Perfil yo={yo} dia={t.dia} abre={(k) => (k === 'billetera' ? setBill(true) : k === 'reloj' ? setRel(true) : k === 'videos' ? setBib(true) : k === 'nutricion' ? setCome(true) : k === 'salud' ? setSal(true) : k === 'tienda' ? setTie('lista') : k === 'cupones' ? setTie('cupones') : setPant(k))} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
   };
   return (
     <div className="sc" data-suc={suc}>
@@ -88,7 +89,7 @@ export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, 
           : q ? <><Video id={q.id} /><p>{q.linea}</p><Ficha id={q.id} nota={q.nota} quien={MI?.nombre} />{MI && <button type="button" className="sc-boton" onClick={() => pregunta(q.id)}>Preguntarle a {MI.nombre}</button>}</>
             : ultima.que === 'bascula' ? <Bascula id={yo.id} alListo={cierra} /> : ultima.que === 'consulta' ? <Consulta yo={yo} coach={MI?.nombre} alListo={cierra} /> : <HojaPago yo={yo} que={ultima.que} dato={ultima.dato} alListo={cierra} />}
       </Hoja>
-      <Pase abierta={pase} alCerrar={() => setPase(false)} frente={<><Logo de={suc === 'elite' ? 'elite' : 'santuario'} /><QRCodeSVG value={`SANTUARIO:${yo.id}`} size={214} bgColor="#f4f4f2" fgColor="#0b0b0c" /><b>{yo.nombre}</b><span>Acércalo al lector de la entrada</span></>} reverso={<><h2>{m.plan}</h2><dl><div><dt>Membresía</dt><dd>{m.corto}</dd></div><div><dt>{m.auto && m.tarjeta ? 'Se renueva' : 'Vence'}</dt><dd>{dice(m.proximo, 'corto')}</dd></div>{MI && <div><dt>Coach</dt><dd>{MI.nombre}</dd></div>}<div><dt>En 4 semanas viniste</dt><dd>{yo.vino.reduce((a, b) => a + b, 0)} días</dd></div><div><dt>Meta</dt><dd>{yo.meta}</dd></div></dl></>}>
+      <Pase abierta={pase} alCerrar={() => setPase(false)} frente={<><Logo de={suc === 'elite' ? 'elite' : 'santuario'} /><QRCodeSVG value={`SANTUARIO:${yo.id}`} size={214} bgColor="#f4f4f2" fgColor="#0b0b0c" /><b>{yo.nombre}</b><span>Acércalo al lector de la entrada</span></>} reverso={<><h2>{m.plan}</h2><dl><div><dt>Membresía</dt><dd>{m.corto}</dd></div><div><dt>{m.auto && m.tarjeta ? 'Se renueva' : 'Vence'}</dt><dd>{dice(m.proximo, 'corto')}</dd></div>{MI && <div><dt>Coach</dt><dd>{MI.nombre}</dd></div>}<div><dt>En 4 semanas viniste</dt><dd>{asistencia(yo, s, t.dia).cuatro} días</dd></div><div><dt>Meta</dt><dd>{yo.meta}</dd></div></dl></>}>
         <button type="button" className="sc-boton" onClick={() => { setPase(false); setTimeout(() => setBill(true), 320); }}><Wallet size={19} />{s.billetera[yo.id] ? 'Ver en la billetera' : 'Agregar a la billetera'}</button><p>Toca el pase para ver tu plan. Deslízalo para guardarlo.</p>
       </Pase>
       <AnimatePresence>

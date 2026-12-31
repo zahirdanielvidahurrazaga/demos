@@ -4,6 +4,8 @@ import { elReloj } from '../sitio/fecha';
 
 // EL CALENDARIO Y CUÁNTA GENTE HAY. Días en que se cierra (los descansos obligatorios de ley), eventos de la casa y personas adentro por hora. Lo de por hora es DE MUESTRA.
 const DESCANSOS = [['2026-12-25', 'Navidad'], ['2027-01-01', 'Año Nuevo'], ['2027-02-01', 'Día de la Constitución'], ['2027-03-15', 'Natalicio de Benito Juárez'], ['2027-05-01', 'Día del Trabajo'], ['2027-09-16', 'Día de la Independencia'], ['2027-11-15', 'Aniversario de la Revolución'], ['2027-12-25', 'Navidad']];
+/** Si ese día el gimnasio cierra por descanso obligatorio. */
+export const diaCerrado = (k) => DESCANSOS.some(([d]) => d === k);
 /** El día de hoy en Puebla, como «2026-12-30». */
 export const hoyK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(elReloj());
 export const deK = (k) => new Date(`${k}T12:00:00`);

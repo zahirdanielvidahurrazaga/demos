@@ -8,7 +8,8 @@ import { MiEvaluacion, MisFotos } from '../Evaluacion';
 import { HYROX } from '../cuentasApp';
 import { COACHES, SOCIOS } from '../datos';
 import { choca, mide, sumaReto, useSeguimiento } from '../almacen';
-import { dice, hoyK, masDias } from '../dia';
+import { dice } from '../dia';
+import { asistencia } from './asistencia';
 
 // AVANCES Y RETO. Récords, el camino a cada ejercicio, los días que vino, sus medidas (Elite) y sus marcas de Hyrox (Cancún). El reto es de Santuario.
 const cambio = (a, b, u) => { const d = Math.round((a - b) * 10) / 10; return d === 0 ? 'Igual que la vez pasada' : `${Math.abs(d)} ${u} ${d < 0 ? 'menos' : 'más'}`; };
@@ -33,7 +34,7 @@ export function Bascula({ id: quien, alListo }) {
 }
 /** Las últimas cinco semanas, un cuadro por día. */
 function Asistencia({ yo, s, dia }) {
-  const h = hoyK(); const hoy = (s.esfuerzo[yo.id] || []).some((q) => q.k === h) || Object.values(s.hechas[yo.id]?.[dia] || []).some((f) => f?.n); const sem = [4, ...yo.vino].map((n, i) => [0, 1, 2, 3, 4, 5, 6].map((d) => { const atras = (4 - i) * 7 + (dia - d); return { k: masDias(h, -atras), va: atras === 0 ? hoy : atras > 0 && ((d * 2 + i) % 6) < n && d < 6, hoy: atras === 0, falta: atras < 0 }; })); const n = sem.flat().filter((x) => x.va).length;
+  const { sem, cinco: n } = asistencia(yo, s, dia);
   return <section className="sc-tarjeta"><h2>Días que viniste</h2><p><b>{n} días</b> en las últimas cinco semanas.</p><div className="cv-meses" role="img" aria-label={`${n} días en cinco semanas`}>{['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <span key={i}>{d}</span>)}{sem.flat().map((x) => <i key={x.k} title={dice(x.k)} className={`${x.va ? 'si' : ''} ${x.hoy ? 'hoy' : ''} ${x.falta ? 'falta' : ''}`}>{Number(x.k.slice(8))}</i>)}</div></section>;
 }
 function Hyrox() {

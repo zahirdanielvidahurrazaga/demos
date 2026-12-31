@@ -2,10 +2,12 @@ import { HABILIDADES } from './datos';
 import { elReloj } from '../sitio/fecha';
 import Tiempos from './reloj/Tiempos';
 import Evaluacion, { FotosCoach } from './Evaluacion';
+import { useSeguimiento } from './almacen';
+import { asistencia } from './cliente/asistencia';
 
 // AVANCES: kilos en su dominada, el camino a cada habilidad y los días que ha venido. Lo ven igual el coach y el cliente.
 export function Kilos({ sube, cuenta = false }) {
-  const tope = Math.max(...sube, 10); const ultimo = sube.length - 1; const gano = sube[ultimo] - sube[0];
+  const tope = Math.max(...sube, cuenta ? 1 : 10); const ultimo = sube.length - 1; const gano = sube[ultimo] - sube[0];
   const que = cuenta ? '' : ' kg'; const dice = cuenta ? `${gano} más que hace diez semanas` : `${gano} kg más que hace diez semanas`;
   return (
     <figure className="sa-kilos">
@@ -23,7 +25,7 @@ export function Camino({ id, va }) {
   );
 }
 export default function Avances({ c }) {
-  const van = Math.max(1, (elReloj().getDay() + 6) % 7); const vino = c.vino.map((n, i) => (i === 3 ? Math.min(n, van) : n)); const dias = vino.reduce((a, b) => a + b, 0); // esta semana no puede llevar más días de los que han pasado
+  const s = useSeguimiento(); const { sem, cuatro: dias } = asistencia({ ...c, suc: 'elite' }, s, (elReloj().getDay() + 6) % 7); const vino = sem.slice(1).map((l) => l.filter((x) => x.va).length); // la misma cuenta que ve el cliente en su app
   return (
     <div className="sa-avances">
       <Kilos sube={c.sube} cuenta={c.cuenta} />
