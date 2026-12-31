@@ -9,7 +9,7 @@ import { cuentaDe, useSesion } from '../app/sesion';
 
 // LA BARRA DE ARRIBA. Una sola pieza de vidrio que flota (Zahir, 29-dic: «liquid glass real como el de iPhone») y solo con lo esencial (31-dic: «tiene muchos elementos y la siento muy atascada»): logo, tres enlaces,
 // «Agenda tu visita» y el menú. Lo demás vive en el menú, que no es otra ventana: la misma barra crece hacia abajo. En compu, cada renglón enseña su foto. La cuenta va al pie del menú; con sesión abierta, su inicial sale en la barra.
-// `enlaces` = todas las partes [id, nombre, foto]; `fijos` = las que van en la barra. Una gota marca la parte que se está viendo. Las letras se vuelven oscuras cuando lo que pasa por debajo es claro.
+// `enlaces` = todas las partes [id, nombre, foto, de qué lado se recorta]; `fijos` = las que van en la barra. Una gota marca la parte que se está viendo. Las letras se vuelven oscuras cuando lo que pasa por debajo es claro.
 const FILA = 62; // alto de la barra cerrada
 const claro = (c) => { const m = c.match(/[\d.]+/g)?.map(Number); return m && (m.length < 4 || m[3] > 0.5) ? (m[0] * 0.3 + m[1] * 0.59 + m[2] * 0.11) / 255 : null; };
 
@@ -33,16 +33,16 @@ function Gota({ nav, va }) {
   return q && <i className={`sn-gota ${q.hacia} ${q.ve ? 'si' : ''}`} style={{ left: q.i, right: q.d }} />;
 }
 /** La foto del renglón señalado. La nueva sube encima de la anterior. */
-function Fotos({ foto }) {
-  const [pila, setPila] = useState([foto]); if (pila[pila.length - 1] !== foto) setPila([pila[pila.length - 1], foto]);
-  return <div className="sn-fotos" aria-hidden="true">{pila.map((f) => <img key={f} src={f} alt="" draggable="false" />)}</div>;
+function Fotos({ de: [id, , foto, lado = 50] }) {
+  const [pila, setPila] = useState([{ id, foto, lado }]); const ultima = pila[pila.length - 1]; if (ultima.id !== id) setPila([ultima, { id, foto, lado }]);
+  return <div className="sn-fotos" aria-hidden="true">{pila.map((f) => <img key={f.id} src={f.foto} alt="" draggable="false" style={{ objectPosition: `${f.lado}% 50%` }} />)}</div>;
 }
 
 export default function Cabeza({ de = 'santuario', enlaces, fijos, alInicio, aElite, visita }) {
   const [abierto, setAbierto] = useState(false); const [quieta, setQuieta] = useState(true); const [alto, setAlto] = useState(0); const [ve, setVe] = useState(null);
   const barra = useRef(null); const nav = useRef(null); const dentro = useRef(null); const boton = useRef(null); const { va, dia } = useDonde(barra, enlaces); const yo = cuentaDe(useSesion());
   // todos los renglones del menú: el inicio o Elite primero, y luego las partes de la página
-  const todos = [alInicio && ['inicio', 'Inicio', '/santuario/secciones/abierto.webp', alInicio], aElite && ['elite', 'Elite', '/santuario/lugares/elite-h.webp', aElite], ...enlaces].filter(Boolean); const ido = ve ?? (va || todos[0][0]);
+  const todos = [alInicio && ['inicio', 'Inicio', '/santuario/secciones/abierto.webp', 50, alInicio], aElite && ['elite', 'Elite', '/santuario/lugares/elite-h.webp', 0, aElite], ...enlaces].filter(Boolean); const ido = ve ?? (va || todos[0][0]);
   const cambia = (x) => { setAbierto(x); setQuieta(false); setVe(null); };
   useEffect(() => { if (abierto || quieta) return undefined; const t = setTimeout(() => setQuieta(true), 620); return () => clearTimeout(t); }, [abierto, quieta]); // el doblez de la luz se apaga mientras crece y vuelve al cerrarse
   useEffect(() => { const o = new ResizeObserver(() => setAlto(dentro.current?.offsetHeight ?? 0)); o.observe(dentro.current); return () => o.disconnect(); }, []);
@@ -64,10 +64,10 @@ export default function Cabeza({ de = 'santuario', enlaces, fijos, alInicio, aEl
       <div id="sn-abre" className="sn-abre" inert={!abierto}>
         <div ref={dentro} className="sn-dentro">
           <div className="sn-lista">
-            <ul onPointerLeave={() => setVe(null)}>{todos.map(([a, t, , ir], i) => <li key={a} style={{ '--i': i }}><button type="button" className={a === ido ? 'va' : ''} aria-current={a === va || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && setVe(a)} onFocus={() => setVe(a)} onClick={() => { if (ir) { cambia(false); ir(); } else lleva(a); }}>{t}{a === 'elite' && <Rayo />}</button></li>)}</ul>
+            <ul onPointerLeave={() => setVe(null)}>{todos.map(([a, t, , , ir], i) => <li key={a} style={{ '--i': i }}><button type="button" className={a === ido ? 'va' : ''} aria-current={a === va || undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && setVe(a)} onFocus={() => setVe(a)} onClick={() => { if (ir) { cambia(false); ir(); } else lleva(a); }}>{t}{a === 'elite' && <Rayo />}</button></li>)}</ul>
             <div className="sn-pie"><button type="button" className="sn-pildora" onClick={cuenta}><UserRound size={18} />{yo ? 'Abrir mi app' : 'Iniciar sesión'}</button><button type="button" className="sn-pildora llena" onClick={pide}>Agenda tu visita</button></div>
           </div>
-          {!quieta && <Fotos foto={todos.find(([a]) => a === ido)[2]} />}
+          {!quieta && <Fotos de={todos.find(([a]) => a === ido)} />}
         </div>
       </div>
     </header>

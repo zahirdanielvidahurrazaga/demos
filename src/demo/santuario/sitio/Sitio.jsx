@@ -17,7 +17,7 @@ import './diseno.css';
 // EL INICIO. En orden: qué es la calistenia, qué ejercicios se entrenan, qué servicios hay, qué se hace en comunidad, dónde están y las preguntas que hace todo el que llega. Cada parte abre igual: un título que dice
 // de qué se trata y un párrafo que lo explica (Zahir, 29-dic: «títulos y párrafos adecuados y no conceptuales»). Horarios y precios viven en la página de cada sucursal (Sucursal.jsx).
 const S = '/santuario/secciones'; const FIJOS = ['comunidad', 'sucursales'];
-const ENLACES = [['calistenia', 'Calistenia', `${S}/fuerza.webp`], ['ejercicios', 'Ejercicios', '/santuario/ejercicios/frontAhora.webp'], ['servicios', 'Servicios', `${S}/personal.webp`], ['comunidad', 'Comunidad', `${S}/clases.webp`], ['sucursales', 'Sucursales', `${S}/abierto.webp`], ['preguntas', 'Preguntas', `${S}/tecnica.webp`]];
+const ENLACES = [['calistenia', 'Calistenia', `${S}/fuerza.webp`], ['ejercicios', 'Ejercicios', '/santuario/ejercicios/frontAhora.webp'], ['servicios', 'Servicios', `${S}/personal.webp`, 86], ['comunidad', 'Comunidad', `${S}/clases.webp`, 78], ['sucursales', 'Sucursales', `${S}/abierto.webp`], ['preguntas', 'Preguntas', `${S}/tecnica.webp`]];
 
 // Tres fotos altas, juntas. La que se toca o se señala se abre; las otras se hacen a un lado. En «Técnica» se dibuja la línea que el coach corrige: hombro, cadera y tobillo.
 const TRES = [
