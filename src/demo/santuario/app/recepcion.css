@@ -44,3 +44,11 @@
 @media (max-width: 1160px) { .sn .sr.rn { grid-template-columns: minmax(0, 1fr); .sr-lee { padding: 10px; } } .sn-kaizen.recepcion { background: linear-gradient(#070b10 72%, transparent); } }
 @media (max-width: 860px) { .sn .sr.rn { padding: calc(var(--barra, 0px) + 8px) 10px 10px; .sr-lee { padding: 8px 6px 0; } .sr-lee article { padding: 32px 24px 28px; } .sr-lee article .st-tubo { left: 24px; right: 24px; } .sr-nueva, .vt { padding: 24px 18px; } aside { padding: 18px 18px 24px; } .sr-util button { padding: 0 14px; } } }
 @media (prefers-reduced-motion: reduce) { .sn .sr.rn .sr-vacio::before, .sn .sr.rn .sr-vacio::after { animation: none; opacity: .3; } }
+/* pantalla bajita, como la de una laptop: quien pasa su código, su cobro y los códigos de prueba caben sin bajar la página */
+@media (min-width: 861px) and (max-height: 840px) {
+  .sn .sr.rn {
+    --grande: 330 semi-expanded clamp(50px, 5.1vw, 74px)/.98 'Mona Sans', sans-serif; &[data-de='santuario'] { --grande: 700 clamp(58px, 6vw, 88px)/.94 'Templo', sans-serif; }
+    .sr-lee article { padding: 28px 38px 26px; h2 { font-size: 32px; } p { font-size: 16.5px; margin-top: 6px; } strong { margin-top: 16px; } strong + p { margin-top: 10px; } }
+    .sr-cobro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 18px; > :is(p, div) { margin-top: 0; } button { height: 48px; } } .sr-pedido { margin-top: 14px; }
+  }
+}
