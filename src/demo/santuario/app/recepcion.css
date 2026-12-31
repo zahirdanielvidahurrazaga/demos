@@ -7,7 +7,7 @@
   &[data-de='santuario'] { --rg: 4px; --rp: 3px; --ri: 3px; --letra: 700 1.12em/1 'Templo', sans-serif; --esp: .01em; --grande: 700 clamp(64px, 8.2vw, 136px)/.94 'Templo', sans-serif; background: #050506; &::before { background: linear-gradient(rgba(5, 5, 6, .74), rgba(5, 5, 6, .93)), url(/santuario/secciones/fondo-santuario.webp) 50% 40% / cover; } }
   button { font-weight: 490; } b { font-weight: 510; } ::placeholder { color: var(--tenue); }
   h1 { font: var(--letra); font-size: 38px; letter-spacing: var(--esp); } h2 { font: var(--letra); font-size: 22px; letter-spacing: var(--esp); }
-  .sr-lee { position: static; min-height: 0; gap: 16px; padding: 14px 10px 0 24px; }
+  .sr-lee { position: static; align-self: stretch; min-height: 0; gap: 16px; padding: 14px 10px 0 24px; }
   .sr-lee > header p { margin-top: 10px; color: var(--tenue); }
   :is(.sr-util button, .sr-busca > button) { background: var(--suave); color: inherit; border-radius: var(--rp); box-shadow: inset 0 0 0 .5px rgba(214, 230, 245, .2); transition: background .25s; } .sr-util button { padding: 0 17px; font-weight: 490; } .sr-busca > button { padding: 0 22px; font-weight: 490; }
   .sr-busca { input { border-radius: var(--rp); padding-left: 54px; background: rgba(214, 230, 245, .11); font-weight: 430; } > svg { left: 20px; opacity: .8; } ul { top: calc(100% + 8px); padding: 8px; border-radius: min(var(--rg), 24px); background: #121a22; box-shadow: 0 34px 70px -20px #000, inset 0 0 0 1px rgba(214, 230, 245, .1); } li button { border: 0; border-radius: var(--ri); } li b { font-weight: 510; } li em { font-weight: 480; } }
@@ -16,7 +16,7 @@
 
   /* lo que sale al pasar un código */
   .sr-vacio, .sr-lee article, .sr-nueva, .vt { border-radius: var(--rg); background: rgba(9, 14, 20, .66); color: inherit; box-shadow: inset 0 0 0 1px rgba(214, 230, 245, .1); }
-  .sr-vacio { position: relative; min-height: 270px; overflow: hidden; text-align: center; padding: 24px; h2 { font-size: clamp(38px, 4.3vw, 66px); } p { color: var(--tenue); }
+  .sr-vacio { position: relative; min-height: 270px; overflow: hidden; text-align: center; padding: 24px; h2, p { position: relative; z-index: 1; } h2 { font-size: clamp(38px, 4.3vw, 66px); } p { color: var(--tenue); }
     &::before, &::after { content: ''; position: absolute; left: 50%; top: 50%; width: 56%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(169, 211, 238, .34); translate: -50% -50%; animation: rn-onda 5.2s linear infinite; pointer-events: none; } &::after { animation-delay: -2.6s; } }
   .sr-lee article { min-height: 270px; padding: 40px 42px 36px; overflow: hidden; h2 { font: var(--letra); font-size: clamp(26px, 2.7vw, 40px); font-variation-settings: normal; letter-spacing: var(--esp); } p { font-size: 17px; } > p { opacity: .8; } strong { margin-top: 34px; font: var(--grande); letter-spacing: var(--esp); }
     .st-tubo { top: 0; left: 42px; right: 42px; width: auto; height: 5px; border-radius: 0 0 9px 9px; }
@@ -26,7 +26,7 @@
   :is(.sr-junto button:not(.claro), .vt form button, .vt .sr-cobro button, .vt .sr-ops button[aria-pressed='true'], .sr-ops button[aria-pressed='true'], .vt-tallas button[aria-pressed='true']) { background: #f3f6f8; color: #0a0f14; } .sr-junto button { border-radius: var(--rp); font-weight: 510; } .sr-ops button { border-radius: var(--rp); font-weight: 490; }
   .sr-pedido, .sr-lee article:not(.ojo, .sale) .sr-pedido { border-radius: var(--ri); background: rgba(243, 246, 248, .94); button { border-radius: var(--rp); } }
   .sr-nueva { align-content: start; label { font-weight: 480; } input { border-radius: var(--ri); background: var(--suave); font-weight: 430; } } .sr-trae { color: #8fdcab; }
-  .vt { flex: 1; h3 { font-weight: 480; } input { border-radius: var(--ri); font-weight: 430; } form button { border-radius: var(--ri); } } .vt-cosas button { overflow: hidden; border-radius: var(--ri); background: var(--claro); } .vt-cosas .si button { box-shadow: 0 0 0 2px #f3f6f8; } .vt-cosas b { font-weight: 480; } .vt-cosas span { color: var(--tenue); } :is(.vt-tallas, .vt-mas) button { border-radius: var(--rp); } .vt-busca ul { overflow: hidden; border-radius: var(--ri); background: #151e27; } .ct-mal { color: #ffb0a6; } .vt dl div:last-child { font: 420 semi-expanded 27px/1.2 'Mona Sans', sans-serif; }
+  .vt { flex: 1; h3 { font-weight: 480; } input { border-radius: var(--ri); font-weight: 430; } form button { border-radius: var(--ri); } } .vt-cosas button { overflow: hidden; border-radius: var(--ri); background: var(--claro); } .vt-cosas .si button { box-shadow: 0 0 0 2px #f3f6f8; } .vt-cosas b { font-weight: 480; } .vt-cosas span { color: var(--tenue); } :is(.vt-tallas, .vt-mas) button { border-radius: var(--rp); } .vt-busca ul { overflow: hidden; border-radius: var(--ri); background: #151e27; } .ct-mal { color: #ffb0a6; } .vt dl div:last-child { font: 420 27px/1.2 'Mona Sans', sans-serif; font-stretch: var(--ancho, 112.5%); }
 
   /* códigos de prueba */
   .sr-prueba > p { color: var(--tenue); opacity: 1; font-size: 14.5px; } .sr-pases button { padding: 9px; gap: 14px; border-radius: min(var(--rg), 22px); background: rgba(9, 14, 20, .6); box-shadow: inset 0 0 0 1px rgba(214, 230, 245, .1); } .sr-pases svg { padding: 6px; width: 64px; height: 64px; border-radius: min(var(--ri), 14px); background: #fff; } .sr-pases span { color: var(--tenue); } .sr-pases b { color: #eef2f5; font-weight: 500; }
@@ -34,7 +34,7 @@
   /* a la derecha, quién está */
   aside { padding: 22px 24px 26px; border-radius: var(--rg); background: rgba(8, 13, 18, .74); box-shadow: inset 0 0 0 1px rgba(214, 230, 245, .1), 0 40px 90px -50px #000; }
   .sr-suc { gap: 2px; margin: 0 -8px 26px; padding: 4px; border-radius: var(--rp); background: var(--suave); button { flex: 1; padding: 0 6px; min-height: 40px; border-radius: var(--rp); font-size: 14.5px; font-weight: 490; } button[aria-pressed='true'] { background: #f3f6f8; color: #0a0f14; } }
-  aside header { p { color: var(--tenue); opacity: 1; font-size: 14.5px; } strong { font: 330 semi-expanded 46px/.8 'Mona Sans', sans-serif; letter-spacing: -.055em; } } &[data-de='santuario'] aside header strong { font: 700 50px/.8 'Templo', sans-serif; letter-spacing: 0; }
+  aside header { p { color: var(--tenue); opacity: 1; font-size: 14.5px; } strong { font: 330 46px/.8 'Mona Sans', sans-serif; font-stretch: var(--ancho, 112.5%); letter-spacing: -.055em; } } &[data-de='santuario'] aside header strong { font: 700 50px/.8 'Templo', sans-serif; letter-spacing: 0; }
   aside li { b { font-weight: 490; } span { color: var(--tenue); opacity: 1; } time { font-size: 14.5px; color: var(--tenue); } button { opacity: .8; } button.texto { opacity: 1; height: 38px; border-radius: var(--rp); font-size: 14.5px; font-weight: 490; } } .nada { color: var(--tenue); opacity: 1; }
 }
 @keyframes rn-onda { from { scale: .12; opacity: 0; } 18% { opacity: 1; } to { scale: 1.9; opacity: 0; } }
