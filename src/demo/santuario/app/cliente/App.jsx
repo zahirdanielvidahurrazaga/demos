@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, Wallet, Watch } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { AnimatePresence, motion as M } from 'framer-motion';
-import { Bell, CalendarDays, Dumbbell, MessageCircle, QrCode, ShoppingBag, TrendingUp, Trophy, UserRound } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { hora } from '../../sucursales';
-import { Logo, useAhora } from '../../sitio/piezas';
+import { Logo, Marca, useAhora } from '../../sitio/piezas';
 import { COACHES, EJERCICIOS, TECNICA } from '../datos';
 import { Video } from '../Video';
 import { APP } from '../cuentasApp';
@@ -14,16 +13,17 @@ import { useMembresia } from '../membresia';
 import { kgTxt, mideTxt, sesion } from '../cuentas';
 import { dice, hoyK, masDias } from '../dia';
 import { Hoja, Paginas, Pase } from '../Nativo';
-import { bolsaDe, cuantos } from '../tienda';
 import Mensajes from '../Mensajes';
 import { Clases, HoyClase, HoyCoach, SemanaCoach } from './Hoy';
-import { Avance, Bascula, Reto } from './Avance';
-import { HojaPago, PantallasPerfil, Perfil } from './Perfil';
+import { Avance, Bascula } from './Avance';
+import Comunidad from './Comunidad';
+import { Foto, HojaPago, PantallasPerfil, Perfil } from './Perfil';
 import Entrena from './Entrena';
 import Biblioteca, { Ficha } from './Biblioteca';
 import Nutricion from './Nutricion';
 import Salud from './Salud';
 import Tienda from './Tienda';
+import Icono from './Iconos';
 import Contraste from './Contraste';
 import Billetera from './Billetera';
 import { useRutina } from './rutina';
@@ -33,10 +33,11 @@ import './cliente.css';
 
 // LA APP DEL CLIENTE. La misma en las tres sucursales, con la cara y las pestañas de cada una: Elite gira alrededor de su coach, Santuario de las clases y el reto, Cancún de las clases y el Hyrox.
 // Se dibuja a 393 puntos dentro del teléfono y, en un celular de verdad, a pantalla completa. De Studio Alma: pestañas que siguen al dedo, pantallas que entran por la derecha, hojas que suben y el pase que se voltea. De Be Fit: la membresía que se cobra sola.
+// En la barra solo va a dónde se va; el pase tiene su propio botón al lado. El perfil no está en la barra: es la última hoja y se abre con la foto de arriba.
 const TABS = {
-  santuario: [['hoy', 'Hoy', Dumbbell], ['clases', 'Clases', CalendarDays], ['avances', 'Avances', TrendingUp], ['reto', 'Reto', Trophy], ['perfil', 'Perfil', UserRound]],
-  elite: [['hoy', 'Hoy', Dumbbell], ['semana', 'Semana', CalendarDays], ['avances', 'Avances', TrendingUp], ['coach', 'Coach', MessageCircle], ['perfil', 'Perfil', UserRound]],
-  cancun: [['hoy', 'Hoy', Dumbbell], ['clases', 'Clases', CalendarDays], ['avances', 'Avances', TrendingUp], ['perfil', 'Perfil', UserRound]],
+  santuario: [['hoy', 'Hoy'], ['clases', 'Clases'], ['avances', 'Avances'], ['comunidad', 'Comunidad']],
+  elite: [['hoy', 'Hoy'], ['semana', 'Semana'], ['avances', 'Avances'], ['coach', 'Coach']],
+  cancun: [['hoy', 'Hoy'], ['clases', 'Clases'], ['avances', 'Avances']],
 };
 const HOJAS = { avisos: 'Avisos', bascula: 'Medirme', tarjeta: 'Forma de pago', pausar: 'Pausar tu membresía', cancelar: 'Cancelar tu membresía', recibo: 'Recibo', consulta: 'Agendar una consulta', invita: 'Invita a alguien' };
 
@@ -62,23 +63,23 @@ function PantallaReloj({ suc, alCerrar }) {
 }
 
 export default function App({ suc = 'elite', empieza = 'hoy', conReloj = false, alSalir, alSuc }) {
-  const s = useSeguimiento(); const t = useAhora(); const yo = APP[suc]; const tabs = TABS[suc]; const MI = COACHES.find((c) => c.id === yo.coach); const m = useMembresia(yo.id); const en = (k) => Math.max(0, tabs.findIndex(([x]) => x === k));
-  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const rut = useRutina(suc); const [ent, setEnt] = useState(() => (conReloj ? rut?.ent : null)); const [bill, setBill] = useState(empieza === 'billetera'); const [rel, setRel] = useState(empieza === 'reloj' && !conReloj); const [agua, setAgua] = useState(false); const [bib, setBib] = useState(empieza === 'videos'); const [duda, setDuda] = useState(''); const [come, setCome] = useState(empieza === 'nutricion'); const [sal, setSal] = useState(empieza === 'salud'); const [tie, setTie] = useState(empieza === 'tienda' ? 'lista' : empieza === 'cupones' ? 'cupones' : null); const [ver, setVer] = useState(null); const bolsa = cuantos(bolsaDe(s, yo.id));
+  const s = useSeguimiento(); const t = useAhora(); const yo = APP[suc]; const barra = TABS[suc]; const tabs = [...barra, ['perfil', 'Perfil']]; const MI = COACHES.find((c) => c.id === yo.coach); const m = useMembresia(yo.id); const en = (k) => Math.max(0, tabs.findIndex(([x]) => x === (k === 'reto' ? 'comunidad' : k)));
+  const [i, setI] = useState(() => en(empieza === 'membresia' ? 'perfil' : empieza)); const [pase, setPase] = useState(empieza === 'pase'); const [hoja, setHoja] = useState(null); const [ultima, setUltima] = useState({}); const [pausa, setPausa] = useState(null); const [vuelve] = useState(() => () => setPausa(null)); const [pant, setPant] = useState(empieza === 'membresia' ? 'membresia' : null); const [planes, setPlanes] = useState(false); const rut = useRutina(suc); const [ent, setEnt] = useState(() => (conReloj ? rut?.ent : null)); const [bill, setBill] = useState(empieza === 'billetera'); const [rel, setRel] = useState(empieza === 'reloj' && !conReloj); const [agua, setAgua] = useState(false); const [bib, setBib] = useState(empieza === 'videos'); const [duda, setDuda] = useState(''); const [come, setCome] = useState(empieza === 'nutricion'); const [sal, setSal] = useState(empieza === 'salud'); const [tie, setTie] = useState(empieza === 'tienda' ? 'lista' : empieza === 'cupones' ? 'cupones' : null); const [ver, setVer] = useState(null);
   const abre = (que, dato = null) => { setUltima({ que, dato }); setHoja(que); }; const cierra = () => setHoja(null); const mio = (x) => x.para === 'todas' || x.para === suc; const avisos = s.avisos.filter(mio); const nuevos = avisos.filter((a) => !s.leidos.includes(a.id)).length; const fechas = s.fechas.filter((f) => mio(f) && f.k >= hoyK()).slice(0, 4);
   const q = ultima.que === 'ej' ? ultima.dato : null; const pregunta = (k) => { setDuda(`Sobre ${EJERCICIOS[k].nombre.toLowerCase()}: `); cierra(); setBib(false); setI(en('coach')); }; const x = suc === 'elite' ? sesion(s, yo.id, t.dia) : null;
   // lo que se entrena: en Elite, la rutina del coach; en las clases, la versión que escogió de cada ejercicio
   const lista = !ent ? [] : ent.lista ? ent.lista.map((e, j) => { const g = s.grupo[yo.id]?.[ent.k]; return { id: e.como, nombre: e.nombre, series: e.series, meta: e.meta, peso: e.versiones[g?.v[j] ?? 1], pesoDice: 'Tu versión', hechas: g?.n[j] || 0, descanso: 60, nota: e.como && TECNICA[e.como]?.[1] }; }) : x?.ejs.map((e, j) => ({ id: e.ej, nombre: EJERCICIOS[e.ej].nombre, series: e.series, meta: mideTxt(e), peso: e.kg ? kgTxt(e) : null, hechas: Math.min(x.h[j]?.n || 0, e.series), descanso: e.descanso, nota: e.nota || TECNICA[e.ej][1], de: e.nota ? MI?.nombre : null })) || [];
   const hojas = {
-    hoy: suc === 'elite' ? <HoyCoach yo={yo} s={s} t={t} alSemana={() => setI(1)} alEj={(e) => abre('ej', e)} alPausa={setPausa} alEntrena={() => setEnt({ titulo: x.titulo })} alContraste={() => setAgua(true)} alComida={() => setCome(true)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} /> : <HoyClase yo={yo} s={s} t={t} alClases={() => setI(1)} alEntrena={(e) => setEnt({ ...e, titulo: e.toca })} alEj={(e) => abre('ej', e)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} />,
-    clases: <Clases yo={yo} s={s} t={t} fechas={fechas} />, semana: <SemanaCoach yo={yo} s={s} dia={t.dia} fechas={fechas} />, avances: <Avance yo={yo} s={s} dia={t.dia} alPesar={() => abre('bascula')} />, reto: <Reto yo={yo} />,
+    hoy: suc === 'elite' ? <HoyCoach yo={yo} s={s} t={t} alSemana={() => setI(1)} alEj={(e) => abre('ej', e)} alPausa={setPausa} alEntrena={() => setEnt({ titulo: x.titulo })} alContraste={() => setAgua(true)} alComida={() => setCome(true)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} alTienda={setTie} fechas={fechas} /> : <HoyClase yo={yo} s={s} t={t} alClases={() => setI(1)} alEntrena={(e) => setEnt({ ...e, titulo: e.toca })} alEj={(e) => abre('ej', e)} alSalud={() => setSal(true)} alVideos={() => setBib(true)} alTienda={setTie} fechas={fechas} />,
+    clases: <Clases yo={yo} s={s} t={t} />, semana: <SemanaCoach yo={yo} s={s} dia={t.dia} />, avances: <Avance yo={yo} s={s} dia={t.dia} alPesar={() => abre('bascula')} />, comunidad: <Comunidad yo={yo} s={s} t={t} fechas={fechas} alInvita={() => setTie('cupones')} />,
     coach: MI && <><header className="sc-alto"><h1>{MI.nombre}</h1><p>Tu coach, {MI.dias.toLowerCase()}. Mándale video de tus series para que las corrija.</p></header><Mensajes key={duda} c={yo} s={s} soy="cliente" borrador={duda} /></>,
     perfil: <Perfil yo={yo} abre={(k) => (k === 'billetera' ? setBill(true) : k === 'reloj' ? setRel(true) : k === 'videos' ? setBib(true) : k === 'nutricion' ? setCome(true) : k === 'salud' ? setSal(true) : k === 'tienda' ? setTie('lista') : k === 'cupones' ? setTie('cupones') : setPant(k))} alHoja={abre} alSalir={alSalir} alSuc={alSuc} />,
   };
   return (
     <div className="sc" data-suc={suc}>
       <div className="sc-mundo">
-        <header className="sc-cab"><span><b>Hola, {(s.perfiles[yo.id]?.nombre || yo.nombre).split(' ')[0]}</b>{dice(hoyK())}</span><button type="button" aria-label={nuevos ? `Avisos, ${nuevos} nuevos` : 'Avisos'} onClick={() => { abre('avisos'); setTimeout(leiAvisos, 900); }}><Bell size={21} />{nuevos > 0 && <em>{nuevos}</em>}</button><button type="button" aria-label={bolsa ? `Tienda, ${bolsa} en tu bolsa` : 'Tienda'} onClick={() => setTie('lista')}><ShoppingBag size={21} />{bolsa > 0 && <em>{bolsa}</em>}</button><button type="button" aria-label="Tu pase" onClick={() => setPase(true)}><QrCode size={21} /></button></header>
-        <Paginas i={i} alIr={setI} botones={tabs}>{tabs.map(([k]) => <div key={k} className={`sc-hoja ${k === 'coach' ? 'llena' : ''}`}>{hojas[k]}</div>)}</Paginas>
+        <header className="sc-cab"><Marca de={suc === 'elite' ? 'elite' : 'santuario'} /><b aria-hidden="true">{i > 0 && tabs[i][1]}</b><button type="button" aria-label={nuevos ? `Avisos, ${nuevos} nuevos` : 'Avisos'} onClick={() => { abre('avisos'); setTimeout(leiAvisos, 900); }}><Icono de="aviso" />{nuevos > 0 && <em />}</button><button type="button" className="yo" aria-label="Tu perfil" aria-current={tabs[i][0] === 'perfil'} onClick={() => { toque(); setI(i === tabs.length - 1 ? 0 : tabs.length - 1); }}><Foto yo={yo} chica /></button></header>
+        <Paginas i={i} alIr={setI} botones={barra} alPase={() => setPase(true)}>{tabs.map(([k]) => <div key={k} className={`sc-hoja ${k === 'coach' ? 'llena' : k === 'hoy' ? 'hoy' : ''}`}>{hojas[k]}</div>)}</Paginas>
         {pausa && <Descanso key={pausa} hasta={pausa} alAcabar={vuelve} />}
       </div>
       <PantallasPerfil yo={yo} cual={pant} planes={planes} abre={(k) => (k === 'planes' ? setPlanes(true) : setPant(k))} cierra={() => setPant(null)} cierraPlanes={() => setPlanes(false)} alHoja={abre} />

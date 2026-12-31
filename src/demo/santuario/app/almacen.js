@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { AVISOS, CLIENTES, MEDIDAS, MENSAJES, PRECIO, SOCIOS } from './datos';
 import { ahora } from '../sitio/piezas';
+import { elReloj } from '../sitio/fecha';
 import { deK, fechasDeArranque, hoyK } from './dia';
 import { deArranque, masMes } from './membresia';
 import { EQUIPO, llegadasDeArranque, turnosDeArranque } from './equipo';
@@ -36,7 +37,7 @@ export const useSeguimiento = () => useSyncExternalStore(oye, toma, toma);
 
 // ── lo que se puede hacer ──
 export const horaDe = (min) => { const h = Math.floor(min / 60) % 24; return `${h % 12 || 12}:${String(Math.floor(min % 60)).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
-export const hora = () => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()).replace(/\s?([ap])\.?\s?m\.?/i, (_, a) => ` ${a.toLowerCase()}.m.`);
+export const hora = () => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', hour: 'numeric', minute: '2-digit', hour12: true }).format(elReloj()).replace(/\s?([ap])\.?\s?m\.?/i, (_, a) => ` ${a.toLowerCase()}.m.`);
 const fila = (s, id, dia, i) => { const d = (s.hechas[id][dia] ??= []); return (d[i] ??= { n: 0, sintio: '' }); };
 export const marcaSerie = (id, dia, i, n) => cambia((s) => { const f = fila(s, id, dia, i); f.n = f.n === n ? n - 1 : n; if (f.n < n) f.sintio = ''; });
 export const diSintio = (id, dia, i, v) => cambia((s) => { fila(s, id, dia, i).sintio = v; });

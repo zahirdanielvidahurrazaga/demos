@@ -39,5 +39,7 @@ export default function Salud({ yo, coach, alCerrar }) {
 /** El resumen que va en Hoy. */
 export function SaludHoy({ yo, s, alAbrir }) {
   const mio = s.salud[yo.id]; const x = amanecio(yo.id);
-  return <button type="button" className={`hl-hoy ${mio ? '' : 'sin'}`} onClick={() => { toque(); alAbrir(); }}>{mio ? <><span><b>{x.dice}</b>{mio.ve.includes('sueno') ? `Dormiste ${hm(x.hoy.sueno)}` : `Pulso en reposo ${x.hoy.pulso}`}</span><Tendencia valores={x.sueno} usual={420} nombre="Sueño" unidad="minutos" /></> : <><Watch size={24} /><span><b>Conecta tu reloj</b>Tu sueño, tu pulso y tus pasos llegan solos</span></>}</button>;
+  if (!mio) return <button type="button" className="ch-ficha sin" onClick={() => { toque(); alAbrir(); }}><Watch size={24} strokeWidth={1.6} /><b>Conecta tu reloj</b><em>Tu sueño, tu pulso y tus pasos llegan solos</em></button>;
+  const [h, min] = [Math.floor(x.hoy.sueno / 60), x.hoy.sueno % 60]; const duerme = mio.ve.includes('sueno');
+  return <button type="button" className="ch-ficha" onClick={() => { toque(); alAbrir(); }}><span>{duerme ? 'Sueño' : 'Pulso en reposo'}</span><strong>{duerme ? <>{h}<small>h</small> {String(min).padStart(2, '0')}<small>min</small></> : <>{x.hoy.pulso}<small>por minuto</small></>}</strong><Tendencia valores={duerme ? x.sueno : x.pulso} usual={duerme ? 420 : x.usual.pulso} nombre={duerme ? 'Sueño' : 'Pulso'} unidad={duerme ? 'minutos' : 'por minuto'} /><em>{x.dice}</em></button>;
 }

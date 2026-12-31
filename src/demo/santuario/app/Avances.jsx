@@ -1,4 +1,5 @@
 import { HABILIDADES } from './datos';
+import { elReloj } from '../sitio/fecha';
 import Tiempos from './reloj/Tiempos';
 import Evaluacion, { FotosCoach } from './Evaluacion';
 
@@ -22,7 +23,7 @@ export function Camino({ id, va }) {
   );
 }
 export default function Avances({ c }) {
-  const van = Math.max(1, (new Date().getDay() + 6) % 7); const vino = c.vino.map((n, i) => (i === 3 ? Math.min(n, van) : n)); const dias = vino.reduce((a, b) => a + b, 0); // esta semana no puede llevar más días de los que han pasado
+  const van = Math.max(1, (elReloj().getDay() + 6) % 7); const vino = c.vino.map((n, i) => (i === 3 ? Math.min(n, van) : n)); const dias = vino.reduce((a, b) => a + b, 0); // esta semana no puede llevar más días de los que han pasado
   return (
     <div className="sa-avances">
       <Kilos sube={c.sube} cuenta={c.cuenta} />

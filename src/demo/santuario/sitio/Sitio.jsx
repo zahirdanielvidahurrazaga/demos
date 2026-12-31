@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MapPin, Plus } from 'lucide-react';
-import Telefono from '../../arda/app/Telefono';
+import Telefono from '../app/Telefono';
 import { ORDEN, SUCURSALES } from '../sucursales';
 import { integrado } from '../portadas/comun';
 import Portada from '../portadas/Portada';

@@ -8,6 +8,7 @@ import { cambia, useSeguimiento } from '../almacen';
 import { TARJETAS, cambiaPlan, cancela, cobroSolo, conQue, pausa, ponAuto, ponTarjeta, reactiva, useMembresia } from '../membresia';
 import { dice } from '../dia';
 import { Interruptor, Pantalla } from '../Nativo';
+import { bolsaDe, cuantos } from '../tienda';
 
 // EL PERFIL: quién es, su membresía y sus pagos. Las reglas de pausar, cancelar y volver son las de Be Fit (membresia.js). La tarjeta es de ejemplo y no se cobra nada.
 const PLANES = (suc) => (SUCURSALES[suc].planes?.length ? SUCURSALES[suc].planes : [{ nombre: '2 clases a la semana', precio: PRECIO['2 clases a la semana'], dice: 'Vienes los dos días que tú escojas.' }, { nombre: '3 clases a la semana', precio: PRECIO['3 clases a la semana'], dice: 'Vienes los tres días que tú escojas.' }, { nombre: 'Clases ilimitadas', precio: PRECIO['Clases ilimitadas'], dice: 'Entras a todas las clases de la semana.' }]);
@@ -29,14 +30,14 @@ export function Credencial({ yo, alTocar }) {
 }
 
 export function Perfil({ yo, abre, alHoja, alSalir, alSuc }) {
-  const s = useSeguimiento(); const m = useMembresia(yo.id); const p = s.perfiles[yo.id] || {}; const pone = async (e) => { const f = e.target.files?.[0]; if (f) guardaPerfil(yo.id, { foto: await achica(f).catch(() => undefined) }); };
+  const s = useSeguimiento(); const m = useMembresia(yo.id); const p = s.perfiles[yo.id] || {}; const bolsa = cuantos(bolsaDe(s, yo.id)); const pone = async (e) => { const f = e.target.files?.[0]; if (f) guardaPerfil(yo.id, { foto: await achica(f).catch(() => undefined) }); };
   return (
     <>
       <header className="cp-yo"><label aria-label="Cambiar tu foto"><Foto yo={yo} /><input type="file" accept="image/*" onChange={pone} /><u><Camera size={15} /></u></label><div><h1>{p.nombre || yo.nombre}</h1><p>{SUCURSALES[yo.suc].nombre}, desde {yo.desde}</p></div></header>
       <Credencial yo={yo} alTocar={() => abre('membresia')} />
       <dl className="cp-cifras"><div><dt>Semanas seguidas</dt><dd>{yo.racha}</dd></div><div><dt>Días este mes</dt><dd>{yo.vino.reduce((a, b) => a + b, 0)}</dd></div></dl>
       <div className="cp-lista"><Fila Icono={Repeat} nota={m.auto && m.tarjeta ? 'Se renueva sola cada mes' : 'Se paga en recepción'} mal={m.tono === 'mal'} alTocar={() => abre('membresia')}>Membresía y pagos</Fila><Fila Icono={CreditCard} nota={m.tarjeta ? conQue(m.tarjeta) : 'Sin tarjeta guardada'} alTocar={() => alHoja('tarjeta')}>Forma de pago</Fila>{yo.suc === 'elite' && <Fila Icono={MessageCircle} nota="15 minutos para revisar tu programa" alTocar={() => alHoja('consulta')}>Agendar una consulta</Fila>}</div>
-      <div className="cp-lista"><Fila Icono={ShoppingBag} nota="Equipo, ropa y programas" alTocar={() => abre('tienda')}>Tienda</Fila><Fila Icono={Ticket} nota={s.tienda.saldo[yo.id] ? `Tienes ${pesos(s.tienda.saldo[yo.id])} a favor` : 'Gana saldo por cada invitado'} alTocar={() => abre('cupones')}>Cupones e invitaciones</Fila></div>
+      <div className="cp-lista"><Fila Icono={ShoppingBag} nota={bolsa ? `${bolsa} en tu bolsa` : 'Equipo, ropa y programas'} alTocar={() => abre('tienda')}>Tienda</Fila><Fila Icono={Ticket} nota={s.tienda.saldo[yo.id] ? `Tienes ${pesos(s.tienda.saldo[yo.id])} a favor` : 'Gana saldo por cada invitado'} alTocar={() => abre('cupones')}>Cupones e invitaciones</Fila></div>
       <div className="cp-lista"><Fila Icono={Wallet} nota={s.billetera[yo.id] ? `Ya está en ${s.billetera[yo.id] === 'apple' ? 'Apple Wallet' : 'Google Wallet'}` : 'Tu código en Apple Wallet o Google Wallet'} alTocar={() => abre('billetera')}>Pase en la billetera</Fila><Fila Icono={HeartPulse} nota={s.salud[yo.id] ? `${s.salud[yo.id].reloj}, conectado` : 'Sueño, pulso y pasos de tu reloj'} alTocar={() => abre('salud')}>Reloj y salud</Fila><Fila Icono={Watch} nota="Series, descanso y cronómetro" alTocar={() => abre('reloj')}>App para el reloj</Fila><Fila Icono={Clapperboard} nota="Cómo se hace cada uno" alTocar={() => abre('videos')}>Videos de ejercicios</Fila>{yo.suc === 'elite' && <Fila Icono={Salad} nota="Tu plan, tu agua y la lista del súper" alTocar={() => abre('nutricion')}>Nutrición</Fila>}</div>
       <div className="cp-lista"><Fila Icono={IdCard} nota="Teléfono, correo y contacto de emergencia" alTocar={() => abre('datos')}>Tus datos</Fila><Fila Icono={Bell} nota="Qué te avisamos y cuándo" alTocar={() => abre('avisos')}>Notificaciones</Fila><Fila Icono={FileText} nota="Carta responsiva y reglamento" alTocar={() => abre('papeles')}>Documentos</Fila></div>
       {alSuc && <aside className="cp-demo"><b>Para la demo</b><p>La app cambia de cara y de pestañas según la sucursal.</p><div>{ORDEN.filter((k) => k !== yo.suc).map((k) => <button key={k} type="button" onClick={() => alSuc(k)}>Ver la de {SUCURSALES[k].nombre}</button>)}</div></aside>}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { Check, Minus, Plus } from 'lucide-react';
-import Telefono from '../../arda/app/Telefono';
+import Telefono from '../app/Telefono';
 import { Titulo, useAsoma } from './piezas';
 
 // ENTRENAMIENTO PERSONAL. A la izquierda el teléfono del cliente, a la derecha la pantalla del coach, y las dos son la misma sesión: lo que se marca en una sale en la otra.

@@ -1,0 +1,12 @@
+// LOS ICONOS DE LA APP. Dibujados para Santuario en una cuadrícula de 24, con línea fina. `.lleno` es el relleno que aparece en la pestaña donde estás.
+const D = {
+  hoy: <><g className="lleno"><circle cx="7.4" cy="15.6" r="4.4" /><circle cx="16.6" cy="15.6" r="4.4" /></g><path d="M7.4 11.2V3M16.6 11.2V3" /><circle cx="7.4" cy="15.6" r="4.4" /><circle cx="16.6" cy="15.6" r="4.4" /></>, // las anillas
+  semana: <><rect className="lleno" x="3.6" y="5" width="16.8" height="15.4" rx="4.6" /><rect x="3.6" y="5" width="16.8" height="15.4" rx="4.6" /><path d="M8.3 3v3.6M15.7 3v3.6M4 10.4h16" /></>,
+  avances: <><g className="lleno"><rect x="3.4" y="13" width="4.4" height="7.4" rx="2.2" /><rect x="9.8" y="8.6" width="4.4" height="11.8" rx="2.2" /><rect x="16.2" y="3.6" width="4.4" height="16.8" rx="2.2" /></g><rect x="3.4" y="13" width="4.4" height="7.4" rx="2.2" /><rect x="9.8" y="8.6" width="4.4" height="11.8" rx="2.2" /><rect x="16.2" y="3.6" width="4.4" height="16.8" rx="2.2" /></>,
+  coach: <><path className="lleno" d="M12 3.9c5 0 8.9 3.3 8.9 7.6S17 19.1 12 19.1c-1 0-2-.1-2.9-.4L5 20.6l.8-3.5c-1.7-1.4-2.7-3.4-2.7-5.6 0-4.3 3.9-7.6 8.9-7.6Z" /><path d="M12 3.9c5 0 8.9 3.3 8.9 7.6S17 19.1 12 19.1c-1 0-2-.1-2.9-.4L5 20.6l.8-3.5c-1.7-1.4-2.7-3.4-2.7-5.6 0-4.3 3.9-7.6 8.9-7.6Z" /><path d="M8.6 11.5h6.8" /></>,
+  reto: <><circle className="lleno" cx="12" cy="9.2" r="5.9" /><circle cx="12" cy="9.2" r="5.9" /><path d="m8.5 14.2-1.3 6.5 4.8-2.5 4.8 2.5-1.3-6.5" /></>,
+  pase: <><rect x="3.7" y="3.7" width="6.6" height="6.6" rx="2" /><rect x="13.7" y="3.7" width="6.6" height="6.6" rx="2" /><rect x="3.7" y="13.7" width="6.6" height="6.6" rx="2" /><path d="M14 14.4h2.6M20 14v3M14.4 17.6v2.7M17.6 20.3h2.7" /></>,
+  aviso: <><path d="M6.2 9.7a5.8 5.8 0 0 1 11.6 0c0 5.2 2 6.3 2 7H4.2c0-.7 2-1.8 2-7Z" /><path d="M10 19.8a2.3 2.3 0 0 0 4 0" /></>,
+};
+D.clases = D.semana;
+export default function Icono({ de, t = 25 }) { return <svg className="ic" width={t} height={t} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{D[de]}</svg>; }

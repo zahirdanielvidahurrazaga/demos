@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Fragment } from 'react';
 import { ArrowRight, MapPin } from 'lucide-react';
-import Telefono from '../../arda/app/Telefono';
+import Telefono from '../app/Telefono';
 import { ORDEN, SUCURSALES } from '../sucursales';
 import { Rutina } from './Seguimiento';
 import { Marca, Titulo, useAsoma } from './piezas';

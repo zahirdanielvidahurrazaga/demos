@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from 'react';
+import { elReloj } from './fecha';
 import { LOGOS, PALABRAS, ROJO } from '../marcas';
 
 // Lo que comparten las secciones del sitio.
@@ -36,7 +37,7 @@ export function useAsoma(margen = '0px 0px -22% 0px') {
 
 // La hora de Puebla, no la del equipo de quien abre la página. Lunes = 0.
 export function ahora() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(elReloj()).map((x) => [x.type, x.value]));
   return { dia: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday), min: Number(p.hour) * 60 + Number(p.minute) };
 }
 export function useAhora() { const [v, setV] = useState(ahora); useEffect(() => { const i = setInterval(() => setV(ahora()), 20000); return () => clearInterval(i); }, []); return v; }
