@@ -10,7 +10,7 @@ import { COACHES, SOCIOS } from '../datos';
 import { choca, mide, sumaReto, useSeguimiento } from '../almacen';
 import { dice, hoyK, masDias } from '../dia';
 
-// AVANCES Y RETO. Récords, el camino a cada ejercicio, los días que vino, sus medidas (Elite) y sus marcas de Hyrox (Cancún). El reto del mes es de Santuario.
+// AVANCES Y RETO. Récords, el camino a cada ejercicio, los días que vino, sus medidas (Elite) y sus marcas de Hyrox (Cancún). El reto es de Santuario.
 const cambio = (a, b, u) => { const d = Math.round((a - b) * 10) / 10; return d === 0 ? 'Igual que la vez pasada' : `${Math.abs(d)} ${u} ${d < 0 ? 'menos' : 'más'}`; };
 const mmss = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
 
@@ -61,10 +61,10 @@ export function Avance({ yo, s, dia, alPesar }) {
 
 const nombre = (id) => SOCIOS.find((q) => q.id === id)?.nombre || id;
 export function Reto({ yo }) {
-  const s = useSeguimiento(); const r = s.reto; const mio = r.va[yo.id] || 0; const [n, setN] = useState(10); const lista = Object.entries(r.va).sort((a, b) => b[1] - a[1]); const lugar = lista.findIndex(([id]) => id === yo.id) + 1; const arriba = lista[lugar - 2];
+  const s = useSeguimiento(); const r = s.reto; const fin = s.fechas.find((f) => f.id === 'reto'); const mio = r.va[yo.id] || 0; const [n, setN] = useState(10); const lista = Object.entries(r.va).sort((a, b) => b[1] - a[1]); const lugar = lista.findIndex(([id]) => id === yo.id) + 1; const arriba = lista[lugar - 2];
   return (
     <>
-      <section className="ct-mio"><h2>Reto del mes</h2><p>{r.nombre}. Cuentan las que haces en clase y en gimnasio abierto.</p><AnimatePresence mode="popLayout" initial={false}><M.strong key={mio} initial={{ y: 36, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -36, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}>{mio}</M.strong></AnimatePresence><i className="sa-llena"><i style={{ transform: `scaleX(${Math.min(1, mio / r.meta)})` }} /></i><span>{mio >= r.meta ? 'Ya completaste el reto.' : `Te faltan ${r.meta - mio}.`} {arriba ? `Estás a ${arriba[1] - mio + 1} de pasar a ${nombre(arriba[0]).split(' ')[0]}.` : 'Vas en primer lugar.'}</span>
+      <section className="ct-mio"><h2>{r.nombre}</h2><p>{fin ? `Termina el ${dice(fin.k).toLowerCase()}. ` : ''}Cuentan las que haces en clase y en gimnasio abierto.</p><AnimatePresence mode="popLayout" initial={false}><M.strong key={mio} initial={{ y: 36, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -36, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}>{mio}</M.strong></AnimatePresence><i className="sa-llena"><i style={{ transform: `scaleX(${Math.min(1, mio / r.meta)})` }} /></i><span>{mio >= r.meta ? 'Ya completaste el reto.' : `Te faltan ${r.meta - mio}.`} {arriba ? `Estás a ${arriba[1] - mio + 1} de pasar a ${nombre(arriba[0]).split(' ')[0]}.` : 'Vas en primer lugar.'}</span>
         <div className="ct-suma"><button type="button" aria-label="Una menos" onClick={() => setN(Math.max(1, n - 1))}><Minus size={20} /></button><b>{n}</b><button type="button" aria-label="Una más" onClick={() => setN(n + 1)}><Plus size={20} /></button><button type="button" className="sc-boton" onClick={() => { toque(); sumaReto(yo.id, n); }}>Sumar dominadas</button></div></section>
       <ol className="ct-tabla">{lista.map(([id, v], i) => <M.li layout key={id} className={id === yo.id ? 'yo' : ''} transition={{ type: 'spring', stiffness: 420, damping: 38 }}><em>{i + 1}</em><b>{id === yo.id ? 'Tú' : nombre(id)}</b><strong>{v}</strong>{id !== yo.id && <button type="button" aria-pressed={r.choca.includes(id)} aria-label={`Chócalas con ${nombre(id)}`} onClick={() => { toque(); choca(id); }}><Hand size={19} /></button>}<i style={{ transform: `scaleX(${Math.min(1, v / r.meta)})` }} /></M.li>)}</ol>
     </>

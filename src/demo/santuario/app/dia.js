@@ -12,10 +12,10 @@ export const masDias = (k, n) => { const d = deK(k); d.setDate(d.getDate() + n);
 const LETRAS = { largo: { weekday: 'long', day: 'numeric', month: 'long' }, corto: { day: 'numeric', month: 'short' }, mes: { month: 'long', year: 'numeric' } };
 export const dice = (k, como = 'largo') => { const t = new Intl.DateTimeFormat('es-MX', LETRAS[como]).format(deK(k)).replace(',', '').replace('.', ''); return t[0].toUpperCase() + t.slice(1); };
 
-/** Fechas de arranque: los descansos que vienen y dos eventos de muestra, siempre por delante de hoy. */
+/** Fechas de arranque: los descansos que vienen y los eventos de muestra, siempre por delante de hoy. */
 export function fechasDeArranque() {
   const h = hoyK(); const sabado = (n) => { const d = deK(h); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7) + 7 * n); return aK(d); };
-  return [...DESCANSOS.filter(([k]) => k >= h).slice(0, 5).map(([k, t]) => ({ id: k, k, tipo: 'cerrado', titulo: t, para: 'todas' })), { id: 'reto', k: sabado(2), tipo: 'evento', titulo: 'Reto de dominadas', para: 'santuario' }, { id: 'taller', k: sabado(3), tipo: 'evento', titulo: 'Taller de parada de manos', para: 'elite' }].sort((a, b) => (a.k < b.k ? -1 : 1));
+  return [...DESCANSOS.filter(([k]) => k >= h).slice(0, 5).map(([k, t]) => ({ id: k, k, tipo: 'cerrado', titulo: t, para: 'todas' })), { id: 'reto', k: sabado(2), tipo: 'evento', titulo: 'Termina el reto de dominadas', para: 'santuario' }, { id: 'taller', k: sabado(3), tipo: 'evento', titulo: 'Taller de parada de manos', para: 'elite' }, { id: 'hyrox', k: sabado(3), tipo: 'evento', titulo: 'Simulacro de Hyrox', para: 'cancun' }, { id: 'muscle', k: sabado(4), tipo: 'evento', titulo: 'Taller de muscle up', para: 'santuario' }].sort((a, b) => (a.k < b.k ? -1 : 1));
 }
 
 // cuántos hay por hora entre semana, de 6 a 21 (16 horas). El sábado es más parejo y acaba al mediodía.

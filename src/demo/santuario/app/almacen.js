@@ -13,7 +13,7 @@ import { tiendaDeArranque } from './tienda';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_18';
+const LLAVE = 'santuario_seguimiento_19';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {}; const DEJO = { emilio: 2, valeria: 1, bruno: 1 }; // series que dejaron sin hacer del último ejercicio
   const abierto = min >= 360 && min < 1290; // de noche ya no hay nadie adentro

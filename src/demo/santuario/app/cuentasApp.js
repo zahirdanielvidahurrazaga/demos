@@ -28,8 +28,8 @@ export const PREGUNTAS = [['sueno', '¿Cómo dormiste?', ['Mal', 'Regular', 'Bie
 export const HABITOS = [['sueno', 'Dormir 7 horas'], ['agua', 'Tomar 2 litros y medio de agua'], ['movil', '10 minutos de movilidad']];
 export const CHECKIN = () => ({ emilio: { k: masDias(hoyK(), -1), sueno: 0, energia: 0, molestia: 0, nota: 'Mucho trabajo, dormí poco.' }, tomas: { k: masDias(hoyK(), -2), sueno: 2, energia: 2, molestia: 1, nota: 'El codo derecho, solo al calentar.' }, bruno: { k: masDias(hoyK(), -1), sueno: 1, energia: 1, molestia: 0, nota: '' } });
 export const HABITOS_HECHOS = () => Object.fromEntries(CLIENTES.map((c, i) => [c.id, Object.fromEntries(Array.from({ length: 13 }, (_, d) => [masDias(hoyK(), -d - 1), Object.fromEntries(HABITOS.map(([h], j) => [h, (d * 3 + i * 5 + j * 7) % (c.id === 'regina' ? 2 : 5) !== 0]))]))]));
-// El reto del mes de Santuario, con quién va adelante
-export const RETO = { nombre: '500 dominadas en el mes', meta: 500, va: { hugo: 462, mateo: 431, jorge: 388, camila: 346, lucia: 301, noemi: 254, andres: 190 }, choca: [] };
+// El reto de Santuario, con quién va adelante. Termina en la fecha «reto» del calendario.
+export const RETO = { nombre: 'Reto de 500 dominadas', meta: 500, va: { hugo: 462, mateo: 431, jorge: 388, camila: 346, lucia: 301, noemi: 254, andres: 190 }, choca: [] };
 // Programas ya hechos que el coach pone con un toque y luego ajusta
 export const PLANTILLAS = [{ id: 'fuerza', nombre: 'Fuerza en jalón y empuje', semanas: 6, de: 'daniel', dice: 'Cuatro días. Para quien ya hace dominadas con peso.' }, { id: 'primera', nombre: 'Primeras dominadas', semanas: 8, de: 'emilio', dice: 'Tres días. Para quien va empezando.' }, { id: 'muscle', nombre: 'Primer muscle up', semanas: 8, de: 'regina', dice: 'Tres días. Pide seis dominadas seguidas.' }, { id: 'planche', nombre: 'Base de planche', semanas: 10, de: 'bruno', dice: 'Tres días. Para quien ya hace fondos con peso.' }];
 export const FASES = { daniel: ['Fuerza', 3, 6], emilio: ['Primeras dominadas', 5, 8], regina: ['Primer muscle up', 2, 8], tomas: ['Preparación para competir', 7, 10], valeria: ['Regreso', 4, 6], bruno: ['Base de planche', 6, 10] };
