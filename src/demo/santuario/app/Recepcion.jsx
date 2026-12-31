@@ -12,6 +12,7 @@ import { atraso, debe as debeYa, reactiva } from './membresia';
 import { andaEn, checa, primero } from './equipo';
 import { entrega, llegaInvitado, nombraTodo, porEntregar, quienInvita } from './tienda';
 import Vender from './Vender';
+import './recepcion.css';
 
 // RECEPCIÓN. Un lector de QR conectado por USB escribe el código solo, sin tocar nada antes. Nunca se usa la cámara. No hay cupos, así que aquí no se pasa lista: se ve quién entró, si va al corriente y a qué viene.
 // De la puerta de Cri Cri: el lector que escucha en cualquier parte de la pantalla, los sonidos (se pueden callar), pantalla completa, buscar por nombre a quien no trae su código y registrar una visita.
@@ -51,7 +52,7 @@ export default function Recepcion() {
   const clases = de === 'todas' ? null : proxima(SUCURSALES[de].clases ? SUCURSALES[de] : SUCURSALES.santuario, t); const enCurso = de !== 'todas' && SUCURSALES[de].clases && clasesDe(SUCURSALES[de], t.dia).find(([a, b]) => enMin(a) <= t.min && enMin(b) > t.min);
   const espera = porEntregar(s).filter((p) => de === 'todas' || p.quien.de === de); const llego = (v) => { ponVisita(v.cuando, 'vino'); const q = { id: v.cuando, nombre: v.nombre, plan: 'Visita', de: v.de }; entra(v.cuando, q); setQuien({ id: q.id, n: (quien?.n || 0) + 1, visita: q }); sonar('entra', [6]); };
   return (
-    <div className="sr">
+    <div className="sr rn" data-de={de}>
       <section className="sr-lee">
         <header><div><h1>Entrada</h1><p>Pasa el código por el lector. Si alguien no lo trae, busca su nombre.</p></div>
           <div className="sr-util"><button type="button" aria-pressed={callada} onClick={() => { ponerSilencio(!callada); setCallada(!callada); }}>{callada ? <VolumeX size={19} /> : <Volume2 size={19} />}{callada ? 'Sin sonido' : 'Con sonido'}</button>{typeof document !== 'undefined' && document.documentElement.requestFullscreen && <button type="button" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}><Maximize size={18} />Pantalla completa</button>}</div></header>

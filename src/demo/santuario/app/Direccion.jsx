@@ -17,6 +17,7 @@ import Avisos from './direccion/Avisos';
 import Personales from './direccion/Personales';
 import './direccion/direccion.css';
 import './direccion/caras.css';
+import './direccion/fina.css';
 import './tienda.css';
 import { PROD, porEntregar } from './tienda';
 
@@ -47,7 +48,7 @@ function Resumen({ s, t, de, setDe, alCoach, ir }) {
 export default function Direccion({ alCoach }) {
   const s = useSeguimiento(); const t = useAhora(); const [de, setDe] = useState('elite'); const [ve, setVe] = useState(() => { const k = new URLSearchParams(window.location.search).get('ve'); return SECC.some(([x]) => x === k) ? k : 'resumen'; }); const [dato, setDato] = useState(null); const ir = (k, x = null) => { setDato(x); setVe(k); window.scrollTo({ top: 0 }); }; const avisosPago = socios(s).filter((q) => (de === 'todas' || q.de === de) && debe(s, q.id)).length;
   return (
-    <div className="sd" data-de={de}>
+    <div className="sd dn" data-de={de}>
       <header><h1>Dirección</h1><nav aria-label="Secciones">{SECC.map(([k, n]) => <button key={k} type="button" aria-current={ve === k} onClick={() => ir(k)}>{n}{k === 'pagos' && avisosPago > 0 && <em>{avisosPago}</em>}</button>)}</nav><div aria-label="Sucursal" role="group">{['todas', ...TRES].map((k) => <button key={k} type="button" aria-pressed={de === k} onClick={() => setDe(k)}>{nom(k)}</button>)}</div></header>
       <div className={`sd-cuerpo ${ve}`} key={ve}>{ve === 'resumen' ? <Resumen s={s} t={t} de={de} setDe={setDe} alCoach={alCoach} ir={ir} /> : ve === 'clientes' ? <Clientes s={s} de={de} filtro={dato || 'todos'} alCoach={alCoach} ir={ir} /> : ve === 'pagos' ? <Pagos s={s} de={de} /> : ve === 'tienda' ? <Tienda s={s} de={de} /> : ve === 'equipo' ? <Equipo s={s} t={t} de={de} alCoach={alCoach} /> : ve === 'reportes' ? <Reportes s={s} de={de} /> : <Avisos key={dato?.id || de} s={s} de={de} fecha={dato} />}</div>
     </div>

@@ -1,0 +1,16 @@
+/* DIRECCIÓN con el trazo de la app nueva: letra fina en los números grandes, menos negritas y líneas delgadas. Manda sobre app.css, direccion.css, caras.css y tienda.css. El color de cada sucursal sigue en caras.css. */
+.sn .sd.dn {
+  margin-top: calc(var(--barra, 0px) * -1); padding-top: calc(var(--barra, 0px) + 26px); min-height: 100dvh; font-weight: 430;
+  :is(b, dd, em) { font-weight: 510; } :is(button, label, h3, th) { font-weight: 490; } :is(p, span, small, input, textarea) { font-weight: 430; } em.mal { font-weight: 540; } .sd-boton { font-weight: 500; padding: 0 26px; }
+  > header { margin-bottom: 22px; nav { gap: 28px; } nav button { font-size: 16.5px; font-weight: 480; padding-bottom: 4px; } nav button[aria-current='true']::after { bottom: -2px; height: 3px; } nav button em { font-weight: 560; } > div { gap: 2px; padding: 4px; border-radius: 4px; background: var(--suave); button { min-height: 40px; padding: 0 16px; font-weight: 490; } } }
+  .sd-cuerpo > section { padding: 30px 32px 32px; } .sd-alto { padding: 34px 36px; } .sd-alto p { font-weight: 480; } .sd-suc i { height: 12px; } .sd-mapa i.ya { outline-width: 2px; }
+  .sd-fase > u { height: 4px; } .sq-total i { height: 5px; } .sx-de i { height: 10px; } .sq-cuenta i { height: 12px; } .sx-meta > i { height: 8px; }
+  &:is([data-de='elite'], [data-de='cancun']) {
+    > header > div { border-radius: 99px; }
+    h1 { font: 420 semi-expanded 42px/1 'Mona Sans', sans-serif; letter-spacing: -.055em; } h2, .sq-ficha h2 { font: 450 semi-expanded 23px/1.1 'Mona Sans', sans-serif; font-variation-settings: normal; letter-spacing: -.042em; } :is(.sd-ficha, .sq-ficha) h2 { font-size: 27px; }
+    :is(.sd-alto, .sx-meta, .sq-total, .sd-corte) strong { font-weight: 330; font-stretch: 112.5%; letter-spacing: -.06em; } :is(.sg-vienen em, .sd-cobros em, .sx-queda dd, .sd-suc span) { font-family: 'Mona Sans', sans-serif; font-weight: 450; letter-spacing: -.035em; } .sx-meta > div b { font-weight: 480; }
+    .sd-personal dd { font: 340 semi-expanded 44px/.9 'Mona Sans', sans-serif; letter-spacing: -.06em; } .sd-va b { font-weight: 520; } .sd-quien b { font-size: 17.5px; font-weight: 510; } .sd-pulso { font-weight: 480; }
+  }
+}
+.sn:has(.sd[data-de='elite']) .sn-kaizen.direccion { background: linear-gradient(#e4ecf2 78%, rgba(228, 236, 242, 0)); } .sn:has(.sd[data-de='cancun']) .sn-kaizen.direccion { background: linear-gradient(#eae7e2 78%, rgba(234, 231, 226, 0)); }
+@media (max-width: 860px) { .sn .sd.dn { .sd-cuerpo > section, .sd-alto { padding: 24px 18px; } > header nav { gap: 20px; } > header > div button { padding: 0 12px; } } }
