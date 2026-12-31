@@ -10,7 +10,7 @@ export default function Heroe({ foto, clip, linea, titulo, texto, children }) {
   const caja = useRef(null); const im = useRef(null); const ve = useRef(1); const [cual, orilla, fuerza] = FOTOS[foto] || [];
   useEffect(() => { const o = new IntersectionObserver(([e]) => { ve.current = e.isIntersecting ? 1 : 0; }); o.observe(caja.current); return () => o.disconnect(); }, []);
   return (
-    <section ref={caja} className={`ch-heroe ${foto || 'clip'}`}>
+    <section ref={caja} className={`ch-heroe ${foto || 'clip'} ${/^dominada/.test(clip) ? 'cerca' : ''}`}>
       <div className="ch-foto">{clip ? <Clip id={clip} /> : <div><img ref={im} src={`/santuario/lugares/${cual}.webp`} alt="" draggable="false" />{orilla && !QUIETO() && <Agua key={cual} foto={im} orilla={orilla} ve={ve} fuerza={fuerza} arriba />}</div>}</div>
       <div className="ch-dice"><p>{linea}</p><h1>{titulo}</h1>{texto && <strong>{texto}</strong>}{children}</div>
     </section>
