@@ -63,7 +63,7 @@ const PLANCHE = {
   2: { titulo: 'Jalón', ejs: [e('dominada', 4, 5, 20, 150), e('remo', 3, 12, 0, 90), e('piernas', 3, 10, 0, 60)] },
 };
 
-export const COACHES = [{ id: 'andrea', nombre: 'Andrea', dias: 'Lunes a viernes' }, { id: 'iker', nombre: 'Iker', dias: 'Lunes a sábado' }, { id: 'marco', nombre: 'Marco', dias: 'Tardes' }];
+export const COACHES = [{ id: 'andrea', nombre: 'Andrea', dias: 'Lunes a viernes' }, { id: 'iker', nombre: 'Iker', dias: 'Lunes a sábado' }, { id: 'bernardo', nombre: 'Bernardo', dias: 'Tardes' }];
 
 // `sube` = kilos en su dominada con peso, semana por semana (o cuántas dominadas seguidas, si `cuenta`). `vino` = días que ha venido estas últimas cuatro semanas.
 export const CLIENTES = [

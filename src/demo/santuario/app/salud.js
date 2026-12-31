@@ -16,6 +16,8 @@ const D = {
   paola: { sueno: [436, 424, 418, 441, 429, 447, 433], pulso: [56, 55, 57, 55, 56, 54, 55], hrv: [60, 62, 57, 61, 59, 64, 61], pasos: [10100, 9300, 11800, 10400, 9900, 12300, 3600], entrenos: [['Correr', '8 km', '41 min', 'Domingo'], ['Remo', '5,000 m', '23 min', 'Viernes']] },
 };
 export const saludDeArranque = () => ({ daniel: { reloj: 'Garmin', ve: ['sueno', 'pulso', 'hrv', 'pasos', 'entrenos'], k: hoyK() }, emilio: { reloj: 'Apple Watch', ve: ['sueno', 'pulso', 'hrv', 'pasos'], k: hoyK() }, regina: { reloj: 'Fitbit', ve: ['sueno', 'pulso', 'hrv', 'pasos', 'entrenos'], k: hoyK() }, tomas: { reloj: 'WHOOP', ve: ['sueno', 'pulso', 'hrv', 'pasos', 'entrenos'], k: hoyK() } });
+/** El hábito de dormir se marca solo si el reloj ya lo sabe. */
+export const conSueno = (h) => { for (const id of Object.keys(saludDeArranque())) if (D[id].sueno.at(-1) >= 420) ((h[id] ??= {})[hoyK()] ??= {}).sueno = true; return h; };
 export const hm = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
 const prom = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 /** Cómo amaneció comparado con sus propios seis días anteriores, no con nadie más. */

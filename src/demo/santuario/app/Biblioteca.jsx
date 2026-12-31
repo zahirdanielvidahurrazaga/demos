@@ -1,4 +1,4 @@
-import { useDeferredValue, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Plus, RotateCcw, Search, Upload, X } from 'lucide-react';
 import { EJERCICIOS, GRUPOS, TECNICA } from './datos';
 import { CUIDA, HAY, OCUPA, TRABAJA, encuentra, quitaVideo, subeVideo } from './videos';
@@ -18,10 +18,14 @@ export function Lista({ alVer, alAgregar, dia }) {
 /** Un ejercicio: su video, cómo se hace y el botón para cambiarlo por uno propio. `nota` y `alNota`: lo que se le dice solo a este cliente. */
 export function Uno({ id, coach, alCerrar, nota, alNota, cliente, children }) {
   const s = useSeguimiento(); const mio = s.propios[id]; const archivo = useRef(null); const [dice, setDice] = useState(null);
+  // El video se abre arriba de la lista: si quedó fuera de la vista, la pantalla sube hasta él, y al cerrarlo regresa al ejercicio que se tocó.
+  const caja = useRef(null); const subio = useRef(false);
+  useEffect(() => { const { top } = caja.current.getBoundingClientRect(); if (top < 90 || top > window.innerHeight * 0.45) { subio.current = true; caja.current.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }, []);
+  const cierra = () => { alCerrar(); if (subio.current) requestAnimationFrame(() => document.querySelector(`.bl-ve[aria-label="Ver ${EJERCICIOS[id].nombre}"]`)?.scrollIntoView({ block: 'center' })); };
   const sube = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (!f.type.startsWith('video/')) { setDice('Ese archivo no es un video.'); return; } if (f.size > 80e6) { setDice('Pesa más de 80 MB. Graba uno más corto.'); return; } setDice('Subiendo tu video…'); try { await subeVideo(id, f, coach); setDice('Listo. Tus clientes ya ven este.'); } catch { setDice('No se pudo guardar en este navegador.'); } };
   return (
-    <div className="bl-uno"><Video id={id} />
-      <div><header><div><h3>{EJERCICIOS[id].nombre}</h3><p>{EJERCICIOS[id].grupo}. {OCUPA[id]}.</p></div>{alCerrar && <button type="button" aria-label="Cerrar" onClick={alCerrar}><X size={21} /></button>}</header>
+    <div ref={caja} className="bl-uno"><Video id={id} />
+      <div><header><div><h3>{EJERCICIOS[id].nombre}</h3><p>{EJERCICIOS[id].grupo}. {OCUPA[id]}.</p></div>{alCerrar && <button type="button" aria-label="Cerrar" onClick={cierra}><X size={21} /></button>}</header>
         <ul className="bi-datos">{TRABAJA[id].map((t) => <li key={t}>{t}</li>)}</ul>
         {alNota && <label>Nota para {cliente}<textarea rows={2} value={nota || ''} placeholder="Sale junto al video en su app" onChange={(e) => alNota(e.target.value)} /></label>}
         <ol>{TECNICA[id].map((t) => <li key={t}>{t}</li>)}</ol><p><b>Cuida esto.</b> {CUIDA[id]}</p>

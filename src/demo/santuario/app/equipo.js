@@ -18,7 +18,7 @@ export const EQUIPO = [
   p('paulina', 'Paulina Soto', 'Administración', 'santuario', 'enero de 2023', '9:00', '18:00', { quincena: 9500 }, { nota: 'Lleva Santuario y Elite.' }),
   p('andrea', 'Andrea Luna', 'Coach', 'elite', 'junio de 2024', '6:00', '13:00', { quincena: 5000, clase: 220, parte: 40 }, { nota: 'Entrenamiento personal y clases de la mañana.' }),
   p('iker', 'Iker Zamora', 'Coach', 'elite', 'septiembre de 2024', '14:00', '20:00', { quincena: 5000, clase: 220, parte: 40 }, { dias: [0, 1, 2, 3, 4, 5] }),
-  p('marco', 'Marco Beltrán', 'Coach', 'elite', 'abril de 2025', '16:00', '20:00', { quincena: 3500, clase: 200, parte: 35 }, { dias: [0, 1, 2, 3], papeles: { contrato: false, identificacion: true, auxilios: true } }),
+  p('bernardo', 'Bernardo Beltrán', 'Coach', 'elite', 'abril de 2025', '16:00', '20:00', { quincena: 3500, clase: 200, parte: 35 }, { dias: [0, 1, 2, 3], papeles: { contrato: false, identificacion: true, auxilios: true } }),
   p('julieta', 'Julieta Mora', 'Recepción', 'elite', 'junio de 2024', '7:00', '15:00', { quincena: 5600 }),
   p('rosa', 'Rosa Peña', 'Limpieza', 'elite', 'mayo de 2024', '10:00', '16:00', { quincena: 4200 }),
   p('renzo', 'Renzo Aguilar', 'Coach', 'cancun', 'marzo de 2026', '6:45', '20:30', { quincena: 5000, clase: 190 }, { nota: 'Hyrox y calistenia.' }),
@@ -30,7 +30,7 @@ const CANCUN = { clases: { semana: [['7:00', '8:00', 'Calistenia'], ['8:30', '9:
 export const horario = (suc, dia) => clasesDe(SUCURSALES[suc].clases ? SUCURSALES[suc] : CANCUN, dia);
 /** Quién da cada clase de la semana: { santuario: { 0: { '6:00': 'diego' } } }. */
 export function turnosDeArranque() {
-  const quien = { santuario: (h, d) => (d === 5 ? (h === '8:00' ? 'diego' : 'sergio') : enMin(h) < 540 ? 'diego' : enMin(h) < 1020 ? 'sergio' : h === '17:00' ? 'sergio' : 'mariana'), elite: (h, d) => (d === 5 ? 'iker' : enMin(h) < 720 ? 'andrea' : d < 4 && h === '18:00' ? 'marco' : 'iker'), cancun: (h) => (h === '17:00' || h === '18:00' ? 'valentina' : 'renzo') };
+  const quien = { santuario: (h, d) => (d === 5 ? (h === '8:00' ? 'diego' : 'sergio') : enMin(h) < 540 ? 'diego' : enMin(h) < 1020 ? 'sergio' : h === '17:00' ? 'sergio' : 'mariana'), elite: (h, d) => (d === 5 ? 'iker' : enMin(h) < 720 ? 'andrea' : d < 4 && h === '18:00' ? 'bernardo' : 'iker'), cancun: (h) => (h === '17:00' || h === '18:00' ? 'valentina' : 'renzo') };
   return Object.fromEntries(Object.entries(quien).map(([suc, f]) => [suc, Object.fromEntries([0, 1, 2, 3, 4, 5].map((d) => [d, Object.fromEntries(horario(suc, d).map(([h]) => [h, f(h, d)]))]))]));
 }
 /** Los que ya llegaron hoy, según su horario y la hora que es. */

@@ -15,7 +15,7 @@ const DICE = {
   cancun: [HOY, VIDEOS, ['clases', 'Clases', 'Calistenia y Hyrox de cada día, con su coach.'], ['avances', 'Marcas de Hyrox', 'Su mejor tiempo en cada estación.'], SALUD, TIENDA, PAGO, PASE, RELOJ],
 };
 export default function PantallaCliente({ suc, alCara, alSitio }) {
-  const [ve, setVe] = useState(() => { const k = new URLSearchParams(window.location.search).get('ve'); return { k: DICE[suc].some(([x]) => x === k) ? k : 'hoy', n: 0 }; }); const sesion = useSesion(); const chico = window.matchMedia('(max-width: 600px)').matches;
+  const [ve, setVe] = useState(() => { const k = new URLSearchParams(window.location.search).get('ve'); return { k: k === 'cupones' || DICE[suc].some(([x]) => x === k) ? k : 'hoy', n: 0 }; }); const sesion = useSesion(); const chico = window.matchMedia('(max-width: 600px)').matches;
   const reloj = ve.k === 'reloj' && !chico; const pon = (k) => { alCara(k); setVe({ k: ve.k === 'reloj' || ve.k === 'billetera' ? ve.k : 'hoy', n: ve.n + 1 }); }; const app = <App key={`${suc}${ve.k}${ve.n}`} suc={suc} empieza={ve.k} conReloj={reloj} alSuc={chico ? pon : undefined} alSalir={sesion ? () => { sal(); alSitio(); } : undefined} />;
   return (
     <div className={`se ${suc} ${reloj ? 'con-reloj' : ''}`}>
