@@ -5,6 +5,7 @@ import { ORDEN, SUCURSALES } from '../sucursales';
 import { integrado } from '../portadas/comun';
 import Portada from '../portadas/Portada';
 import Cabeza from './Cabeza';
+import Comunidad from './Comunidad';
 import Ejercicios from './Ejercicios';
 import Lugares from './Lugares';
 import { pideVisita } from './Visita';
@@ -13,9 +14,9 @@ import { Logo, Titulo, useAsoma } from './piezas';
 import './sitio.css';
 import './diseno.css';
 
-// EL INICIO. En orden: qué es la calistenia, qué ejercicios se entrenan, qué servicios hay, dónde están y las preguntas que hace todo el que llega. Cada parte abre igual: un título que dice
+// EL INICIO. En orden: qué es la calistenia, qué ejercicios se entrenan, qué servicios hay, qué se hace en comunidad, dónde están y las preguntas que hace todo el que llega. Cada parte abre igual: un título que dice
 // de qué se trata y un párrafo que lo explica (Zahir, 29-dic: «títulos y párrafos adecuados y no conceptuales»). Horarios y precios viven en la página de cada sucursal (Sucursal.jsx).
-const ENLACES = [['calistenia', 'Calistenia'], ['ejercicios', 'Ejercicios'], ['servicios', 'Servicios'], ['sucursales', 'Sucursales'], ['preguntas', 'Preguntas']];
+const ENLACES = [['calistenia', 'Calistenia'], ['ejercicios', 'Ejercicios'], ['servicios', 'Servicios'], ['comunidad', 'Comunidad'], ['sucursales', 'Sucursales'], ['preguntas', 'Preguntas']];
 
 // Tres fotos altas, juntas. La que se toca o se señala se abre; las otras se hacen a un lado. En «Técnica» se dibuja la línea que el coach corrige: hombro, cadera y tobillo.
 const TRES = [
@@ -82,10 +83,10 @@ function Cierre({ alEntrar }) {
   const [ref, asoma] = useAsoma('0px 0px -10% 0px');
   return (
     <footer ref={ref} className={`st-cierre ${asoma} ${integrado() ? 'con-logo' : ''}`}>
-      <div className="st-ven"><Titulo texto="Conoces el lugar, platicas con un coach y entrenas una clase. Escoge la sucursal, el día y la hora.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={() => pideVisita()}>Agenda tu visita</button></div>
+      <div className="st-ven"><Titulo texto="Conoces el lugar, platicas con un coach y entrenas una clase con la comunidad. Escoge la sucursal, el día y la hora.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={() => pideVisita()}>Agenda tu visita</button></div>
       {integrado() && <Logo />}
       <ul>{ORDEN.map((k) => SUCURSALES[k]).map((s) => <li key={s.id}><h3>{s.nombre}</h3><p>{s.direccion}</p><button type="button" onClick={() => alEntrar(s.id)}>Ver la página</button><a href={`https://www.instagram.com/${s.instagram}/`} target="_blank" rel="noreferrer">@{s.instagram}</a></li>)}</ul>
     </footer>
   );
 }
-export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} aElite={() => alEntrar('elite')} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }
+export default function Sitio({ alEntrar }) { return <><Cabeza enlaces={ENLACES} aElite={() => alEntrar('elite')} /><Portada /><main className="st"><Calistenia /><Ejercicios /><Servicios alEntrar={alEntrar} /><Comunidad /><Lugares alEntrar={alEntrar} /><Preguntas /><Cierre alEntrar={alEntrar} /></main></>; }

@@ -59,7 +59,7 @@ export default function Sucursal({ id, alInicio }) {
       {s.clases && <><Semana s={s} /><Planes s={s} /></>}
       {id === 'cancun' && <Clases visita={visita} />}
       <Llegar s={s} />
-      <footer className="st-pie">{id !== 'cancun' && <Logo de={id} />}<Titulo nivel="h2" texto="Escoge el día y la hora, y te recibe un coach.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button></footer>
+      <footer className="st-pie">{id !== 'cancun' && <Logo de={id} />}<Titulo nivel="h2" texto="Escoge el día y la hora. Te recibe un coach y conoces a la comunidad.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button></footer>
     </main>
   );
 }
