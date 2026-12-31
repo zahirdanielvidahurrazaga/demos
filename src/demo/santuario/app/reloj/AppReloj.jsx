@@ -10,7 +10,8 @@ import { conDecimas, mmss, mueveDescanso, trasSerie, useDescanso, useRutina } fr
 import Marco, { Hora } from './Marco';
 
 // LA APP PARA EL RELOJ, UNA VISTA DE EJEMPLO. No existe como app: se haría aparte (Apple Watch en Swift, Wear OS en Kotlin) y se conecta con la del teléfono. Aquí sí funciona contra los mismos datos: la serie que marcas y el tiempo que guardas le salen al cliente y a su coach.
-const CARAS = { santuario: [['series', 'Series'], ['tiempo', 'Cronómetro'], ['pase', 'Pase']], elite: [['series', 'Series'], ['tiempo', 'Cronómetro'], ['coach', 'Coach'], ['pase', 'Pase']], cancun: [['series', 'Series'], ['tiempo', 'Cronómetro'], ['pase', 'Pase']] };
+// eslint-disable-next-line react-refresh/only-export-components
+export const CARAS = { santuario: [['series', 'Series'], ['tiempo', 'Cronómetro'], ['pase', 'Pase']], elite: [['series', 'Series'], ['tiempo', 'Cronómetro'], ['coach', 'Coach'], ['pase', 'Pase']], cancun: [['series', 'Series'], ['tiempo', 'Cronómetro'], ['pase', 'Pase']] };
 const QUE = { santuario: ['Suspensión en barra', 'Front lever', 'Parada de manos'], elite: ['Front lever', 'Parada de manos', 'Suspensión en barra'], cancun: ['Remo, 1,000 m', 'Correr 1 km', 'Empuje de trineo'] };
 
 function Aro({ v, children, late }) { return <div className={`sw-aro ${late ? 'late' : ''}`}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" /><circle cx="50" cy="50" r="45" pathLength="1" style={{ strokeDashoffset: 1 - v }} /></svg>{children}</div>; }
@@ -47,11 +48,11 @@ export function CodigoReloj({ yo }) { return <><header><span>Tu pase</span><Hora
 
 const PIEZA = { series: (p) => <Series rut={p.rut} suc={p.suc} />, tiempo: (p) => <Tiempo suc={p.suc} id={p.yo.id} />, coach: (p) => <DelCoach yo={p.yo} />, pase: (p) => <CodigoReloj yo={p.yo} /> };
 /** `cara` dice cuál se ve; se cambia desde afuera o como en un reloj: girando la corona (la rueda del mouse) o con el dedo, de arriba a abajo. */
-export default function AppReloj({ suc, cara, alCara }) {
+export default function AppReloj({ suc, cara, alCara, redondo = false }) {
   const yo = APP[suc]; const rut = useRutina(suc); const caras = CARAS[suc]; const rollo = useRef(null); const sola = useRef(0);
   useEffect(() => { const r = rollo.current; const y = cara * r.clientHeight; if (Math.abs(r.scrollTop - y) > 4) { sola.current = Date.now() + 700; r.scrollTo({ top: y, behavior: 'smooth' }); } }, [cara]);
   return (
-    <Marco suc={suc}><div ref={rollo} className="sw-rollo" onScroll={(e) => { if (Date.now() < sola.current) return; const n = Math.round(e.currentTarget.scrollTop / e.currentTarget.clientHeight); if (n !== cara) alCara(n); }}>{caras.map(([k]) => <section key={k}>{PIEZA[k]({ suc, yo, rut })}</section>)}</div><ol className="sw-puntos" aria-hidden="true">{caras.map(([k], i) => <li key={k} className={i === cara ? 'va' : ''} />)}</ol></Marco>
+    <Marco suc={suc} redondo={redondo}><div ref={rollo} className="sw-rollo" onScroll={(e) => { if (Date.now() < sola.current) return; const n = Math.round(e.currentTarget.scrollTop / e.currentTarget.clientHeight); if (n !== cara) alCara(n); }}>{caras.map(([k]) => <section key={k}>{PIEZA[k]({ suc, yo, rut })}</section>)}</div><ol className="sw-puntos" aria-hidden="true">{caras.map(([k], i) => <li key={k} className={i === cara ? 'va' : ''} />)}</ol></Marco>
   );
 }
 /** El reloj con sus botones de afuera, para la demo. */
