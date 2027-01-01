@@ -98,7 +98,7 @@ export const voyA = (id, k, h) => cambia((s) => { const c = `${k}|${h}`; const l
 const deGrupo = (s, id, k) => ((s.grupo[id] ??= {})[k] ??= { v: {}, n: {} });
 export const ponVersion = (id, k, i, v) => cambia((s) => { deGrupo(s, id, k).v[i] = v; });
 export const marcaGrupo = (id, k, i, n) => cambia((s) => { deGrupo(s, id, k).n[i] = n; });
-export const guardaSesion = (id, x) => cambia((s) => { s.esfuerzo[id] = [{ k: hoyK(), hora: hora(), ...x }, ...(s.esfuerzo[id] || []).filter((q) => q.k !== hoyK())].slice(0, 20); });
+export const guardaSesion = (id, x) => cambia((s) => { if (s.cambio?.id === id) s.cambio.visto = true; s.esfuerzo[id] = [{ k: hoyK(), hora: hora(), ...x }, ...(s.esfuerzo[id] || []).filter((q) => q.k !== hoyK())].slice(0, 20); });
 export const ponHabito = (id, cual) => cambia((s) => { const d = ((s.habitos[id] ??= {})[hoyK()] ??= {}); d[cual] = !d[cual]; });
 export const mandaCheckin = (id, x) => cambia((s) => { s.checkin[id] = { k: hoyK(), hora: hora(), ...x }; });
 export const leiCheckin = (id) => cambia((s) => { if (s.checkin[id]) s.checkin[id].leido = true; });

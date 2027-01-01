@@ -89,7 +89,7 @@ export const SUCURSALES = {
 export const ORDEN = ['elite', 'santuario', 'cancun'];
 export const pesos = (n) => `$${Number(n).toLocaleString('en-US')}`;
 // '18:30' → '6:30 p.m.'
-export const hora = (h, corta) => { const [a, b] = h.split(':').map(Number); const t = `${a % 12 || 12}${b || !corta ? `:${String(b).padStart(2, '0')}` : ''}`; return `${t} ${a < 12 ? 'a.m.' : 'p.m.'}`; };
+export const hora = (h, corta) => { const [a, b] = h.split(':').map(Number); const t = `${a % 12 || 12}${b || !corta ? `:${String(b).padStart(2, '0')}` : ''}`; return `${t}\u00a0${a < 12 ? 'a.m.' : 'p.m.'}`; };
 /** La dirección en Google Maps, para abrirla en el teléfono o en la computadora. */
 export const enMaps = (id) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SUCURSALES[id].direccion}`)}`;
 /** Qué visitas ofrece cada sucursal y qué otros planes se pagan por mes. */
