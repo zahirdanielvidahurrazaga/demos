@@ -9,29 +9,40 @@ import { CHECKIN, FASES, HABITOS_HECHOS, RETO } from './cuentasApp';
 import { EVALUACIONES, TIEMPOS } from './evaluacion';
 import { comidaDeArranque, planesDeArranque } from './nutricion';
 import { conSueno, saludDeArranque } from './salud';
-import { tiendaDeArranque } from './tienda';
+import { juntaProductos, tiendaDeArranque } from './tienda';
+import { citasDeArranque } from './agenda';
+import { cajaDeArranque } from './caja';
+import { PERFILES } from './perfiles';
+import { promosDeArranque } from './promos';
+import { COBROS, INES, solicitudesDeArranque } from './registro';
+import { postulacionesDeArranque, vacantesDeArranque } from './vacantes';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_19';
+const LLAVE = 'santuario_seguimiento_20';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {}; const DEJO = { emilio: 2, valeria: 1, bruno: 1 }; // series que dejaron sin hacer del último ejercicio
   const abierto = min >= 360 && min < 1290; // de noche ya no hay nadie adentro
   // lo que ya entrenaron esta semana antes de hoy
   for (const c of CLIENTES) { hechas[c.id] = {}; for (const [k, d] of Object.entries(c.semana)) if (Number(k) < dia && !(c.id === 'regina')) hechas[c.id][k] = d.ejs.map((x, i) => ({ n: Math.max(1, x.series - (i === d.ejs.length - 1 ? DEJO[c.id] || 0 : 0)), sintio: ['Bien', 'Pesado', 'Bien', 'Ligero'][(i + c.id.length) % 4] })); }
+  const ines = INES(); const miembros = deArranque(); miembros.ines = ines.membresia;
   return { nace: hoyK(), semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: abierto ? Math.max(360, min - m) : 1230 - m, sale: abierto ? null : 1290 - m })),
     pagos: Object.fromEntries(SOCIOS.filter((q) => q.hoy).map((q) => [q.id, { hora: '12:05 a.m.', k: hoyK(), monto: PRECIO[q.plan], forma: 'Tarjeta', de: 'el cobro automático' }])), // los que se cobraron solos en la madrugada
-    avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, visitas: {}, membresias: deArranque(), equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: conSueno(HABITOS_HECHOS()), consultas: [], propios: {}, plan: planesDeArranque(), comida: comidaDeArranque(), super: {}, salud: saludDeArranque(), tienda: tiendaDeArranque(), grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, tiempos: TIEMPOS(), billetera: {}, reto: RETO, perfiles: {}, nuevos: [], responsivas: Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
+    // cuentas que se crean en el sitio, visitas, inscripciones, caja, promociones, perfiles de coach y vacantes
+    cuentas: [], citas: citasDeArranque(), solicitudes: solicitudesDeArranque(), cobros: COBROS, caja: cajaDeArranque({ min }), promos: promosDeArranque(), anuncio: true, perfilesCoach: PERFILES, vacantes: vacantesDeArranque(), postulaciones: postulacionesDeArranque(), enviados: {}, coachDe: {},
+    avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, membresias: miembros, equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: conSueno(HABITOS_HECHOS()), consultas: [], propios: {}, plan: planesDeArranque(), comida: comidaDeArranque(), super: {}, salud: saludDeArranque(), tienda: tiendaDeArranque(), grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, tiempos: TIEMPOS(), billetera: {}, reto: RETO, perfiles: {}, nuevos: [ines.socio], responsivas: { ...Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), ines: false }, metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
 };
 let estado = null; const oyen = new Set();
 const lee = () => { try { const x = JSON.parse(localStorage.getItem(LLAVE)); if (x?.semanas && deK(hoyK()) - deK(x.nace) < 3 * 864e5) return x; } catch { /* sin permiso para guardar */ } return nuevo(); };
-const toma = () => (estado ??= lee());
+const toma = () => { if (!estado) { estado = lee(); juntaProductos(estado.tienda.nuevos); } return estado; };
+/** Lo guardado en este momento, para leerlo fuera de una pantalla. */
+export const ahoraMismo = () => toma();
 const avisa = () => oyen.forEach((f) => f());
-export function cambia(fn) { const s = structuredClone(toma()); fn(s); estado = s; try { localStorage.setItem(LLAVE, JSON.stringify(s)); } catch { /* sigue en memoria */ } avisa(); }
+export function cambia(fn) { const s = structuredClone(toma()); fn(s); estado = s; juntaProductos(s.tienda.nuevos); try { localStorage.setItem(LLAVE, JSON.stringify(s)); } catch { /* sigue en memoria */ } avisa(); }
 export const reinicia = () => { try { localStorage.removeItem(LLAVE); } catch { /* nada */ } estado = nuevo(); avisa(); };
 // lo que dejaron las versiones anteriores ya no sirve y ocupa lugar en el navegador
 if (typeof window !== 'undefined') try { for (const k of Object.keys(localStorage)) if (k.startsWith('santuario_seguimiento_') && k !== LLAVE) localStorage.removeItem(k); } catch { /* sin permiso para guardar */ }
-if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === LLAVE) { estado = lee(); avisa(); } });
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === LLAVE) { estado = lee(); juntaProductos(estado.tienda.nuevos); avisa(); } });
 const oye = (f) => { oyen.add(f); return () => oyen.delete(f); };
 export const useSeguimiento = () => useSyncExternalStore(oye, toma, toma);
 
@@ -60,7 +71,7 @@ export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (
 export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
 /** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
 export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción') => cambia((s) => {
-  s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; const m = s.membresias[id]; if (!m || monto < 1000) return;
+  s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; const m = s.membresias[id]; if (!m || monto < 1000) return; if (m.estado === 'porpagar') { m.estado = 'activa'; m.proximo = masMes(hoyK()); delete m.debe; m.historial.unshift({ id: `c${Date.now()}`, k: hoyK(), hora: hora(), monto, con: forma, estado: 'pagado', solo: false, que: 'Inscripción y primer mes' }); return; }
   m.historial.unshift({ id: `c${Date.now()}`, k: hoyK(), hora: hora(), monto, con: forma, estado: 'pagado', solo: false }); m.proximo = masMes(m.proximo < hoyK() ? hoyK() : m.proximo); m.estado = 'activa'; delete m.intento; delete m.otraVez;
 });
 export const quitaPago = (id) => cambia((s) => { delete s.pagos[id]; const m = s.membresias[id]; if (m?.historial[0]?.k === hoyK() && m.historial[0].estado === 'pagado') { m.historial.shift(); m.proximo = masMes(m.proximo, -1); } });
@@ -72,18 +83,8 @@ export const ponFecha = (f) => cambia((s) => { s.fechas = [...s.fechas, { id: `f
 export const quitaFecha = (id) => cambia((s) => { s.fechas = s.fechas.filter((x) => x.id !== id); });
 /** Una medición de la báscula del gimnasio. */
 export const mide = (id, m) => cambia((s) => { s.medidas[id] = [...(s.medidas[id] || []), { k: hoyK(), ...m }]; });
-/** En qué va cada visita apartada en el sitio: 'vino' o 'quedó' (se inscribió). */
-export const ponVisita = (cuando, v) => cambia((s) => { s.visitas[cuando] = v; });
-export const apuntaVisita = (v) => { try { localStorage.setItem('santuario_visitas', JSON.stringify([v, ...visitas()].slice(0, 20))); } catch { /* sin permiso para guardar */ } avisa(); };
-export const visitas = () => { try { return JSON.parse(localStorage.getItem('santuario_visitas') || '[]'); } catch { return []; } };
-
 /** Todos los clientes: los de muestra y los que se inscriben en la demo. */
 export const socios = (s) => (s.nuevos.length ? [...SOCIOS, ...s.nuevos] : SOCIOS);
-export const inscribe = ({ nombre, de, plan, forma, monto }) => { const id = `n${Date.now()}`; cambia((s) => {
-  s.nuevos = [...s.nuevos, { id, nombre, de, plan, vence: 30, nuevo: true }]; s.responsivas[id] = false;
-  s.membresias[id] = { plan, estado: 'activa', auto: false, tarjeta: null, proximo: masMes(hoyK()), historial: [{ id: `c${id}`, k: hoyK(), hora: hora(), monto, con: forma, estado: 'pagado', solo: false }] }; s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de: 'dirección' };
-}); return id; };
-export const ponResponsiva = (id) => cambia((s) => { s.responsivas[id] = !s.responsivas[id]; });
 export const ponMeta = (de, n) => cambia((s) => { s.metas[de] = n; });
 
 // ── lo que hace el cliente en su app ──

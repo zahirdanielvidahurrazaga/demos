@@ -8,10 +8,10 @@ import { Titulo, clasesDe, enMin, proxima, useAhora, useAsoma } from './piezas';
 // EL HORARIO. Se escoge el día y sale qué se trabaja y a qué horas hay clase. No hay cupo ni se aparta: se llega y se entrena.
 const SE_HACE = { // DE MUESTRA: qué se trabaja en cada día
   'Pierna 1': 'Se trabajan piernas y glúteos con sentadilla, pistol y saltos.', 'Pierna 2': 'Se trabajan piernas y abdomen con peso muerto, zancadas y core.', Pierna: 'Se trabajan piernas y abdomen con sentadilla, zancadas y core.', Jalón: 'Se trabajan espalda y bíceps con dominadas, remo y front lever.', Empuje: 'Se trabajan pecho, hombros y tríceps con fondos, lagartijas y parada de manos.',
-  'Jalón y empuje': 'Se trabaja toda la parte de arriba con muscle up, dominadas y fondos.', Acondicionamiento: 'Circuitos cortos con poco descanso para mejorar la condición.', 'Cuerpo completo': 'Un poco de todo, con ejercicios en pareja o en equipo.',
+  'Jalón y empuje': 'Se trabaja el tren superior con muscle up, dominadas y fondos.', Acondicionamiento: 'Circuitos cortos con poco descanso para mejorar la condición física.', 'Cuerpo completo': 'Trabajo de todo el cuerpo, con ejercicios en pareja y en equipo.',
 };
 const en = (m) => (m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
-const TEXTO = { santuario: 'Hay seis clases al día de lunes a viernes y tres el sábado. Duran hora y media. No se aparta lugar: llega diez minutos antes y entrena.', elite: 'Hay clases en grupo de lunes a sábado, de hora y media. No se aparta lugar: llega diez minutos antes y entrena.' };
+const TEXTO = { santuario: 'Seis clases al día de lunes a viernes y tres los sábados, de hora y media. No es necesario reservar: basta con llegar diez minutos antes.', elite: 'Clases en grupo de lunes a sábado, de hora y media. No es necesario reservar: basta con llegar diez minutos antes.' };
 
 // EL DÍA EN LA BARRA. La barra es el día, de la primera a la última hora, y cada clase cuelga de ella donde le toca. Abajo cuelga el horario de gimnasio abierto. En celular la barra va parada.
 function Barra({ lista, abierto, ahora, sigue }) {
@@ -36,7 +36,7 @@ export default function Semana({ s }) {
         {DIAS.map((d, i) => <button key={d} type="button" role="tab" aria-selected={i === dia} onClick={() => setDia(i)}>{i === dia && <Motion.i layoutId="sh-dia" className="sh-aqui" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}<b>{d}</b><span>{cierra((i - t.dia + 7) % 7) ? 'Cerrado' : i === t.dia ? 'Hoy' : i === (t.dia + 1) % 7 ? 'Mañana' : ''}</span></button>)}
       </div>
       <div className="sh-dia" key={`${s.id}${dia}`}>
-        <div className="sh-que"><h3>{cerrado ? 'Cerrado' : toca || (abierto ? 'Gimnasio abierto' : 'Cerrado')}</h3><p>{cerrado ? `Por ${cerrado.titulo}, el ${dice(cerrado.k).toLowerCase()} no hay clases ni gimnasio abierto.` : toca ? SE_HACE[toca] : abierto ? 'No hay clase. El gimnasio abre para quien ya entrena por su cuenta.' : 'El domingo no hay clases. Volvemos el lunes a las 6:00 a.m.'}</p></div>
+        <div className="sh-que"><h3>{cerrado ? 'Cerrado' : toca || (abierto ? 'Gimnasio abierto' : 'Cerrado')}</h3><p>{cerrado ? `Por ${cerrado.titulo}, el ${dice(cerrado.k).toLowerCase()} no hay clases ni gimnasio abierto.` : toca ? SE_HACE[toca] : abierto ? 'No hay clases. El gimnasio abierto está disponible para alumnos avanzados.' : 'Los domingos no hay clases. Abrimos el lunes a las 6:00 a.m.'}</p></div>
         {(lista.length > 0 || abierto) && <Barra lista={lista} abierto={abierto} ahora={dia === t.dia ? t.min : null} sigue={sigue?.faltan === 0 && dia === t.dia ? sigue.clase[0] : null} />}
       </div>
       {(s.abierto.semana || s.abierto.domingo) && <div className="st-abierto"><h3>Gimnasio abierto</h3><p>{s.abiertoDice}</p></div>}

@@ -1,0 +1,19 @@
+import { SUCURSALES, hora } from '../sucursales';
+import { cambia, hora as ahoraEs } from './almacen';
+import { dice, hoyK, masDias } from './dia';
+
+// LAS VISITAS. Se agendan en el sitio con una cuenta, traen su folio y su código QR, salen en Recepción para recibirlas y en Dirección hasta que la persona se inscribe.
+// PERSONAS DE EJEMPLO y sin cobro real: aquí no se manda ningún correo.
+const v = (folio, mas) => ({ folio, id: `v${folio}`, correo: '', cel: '', cuenta: null, monto: 0, pago: null, estado: 'agendada', ...mas });
+export const citasDeArranque = () => {
+  const h = hoyK();
+  return [v(318, { nombre: 'Natalia Ruelas', de: 'elite', tipo: 'visita-spa', que: 'Visita con sauna y agua fría', k: masDias(h, 1), hora: '7:30', monto: 800, pago: 'Tarjeta', correo: 'natalia@ejemplo.mx', plan: 'Full Access' }), v(317, { nombre: 'Óscar Méndez', de: 'santuario', tipo: 'visita', que: 'Visita a una clase', k: masDias(h, 1), hora: '18:30', monto: 200, correo: 'oscar@ejemplo.mx' }), v(316, { nombre: 'Elena Chi', de: 'cancun', tipo: 'visita', que: 'Primera clase', k: masDias(h, 2), hora: '', correo: 'elena@ejemplo.mx' }), v(314, { nombre: 'Héctor Lima', de: 'elite', tipo: 'visita', que: 'Visita a una clase', k: masDias(h, -2), hora: '9:00', monto: 400, pago: 'Efectivo', correo: 'hector@ejemplo.mx', plan: 'Personalizado Lite', estado: 'vino' })];
+};
+export const QR_VISITA = (c) => `VISITA:${c.folio}`;
+/** «Mañana a las 7:30 a.m.» */
+export const cuando = (c) => { const h = hoyK(); const d = c.k === h ? 'Hoy' : c.k === masDias(h, 1) ? 'Mañana' : c.k === masDias(h, -1) ? 'Ayer' : dice(c.k); return `${d}${c.hora ? ` a las ${hora(c.hora)}` : ''}`; };
+export const enDonde = (de) => (de === 'cancun' ? 'Santuario Cancún' : SUCURSALES[de].nombre);
+/** Guarda la visita y devuelve su folio. */
+export function agenda(x) { let c; cambia((s) => { const folio = Math.max(318, ...s.citas.map((q) => q.folio)) + 1; c = v(folio, { ...x, hizo: ahoraEs() }); s.citas.unshift(c); if (c.pago && c.monto) s.pagos[c.id] = { hora: ahoraEs(), k: hoyK(), monto: c.monto, forma: c.pago, de: 'el sitio', q: { nombre: `${c.nombre}, visita`, de: c.de } }; }); return c; }
+export const ponCita = (id, estado) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (c) c.estado = estado; });
+export const pagaCita = (id, forma) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (!c) return; c.pago = forma; s.pagos[c.id] = { hora: ahoraEs(), k: hoyK(), monto: c.monto, forma, de: 'recepción', q: { nombre: `${c.nombre}, visita`, de: c.de } }; });

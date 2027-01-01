@@ -6,6 +6,9 @@ import Sitio from './sitio/Sitio';
 import Sucursal from './sitio/Sucursal';
 import Visita from './sitio/Visita';
 import Entrar from './sitio/Entrar';
+import Promos from './sitio/Promos';
+import { useCandado } from './sitio/candado';
+import { VentanaInscripcion } from './inscripcion/Inscripcion';
 import Cortina, { pasa } from './sitio/Cortina';
 import BotonCompleta, { useCompleta } from './sitio/Completa';
 import Coach from './app/Coach';
@@ -48,7 +51,7 @@ const enDe = () => { const e = new URLSearchParams(window.location.search).get('
 const rolDe = () => { const r = new URLSearchParams(window.location.search).get('rol'); if (r === 'cliente' && new URLSearchParams(window.location.search).get('ve') === 'reloj' && window.innerWidth > 600) return 'reloj'; return ROLES.some((x) => x.id === r) ? r : 'sitio'; };
 
 export default function SantuarioDemo() {
-  const [rol, setRol] = useState(rolDe); const [en, setEn] = useState(enDe); const [guia, setGuia] = useState(false); const [coach, setCoach] = useState('andrea'); const [quien, setQuien] = useState(null); const [suya, setSuya] = useState(() => enDe() || cuentaDe(localStorage.getItem('santuario_sesion'))?.de || 'elite'); const barra = useRef(null); const [mide, setMide] = useState(limpio() ? 0 : 76); const [completa, alterna] = useCompleta(); const sola = completa || limpio(); const alto = sola ? 0 : mide; useState(cargarLetras);
+  const [rol, setRol] = useState(rolDe); const [en, setEn] = useState(enDe); const [guia, setGuia] = useState(false); const [coach, setCoach] = useState('andrea'); const [quien, setQuien] = useState(null); const [suya, setSuya] = useState(() => enDe() || cuentaDe(localStorage.getItem('santuario_sesion'))?.de || 'elite'); const barra = useRef(null); const [mide, setMide] = useState(limpio() ? 0 : 76); const [completa, alterna] = useCompleta(); const sola = completa || limpio(); const alto = sola ? 0 : mide; useState(cargarLetras); useCandado();
   useEffect(() => { const t = document.title; const f = document.body.style.background; document.title = 'Santuario · Demo'; document.body.style.background = '#000'; if (limpio()) document.documentElement.style.scrollbarWidth = 'none'; window.scrollTo(0, 0); return () => { document.title = t; document.body.style.background = f; }; }, []);
   useLayoutEffect(() => { const x = barra.current; if (!x) return undefined; const o = new ResizeObserver(() => setMide(x.offsetHeight || 76)); o.observe(x); return () => o.disconnect(); }, [sola]);
   // entrar a una sucursal y volver: cambia la dirección, para que «atrás» del navegador también funcione. Al volver, regresa a donde iba en el inicio
@@ -58,12 +61,12 @@ export default function SantuarioDemo() {
     window.history.pushState(window.history.state, '', u); setEn(id); requestAnimationFrame(() => requestAnimationFrame(() => { if (ancla) document.getElementById(ancla)?.scrollIntoView(); else window.scrollTo({ top: id ? 0 : donde.current, behavior: 'instant' }); }));
   }, !id), []);
   useEffect(() => { const v = (e) => abre(e.detail.de, e.detail.a); const atras = () => { setEn(enDe()); setRol(rolDe()); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: enDe() ? 0 : donde.current, behavior: 'instant' }))); }; window.addEventListener('sn-ir', v); window.addEventListener('popstate', atras); return () => { window.removeEventListener('sn-ir', v); window.removeEventListener('popstate', atras); }; }, [abre]);
-  const ir = (r) => { const u = new URL(window.location.href); u.searchParams.set('rol', r); u.searchParams.delete('en'); u.searchParams.delete('ve'); setEn(null); window.history.replaceState(window.history.state, '', u); setRol(r); setGuia(false); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  const ir = (r, ve) => { const u = new URL(window.location.href); u.searchParams.set('rol', r); u.searchParams.delete('en'); if (ve) u.searchParams.set('ve', ve); else u.searchParams.delete('ve'); setEn(null); window.history.replaceState(window.history.state, '', u); setRol(r); setGuia(false); window.scrollTo({ top: 0, behavior: 'instant' }); };
   return (
     <div className={`sn ${sola ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
       {!sola && <div ref={barra} className={`sn-kaizen ${rol} ${rol === 'cliente' || rol === 'reloj' ? suya : ''}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />
         {guia && <div className="sn-guia"><b>Prueba esto</b><ol>{GUIA[rol].map((p) => <li key={p}>{p}</li>)}</ol><button type="button" onClick={() => setGuia(false)}>Cerrar</button></div>}</div>}
-      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') { setCoach('andrea'); setQuien(null); } if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={`${coach}${quien}`} empieza={coach} quien={quien} /> : rol === 'direccion' ? <Direccion alCoach={(c, q = null) => { setCoach(c); setQuien(q); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : rol === 'reloj' ? <PantallaReloj suc={suya} alCara={setSuya} /> : <PantallaCliente suc={suya} alCara={setSuya} alSitio={() => ir('sitio')} alReloj={() => ir('reloj')} />}</div>
+      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><VentanaInscripcion alApp={(id, de) => pasa('puertas', () => { setSuya(de); ir('cliente'); }, true)} /><Promos en={en} alEntrar={abre} alTienda={(de) => pasa('puertas', () => { setSuya(de); ir('cliente', 'tienda'); }, true)} /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') { setCoach('andrea'); setQuien(null); } if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={`${coach}${quien}`} empieza={coach} quien={quien} /> : rol === 'direccion' ? <Direccion alCoach={(c, q = null) => { setCoach(c); setQuien(q); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : rol === 'reloj' ? <PantallaReloj suc={suya} alCara={setSuya} /> : <PantallaCliente suc={suya} alCara={setSuya} alSitio={() => ir('sitio')} alReloj={() => ir('reloj')} />}</div>
       <Cortina />
       {!limpio() && <BotonCompleta completa={completa} alterna={alterna} enApp={rol === 'cliente' || rol === 'reloj'} />}
     </div>

@@ -9,8 +9,8 @@ import { Marca, Titulo, useAsoma } from './piezas';
 // LAS SUCURSALES EN EL INICIO. Cada una llena la pantalla con su propio lugar, una después de la otra: nombre, dónde está, qué se hace ahí y la entrada a su página.
 // Aquí no hay precios ni horarios y ninguna habla de las demás (Zahir, 29-dic: que no salgan comparadas).
 export const DICE = {
-  santuario: 'Clases de calistenia en grupo de lunes a sábado, desde las 6 de la mañana. También hay gimnasio abierto para quien ya entrena por su cuenta.',
-  elite: 'Entrenamiento personal con un coach que arma tu programa, clases en grupo, sauna y tina de agua fría.',
+  santuario: 'Clases de calistenia en grupo de lunes a sábado, desde las 6:00 a.m., y gimnasio abierto para alumnos avanzados.',
+  elite: 'Entrenamiento personal con un programa diseñado para ti, clases en grupo, sauna y tina de agua fría.',
   cancun: 'Clases de calistenia, Hyrox y kids en Plaza Momoto. Tu primera clase es gratis.',
 };
 const DONDE = { santuario: 'Cúmulo de Virgo, Puebla', elite: 'San Bernardino Tlaxcalancingo, Puebla', cancun: 'Avenida Huayacán, Cancún' };
@@ -29,9 +29,9 @@ function Entrada({ id, alEntrar }) {
 }
 // Lo que hay en Elite, con su foto. Cada una abre su página justo en esa parte.
 const EN_ELITE = [
-  ['personal', 'Entrenamiento personal', 'Tu coach revisa cómo estás, arma tu programa y entrena contigo.', '/santuario/secciones/personal.webp'],
-  ['recuperacion', 'Sauna y agua fría', 'Primero calor y luego frío, para recuperarte el mismo día que entrenas.', '/santuario/lugares/agua.webp'],
-  ['personal', 'Tu programa en la app', 'Ves la rutina del día, marcas tus series y tu coach te corrige en video.', null],
+  ['personal', 'Entrenamiento personal', 'Un coach evalúa tu nivel, diseña tu programa y te acompaña en cada sesión.', '/santuario/secciones/personal.webp'],
+  ['recuperacion', 'Sauna y agua fría', 'Recuperación por contraste de temperatura, el mismo día que entrenas.', '/santuario/lugares/agua.webp'],
+  ['personal', 'Tu programa en la app', 'Consulta tu rutina, registra tus series y recibe correcciones en video.', null],
 ];
 function EnElite({ alEntrar }) {
   const [ref, asoma] = useAsoma('0px 0px -12% 0px');
@@ -40,7 +40,7 @@ function EnElite({ alEntrar }) {
 export default function Lugares({ alEntrar }) {
   return (
     <section id="sucursales" className="st-suc" aria-label="Sucursales">
-      <div className="st-sec"><Titulo texto="Entrenamos en tres lugares. Entra a cada uno para ver qué clases tiene, sus horarios, sus planes y cómo llegar.">Sucursales</Titulo></div>
+      <div className="st-sec"><Titulo texto="Cada sucursal tiene sus propias clases, horarios y planes. Elige una para conocerla.">Sucursales</Titulo></div>
       {ORDEN.map((id) => <Fragment key={id}><Entrada id={id} alEntrar={alEntrar} />{id === 'elite' && <EnElite alEntrar={alEntrar} />}</Fragment>)}
     </section>
   );

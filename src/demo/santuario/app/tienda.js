@@ -4,8 +4,9 @@ import { conQue } from './membresia';
 
 // LA TIENDA: productos que se recogen en recepción, programas que se abren en la app, cupones y el código para invitar. Lo que se compra en la app baja del inventario, sale en Recepción por entregar y entra al corte del día.
 // PRECIOS, EXISTENCIAS Y PEDIDOS INVENTADOS, y el cobro es de prueba. Ojo en producción: Apple deja cobrar con tarjeta lo que se recoge en el gimnasio; los programas digitales, dentro de la app de iPhone, van con la compra de Apple.
-export const FOTO = (p) => (p.tipo === 'programa' ? `/santuario/ejercicios/${p.portada}.webp` : `/santuario/tienda/${p.id}.webp`);
-export const TIPOS = [['equipo', 'Equipo'], ['ropa', 'Ropa'], ['programa', 'Programas']];
+export const FOTO = (p) => (p.foto || (p.tipo === 'programa' ? `/santuario/ejercicios/${p.portada}.webp` : `/santuario/tienda/${p.id}.webp`));
+// «rapido» = se vende en el mostrador y se entrega en la mano (agua, electrolitos): no sale en la tienda de la app ni queda por entregar
+export const TIPOS = [['equipo', 'Equipo'], ['ropa', 'Ropa'], ['programa', 'Programas']]; export const TODOS_TIPOS = [...TIPOS, ['rapido', 'En el mostrador']];
 export const PRODUCTOS = [
   { id: 'anillas', tipo: 'equipo', nombre: 'Anillas de madera', precio: 1290, dice: 'El par, con correas de cuatro metros y las medidas marcadas para colgarlas parejas.' },
   { id: 'paralelas', tipo: 'equipo', nombre: 'Paralelas de piso', precio: 980, dice: 'Barra de madera y patas de acero con goma. Para fondos, planche y parada de manos en tu casa.' },
@@ -15,11 +16,16 @@ export const PRODUCTOS = [
   { id: 'termo', tipo: 'equipo', nombre: 'Termo', precio: 560, dice: 'De acero, 750 ml. Mantiene el agua fría todo el entrenamiento.' },
   { id: 'playera', tipo: 'ropa', nombre: 'Playera', precio: 480, tallas: ['CH', 'M', 'G', 'XG'], dice: 'Algodón pesado, corte recto y el símbolo al frente.' },
   { id: 'toalla', tipo: 'ropa', nombre: 'Toalla', precio: 290, dice: 'De algodón, 50 por 90 centímetros. Para entrenar y para el sauna.' },
+  { id: 'agua', tipo: 'rapido', nombre: 'Agua natural', precio: 20, dice: 'Botella de 600 ml.' },
+  { id: 'electrolitos', tipo: 'rapido', nombre: 'Electrolitos', precio: 38, dice: 'Botella de 500 ml, sin azúcar.' },
+  { id: 'barra', tipo: 'rapido', nombre: 'Barra de proteína', precio: 45, dice: 'De cacao, 60 gramos.' },
   { id: 'p-dominada', tipo: 'programa', portada: 'dominada', nombre: 'Tu primera dominada', precio: 690, semanas: 8, dice: 'Tres días a la semana. Empieza desde cero y termina con la barbilla arriba de la barra.', dias: [['Jalón', ['escapular', 'dominadaLenta', 'remo']], ['Pierna', ['sentadilla', 'zancada', 'femoral']], ['Empuje', ['lagartija', 'fondoSolo', 'hollow']]] },
   { id: 'p-manos', tipo: 'programa', portada: 'manos', nombre: 'Parada de manos', precio: 590, semanas: 6, dice: 'Quince minutos al día. De la pared a sostenerte treinta segundos solo.', dias: [['Línea', ['hollow', 'pike', 'manos']], ['Fuerza', ['pike', 'lagartija', 'plancha']], ['Equilibrio', ['manos', 'hollow']]] },
   { id: 'p-muscle', tipo: 'programa', portada: 'muscle', nombre: 'Primer muscle up', precio: 790, semanas: 10, dice: 'Tres días a la semana. Pide diez dominadas y diez fondos seguidos.', dias: [['Jalón explosivo', ['dominada', 'muscle', 'remo']], ['Empuje', ['fondo', 'fondoSolo', 'pike']], ['Centro', ['frontAhora', 'piernas', 'hollow']]] },
 ];
 export const PROD = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p]));
+/** Suma a la lista los productos que agrega Dirección. */
+export const juntaProductos = (l = []) => l.forEach((p) => { PROD[p.id] = p; const i = PRODUCTOS.findIndex((x) => x.id === p.id); if (i < 0) PRODUCTOS.push(p); else PRODUCTOS[i] = p; });
 const H = (elite, santuario, cancun) => ({ elite, santuario, cancun });
 const quienEra = (id, nombre, de) => ({ id, nombre, de });
 // ventas de días anteriores, de ejemplo: hace cuántos días, quién y qué
@@ -28,9 +34,17 @@ export const PREMIO = 200; // lo que se abona por cada invitado que se inscribe
 export const tiendaDeArranque = () => {
   const hoy = hoyK(); const P = (id, n, q, lineas, estado, cupon = null, menos = 0) => { const sub = lineas.reduce((a, l) => a + PROD[l[0]].precio * (l[1] || 1), 0); return { id, k: masDias(hoy, -n), hora: '7:20 p.m.', quien: q, lineas: lineas.map(([p, c = 1, talla]) => ({ id: p, n: c, talla })), sub, cupon, menos, saldo: 0, total: sub - menos, forma: 'Tarjeta', de: 'la app', estado }; };
   return {
-    hay: { anillas: H(5, 3, 1), paralelas: H(4, 2, 2), ligas: H(9, 7, 5), munequeras: H(2, 6, 4), magnesia: H(14, 18, 11), termo: H(6, 1, 3), playera: H(12, 16, 7), toalla: H(8, 5, 6) },
+    hay: { anillas: H(5, 3, 1), paralelas: H(4, 2, 2), ligas: H(9, 7, 5), munequeras: H(2, 6, 4), magnesia: H(14, 18, 11), termo: H(6, 1, 3), playera: H(12, 16, 7), toalla: H(8, 5, 6), agua: H(34, 48, 29), electrolitos: H(16, 22, 9), barra: H(11, 8, 1) }, nuevos: [], apagados: [],
     pedidos: [P('1046', 0, quienEra('tomas', 'Tomás Arriaga', 'elite'), [['munequeras']], 'listo'), P('1045', 0, quienEra('camila', 'Camila Duarte', 'santuario'), [['playera', 1, 'M'], ['magnesia']], 'listo', 'ENERO15', 72), P('1044', 1, quienEra('sofia', 'Sofía Barrera', 'elite'), [['anillas'], ['ligas']], 'entregado'), P('1043', 2, quienEra('paola', 'Paola Quiroz', 'cancun'), [['termo']], 'entregado'), P('1042', 4, quienEra('valeria', 'Valeria Montes', 'elite'), [['p-manos']], 'entregado', 'PROGRAMA100', 100), P('1041', 6, quienEra('rodrigo', 'Rodrigo Peña', 'elite'), [['paralelas'], ['toalla', 2]], 'entregado'), P('1040', 9, quienEra('hugo', 'Hugo Medina', 'santuario'), [['p-dominada']], 'entregado'), ...ANTES.map(([n, id, nombre, de, l], i) => P(String(1039 - i), n, quienEra(id, nombre, de), l, 'entregado'))],
-    cupones: [{ id: 'ENERO15', titulo: 'En ropa', tipo: '%', valor: 15, para: 'ropa', hasta: masDias(hoy, 32), usos: 11, tope: 60, activo: true }, { id: 'RACHA10', titulo: 'En toda la tienda', tipo: '%', valor: 10, para: 'todo', hasta: masDias(hoy, 21), usos: 6, tope: null, activo: true, racha: 8 }, { id: 'PROGRAMA100', titulo: 'En programas', tipo: '$', valor: 100, para: 'programa', hasta: masDias(hoy, 14), usos: 4, tope: 40, activo: true }],
+    // `en` = sucursal donde sirve; `para` = qué descuenta (la tienda, la inscripción, el primer mes o una visita); `desde` y `hasta` lo programan
+    cupones: [
+      { id: 'SAUNA200', titulo: 'En la visita con sauna y agua fría', tipo: '$', valor: 200, para: 'visita', solo: 'visita-spa', en: 'elite', desde: hoy, hasta: masDias(hoy, 30), usos: 3, tope: 50, activo: true, terminos: 'Válido solo en la visita con sauna y agua fría. Un uso por persona. No se combina con otros descuentos.' },
+      { id: 'SININSCRIPCION', titulo: 'Inscripción sin costo', tipo: '%', valor: 100, para: 'inscripcion', en: 'santuario', desde: hoy, hasta: masDias(hoy, 30), usos: 5, tope: 40, activo: true, terminos: 'Para personas que se inscriben por primera vez. El primer mes se paga completo.' },
+      { id: 'ENERO15', titulo: 'En ropa', tipo: '%', valor: 15, para: 'ropa', en: 'todas', desde: masDias(hoy, -3), hasta: masDias(hoy, 32), usos: 11, tope: 60, activo: true, terminos: 'Un uso por persona. Se aplica al pagar en la app o en recepción.' },
+      { id: 'RACHA10', titulo: 'En toda la tienda', tipo: '%', valor: 10, para: 'todo', en: 'todas', desde: masDias(hoy, -20), hasta: masDias(hoy, 21), usos: 6, tope: null, activo: true, racha: 8, terminos: 'Se obtiene con ocho semanas seguidas de asistencia.' },
+      { id: 'PROGRAMA100', titulo: 'En programas', tipo: '$', valor: 100, para: 'programa', en: 'todas', desde: masDias(hoy, -12), hasta: masDias(hoy, 14), usos: 4, tope: 40, activo: true, terminos: 'Un uso por persona, en cualquier programa de la tienda.' },
+      { id: 'FEBRERO10', titulo: 'En equipo', tipo: '%', valor: 10, para: 'equipo', en: 'todas', desde: masDias(hoy, 31), hasta: masDias(hoy, 58), usos: 0, tope: 100, activo: true, terminos: 'Un uso por persona.' },
+    ],
     invitados: [{ n: 1, por: 'daniel', nombre: 'Marcos Téllez', estado: 'inscrito', k: masDias(hoy, -12) }, { n: 2, por: 'daniel', nombre: 'Inés Rojo', estado: 'vino', k: masDias(hoy, -3) }, { n: 3, por: 'camila', nombre: 'Aldo Rivas', estado: 'inscrito', k: masDias(hoy, -20) }, { n: 4, por: 'paola', nombre: 'Jimena Can', estado: 'inscrito', k: masDias(hoy, -9) }],
     saldo: { daniel: PREMIO, camila: PREMIO, paola: PREMIO }, bolsa: {}, cupon: {}, sigue: 1047,
   };
@@ -49,7 +63,7 @@ const vale = (c, l) => c.para === 'todo' || PROD[l.id].tipo === c.para;
 /** Revisa un cupón contra lo que hay en la bolsa: cuánto quita o por qué no pasa. */
 export function revisa(s, codigo, lineas, quien) {
   const c = s.tienda.cupones.find((x) => x.id === codigo.trim().toUpperCase()); if (!c) return { mal: 'Ese cupón no existe. Revisa cómo está escrito.' };
-  if (!c.activo) return { mal: 'Ese cupón ya no está activo.' }; if (c.hasta < hoyK()) return { mal: 'Ese cupón ya venció.' }; if (c.tope && c.usos >= c.tope) return { mal: 'Ese cupón ya se acabó.' };
+  if (!c.activo) return { mal: 'Ese cupón ya no está activo.' }; if (c.desde && c.desde > hoyK()) return { mal: 'Ese cupón todavía no empieza.' }; if (['visita', 'inscripcion', 'plan'].includes(c.para)) return { mal: 'Ese código es para inscripciones y visitas, no para la tienda.' }; if (c.en && c.en !== 'todas' && quien && c.en !== quien.de) return { mal: 'Ese cupón es de otra sucursal.' }; if (c.hasta < hoyK()) return { mal: 'Ese cupón ya venció.' }; if (c.tope && c.usos >= c.tope) return { mal: 'Ese cupón ya se acabó.' };
   if (quien && s.tienda.pedidos.some((p) => p.cupon === c.id && p.quien.id === quien.id)) return { mal: 'Ya usaste ese cupón.' }; if (c.racha && quien && (quien.racha ?? 0) < c.racha) return { mal: `Ese cupón se gana con ${c.racha} semanas seguidas.` };
   const base = sub(lineas.filter((l) => vale(c, l))); if (!base) return { c, mal: `Ese cupón es solo para ${c.para === 'ropa' ? 'ropa' : c.para === 'equipo' ? 'equipo' : 'programas'}.` };
   return { c, menos: c.tipo === '%' ? Math.round((base * c.valor) / 100) : Math.min(base, c.valor) };
@@ -63,7 +77,7 @@ export const ponCupon = (id, codigo) => cambia((s) => { if (codigo) s.tienda.cup
 /** Se compra: baja del inventario, cuenta el cupón, usa el saldo y entra al corte del día. Devuelve el número del pedido. */
 export function compra(quien, lineas, { cupon, conSaldo = true, forma, de = 'la app' }) {
   let id; cambia((s) => {
-    const t = s.tienda; const q = cuanto(s, lineas, cupon, quien, conSaldo); id = String(t.sigue); t.sigue += 1; const fisico = lineas.some((l) => PROD[l.id].tipo !== 'programa'); const m = s.membresias[quien.id]; const con = forma || (m?.tarjeta ? 'Tarjeta' : 'Efectivo');
+    const t = s.tienda; const q = cuanto(s, lineas, cupon, quien, conSaldo); id = String(t.sigue); t.sigue += 1; const fisico = lineas.some((l) => !['programa', 'rapido'].includes(PROD[l.id].tipo)); const m = s.membresias[quien.id]; const con = forma || (m?.tarjeta ? 'Tarjeta' : 'Efectivo');
     t.pedidos.unshift({ id, k: hoyK(), hora: hora(), quien: { id: quien.id, nombre: quien.nombre, de: quien.de }, lineas, sub: q.sub, cupon: q.menos ? q.c.id : null, menos: q.menos, saldo: q.saldo, total: q.total, forma: con, de, estado: fisico && de === 'la app' ? 'listo' : 'entregado' });
     lineas.forEach((l) => { const h = t.hay[l.id]; if (h) h[quien.de] = Math.max(0, h[quien.de] - l.n); }); if (q.menos) t.cupones.find((c) => c.id === q.c.id).usos += 1; if (q.saldo) t.saldo[quien.id] -= q.saldo; delete t.bolsa[quien.id]; delete t.cupon[quien.id];
     if (q.total) s.pagos[`t${id}`] = { hora: hora(), k: hoyK(), monto: q.total, forma: con, de, q: { nombre: `${quien.nombre}, tienda`, de: quien.de } };

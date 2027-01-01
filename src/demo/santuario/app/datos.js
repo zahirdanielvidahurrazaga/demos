@@ -125,7 +125,7 @@ export const SOCIOS = [
 ];
 
 // Lo que cuesta cada plan, para cobrar en Recepción y en Dirección.
-export const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000, Clases: 3800, 'Full Access': 4000 };
+export const PRECIO = { 'Clases ilimitadas': 1650, '3 clases a la semana': 1450, '2 clases a la semana': 1250, 'Gimnasio abierto': 1900, 'Personalizado Elite': 16000, 'Personalizado Lite': 10000, Clases: 3800, 'Full Access': 4000, Kids: 2500, 'Programación en línea': 2000 };
 export const FORMAS = ['Efectivo', 'Tarjeta', 'Transferencia'];
 
 // Los últimos seis meses, para los reportes de Dirección. INVENTADOS. `de` = de dónde sale el dinero, en porcentaje.

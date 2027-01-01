@@ -27,7 +27,7 @@ export default function Recuperacion() {
         <div ref={(x) => { capas.current[1] = x; }} className="sr-capa"><img src="/santuario/lugares/sauna.webp" alt="" loading="lazy" draggable="false" /></div>
         <div ref={(x) => { capas.current[2] = x; }} className="sr-capa"><img ref={cerca} src="/santuario/lugares/agua.webp" alt="" loading="lazy" draggable="false" />{!quieto && <Agua foto={cerca} orilla={ORILLA.cerca} ve={veB} fuerza={0.8} />}</div>
         <div ref={vapor} className="sr-vapor" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-        <div ref={titulo} className="sr-dice"><Titulo texto="Al terminar de entrenar puedes entrar al sauna y a la tina de agua fría. Ayudan a que los músculos se recuperen y a llegar mejor a la siguiente sesión. Vienen incluidos en los planes de Clases y Full Access."><span className="calor">Sauna</span> y <span className="frio">agua fría</span></Titulo></div>
+        <div ref={titulo} className="sr-dice"><Titulo texto="Al terminar tu entrenamiento tienes acceso al sauna y a la tina de agua fría. El contraste de temperatura favorece la recuperación muscular y te prepara para la siguiente sesión. Están incluidos en los planes Clases y Full Access."><span className="calor">Sauna</span> y <span className="frio">agua fría</span></Titulo></div>
       </div>
     </section>
   );

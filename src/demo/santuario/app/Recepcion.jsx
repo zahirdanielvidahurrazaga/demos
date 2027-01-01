@@ -6,7 +6,8 @@ import { enSilencio, ponerSilencio, sonar } from '../../escuela/puerta/sonido';
 import { ORDEN, SUCURSALES, hora, pesos } from '../sucursales';
 import { clasesDe, enMin, proxima, useAhora } from '../sitio/piezas';
 import { COACHES, FORMAS, PRECIO } from './datos';
-import { apuntaVisita, cobra, entra, horaDe, ponVisita, saleDe, socios, useSeguimiento, visitas } from './almacen';
+import { cobra, entra, horaDe, saleDe, socios, useSeguimiento } from './almacen';
+import { cuando, ponCita } from './agenda';
 import { sesion } from './cuentas';
 import { atraso, debe as debeYa, reactiva } from './membresia';
 import { andaEn, checa, primero } from './equipo';
@@ -22,7 +23,7 @@ const TRES = [['elite', 'Elite'], ['santuario', 'Santuario'], ['cancun', 'Cancú
 function Cobro({ x, monto, alListo }) { return <div className="sr-cobro"><p>¿Cómo paga {pesos(monto)}?</p><div>{FORMAS.map((f) => <button key={f} type="button" onClick={() => { cobra(x.id, monto, f); sonar('entra', [5]); alListo?.(); }}>{f}</button>)}</div></div>; }
 
 function Nueva({ de, alCerrar, alEntrar }) {
-  const [v, setV] = useState({ nombre: '', abierto: false, forma: 'Efectivo', codigo: '' }); const e = useSeguimiento(); const trae = quienInvita(e, v.codigo); const s = SUCURSALES[de]; const gratis = de === 'cancun' || !!trae; const monto = gratis ? 0 : (v.abierto ? s.sueltos.find(([n]) => /gimnasio abierto/i.test(n)) : s.sueltos.find(([n]) => n === 'Visita'))?.[1] ?? 0; const hayAbierto = s.sueltos?.some(([n]) => /gimnasio abierto/i.test(n));
+  const [v, setV] = useState({ nombre: '', abierto: false, forma: 'Efectivo', codigo: '' }); const e = useSeguimiento(); const trae = quienInvita(e, v.codigo); const s = SUCURSALES[de]; const gratis = de === 'cancun' || !!trae; const monto = gratis ? 0 : (s.sueltos.find((x) => x.id === (v.abierto ? 'visita-abierto' : 'visita'))?.precio ?? 0); const hayAbierto = s.sueltos.some((x) => x.abierto);
   return (
     <form className="sr-nueva" onSubmit={(e) => { e.preventDefault(); if (!v.nombre.trim()) return; if (trae) llegaInvitado(trae.id, v.nombre.trim()); alEntrar({ nombre: v.nombre.trim(), de, monto, forma: v.forma }); }}>
       <h2>Registrar visita</h2><label>Nombre<input autoFocus value={v.nombre} onChange={(e) => setV({ ...v, nombre: e.target.value })} autoComplete="off" /></label><label>Código de quien lo invitó, si trae uno<input value={v.codigo} onChange={(x) => setV({ ...v, codigo: x.target.value })} autoComplete="off" spellCheck={false} />{trae && <span className="sr-trae">Lo invitó {trae.nombre}. Su primera clase es gratis.</span>}</label>
@@ -34,7 +35,7 @@ function Nueva({ de, alCerrar, alEntrar }) {
 }
 
 export default function Recepcion() {
-  const s = useSeguimiento(); const t = useAhora(); const [busca, setBusca] = useState(''); const [quien, setQuien] = useState(null); const [mal, setMal] = useState(''); const [de, setDe] = useState('todas'); const [nueva, setNueva] = useState(false); const [callada, setCallada] = useState(enSilencio); const [vis, setVis] = useState(visitas); const [vende, setVende] = useState(false); const [vendido, setVendido] = useState(null); const reloj = useRef(0);
+  const s = useSeguimiento(); const t = useAhora(); const [busca, setBusca] = useState(''); const [quien, setQuien] = useState(null); const [mal, setMal] = useState(''); const [de, setDe] = useState('todas'); const [nueva, setNueva] = useState(false); const [callada, setCallada] = useState(enSilencio); const vis = s.citas.filter((c) => c.estado === 'agendada'); const [vende, setVende] = useState(false); const [vendido, setVendido] = useState(null); const reloj = useRef(0);
   const quienEs = (id) => socios(s).find((q) => q.id === id);
   const pasa = (texto) => {
     // el equipo registra su llegada y su salida con el mismo lector
@@ -50,7 +51,7 @@ export default function Recepcion() {
   const x = quien && (quien.visita || quienEs(quien.id)); const debe = !quien?.visita && debeYa(s, x?.id); const quieta = x && s.membresias[x.id]?.estado === 'pausa'; const deEllos = quien?.equipo; const usadas = x?.usa && x.usa[0] >= x.usa[1]; const suc = x && SUCURSALES[x.de]; const clase = suc?.clases && proxima(suc, t); const suya = x?.coach && sesion(s, x.id, t.dia); const pago = x && s.pagos[x.id];
   const filtra = (e) => e.q && (de === 'todas' || e.q.de === de); const todos = s.entradas.map((e) => ({ ...e, q: e.visita || quienEs(e.id) })).filter(filtra); const dentro = todos.filter((e) => e.sale === null); const salieron = todos.length - dentro.length;
   const clases = de === 'todas' ? null : proxima(SUCURSALES[de].clases ? SUCURSALES[de] : SUCURSALES.santuario, t); const enCurso = de !== 'todas' && SUCURSALES[de].clases && clasesDe(SUCURSALES[de], t.dia).find(([a, b]) => enMin(a) <= t.min && enMin(b) > t.min);
-  const espera = porEntregar(s).filter((p) => de === 'todas' || p.quien.de === de); const llego = (v) => { ponVisita(v.cuando, 'vino'); const q = { id: v.cuando, nombre: v.nombre, plan: 'Visita', de: v.de }; entra(v.cuando, q); setQuien({ id: q.id, n: (quien?.n || 0) + 1, visita: q }); sonar('entra', [6]); };
+  const espera = porEntregar(s).filter((p) => de === 'todas' || p.quien.de === de); const llego = (v) => { ponCita(v.id, 'vino'); const q = { id: v.id, nombre: v.nombre, plan: 'Visita', de: v.de }; entra(v.id, q); setQuien({ id: q.id, n: (quien?.n || 0) + 1, visita: q }); sonar('entra', [6]); };
   return (
     <div className="sr rn" data-de={de}>
       <section className="sr-lee">
@@ -80,7 +81,7 @@ export default function Recepcion() {
         <header><h2>Equipo en turno</h2><p>Registran su llegada con su código, en este mismo lector.</p></header>
         <ul>{s.equipo.filter((e) => (de === 'todas' || e.de === de) && andaEn(s, e, t).tono !== 'gris').sort((a, b) => ORDEN.indexOf(a.de) - ORDEN.indexOf(b.de)).map((e) => { const a = andaEn(s, e, t); return <li key={e.id}><b>{primero(e.nombre)}</b><span>{e.puesto}, {nom(e.de)}</span><time>{a.tono === 'mal' ? 'No ha llegado' : a.t.replace('Llegó a las ', '')}</time></li>; })}{!s.equipo.some((e) => (de === 'todas' || e.de === de) && andaEn(s, e, t).tono !== 'gris') && <li className="nada">Nadie en turno. <button type="button" onClick={() => pasa('EQUIPO:diego')}>Probar con el código de Diego</button></li>}</ul>
         <header><h2>Visitas agendadas</h2><p>Las que apartan en el sitio salen aquí.</p></header>
-        <ul>{vis.filter((v) => de === 'todas' || v.de === de).slice(0, 6).map((v) => <li key={v.cuando}><b>{v.nombre}</b><span>{nom(v.de)}. {v.dia}{v.hora ? `, ${hora(v.hora)}` : ''}{v.plan ? `. Le interesa ${v.plan.toLowerCase()}` : ''}</span>{s.visitas[v.cuando] ? <time>Ya vino</time> : <button type="button" className="texto" onClick={() => llego(v)}>Ya llegó</button>}</li>)}{!vis.length && <li className="nada">Todavía no hay visitas. <button type="button" onClick={() => { apuntaVisita({ de: 'santuario', plan: '', dia: 'Hoy', hora: '18:30', nombre: 'Sofía Luna', cel: '2220000000', cuando: new Date().toISOString() }); setVis(visitas()); }}>Poner una de ejemplo</button></li>}</ul>
+        <ul>{vis.filter((v) => de === 'todas' || v.de === de).slice(0, 6).map((v) => <li key={v.id}><b>{v.nombre}</b><span>{nom(v.de)}. {cuando(v)}{v.plan ? `. Le interesa ${v.plan.toLowerCase()}` : ''}</span><button type="button" className="texto" onClick={() => llego(v)}>Ya llegó</button></li>)}{!vis.length && <li className="nada">Todavía no hay visitas.</li>}</ul>
       </aside>
     </div>
   );

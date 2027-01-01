@@ -31,7 +31,7 @@ export default function Portada() {
       {lugar && <img className="snb-foto" src={`/santuario/portada/${o}/${simbolo ? 'logo' : quieta ? 'quieto' : 'palabra'}.webp`} alt="Santuario, en letras blancas de tres dimensiones" style={px(lugar.foto)} fetchPriority="high" draggable="false" />}
       {!quieta && <canvas ref={lienzo} className={pintado ? 'si' : ''} style={px(lugar?.el)} role="img" aria-label="Una persona hace dominadas colgada de la T" />}
       <div ref={pie} className="snb-pie">
-        <div><h1>Gimnasio de calistenia en Puebla y Cancún</h1><p>Clases en grupo, gimnasio abierto y entrenamiento personal. Puedes empezar sin experiencia.</p></div>
+        <div><h1>Gimnasio de calistenia en Puebla y Cancún</h1><p>Clases en grupo, gimnasio abierto y entrenamiento personal para todos los niveles.</p></div>
         <div className="snb-botones"><button type="button" className="st-boton" onClick={() => pideVisita()}>Agenda tu visita</button><a className="st-boton hueco" href="#sucursales" onClick={(e) => { e.preventDefault(); document.getElementById('sucursales')?.scrollIntoView({ behavior: QUIETO() ? 'auto' : 'smooth' }); }}>Ver sucursales</a></div>
       </div>
     </section>

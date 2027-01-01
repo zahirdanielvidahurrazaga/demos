@@ -26,14 +26,14 @@ export default function Comunidad() {
   const eventos = fechas.filter((f) => f.tipo === 'evento' && f.id !== 'reto' && f.k >= h).slice(0, 3); const fin = fechas.find((f) => f.id === 'reto');
   return (
     <section id="comunidad" className="st-sec sm" aria-label="Comunidad">
-      <Titulo texto="Entrenas con la misma gente cada semana y todos se echan la mano. Hay retos, talleres y clases en grupo de lunes a sábado.">Comunidad</Titulo>
+      <Titulo texto="Entrenar en comunidad ayuda a mantener la constancia. Organizamos retos, talleres y clases en grupo de lunes a sábado.">Comunidad</Titulo>
       <div ref={ref} className={`sm-reto ${asoma}`}>
-        <header><h3>{reto.nombre}</h3><p>{fin && `Termina el ${dice(fin.k).toLowerCase()}. `}Cada quien suma en la app las que hace en clase y en gimnasio abierto.</p></header>
+        <header><h3>{reto.nombre}</h3><p>{fin && `Termina el ${dice(fin.k).toLowerCase()}. `}Cada participante registra en la app las que realiza en clase y en gimnasio abierto.</p></header>
         <div className="sm-cuelga"><i className="sd-barra" /><p className="sm-meta" aria-hidden="true">{reto.meta}</p><ul>{quienes.map((id, i) => <Anilla key={id} id={id} n={reto.va[id]} meta={reto.meta} i={i} />)}</ul></div>
       </div>
       <ul className="sm-fechas">
         {eventos.map((f) => <li key={f.id}><b>{dice(f.k, 'corto')}</b><h3>{f.titulo}</h3><p>{f.para === 'todas' ? 'En las tres sucursales' : `En ${SUCURSALES[f.para].nombre}`}</p></li>)}
-        <li><b>Cuando quieras</b><h3>Trae a alguien</h3><p>Conoce el lugar y entrena una clase contigo. <button type="button" onClick={() => pideVisita()}>Agenda su visita</button></p></li>
+        <li><b>Todo el año</b><h3>Invita a alguien</h3><p>Conoce las instalaciones y entrena una clase contigo. <button type="button" onClick={() => pideVisita()}>Agenda su visita</button></p></li>
       </ul>
     </section>
   );
