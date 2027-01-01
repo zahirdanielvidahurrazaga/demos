@@ -11,7 +11,7 @@ import { asistencia } from './asistencia';
 import { Interruptor, Pantalla } from '../Nativo';
 import { bolsaDe, comprasDe, cuantos } from '../tienda';
 import { ESTADO_CARTA, fichaDe } from '../registro';
-import { docCarta, docRecibo } from '../../papeles/docs';
+import { docCarta, docRecibo, folioDe } from '../../papeles/docs';
 import { VerPapel } from '../../papeles/Papel';
 
 // EL PERFIL: quién es, su membresía y sus pagos. Las reglas de pausar, cancelar y volver son las de Be Fit (membresia.js). La tarjeta es de ejemplo y no se cobra nada.
@@ -102,7 +102,7 @@ export function PantallasPerfil({ yo, cual, planes, abre, cierra, cierraPlanes, 
 
 function Recibo({ yo, m, dato, alListo }) {
   const s = useSeguimiento(); const [ve, setVe] = useState(false); const f = fichaDe(s, { ...yo, de: yo.suc }); const paso = dato.estado === 'pagado';
-  return <div className="cp-hoja">{ve && <VerPapel doc={docRecibo({ folio: String(dato.id).replace(/\D/g, '').slice(-6) || '1', nombre: yo.nombre, de: yo.suc, k: dato.k, hora: dato.hora, concepto: dato.que || `Mensualidad, ${m.plan}`, total: dato.monto, forma: dato.con, correo: f.correo })} correo={f.correo} alCerrar={() => setVe(false)} />}<strong className="cp-monto">{pesos(dato.monto)}</strong><dl className="cp-recibo"><div><dt>Fecha</dt><dd>{dice(dato.k)}{dato.hora ? `, ${dato.hora}` : ''}</dd></div><div><dt>Concepto</dt><dd>{dato.que || `Mensualidad, ${m.plan}`}</dd></div><div><dt>Forma de pago</dt><dd>{dato.con}</dd></div><div><dt>Tipo</dt><dd>{dato.solo ? 'Cobro automático' : 'Pago directo'}</dd></div><div><dt>Estado</dt><dd>{HIST[dato.estado]}</dd></div></dl>{paso && <button type="button" className="sc-boton" onClick={() => setVe(true)}><Receipt size={18} />Ver comprobante en PDF</button>}<button type="button" className={`sc-boton ${paso ? 'claro' : ''}`} onClick={alListo}>Cerrar</button></div>;
+  return <div className="cp-hoja">{ve && <VerPapel doc={docRecibo({ folio: folioDe(yo.nombre, dato.k), nombre: yo.nombre, de: yo.suc, k: dato.k, hora: dato.hora, concepto: dato.que || `Mensualidad, ${m.plan}`, total: dato.monto, forma: dato.con, correo: f.correo })} correo={f.correo} alCerrar={() => setVe(false)} />}<strong className="cp-monto">{pesos(dato.monto)}</strong><dl className="cp-recibo"><div><dt>Fecha</dt><dd>{dice(dato.k)}{dato.hora ? `, ${dato.hora}` : ''}</dd></div><div><dt>Concepto</dt><dd>{dato.que || `Mensualidad, ${m.plan}`}</dd></div><div><dt>Forma de pago</dt><dd>{dato.con}</dd></div><div><dt>Tipo</dt><dd>{dato.solo ? 'Cobro automático' : 'Pago directo'}</dd></div><div><dt>Estado</dt><dd>{HIST[dato.estado]}</dd></div></dl>{paso && <button type="button" className="sc-boton" onClick={() => setVe(true)}><Receipt size={18} />Ver comprobante en PDF</button>}<button type="button" className={`sc-boton ${paso ? 'claro' : ''}`} onClick={alListo}>Cerrar</button></div>;
 }
 /** Lo que sube en una hoja: tarjeta, pausar, cancelar y el recibo de un pago. */
 export function HojaPago({ yo, que, dato, alListo }) {

@@ -8,7 +8,7 @@ import { arqueo, pagosDeHoy } from '../caja';
 import { dice, hoyK, masDias } from '../dia';
 import { fichaDe, pendiente } from '../registro';
 import { mandaPapel } from '../enviados';
-import { docCorte, docRecibo } from '../../papeles/docs';
+import { docCorte, docRecibo, folioDe } from '../../papeles/docs';
 import { VerPapel } from '../../papeles/Papel';
 import { cuales, donde, nom } from './comun';
 import { De, FichaAparte, Parte } from './piezas';
@@ -29,7 +29,7 @@ export default function Pagos({ s, de, alCoach }) {
   const hoy = pagosDeHoy(s, lista, ks); const total = hoy.reduce((n, p) => n + p.monto, 0);
   // los pagos recientes de los clientes, con su comprobante
   const hechos = todos.flatMap(({ q, m }) => m.historial.filter((h) => h.estado === 'pagado').map((h) => ({ ...h, q }))).sort((a, b) => (a.k === b.k ? 0 : a.k < b.k ? 1 : -1)).slice(0, 40); const sinMandar = hechos.slice(0, cuantos).filter((h) => !s.enviados[h.id]);
-  const recibo = (id, q, x) => { const f = quien[q.id ?? id] && fichaDe(s, quien[q.id ?? id]); setPapel({ id, correo: f?.correo || 'cliente@ejemplo.mx', cel: f?.cel || '2220000000', doc: docRecibo({ folio: String(id).replace(/\D/g, '').slice(-6) || '1', nombre: q.nombre, de: q.de, k: x.k || hoyK(), hora: x.hora, concepto: x.que || (s.membresias[q.id ?? id] ? `Mensualidad, ${s.membresias[q.id ?? id].plan}` : 'Pago'), total: x.monto, forma: x.con || x.forma, correo: f?.correo }) }); };
+  const recibo = (id, q, x) => { const f = quien[q.id ?? id] && fichaDe(s, quien[q.id ?? id]); setPapel({ id, correo: f?.correo || 'cliente@ejemplo.mx', cel: f?.cel || '2220000000', doc: docRecibo({ folio: folioDe(q.nombre, x.k || hoyK()), nombre: q.nombre, de: q.de, k: x.k || hoyK(), hora: x.hora, concepto: x.que || (s.membresias[q.id ?? id] ? `Mensualidad, ${s.membresias[q.id ?? id].plan}` : 'Pago'), total: x.monto, forma: x.con || x.forma, correo: f?.correo }) }); };
   const formas = (id, monto) => FORMAS.map((f) => <button key={f} type="button" onClick={() => { cobra(id, monto, f, 'dirección'); setAbre(null); }}>{f}</button>);
   return (
     <>

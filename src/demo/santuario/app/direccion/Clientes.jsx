@@ -11,7 +11,7 @@ import { dice, hoyK } from '../dia';
 import { historialDe } from '../historial';
 import { ESTADO_CARTA, edad, fichaDe, firmaCarta, firmaSocio, lugarDe, pendiente, pideCorregir, ponCoachDe, porValidar, valida } from '../registro';
 import { coachesDe } from '../perfiles';
-import { docCarta, docRecibo } from '../../papeles/docs';
+import { docCarta, docRecibo, folioDe } from '../../papeles/docs';
 import { VerPapel } from '../../papeles/Papel';
 import Inscripcion from '../../inscripcion/Inscripcion';
 import { Firma } from '../../inscripcion/Pasos';
@@ -29,7 +29,7 @@ const Dato = ({ t, children, mal }) => <div><dt>{t}</dt><dd className={mal ? 'ma
 export function Ficha({ s, q, alCerrar, alCoach, alPagos, quien = 'Dirección', children }) {
   const [ve, setVe] = useState(null); const [firma, setFirma] = useState(null); const [todo, setTodo] = useState(false); const c = clientesDe(s).find((k) => k.id === q.id && k.coach); const e = s.entradas.find((x) => x.id === q.id); const m = s.membresias[q.id]; const v = comoVa(s, q.id); const f = fichaDe(s, q); const h = historialDe(s, q); const falta = pendiente(s, q.id); const adeudo = debe(s, q.id) ? m.debe || PRECIO[m.plan] : 0; const [tCarta, tono] = ESTADO_CARTA[f.carta.estado]; const suCoach = s.coachDe[q.id] || f.coach || ''; const cobros = s.cobros[q.de];
   const carta = () => docCarta({ nombre: q.nombre, de: q.de, plan: m.plan, nacimiento: f.nacimiento, tutor: f.carta.tutor, emergencia: f.emergencia, salud: f.salud, firma: f.carta.firma, k: f.carta.k || hoyK(), valido: f.carta.valido });
-  const recibo = (p) => docRecibo({ folio: p.id.replace(/\D/g, '').slice(-6) || '1', nombre: q.nombre, de: q.de, k: p.k, hora: p.hora, concepto: p.que || `Mensualidad, ${m.plan}`, total: p.monto, forma: p.con, correo: f.correo });
+  const recibo = (p) => docRecibo({ folio: folioDe(q.nombre, p.k), nombre: q.nombre, de: q.de, k: p.k, hora: p.hora, concepto: p.que || `Mensualidad, ${m.plan}`, total: p.monto, forma: p.con, correo: f.correo });
   return (
     <M.aside className="sq-ficha sf" initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 50, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}>
       {ve && <VerPapel doc={ve.doc} alCerrar={() => setVe(null)} correo={f.correo} cel={f.cel} alMandar={(por) => mandaPapel(ve.id, por)}>{ve.carta && f.sol?.estado === 'revision' && <div><button type="button" onClick={() => { valida(f.sol.id, quien); setVe(null); }}><ShieldCheck size={18} />Validar la carta</button><button type="button" className="claro" onClick={() => { pideCorregir(f.sol.id, 'Revisa tus datos y vuelve a firmar.'); setVe(null); }}>Pedir que la corrija</button></div>}</VerPapel>}
