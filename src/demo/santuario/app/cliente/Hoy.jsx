@@ -113,13 +113,13 @@ export function SemanaCoach({ yo, s, dia, MI }) {
 
 /** Las clases de la semana: se escoge el día y se avisa a cuál se va. */
 export function Clases({ yo, s, t, alHistoria }) {
-  const { suc, id } = yo; const cierra = useCierres(suc); const [d, setD] = useState(() => sigueClase(suc, t, cierra)?.faltan ?? 0); const dia = (t.dia + d) % 7; const k = masDias(hoyK(), d); const cerrado = cierra(d); const clases = cerrado ? [] : horario(suc, dia); const mias = s.voy[id] || [];
+  const { suc, id } = yo; const cierra = useCierres(suc); const [d, setD] = useState(() => sigueClase(suc, t, cierra)?.faltan ?? 0); const dia = (t.dia + d) % 7; const k = masDias(hoyK(), d); const cerrado = cierra(d); const yaFue = (c) => d === 0 && enMin(c[1]) <= t.min; const todas = cerrado ? [] : horario(suc, dia); const clases = [...todas.filter((c) => !yaFue(c)), ...todas.filter(yaFue)]; const mias = s.voy[id] || [];
   return (
     <>
       <header className="sc-alto"><h1>Clases</h1><p>No necesitas apartar lugar. Si marcas «Voy», tu coach sabe cuántos llegan.</p></header>
       <div className="cc-dias" data-lado role="tablist">{[0, 1, 2, 3, 4, 5, 6].map((n) => { const q = masDias(hoyK(), n); return <button key={n} type="button" role="tab" aria-selected={n === d} onClick={() => { toque(); setD(n); }}><span>{n ? DIAS[(t.dia + n) % 7].slice(0, 3) : 'Hoy'}</span><b>{Number(q.slice(8))}</b>{mias.some((m) => m.startsWith(q)) && <i />}</button>; })}</div>
       <h2 className="cc-fecha">{dice(k)}</h2>
-      <section className="cc-lista" key={d}>{clases.map((c, i) => { const [a, b] = c; const coach = daClase(s, suc, dia, a); const paso = d === 0 && enMin(b) <= t.min; const corre = d === 0 && enMin(a) <= t.min && !paso; const voy = mias.includes(`${k}|${a}`); return (
+      <section className="cc-lista" key={d}>{clases.map((c, i) => { const [a, b] = c; const coach = daClase(s, suc, dia, a); const paso = yaFue(c); const corre = d === 0 && enMin(a) <= t.min && !paso; const voy = mias.includes(`${k}|${a}`); return (
         <article key={a} className={`${paso ? 'paso' : ''} ${voy ? 'voy' : ''}`} style={{ '--i': i }}><time>{hora(a)}<small>{hora(b)}</small></time><div><b>{queToca(suc, dia, c)}</b><span>{coach ? `Con ${primero(coach.nombre)}` : ''}</span></div>{!paso && <button type="button" className="cc-manda" aria-label={`Compartir la clase de las ${hora(a)}`} onClick={() => alHistoria({ k, a, toca: queToca(suc, dia, c), coach: coach?.nombre, clip: PORTADA[queToca(suc, dia, c)] })}><Share2 size={17} /></button>}{paso ? <em>Ya pasó</em> : corre ? <em>En curso</em> : <button type="button" aria-pressed={voy} aria-label={`Voy a la clase de las ${hora(a)}`} onClick={() => { toque(); voyA(id, k, a); }}>{voy ? <Check size={20} strokeWidth={3} /> : 'Voy'}</button>}</article>
       ); })}{!clases.length && <div className="cc-nada"><Dumbbell size={30} strokeWidth={1.6} /><b>{cerrado ? `Cerrado. ${cerrado.titulo}` : 'Ese día no hay clases'}</b><span>{suc === 'santuario' && dia === 6 && !cerrado ? 'El gimnasio abre de 8:00 a.m. a 12:00 p.m. y puedes venir con tu perro.' : 'Elige otro día arriba.'}</span></div>}</section>
     </>
