@@ -36,7 +36,7 @@ export default function Historia({ d, encabezado, texto, alCerrar, cerrar = 'Aho
 export function HistoriaHorario({ empieza = 'elite', alCerrar }) {
   const s = useSeguimiento(); const caja = useRef(null); const lienzo = useRef(null); const [de, setDe] = useState(empieza); const [semana, setSemana] = useState(false); const [claro, setClaro] = useState(false); const [k, setK] = useState(hoyK);
   useEffect(() => { caja.current.showModal(); }, []);
-  useEffect(() => { let vivo = true; letras().then(() => { const x = vivo && lienzo.current?.getContext('2d'); if (x) pintaHorario(x, s, { de, k, semana, claro }); }); return () => { vivo = false; }; }, [s, de, k, semana, claro]);
+  useEffect(() => { let vivo = true; Promise.all([letras(), de === 'elite' && !claro && !semana ? trae('/santuario/lugares/spa-v.webp') : null]).then(([, spa]) => { const x = vivo && lienzo.current?.getContext('2d'); if (x) pintaHorario(x, s, { de, k, semana, claro, spa }); }); return () => { vivo = false; }; }, [s, de, k, semana, claro]);
   return (
     <dialog ref={caja} className="hi-ventana" aria-label="Horario para Instagram" onClose={alCerrar} onClick={(e) => e.target === caja.current && caja.current.close()}><div><div className="hi-marco"><canvas ref={lienzo} width={AN} height={AL} role="img" aria-label="Vista previa de la historia" /></div>
       <section><button type="button" className="hi-x" aria-label="Cerrar" onClick={() => caja.current.close()}><X size={22} /></button><h2>Horario para Instagram</h2><p>Se arma con las clases y los coaches que tienes guardados. Si cambias una clase, aquí también cambia.</p>

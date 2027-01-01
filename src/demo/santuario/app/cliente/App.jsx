@@ -56,7 +56,7 @@ function Descanso({ hasta, alAcabar }) {
 }
 function Consulta({ yo, coach, alListo }) {
   const s = useSeguimiento(); const mia = s.consultas.find((q) => q.id === yo.id); const dias = [1, 2, 3, 4, 5, 6].map((n) => masDias(hoyK(), n)).filter((k) => ![0, 6].includes(new Date(`${k}T12:00:00`).getDay())).slice(0, 3); const [k, setK] = useState(dias[0]); const [h, setH] = useState(null);
-  if (mia) return <div className="cp-hoja"><p><b>{dice(mia.k)}, {hora(mia.h)}.</b> {mia.estado === 'va' ? `${coach} ya la confirmó.` : `${coach} te la confirma por mensaje.`}</p><button type="button" className="sc-boton" onClick={alListo}>Listo</button></div>;
+  if (mia) return <div className="cp-hoja"><p><b>{dice(mia.k)}, {hora(mia.h)}</b> {mia.estado === 'va' ? `${coach} ya la confirmó.` : `${coach} te la confirma por mensaje.`}</p><button type="button" className="sc-boton" onClick={alListo}>Listo</button></div>;
   return <div className="cp-hoja"><p>Quince minutos con {coach} para revisar tu programa, en el gimnasio o por videollamada.</p><div className="cc-ops">{dias.map((d) => <button key={d} type="button" aria-pressed={k === d} onClick={() => setK(d)}>{dice(d, 'corto')}</button>)}</div><div className="cc-ops">{['10:30', '11:00', '11:30', '12:00'].map((x) => <button key={x} type="button" aria-pressed={h === x} onClick={() => setH(x)}>{hora(x)}</button>)}</div><button type="button" className="sc-boton" disabled={!h} onClick={() => { toque(); pideConsulta(yo.id, { k, h }); }}>Agendar</button></div>;
 }
 

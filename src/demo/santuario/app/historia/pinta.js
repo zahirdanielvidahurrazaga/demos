@@ -60,12 +60,14 @@ export function pintaFicha(x, d, { modo, im }) {
 }
 
 /** Las clases de un día (`semana` = false) o de los siete. */
-export function pintaHorario(x, s, { de, k, semana, claro }) {
+export function pintaHorario(x, s, { de, k, semana, claro, spa }) {
   const [fondo, tinta, tenue, raya] = CARA[de][claro ? 'claro' : 'oscuro']; const W = AN - PAD * 2; x.textBaseline = 'alphabetic'; x.fillStyle = fondo; x.fillRect(0, 0, AN, AL);
   const g = x.createRadialGradient(AN * 0.8, 0, 0, AN * 0.8, 0, 1100); g.addColorStop(0, claro ? 'rgba(255,255,255,.8)' : de === 'elite' ? 'rgba(70,110,145,.34)' : de === 'cancun' ? 'rgba(226,80,26,.3)' : 'rgba(150,20,24,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, AN, AL); logo(x, de, PAD, 272, 52, tinta);
   const dd = (q) => (deK(q).getDay() + 6) % 7; x.fillStyle = tinta; const H = (a) => hora(a, true);
   if (!semana) {
-    const d = dd(k); const l = diaCerrado(k) ? [] : horario(de, d); cabe(x, de, DIAS[d], PAD - 6, 520, 168, W, { titulo: true }); x.fillStyle = tenue; letra(x, de, 42, { peso: 500 }); x.fillText(dice(k).replace(/^\S+ /, ''), PAD, 592);
+    const d = dd(k); const l = diaCerrado(k) ? [] : horario(de, d);
+    if (spa && l.length < 7) { const y = 1230; const a = AL - y; const sa = spa.height * 0.46; x.drawImage(spa, 0, spa.height * 0.245, spa.width, sa, 0, y, AN, a + 60); const v = x.createLinearGradient(0, y, 0, AL); v.addColorStop(0, fondo); v.addColorStop(0.2, `${fondo}00`); v.addColorStop(0.5, `${fondo}22`); v.addColorStop(0.86, fondo); x.fillStyle = v; x.fillRect(0, y - 2, AN, a + 2); }
+    cabe(x, de, DIAS[d], PAD - 6, 520, 168, W, { titulo: true }); x.fillStyle = tenue; letra(x, de, 42, { peso: 500 }); x.fillText(dice(k).replace(/^\S+ /, ''), PAD, 592);
     if (!l.length) { x.fillStyle = tinta; cabe(x, de, diaCerrado(k) ? 'Cerrado por día festivo' : 'No hay clases este día', PAD, 800, 62, W, { titulo: true }); }
     const alto = Math.min(132, 900 / Math.max(1, l.length)); const y0 = 664; l.forEach((c, i) => { const y = y0 + i * alto; x.fillStyle = raya; x.fillRect(PAD, y, W, 2); const m = y + alto / 2; x.fillStyle = tinta; letra(x, de, Math.min(54, alto * 0.42), { titulo: true }); x.fillText(hora(c[0]), PAD, m + 18); const coach = daClase(s, de, d, c[0]); cabe(x, de, queToca(de, d, c), PAD + 330, m + (coach ? 0 : 14), Math.min(42, alto * 0.34), W - 330, { peso: 620 }); if (coach) { x.fillStyle = tenue; letra(x, de, Math.min(31, alto * 0.25), { peso: 480 }); x.fillText(`Con ${primero(coach.nombre)}`, PAD + 330, m + Math.min(40, alto * 0.32)); } });
   } else {

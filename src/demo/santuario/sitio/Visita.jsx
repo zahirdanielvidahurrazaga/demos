@@ -43,7 +43,7 @@ export function Tramite({ arranca, alCerrar }) {
   );
   if (paso === 2 && !lista) return <Marco {...marco} titulo="Tu cuenta" sub="Con tu cuenta guardamos tu visita, te enviamos la confirmación y puedes verla en la app." atras={() => setPaso(1)} seguir={{ t: cuenta.fase ? 'Un momento' : cuenta.modo === 'nueva' ? 'Crear mi cuenta y continuar' : 'Iniciar sesión y continuar', hacer: cuenta.manda, no: !!cuenta.fase }}>{cuenta.cuerpo}</Marco>;
   if (!lista) return (
-    <Marco {...marco} titulo="Paga tu visita" sub={`${visita.nombre} en ${enDonde(v.de)}, ${cual.nombre.toLowerCase()} ${cual.fecha} a las ${hora(v.hora)}.`} atras={() => setPaso(yo ? 1 : 2)}>
+    <Marco {...marco} titulo="Paga tu visita" sub={`${visita.nombre} en ${enDonde(v.de)}, ${cual.nombre.toLowerCase()} ${cual.fecha} a las ${hora(v.hora)}`} atras={() => setPaso(yo ? 1 : 2)}>
       <dl className="pa-cuenta"><div><dt>{visita.nombre}</dt><dd>{pesos(sub)}</dd></div>{menos > 0 && <div className="menos"><dt>Descuento {cupon.id}</dt><dd>-{pesos(menos)}</dd></div>}<div className="total"><dt>Total</dt><dd>{pesos(total)}</dd></div></dl>
       <Codigo valor={v.codigo} de={v.de} tipo={v.tipo} para={['visita']} alPoner={(c) => pon({ codigo: c })} />
       {total === 0 ? <button type="button" className="pa-boton ancho" onClick={() => termina(yo)}>Confirmar mi visita sin costo</button> : <Pago total={total} de={v.de} alPagar={(f) => termina(yo, f)} enRecepcion="Tu visita queda apartada y pagas al llegar, con efectivo, tarjeta o transferencia." />}
