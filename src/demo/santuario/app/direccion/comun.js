@@ -24,3 +24,13 @@ export function bajaTabla(nombre, filas) {
 }
 /** «Clases ilimitadas, Santuario». Si el plan ya dice la sucursal, no se repite. */
 export const planEn = (plan, de) => (plan.includes(nom(de)) ? plan : `${plan}, ${nom(de)}`);
+// LOS PERIODOS. Cada cifra dice de qué sucursal es y de qué fechas. La semana y el mes en curso se calculan en proporción a los días que van; el mes anterior es el último completo.
+export const PERIODOS = [['semana', 'Esta semana'], ['mes', 'Este mes'], ['pasado', 'Mes anterior']]; const PESA = [0.2, 0.18, 0.19, 0.16, 0.16, 0.11, 0];
+const fecha = (d, con = true) => new Intl.DateTimeFormat('es-MX', { day: 'numeric', ...(con && { month: 'long' }) }).format(d);
+export function entraEn(ks, cual) {
+  const h = deK(hoyK()); const dia = (h.getDay() + 6) % 7; const lunes = new Date(h); lunes.setDate(h.getDate() - dia); const va = PESA.slice(0, dia + 1).reduce((a, b) => a + b, 0);
+  const de = (k) => (cual === 'pasado' ? NUMEROS[k].entra : cual === 'mes' ? vaElMes([k]).va : Math.round(((NUMEROS[k].entra / 4.35) * va) / 100) * 100); const por_ = ks.map((k) => [k, de(k)]); const un = lunes.getMonth() === h.getMonth();
+  return { total: por_.reduce((n, [, x]) => n + x, 0), por: por_, t: cual === 'pasado' ? `Ingresos de ${mes(1)}` : cual === 'mes' ? `Ingresos de ${mes(0)}` : 'Ingresos de esta semana', d: cual === 'pasado' ? `Mes completo. ${por(suma(ks, 'entra'), suma(ks, 'entraAntes'))}% más que en ${mes(2)}` : cual === 'mes' ? (h.getDate() === 1 ? `Solo el ${fecha(h)}` : `Del 1 al ${fecha(h)}`) : dia === 0 ? `Solo el ${fecha(h)}` : `Del ${fecha(lunes, !un)} al ${fecha(h)}` };
+}
+/** «Las tres sucursales», «Elite by Santuario»… para los títulos. */
+export const donde = (de) => (de === 'todas' ? 'las tres sucursales' : nom(de));

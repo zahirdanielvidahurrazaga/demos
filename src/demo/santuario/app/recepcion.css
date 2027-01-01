@@ -52,3 +52,16 @@
     .sr-cobro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 18px; > :is(p, div) { margin-top: 0; } button { height: 48px; } } .sr-pedido { margin-top: 14px; }
   }
 }
+
+/* qué se hace en el mostrador, la ficha del cliente y los tipos de visita */
+.sn .sr.rn {
+  .sr-busca { grid-template-columns: minmax(0, 1fr); } .sr-util button { height: 46px; } .sr-util button:not(.si, .no) { width: 46px; padding: 0; justify-content: center; } .sr-util .si::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #58d68d; } .sr-util .no { background: #f3f6f8; color: #0a0f14; }
+  .sr-hace { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 14px; border-radius: var(--rp); background: var(--suave); box-shadow: inset 0 0 0 .5px rgba(214, 230, 245, .2); font-weight: 500; transition: background .25s, color .25s; } button[aria-pressed='true'] { background: #f3f6f8; color: #0a0f14; } }
+  &[data-de='santuario'] .sr-hace button:not([aria-pressed='true']) { background: #17181b; }
+  .sr-mas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; button { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 18px; border-radius: var(--rp); background: rgba(214, 230, 245, .14); font-weight: 500; } } article.ojo .sr-mas button { background: rgba(10, 15, 20, .08); }
+  .sr-nueva { > p { color: var(--tenue); } .sr-falta { color: var(--tenue); } .sr-cobro { margin: 0; } .sq-liga { justify-self: start; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; } } .sr-par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sr-tipos { display: grid; gap: 8px; button { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; width: 100%; padding: 13px 17px; text-align: left; border-radius: var(--ri); background: var(--suave); } em { grid-row: span 2; align-self: center; font-size: 18px; font-weight: 520; } span { font-size: 14.5px; opacity: .8; } button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px #f3f6f8; } }
+  .sr-ancho { width: 100%; min-height: 46px; border-radius: var(--rp); background: var(--suave); font-weight: 490; } aside header p b { color: #eef2f5; } aside .sr-ancho + header { margin-top: 42px; }
+  .sr-pases { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+}
+@media (max-width: 860px) { .sn .sr.rn { .sr-hace button { flex-direction: column; gap: 5px; min-height: 74px; padding: 8px 4px; font-size: 14.5px; line-height: 1.1; border-radius: min(var(--rg), 20px); } .sr-par { grid-template-columns: minmax(0, 1fr); } } }

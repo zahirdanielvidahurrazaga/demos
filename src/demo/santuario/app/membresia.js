@@ -44,6 +44,7 @@ export function resumen(m) {
   const f = dice(m.proximo).toLowerCase(); const n = faltan(m.proximo);
   if (m.estado === 'pausa') return { corto: 'En pausa', largo: `No se cobra nada. Tienes ${m.guardados} ${m.guardados === 1 ? 'día guardado' : 'días guardados'} para cuando regreses.`, tono: 'gris' };
   if (m.estado === 'termina') return { corto: 'Termina pronto', largo: `Puedes entrenar hasta el ${f}. Después no se cobra nada.`, tono: 'gris' };
+  if (m.estado === 'porpagar') return { corto: 'Falta tu primer pago', largo: 'Tu registro está completo. Paga en recepción o aquí mismo y tu pase se activa.', tono: 'mal' };
   if (m.estado === 'rechazada') return { corto: 'Pago rechazado', largo: `Tu banco no aceptó el cobro. Lo volvemos a intentar el ${dice(m.otraVez).toLowerCase()}, o cambia tu tarjeta y queda listo ahorita.`, tono: 'mal' };
   if (n < 0) return { corto: 'Vencida', largo: `Venció el ${f}. Puedes pagar aquí o en recepción.`, tono: 'mal' };
   return { corto: 'Activa', largo: m.auto && m.tarjeta ? `Se renueva sola el ${f}.` : `Pagada hasta el ${f}. Se paga en recepción o aquí.`, tono: 'bien' };
@@ -59,6 +60,6 @@ export const atraso = (s, id) => Math.max(0, -faltan(s.membresias[id].proximo));
 /** En qué va, en pocas palabras, para las listas de Dirección y Recepción. */
 export function comoVa(s, id) {
   const m = s.membresias[id]; if (!m) return { t: 'Visita', tono: 'gris' }; const n = faltan(m.proximo);
-  if (m.estado === 'pausa') return { t: 'En pausa', tono: 'gris' }; if (m.estado === 'termina') return { t: 'Ya no renueva', tono: 'gris' }; if (m.estado === 'rechazada') return { t: 'Pago rechazado', tono: 'mal' }; if (n < 0) return { t: `Debe, ${-n} ${n === -1 ? 'día' : 'días'}`, tono: 'mal' };
+  if (m.estado === 'porpagar') return { t: 'Falta su primer pago', tono: 'mal' }; if (m.estado === 'pausa') return { t: 'En pausa', tono: 'gris' }; if (m.estado === 'termina') return { t: 'Ya no renueva', tono: 'gris' }; if (m.estado === 'rechazada') return { t: 'Pago rechazado', tono: 'mal' }; if (n < 0) return { t: `Debe, ${-n} ${n === -1 ? 'día' : 'días'}`, tono: 'mal' };
   return { t: m.auto && m.tarjeta ? (n === 0 ? 'Se cobra hoy' : `Se cobra en ${n} ${n === 1 ? 'día' : 'días'}`) : n === 0 ? 'Vence hoy' : `Vence en ${n} ${n === 1 ? 'día' : 'días'}`, tono: 'bien' };
 }

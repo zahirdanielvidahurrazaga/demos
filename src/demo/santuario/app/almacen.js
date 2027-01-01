@@ -19,7 +19,7 @@ import { postulacionesDeArranque, vacantesDeArranque } from './vacantes';
 
 // LO QUE COMPARTEN COACH Y CLIENTE. Vive en este navegador: lo que cambia uno le sale al otro al momento, también en otra pestaña.
 // No hay base de datos. En un gimnasio real esto va en la nube y le llega a cada quien a su teléfono.
-const LLAVE = 'santuario_seguimiento_20';
+const LLAVE = 'santuario_seguimiento_21';
 const nuevo = () => {
   const { dia, min } = ahora(); const hechas = {}; const DEJO = { emilio: 2, valeria: 1, bruno: 1 }; // series que dejaron sin hacer del último ejercicio
   const abierto = min >= 360 && min < 1290; // de noche ya no hay nadie adentro
@@ -29,7 +29,7 @@ const nuevo = () => {
   return { nace: hoyK(), semanas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.semana])), hechas, mensajes: MENSAJES, leido: { emilio: false }, notas: Object.fromEntries(CLIENTES.map((c) => [c.id, c.nota])), cambio: null, entradas: [['tomas', 12], ['hugo', 26], ['camila', 34], ['mateo', 51], ['bruno', 58], ['paola', 66], ['jorge', 72]].map(([id, m]) => ({ id, min: abierto ? Math.max(360, min - m) : 1230 - m, sale: abierto ? null : 1290 - m })),
     pagos: Object.fromEntries(SOCIOS.filter((q) => q.hoy).map((q) => [q.id, { hora: '12:05 a.m.', k: hoyK(), monto: PRECIO[q.plan], forma: 'Tarjeta', de: 'el cobro automático' }])), // los que se cobraron solos en la madrugada
     // cuentas que se crean en el sitio, visitas, inscripciones, caja, promociones, perfiles de coach y vacantes
-    cuentas: [], citas: citasDeArranque(), solicitudes: solicitudesDeArranque(), cobros: COBROS, caja: cajaDeArranque({ min }), promos: promosDeArranque(), anuncio: true, perfilesCoach: PERFILES, vacantes: vacantesDeArranque(), postulaciones: postulacionesDeArranque(), enviados: {}, coachDe: {},
+    cuentas: [], citas: citasDeArranque(), solicitudes: solicitudesDeArranque(), cobros: COBROS, caja: cajaDeArranque({ min }), promos: promosDeArranque(), anuncio: true, perfilesCoach: PERFILES, vacantes: vacantesDeArranque(), postulaciones: postulacionesDeArranque(), enviados: {}, coachDe: {}, soloPagos: true,
     avisos: AVISOS, leidos: [], fechas: fechasDeArranque(), medidas: { daniel: MEDIDAS }, membresias: miembros, equipo: EQUIPO, turnos: turnosDeArranque(), llegadas: llegadasDeArranque({ dia, min }), nomina: {}, checkin: CHECKIN(), habitos: conSueno(HABITOS_HECHOS()), consultas: [], propios: {}, plan: planesDeArranque(), comida: comidaDeArranque(), super: {}, salud: saludDeArranque(), tienda: tiendaDeArranque(), grupo: {}, voy: {}, esfuerzo: {}, evalua: EVALUACIONES(), fotos: {}, tiempos: TIEMPOS(), billetera: {}, reto: RETO, perfiles: {}, nuevos: [ines.socio], responsivas: { ...Object.fromEntries(SOCIOS.map((q, i) => [q.id, i % 6 !== 4])), ines: false }, metas: {}, fases: Object.fromEntries(Object.entries(FASES).map(([id, [nombre, va, de]]) => [id, { nombre, va, de }])) };
 };
 let estado = null; const oyen = new Set();

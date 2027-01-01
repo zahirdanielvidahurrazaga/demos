@@ -20,7 +20,7 @@ export function Marco({ de, foto, titulo, sub, paso, pasos, lado, children, falt
       {lado && <aside className="pa-lado"><img src={foto} alt="" draggable="false" /><div className="pa-marca"><LogoBarra de={de} /></div><dl>{lado.filter((x) => x && x[1]).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></aside>}
       <section className="pa-va">
         <header><div className="pa-tubo" role="img" aria-label={`Paso ${paso + 1} de ${pasos.length}: ${pasos[paso]}`}>{pasos.map((p, i) => <i key={p} className={i < paso ? 'ya' : i === paso ? 'va' : ''}><b>{p}</b></i>)}</div>{alCerrar && <button type="button" className="pa-x" aria-label="Cerrar" onClick={alCerrar}><X size={22} /></button>}</header>
-        <div ref={cuerpo} className="pa-cuerpo"><AnimatePresence mode="wait" initial={false}><M.div key={paso} className="pa-paso" initial={{ opacity: 0, x: 26 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}><h2>{titulo}</h2>{sub && <p className="pa-sub">{sub}</p>}{children}</M.div></AnimatePresence></div>
+        <div ref={cuerpo} className="pa-cuerpo"><div key={paso} className="pa-paso"><h2>{titulo}</h2>{sub && <p className="pa-sub">{sub}</p>}{children}</div></div>
         {(seguir || atras) && <footer>{falta && <p role="alert">{falta}</p>}<div>{atras && <button type="button" className="pa-boton claro" aria-label="Regresar al paso anterior" onClick={atras}><ArrowLeft size={19} /><span>Regresar</span></button>}{seguir && <button type="button" className="pa-boton" disabled={seguir.no} onClick={seguir.hacer}>{seguir.t}{!seguir.sin && <ArrowRight size={19} />}</button>}</div>{nota && <small>{nota}</small>}</footer>}
       </section>
     </div></div>

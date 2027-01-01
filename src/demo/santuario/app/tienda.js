@@ -17,7 +17,7 @@ export const PRODUCTOS = [
   { id: 'playera', tipo: 'ropa', nombre: 'Playera', precio: 480, tallas: ['CH', 'M', 'G', 'XG'], dice: 'Algodón pesado, corte recto y el símbolo al frente.' },
   { id: 'toalla', tipo: 'ropa', nombre: 'Toalla', precio: 290, dice: 'De algodón, 50 por 90 centímetros. Para entrenar y para el sauna.' },
   { id: 'agua', tipo: 'rapido', nombre: 'Agua natural', precio: 20, dice: 'Botella de 600 ml.' },
-  { id: 'electrolitos', tipo: 'rapido', nombre: 'Electrolitos', precio: 38, dice: 'Botella de 500 ml, sin azúcar.' },
+  { id: 'electrolitos', tipo: 'rapido', nombre: 'Electrolitos', precio: 38, dice: 'Lata de 355 ml, sin azúcar.' },
   { id: 'barra', tipo: 'rapido', nombre: 'Barra de proteína', precio: 45, dice: 'De cacao, 60 gramos.' },
   { id: 'p-dominada', tipo: 'programa', portada: 'dominada', nombre: 'Tu primera dominada', precio: 690, semanas: 8, dice: 'Tres días a la semana. Empieza desde cero y termina con la barbilla arriba de la barra.', dias: [['Jalón', ['escapular', 'dominadaLenta', 'remo']], ['Pierna', ['sentadilla', 'zancada', 'femoral']], ['Empuje', ['lagartija', 'fondoSolo', 'hollow']]] },
   { id: 'p-manos', tipo: 'programa', portada: 'manos', nombre: 'Parada de manos', precio: 590, semanas: 6, dice: 'Quince minutos al día. De la pared a sostenerte treinta segundos solo.', dias: [['Línea', ['hollow', 'pike', 'manos']], ['Fuerza', ['pike', 'lagartija', 'plancha']], ['Equilibrio', ['manos', 'hollow']]] },
@@ -86,7 +86,13 @@ export function compra(quien, lineas, { cupon, conSaldo = true, forma, de = 'la 
 export const conQuePaga = (s, id) => { const m = s.membresias[id]; return m?.tarjeta ? conQue(m.tarjeta) : null; };
 export const entrega = (id) => cambia((s) => { const p = s.tienda.pedidos.find((x) => x.id === id); if (p) p.estado = 'entregado'; });
 export const surte = (prod, suc, d) => cambia((s) => { const h = s.tienda.hay[prod]; h[suc] = Math.max(0, h[suc] + d); });
-export const creaCupon = (c) => cambia((s) => { s.tienda.cupones.unshift({ usos: 0, activo: true, ...c }); });
+export const guardaCupon = (c) => cambia((s) => { const l = s.tienda.cupones; const i = l.findIndex((x) => x.id === c.id); if (i < 0) l.unshift({ usos: 0, activo: true, ...c }); else l[i] = { ...l[i], ...c }; });
+/** En qué va un cupón hoy. */
+export const comoVaCupon = (c) => { const h = hoyK(); return !c.activo ? ['Apagado', 'gris'] : c.hasta < h ? ['Vencido', 'gris'] : c.desde && c.desde > h ? ['Programado', 'ojo'] : c.tope && c.usos >= c.tope ? ['Se agotó', 'gris'] : ['Activo', 'bien']; };
+export const PARA = [['visita', 'Visitas'], ['inscripcion', 'Inscripción'], ['plan', 'Primer mes'], ['todo', 'Toda la tienda'], ['equipo', 'Equipo'], ['ropa', 'Ropa'], ['programa', 'Programas']];
+/** Dirección agrega o cambia un producto. Los de origen se cambian guardando su copia en `nuevos`. */
+export const guardaProducto = (p, hay) => cambia((s) => { const l = s.tienda.nuevos; const id = p.id || `x${Date.now()}`; const i = l.findIndex((x) => x.id === id); const q = { ...p, id }; if (i < 0) l.push(q); else l[i] = q; if (hay) s.tienda.hay[id] = hay; else s.tienda.hay[id] ??= { elite: 0, santuario: 0, cancun: 0 }; });
+export const prendeProducto = (id) => cambia((s) => { const l = s.tienda.apagados; s.tienda.apagados = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; });
 export const prendeCupon = (id) => cambia((s) => { const c = s.tienda.cupones.find((x) => x.id === id); c.activo = !c.activo; });
 export const quienInvita = (s, codigo) => socios(s).find((q) => codigoDe(q) === codigo.trim().toUpperCase());
 export const llegaInvitado = (por, nombre) => cambia((s) => { s.tienda.invitados.unshift({ n: Date.now(), por, nombre, estado: 'vino', k: hoyK() }); });

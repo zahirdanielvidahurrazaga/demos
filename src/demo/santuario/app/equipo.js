@@ -66,4 +66,8 @@ export const ponPapel = (id, cual) => cambia((s) => { const e = s.equipo.find((x
 export const cambiaEmpleado = (id, campos) => cambia((s) => { Object.assign(s.equipo.find((x) => x.id === id), campos); });
 export const contrata = (v) => { const id = `e${Date.now()}`; cambia((s) => { s.equipo.push(p(id, v.nombre, v.puesto, v.de, 'hoy', '8:00', '14:00', { quincena: Number(v.quincena) || 0, ...(v.puesto === 'Coach' && { clase: 180 }) }, { papeles: { contrato: false, identificacion: false, auxilios: false }, nuevo: true })); }); return id; };
 export const daDeBaja = (id) => cambia((s) => { s.equipo = s.equipo.filter((x) => x.id !== id); });
-export const pagaNomina = (id, monto) => cambia((s) => { if (s.nomina[id]) delete s.nomina[id]; else s.nomina[id] = { k: hoyK(), hora: hora(), monto }; });
+export const FORMAS_NOMINA = ['Transferencia', 'Efectivo', 'Cheque'];
+export const pagaNomina = (id, monto, forma) => cambia((s) => { s.nomina[id] = { k: hoyK(), hora: hora(), monto, forma }; });
+export const quitaNomina = (id) => cambia((s) => { delete s.nomina[id]; delete s.enviados[`nomina-${id}`]; });
+/** Su contacto, de ejemplo. */
+export const contactoDe = (s, e) => ({ correo: e.correo || `${e.nombre.split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}@ejemplo.mx`, cel: e.cel || `22200003${String(10 + Math.max(0, s.equipo.findIndex((x) => x.id === e.id)))}` });
