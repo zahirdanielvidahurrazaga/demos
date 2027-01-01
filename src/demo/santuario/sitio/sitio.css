@@ -1,7 +1,7 @@
 /* SANTUARIO: el sitio. Prefijo st-. Negro y la letra del logo para Santuario; azul casi negro y letra muy ancha para Elite. El rojo es de la barra y de una palabra por página, en el primer título, como marcan una palabra en sus publicaciones (31-dic). */
 .st { --rojo: #d0141a; --azul: #131b23; --papel: #f4f4f2; --raya: rgba(244, 244, 242, .2); --aire: clamp(96px, 14vh, 170px); position: relative; background: #000; color: var(--papel); font-family: 'Mona Sans', sans-serif; font-size: 17px; line-height: 1.5; overflow: clip; }
-.st :is(h2, h3, p, dl, dd, ul, ol) { margin: 0; padding: 0; } .st :is(ul, ol) { list-style: none; } .st a { color: inherit; } .st em, .st i { font-style: normal; } .st u { text-decoration: none; }
-.st :is(h1, h2, h3) { font-family: 'Templo', sans-serif; font-weight: 700; letter-spacing: .008em; text-wrap: balance; } .st [id] { scroll-margin-top: calc(var(--barra, 0px) + 40px); }
+.st :is(h2, h3, p, dl, dd, ul, ol):not(:where(.pa-ventana *)) { margin: 0; padding: 0; } .st :is(ul, ol) { list-style: none; } .st a { color: inherit; } .st em, .st i { font-style: normal; } .st u { text-decoration: none; }
+.st :is(h1, h2, h3):not(:where(.pa-ventana *)) { font-family: 'Templo', sans-serif; font-weight: 700; letter-spacing: .008em; text-wrap: balance; } .st [id] { scroll-margin-top: calc(var(--barra, 0px) + 40px); }
 .st-marca { display: block; width: 100%; fill: currentColor; overflow: visible; } .st-logo { display: block; width: 100%; height: auto; }
 @keyframes st-sube { from { opacity: 0; transform: translateY(10px); } }
 .st-tubo { position: absolute; left: 0; right: 0; height: 5px; border-radius: 99px; background: linear-gradient(#e8353a, var(--rojo) 40%, #9c0c11); }
@@ -11,7 +11,7 @@
 .st-sec { padding: var(--aire) var(--sn-pad); border-top: 1px solid rgba(244, 244, 242, .12); }
 .st-tit { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 90px); align-items: start; } .st-tit :is(h2, h3) { font-size: clamp(40px, 5.2vw, 92px); line-height: 1; } .st-tit p { max-width: 34em; font-size: clamp(17px, 1.35vw, 21px); padding-top: .3em; text-wrap: pretty; }
 .st-roja { font-weight: inherit; color: #dc2f33; }
-.st-sec h3 { font-size: clamp(25px, 2.1vw, 34px); line-height: 1.05; } .st-sec p { text-wrap: pretty; }
+.st-sec h3:not(:where(.pa-ventana *)) { font-size: clamp(25px, 2.1vw, 34px); line-height: 1.05; } .st-sec p { text-wrap: pretty; }
 
 /* qué es la calistenia, y servicios */
 
@@ -40,7 +40,7 @@
 
 /* la página de cada sucursal */
 .st-suya.e { background: var(--azul); } .st-suya.c { background: #c9c7c4; color: #14161a; --raya: rgba(20, 22, 26, .26); } .st-suya.c .st-sec { border-color: rgba(20, 22, 26, .16); }
-.st-suya.e :is(h2, h3) { font-family: 'Mona Sans', sans-serif; font-stretch: var(--ancho2, 125%); font-weight: 700; letter-spacing: -.035em; } .st-suya.e .st-tit :is(h2, h3) { font-size: clamp(32px, 4vw, 70px); line-height: 1.02; } .st-suya.e .st-sec h3 { font-size: clamp(21px, 1.7vw, 28px); line-height: 1.15; letter-spacing: -.025em; } .st-suya.e .st-sigue .st-tit h2 { font-size: clamp(30px, 2.55vw, 46px); }
+.st-suya.e :is(h2, h3):not(:where(.pa-ventana *)) { font-family: 'Mona Sans', sans-serif; font-stretch: var(--ancho2, 125%); font-weight: 700; letter-spacing: -.035em; } .st-suya.e .st-tit :is(h2, h3) { font-size: clamp(32px, 4vw, 70px); line-height: 1.02; } .st-suya.e .st-sec h3:not(:where(.pa-ventana *)) { font-size: clamp(21px, 1.7vw, 28px); line-height: 1.15; letter-spacing: -.025em; } .st-suya.e .st-sigue .st-tit h2 { font-size: clamp(30px, 2.55vw, 46px); }
 .st-suya .st-prox { margin-top: 6px; font-weight: 600; } .st-suya .st-prox::before { content: ''; display: inline-block; width: 26px; height: 5px; margin-right: 12px; border-radius: 9px; background: linear-gradient(#e8353a, var(--rojo) 40%, #9c0c11); vertical-align: middle; }
 .st-abierto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 90px); margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--raya); } .st-abierto p { max-width: 38em; opacity: .86; }
 .st-gratis { margin-top: clamp(60px, 10vh, 110px); padding-top: 34px; border-top: 1px solid var(--raya); } .st .st-gratis h3 { font-size: clamp(32px, 3.6vw, 62px); line-height: 1; } .st-gratis .st-boton { margin-top: 30px; }
