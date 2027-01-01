@@ -19,11 +19,11 @@ export const EQUIPO = [
   p('andrea', 'Andrea Luna', 'Coach', 'elite', 'junio de 2024', '6:00', '13:00', { quincena: 5000, clase: 220, parte: 40 }, { nota: 'Entrenamiento personal y clases de la mañana.' }),
   p('iker', 'Iker Zamora', 'Coach', 'elite', 'septiembre de 2024', '14:00', '20:00', { quincena: 5000, clase: 220, parte: 40 }, { dias: [0, 1, 2, 3, 4, 5] }),
   p('bernardo', 'Bernardo Beltrán', 'Coach', 'elite', 'abril de 2025', '16:00', '20:00', { quincena: 3500, clase: 200, parte: 35 }, { dias: [0, 1, 2, 3], papeles: { contrato: false, identificacion: true, auxilios: true } }),
-  p('julieta', 'Julieta Mora', 'Recepción', 'elite', 'junio de 2024', '7:00', '15:00', { quincena: 5600 }),
+  p('julieta', 'Julieta Mora', 'Recepción', 'elite', 'junio de 2024', '6:00', '14:00', { quincena: 5600 }),
   p('rosa', 'Rosa Peña', 'Limpieza', 'elite', 'mayo de 2024', '10:00', '16:00', { quincena: 4200 }),
   p('renzo', 'Renzo Aguilar', 'Coach', 'cancun', 'marzo de 2026', '6:45', '20:30', { quincena: 5000, clase: 190 }, { nota: 'Hyrox y calistenia.' }),
   p('valentina', 'Valentina Cruz', 'Coach', 'cancun', 'mayo de 2026', '15:30', '20:30', { quincena: 3800, clase: 180 }, { nota: 'Kids y calistenia.' }),
-  p('omar', 'Omar Tun', 'Recepción', 'cancun', 'marzo de 2026', '7:00', '15:00', { quincena: 5000 }),
+  p('omar', 'Omar Tun', 'Recepción', 'cancun', 'marzo de 2026', '6:00', '14:00', { quincena: 5000 }),
 ];
 // El horario de Cancún se publica cada semana en su Instagram: este es DE MUESTRA y solo sale en la app y en Dirección, nunca en el sitio.
 const CANCUN = { clases: { semana: [['7:00', '8:00', 'Calistenia'], ['8:30', '9:30', 'Hyrox'], ['17:00', '18:00', 'Kids'], ['18:00', '19:00', 'Calistenia'], ['19:30', '20:30', 'Hyrox']], sabado: [['9:00', '10:30', 'Hyrox']], domingo: [] } };
@@ -34,7 +34,7 @@ export function turnosDeArranque() {
   return Object.fromEntries(Object.entries(quien).map(([suc, f]) => [suc, Object.fromEntries([0, 1, 2, 3, 4, 5].map((d) => [d, Object.fromEntries(horario(suc, d).map(([h]) => [h, f(h, d)]))]))]));
 }
 /** Los que ya llegaron hoy, según su horario y la hora que es. */
-export function llegadasDeArranque({ dia, min }) { return Object.fromEntries(EQUIPO.filter((e) => e.dias.includes(dia) && enMin(e.entra) <= min).map((e, i) => [e.id, { k: hoyK(), min: enMin(e.entra) + [-6, -3, 4, -8, 2, -1][i % 6], sale: enMin(e.sale) <= min ? enMin(e.sale) + (i % 5) : null }])); }
+export function llegadasDeArranque({ dia, min }) { return Object.fromEntries(EQUIPO.filter((e) => e.dias.includes(dia) && enMin(e.entra) <= min).map((e, i) => [e.id, { k: hoyK(), min: enMin(e.entra) - [6, 3, 9, 8, 5, 7][i % 6], sale: enMin(e.sale) <= min ? enMin(e.sale) + (i % 5) : null }])); }
 
 /** Lo que se entrena en una clase: el nombre propio de esa hora o lo que marca el programa de ese día. */
 export const queToca = (suc, dia, c) => c?.[2] || SUCURSALES[suc].programa?.[dia] || 'Calistenia';

@@ -20,9 +20,9 @@ export function agenda(x) { let c; cambia((s) => { const folio = Math.max(318, .
 export const ponCita = (id, estado) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (c) c.estado = estado; });
 export const pagaCita = (id, forma) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (!c) return; c.pago = forma; s.pagos[c.id] = { hora: ahoraEs(), k: hoyK(), monto: c.monto, forma, de: 'recepción', q: { nombre: `${c.nombre}, visita`, de: c.de } }; });
 
-/** Quién ya avisó que va a clase en estos días. DE MUESTRA: a Daniel, a Camila y a Paola se les deja sin marcar, para que se pruebe en su app. */
+/** Quién ya avisó que va a clase en estos días. DE MUESTRA: a Daniel, a Camila y a Paola se les deja sin marcar, para que se pruebe en su app; Regina es la que no ha venido esta semana. */
 export function voyDeArranque() {
   const v = {}; const h = hoyK(); const l = SOCIOS.filter((q) => !['daniel', 'camila', 'paola'].includes(q.id));
-  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 7 + d * 3 + (i >> 1)) % c.length][0]}`); }); }
+  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { if (!d && q.id === 'regina') return; const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 7 + d * 3 + (i >> 1)) % c.length][0]}`); }); }
   return v;
 }
