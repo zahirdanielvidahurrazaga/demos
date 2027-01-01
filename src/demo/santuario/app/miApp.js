@@ -11,8 +11,8 @@ const CERO = { meta: 'Por definir con tu coach', nota: '', cuenta: true, sube: [
 const deNuevo = (s, n) => ({ ...CERO, id: n.id, nombre: n.nombre, suc: n.de, de: n.de, plan: s.membresias[n.id]?.plan || n.plan, coach: n.coach || null, desde: dice(s.solicitudes.find((x) => x.socio === n.id)?.k || hoyK(), 'mes').toLowerCase() });
 /** La persona de una cuenta, o `null` si todavía no se inscribe. */
 export function yoDe(s, cuenta) { const id = cuenta?.cliente; if (!id) return null; const n = s.nuevos.find((x) => x.id === id); return Object.values(APP).find((x) => x.id === id) || (n ? deNuevo(s, n) : null); }
-/** Un cliente de ejemplo con el cobro rechazado, para enseñar la app cuando alguien no paga. `null` si en esa sucursal nadie debe. */
-export const quienDebe = (s, suc) => { const l = SOCIOS.filter((q) => q.de === suc && q.debe && !q.caja); return (l.find((q) => debe(s, q.id)) || l[0])?.id || null; };
+/** Un cliente de ejemplo con el cobro rechazado, para enseñar la app cuando alguien no paga. `null` si en esa sucursal ya nadie debe. */
+export const quienDebe = (s, suc) => SOCIOS.find((q) => q.de === suc && !q.caja && debe(s, q.id))?.id || null;
 export const yoSocio = (s, id) => { const q = SOCIOS.find((x) => x.id === id); return q ? { ...CERO, nuevo: false, id, nombre: q.nombre, suc: q.de, de: q.de, plan: s.membresias[id]?.plan || q.plan, coach: null, desde: 'agosto de 2026', meta: 'Mantener la constancia', vino: [3, 2, 3, 2], racha: 4, habil: { front: [0, 4], muscle: [0, 1], manos: [0, 20] } } : null; };
 /** Los clientes de entrenamiento personal, con los nuevos al final. */
 export const clientesDe = (s) => { const l = s.nuevos.filter((n) => n.de === 'elite' && esPersonal(s.membresias[n.id]?.plan || n.plan)); return l.length ? [...CLIENTES, ...l.map((n) => ({ ...deNuevo(s, n), meta: 'Por definir en su evaluación' }))] : CLIENTES; };

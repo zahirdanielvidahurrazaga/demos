@@ -31,6 +31,8 @@ export const cobroSolo = (id, pasa = true) => cambia((s) => {
   const m = s.membresias[id]; if (!m?.tarjeta) return; const monto = PRECIO[m.cambio || m.plan]; const con = conQue(m.tarjeta);
   if (pasa) { apunta(m, { monto, con, estado: 'pagado', solo: true }); pasaMes(m); s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma: 'Tarjeta', de: 'el cobro automático' }; } else { apunta(m, { monto, con, estado: 'rechazado', solo: true }); m.estado = 'rechazada'; m.intento = Math.min(INTENTOS, (m.intento || 0) + 1); m.otraVez = masDias(hoyK(), CADA); }
 });
+/** Para la demo: hoy le tocaba y el banco no aceptó el cobro. */
+export const simulaRechazo = (id) => { cambia((s) => { s.membresias[id].proximo = hoyK(); }); cobroSolo(id, false); };
 /** Tarjeta nueva. Si había un cobro rechazado, se intenta ahí mismo con la nueva. */
 export const ponTarjeta = (id, t) => { cambia((s) => { const m = s.membresias[id]; m.tarjeta = t; m.auto = true; }); cambia((s) => { const m = s.membresias[id]; if (m.estado !== 'rechazada') return; const monto = PRECIO[m.plan]; apunta(m, { monto, con: conQue(t), estado: 'pagado', solo: false }); pasaMes(m); s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma: 'Tarjeta', de: 'la app' }; }); };
 export const ponAuto = (id, v) => cambia((s) => { s.membresias[id].auto = v; });
