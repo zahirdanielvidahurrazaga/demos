@@ -6,7 +6,7 @@ import { hoyK } from './dia';
 // EL EQUIPO. Quién trabaja en cada sucursal, qué clases da, a qué hora llegó y cuánto se le paga. Nombres, sueldos y horarios INVENTADOS (el repo es público: aquí no va nadie real).
 // `pago`: quincena = sueldo fijo cada quincena; clase = lo que gana por cada clase que da; parte = porcentaje de sus clientes de entrenamiento personal.
 export const PUESTOS = ['Coach', 'Recepción', 'Administración', 'Limpieza'];
-export const PERMISOS = [['clientes', 'Ver clientes'], ['programas', 'Cambiar programas'], ['cobrar', 'Registrar pagos'], ['avisos', 'Mandar avisos'], ['numeros', 'Ver ingresos y sueldos']];
+export const PERMISOS = [['clientes', 'Ver clientes'], ['programas', 'Cambiar programas'], ['cobrar', 'Registrar pagos'], ['avisos', 'Enviar avisos'], ['numeros', 'Ver ingresos y sueldos']];
 const DE = { Coach: ['clientes', 'programas'], Recepción: ['clientes', 'cobrar'], Administración: ['clientes', 'programas', 'cobrar', 'avisos', 'numeros'], Limpieza: [] };
 export const permisosDe = (puesto) => DE[puesto] || [];
 const p = (id, nombre, puesto, de, desde, entra, sale, pago, mas = {}) => ({ id, nombre, puesto, de, desde, entra, sale, dias: [0, 1, 2, 3, 4], pago, permisos: DE[puesto], papeles: { contrato: true, identificacion: true, auxilios: puesto === 'Coach' }, ...mas });

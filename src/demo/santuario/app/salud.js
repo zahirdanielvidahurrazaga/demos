@@ -24,7 +24,7 @@ const prom = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 export function amanecio(id) {
   const x = D[id]; if (!x) return null; const u = (l) => l[l.length - 1]; const antes = (l) => prom(l.slice(0, -1)); const sueno = u(x.sueno); const dp = u(x.pulso) - antes(x.pulso); const dh = u(x.hrv) / antes(x.hrv) - 1;
   const mal = (sueno < 360 ? 1 : 0) + (dp > 3 ? 1 : 0) + (dh < -0.15 ? 1 : 0); const bien = (sueno >= 420 ? 1 : 0) + (dp <= 0 ? 1 : 0) + (dh >= 0 ? 1 : 0); const nivel = mal >= 2 ? 0 : bien >= 2 ? 2 : 1;
-  return { ...x, hoy: { sueno, pulso: u(x.pulso), hrv: u(x.hrv), pasos: u(x.pasos) }, usual: { sueno: Math.round(antes(x.sueno)), pulso: Math.round(antes(x.pulso)), hrv: Math.round(antes(x.hrv)) }, nivel, dice: ['Llévatela con calma', 'Vas normal', 'Descansaste bien'][nivel], coach: ['Hoy conviene quitarle una serie a cada ejercicio.', 'Puede hacer su sesión como está.', 'Está listo para la sesión completa.'][nivel] };
+  return { ...x, hoy: { sueno, pulso: u(x.pulso), hrv: u(x.hrv), pasos: u(x.pasos) }, usual: { sueno: Math.round(antes(x.sueno)), pulso: Math.round(antes(x.pulso)), hrv: Math.round(antes(x.hrv)) }, nivel, dice: ['Entrena con calma', 'Estás en tu promedio', 'Descansaste bien'][nivel], coach: ['Hoy conviene quitarle una serie a cada ejercicio.', 'Puede hacer su sesión como está.', 'Está listo para la sesión completa.'][nivel] };
 }
 /** Cómo se repartió la noche: profundo, REM y ligero, en minutos. */
 export const etapas = (m) => { const p = Math.round(m * 0.19); const r = Math.round(m * 0.23); return [['Profundo', p], ['REM', r], ['Ligero', m - p - r]]; };

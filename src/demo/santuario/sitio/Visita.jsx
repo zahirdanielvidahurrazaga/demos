@@ -31,7 +31,7 @@ export function Tramite({ arranca, alCerrar }) {
   if (paso === 0) return (
     <Marco {...marco} titulo={v.fija ? `Agenda tu visita a ${enDonde(v.de)}` : 'Agenda tu visita'} sub="Conoces las instalaciones, un coach valora tu nivel y entrenas ese mismo día. Elige cómo quieres venir." seguir={{ t: 'Elegir día y hora', hacer: () => (visita ? setPaso(1) : setFalta('Elige qué tipo de visita quieres.')) }}>
       {!v.fija && <Ops titulo="Sucursal" l={ORDEN.map((k) => [k, SUCURSALES[k].nombre])} v={v.de} pon={(de) => pon({ de, tipo: visitasDe(de).length === 1 ? visitasDe(de)[0].id : '', dia: null, hora: '', codigo: '' })} />}
-      <ul className="pa-lista">{tipos.map((x) => <li key={x.id} className={x.id === v.tipo ? 'va' : ''}><button type="button" aria-pressed={x.id === v.tipo} onClick={() => pon({ tipo: x.id, hora: '' })}><b>{x.nombre}</b><strong>{x.precio ? pesos(x.precio) : 'Gratis'}<small>{x.precio ? x.nota.toLowerCase() : 'tu primera vez'}</small></strong><span>{x.dice}</span></button>{x.id === v.tipo && <Incluye si={x.incluye} />}</li>)}</ul>
+      <ul className="pa-lista">{tipos.map((x) => <li key={x.id} className={x.id === v.tipo ? 'va' : ''}><button type="button" aria-pressed={x.id === v.tipo} onClick={() => pon({ tipo: x.id, hora: '' })}><b>{x.nombre}</b><strong>{!x.precio ? 'Gratis' : x.id === v.tipo && menos ? pesos(total) : pesos(x.precio)}<small>{!x.precio ? 'tu primera vez' : x.id === v.tipo && menos ? <>antes <s>{pesos(x.precio)}</s></> : x.nota.toLowerCase()}</small></strong><span>{x.dice}</span></button>{x.id === v.tipo && <Incluye si={x.incluye} />}</li>)}</ul>
     </Marco>
   );
   if (paso === 1) return (

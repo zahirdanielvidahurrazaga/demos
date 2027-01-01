@@ -20,7 +20,7 @@ export function pulso(s, c, dia) {
   if (s.leido[c.id] === false) return { orden: 1, texto: 'Te escribió', ve: 'mensajes' };
   if (c.nuevo && !Object.keys(s.semanas[c.id] || {}).length) return { orden: 1, texto: 'Se acaba de inscribir, falta su evaluación', ve: 'ficha', nuevo: true };
   if (debia >= 1 && !hechas) return { orden: 2, texto: 'No ha venido esta semana', ve: 'mensajes' };
-  const q = s.checkin[c.id]; if (q && !q.leido) return { orden: 3, texto: q.molestia === 2 ? 'Mandó su check-in: le duele algo' : 'Mandó su check-in', ve: 'revision' };
+  const q = s.checkin[c.id]; if (q && !q.leido) return { orden: 3, texto: q.molestia === 2 ? 'Envió su check-in: le duele algo' : 'Envió su check-in', ve: 'revision' };
   const m = s.membresias[c.id]; if (m && !m.auto && faltan(m.proximo) <= 5) return { orden: 3, texto: 'Su plan está por vencer', ve: 'ficha' };
   if (x?.acabo) return { orden: 5, texto: 'Ya terminó la de hoy' };
   return x ? { orden: 4, texto: `Hoy le toca ${x.titulo.toLowerCase()}` } : { orden: 6, texto: 'Hoy descansa' };

@@ -28,9 +28,12 @@ export const AVISO_CARTA = 'Texto de ejemplo. El definitivo lo redacta o lo revi
 
 /** Una firma de ejemplo para quien ya estaba inscrito: siempre la misma para el mismo nombre. */
 export function garabato(nombre) {
-  let q = [...nombre].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 99991, 7); const r = () => { q = (q * 48271) % 2147483647; return q / 2147483647; }; const n = 5 + Math.floor(r() * 3); const t = []; let x = 90;
-  for (let i = 0; i <= n * 14; i += 1) { const k = i / 14; x += 7.5 + Math.sin(k * 6.28) * 4; const alto = k < 1 ? 105 : 34 + 30 * Math.abs(Math.sin(k * 2.1 + r() * 0.05)); t.push([x, 170 - Math.sin(k * 6.28) * alto - k * 5]); }
-  return { w: 1000, h: 320, trazos: [t, [[70, 246], [x * 0.55, 226 + r() * 14], [x + 70, 216]]] };
+  let q = [...nombre].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 99991, 7); const r = () => { q = (q * 48271) % 2147483647; return q / 2147483647; };
+  const [uno, dos] = nombre.toLowerCase().split(' '); const alto = (c) => (/[ltdbhfk]/.test(c) ? 74 : /[gjpqy]/.test(c) ? -58 : 24 + r() * 11);
+  const traza = (x0, letras, mayor) => { const t = []; let x = x0; letras.forEach((h, i) => { const sig = letras[i + 1] ?? h * 0.5; const ancho = i ? 34 + r() * 12 : mayor * 0.5; for (let p = i ? 0 : 3; p < 16; p += 1) { const u = p / 16; const a = Math.abs(h) * (1 - u) + Math.abs(sig) * u; const baja = h < 0 && u > 0.35 ? -h * Math.sin((u - 0.35) * 4.83) : 0; const y = a * Math.sin(u * 6.283 - 1.57) * -1; const fx = x + u * ancho - Math.sin(u * 6.283) * ancho * 0.44; t.push([fx + (180 - (178 - a + y)) * 0.3, 178 - a + y + baja]); } x += ancho; }); return [t, x]; };
+  const [a, x1] = traza(160, [112, ...[...uno.slice(1, 7)].map(alto)], 150); const [b] = dos ? traza(x1 + 54, [96, ...[...dos.slice(1, 6)].map(alto)], 130) : [[]];
+  const [px, py] = (dos ? b : a).at(-1); const c = [[px, py], [px + 150, py + 6], [px - 60, 268], [132, 236]]; const raya = Array.from({ length: 34 }, (_, i) => { const u = i / 33; const v = 1 - u; return [0, 1].map((k) => v * v * v * c[0][k] + 3 * v * v * u * c[1][k] + 3 * v * u * u * c[2][k] + u * u * u * c[3][k]); });
+  return { w: 1000, h: 320, trazos: [a, b, raya].filter((t) => t.length).map((t) => t.map(([x, y]) => [Math.round(x), Math.round(y)])) };
 }
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 /** Todo lo del alta de un cliente: desde cuándo está, qué día paga, sus datos, su inscripción, su anualidad y su carta. Lo de los clientes de muestra se calcula; lo de quien se inscribe en la demo viene de su solicitud. */

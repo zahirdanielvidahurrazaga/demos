@@ -1,6 +1,5 @@
 import { cambia, hora, socios } from './almacen';
 import { deK, hoyK, masDias } from './dia';
-import { conQue } from './membresia';
 
 // LA TIENDA: productos que se recogen en recepción, programas que se abren en la app, cupones y el código para invitar. Lo que se compra en la app baja del inventario, sale en Recepción por entregar y entra al corte del día.
 // PRECIOS, EXISTENCIAS Y PEDIDOS INVENTADOS, y el cobro es de prueba. Ojo en producción: Apple deja cobrar con tarjeta lo que se recoge en el gimnasio; los programas digitales, dentro de la app de iPhone, van con la compra de Apple.
@@ -21,7 +20,7 @@ export const PRODUCTOS = [
   { id: 'barra', tipo: 'rapido', nombre: 'Barra de proteína', precio: 45, dice: 'De cacao, 60 gramos.' },
   { id: 'p-dominada', tipo: 'programa', portada: 'dominada', nombre: 'Tu primera dominada', precio: 690, semanas: 8, dice: 'Tres días a la semana. Empieza desde cero y termina con la barbilla arriba de la barra.', dias: [['Jalón', ['escapular', 'dominadaLenta', 'remo']], ['Pierna', ['sentadilla', 'zancada', 'femoral']], ['Empuje', ['lagartija', 'fondoSolo', 'hollow']]] },
   { id: 'p-manos', tipo: 'programa', portada: 'manos', nombre: 'Parada de manos', precio: 590, semanas: 6, dice: 'Quince minutos al día. De la pared a sostenerte treinta segundos solo.', dias: [['Línea', ['hollow', 'pike', 'manos']], ['Fuerza', ['pike', 'lagartija', 'plancha']], ['Equilibrio', ['manos', 'hollow']]] },
-  { id: 'p-muscle', tipo: 'programa', portada: 'muscle', nombre: 'Primer muscle up', precio: 790, semanas: 10, dice: 'Tres días a la semana. Pide diez dominadas y diez fondos seguidos.', dias: [['Jalón explosivo', ['dominada', 'muscle', 'remo']], ['Empuje', ['fondo', 'fondoSolo', 'pike']], ['Centro', ['frontAhora', 'piernas', 'hollow']]] },
+  { id: 'p-muscle', tipo: 'programa', portada: 'muscle', nombre: 'Primer muscle up', precio: 790, semanas: 10, dice: 'Tres días a la semana. Requiere diez dominadas y diez fondos seguidos.', dias: [['Jalón explosivo', ['dominada', 'muscle', 'remo']], ['Empuje', ['fondo', 'fondoSolo', 'pike']], ['Centro', ['frontAhora', 'piernas', 'hollow']]] },
 ];
 export const PROD = Object.fromEntries(PRODUCTOS.map((p) => [p.id, p]));
 /** Suma a la lista los productos que agrega Dirección. */
@@ -64,7 +63,7 @@ const vale = (c, l) => c.para === 'todo' || PROD[l.id].tipo === c.para;
 /** Revisa un cupón contra lo que hay en la bolsa: cuánto quita o por qué no pasa. */
 export function revisa(s, codigo, lineas, quien) {
   const c = s.tienda.cupones.find((x) => x.id === codigo.trim().toUpperCase()); if (!c) return { mal: 'Ese cupón no existe. Revisa cómo está escrito.' };
-  if (!c.activo) return { mal: 'Ese cupón ya no está activo.' }; if (c.desde && c.desde > hoyK()) return { mal: 'Ese cupón todavía no empieza.' }; if (['visita', 'inscripcion', 'plan'].includes(c.para)) return { mal: 'Ese código es para inscripciones y visitas, no para la tienda.' }; if (c.en && c.en !== 'todas' && quien && c.en !== quien.de) return { mal: 'Ese cupón es de otra sucursal.' }; if (c.hasta < hoyK()) return { mal: 'Ese cupón ya venció.' }; if (c.tope && c.usos >= c.tope) return { mal: 'Ese cupón ya se acabó.' };
+  if (!c.activo) return { mal: 'Ese cupón ya no está activo.' }; if (c.desde && c.desde > hoyK()) return { mal: 'Ese cupón todavía no empieza.' }; if (['visita', 'inscripcion', 'plan'].includes(c.para)) return { mal: 'Ese código es para inscripciones y visitas, no para la tienda.' }; if (c.en && c.en !== 'todas' && quien && c.en !== quien.de) return { mal: 'Ese cupón es de otra sucursal.' }; if (c.hasta < hoyK()) return { mal: 'Ese cupón ya venció.' }; if (c.tope && c.usos >= c.tope) return { mal: 'Ese cupón llegó a su límite de usos.' };
   if (quien && s.tienda.pedidos.some((p) => p.cupon === c.id && p.quien.id === quien.id)) return { mal: 'Ya usaste ese cupón.' }; if (c.racha && quien && (quien.racha ?? 0) < c.racha) return { mal: `Ese cupón se gana con ${c.racha} semanas seguidas.` };
   const base = sub(lineas.filter((l) => vale(c, l))); if (!base) return { c, mal: `Ese cupón es solo para ${c.para === 'ropa' ? 'ropa' : c.para === 'equipo' ? 'equipo' : 'programas'}.` };
   return { c, menos: c.tipo === '%' ? Math.round((base * c.valor) / 100) : Math.min(base, c.valor) };
@@ -84,7 +83,6 @@ export function compra(quien, lineas, { cupon, conSaldo = true, forma, de = 'la 
     if (q.total && !debe) s.pagos[`t${id}`] = { hora: hora(), k: hoyK(), monto: q.total, forma: con === 'Apple Pay' ? 'Tarjeta' : con, de, q: { nombre: `${quien.nombre}, tienda`, de: quien.de } };
   }); return id;
 }
-export const conQuePaga = (s, id) => { const m = s.membresias[id]; return m?.tarjeta ? conQue(m.tarjeta) : null; };
 /** Se entrega en recepción. Si quedó por pagar, `forma` es cómo lo paga ahí. */
 export const entrega = (id, forma) => cambia((s) => { const p = s.tienda.pedidos.find((x) => x.id === id); if (!p) return; p.estado = 'entregado'; if (p.debe) { delete p.debe; p.forma = forma || 'Efectivo'; s.pagos[`t${id}`] = { hora: hora(), k: hoyK(), monto: p.total, forma: p.forma, de: 'recepción', q: { nombre: `${p.quien.nombre}, tienda`, de: p.quien.de } }; } });
 /** Lo que se ve en la tienda de la app: sin lo del mostrador ni lo que apagó Dirección. */

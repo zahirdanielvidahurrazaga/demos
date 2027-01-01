@@ -38,7 +38,7 @@ const LINEAS = [['peso', 'Peso', 'kg'], ['grasa', 'Grasa', '%'], ['musculo', 'M�
 /** Sus medidas en Avances: la línea de las últimas mediciones y cada una por fecha. */
 export function Medidas({ yo, s, alPesar }) {
   const [que, setQue] = useState('peso'); const [punto, setPunto] = useState(null); const [ve, setVe] = useState(null); const l = s.medidas[yo.id] || []; const alto = altoDe(s, yo.id) || 168; const [, nombre, u] = LINEAS.find(([k]) => k === que);
-  if (!l.length) return <section className="sc-tarjeta"><h2>Tu peso y composición</h2><p>Súbete a la báscula de recepción y aquí salen tu peso, tu grasa, tu músculo y cinco datos más.</p><button type="button" className="sc-boton" onClick={alPesar}><Icono de="bascula" t={20} />Pesarme por primera vez</button></section>;
+  if (!l.length) return <section className="sc-tarjeta"><h2>Tu peso y composición</h2><p>Súbete a la báscula de recepción y aquí aparecen tu peso, tu grasa, tu músculo y cinco datos más.</p><button type="button" className="sc-boton" onClick={alPesar}><Icono de="bascula" t={20} />Pesarme por primera vez</button></section>;
   const q = l.slice(-6); const vs = q.map((m) => m[que]); const lo = Math.min(...vs); const hi = Math.max(...vs); const X = (i) => 18 + (i * 304) / Math.max(1, q.length - 1); const Y = (v) => 78 - ((v - lo) / (hi - lo || 1)) * 52; const en = punto === null || punto >= q.length ? q.length - 1 : punto;
   return (
     <section className="sc-tarjeta bs-medidas"><h2>Tu peso y composición</h2><div className="sc-tramos" role="group" aria-label="Qué ver">{LINEAS.map(([k, t]) => <button key={k} type="button" aria-pressed={que === k} onClick={() => { toque(); setQue(k); }}>{t}</button>)}</div>

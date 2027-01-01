@@ -45,7 +45,7 @@ export function resumen(m) {
   if (m.estado === 'pausa') return { corto: 'En pausa', largo: `No se cobra nada. Tienes ${m.guardados} ${m.guardados === 1 ? 'día guardado' : 'días guardados'} para cuando regreses.`, tono: 'gris' };
   if (m.estado === 'termina') return { corto: 'Termina pronto', largo: `Puedes entrenar hasta el ${f}. Después no se cobra nada.`, tono: 'gris' };
   if (m.estado === 'porpagar') return { corto: 'Falta tu primer pago', largo: 'Tu registro está completo. Paga en recepción o aquí mismo y tu pase se activa.', tono: 'mal' };
-  if (m.estado === 'rechazada') return { corto: 'Pago rechazado', largo: `Tu banco no aceptó el cobro. Lo volvemos a intentar el ${dice(m.otraVez).toLowerCase()}, o cambia tu tarjeta y queda listo ahorita.`, tono: 'mal' };
+  if (m.estado === 'rechazada') return { corto: 'Pago rechazado', largo: `Tu banco no aceptó el cobro. Lo volvemos a intentar el ${dice(m.otraVez).toLowerCase()}, o cambia tu tarjeta para pagar en este momento.`, tono: 'mal' };
   if (n < 0) return { corto: 'Vencida', largo: `Venció el ${f}. Puedes pagar aquí o en recepción.`, tono: 'mal' };
   return { corto: 'Activa', largo: m.auto && m.tarjeta ? `Se renueva sola el ${f}.` : `Pagada hasta el ${f}. Se paga en recepción o aquí.`, tono: 'bien' };
 }

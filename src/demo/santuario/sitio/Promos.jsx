@@ -17,7 +17,7 @@ const pide = () => new URLSearchParams(window.location.search).get('ve') === 'pr
 export default function Promos({ en, alEntrar, alTienda }) {
   const s = useSeguimiento(); const caja = useRef(null); const l = promosDeHoy(s, en); const [i, setI] = useState(0); const [copio, setCopio] = useState(''); const n = l.length; const p = l[Math.min(i, n - 1)]; const hay = useRef(n); useEffect(() => { hay.current = s.anuncio ? n : 0; });
   useEffect(() => {
-    const abre = () => { setI(0); setCopio(''); if (!caja.current.open) caja.current.showModal(); }; window.addEventListener('sn-promos', abre); let visto = false; try { visto = !!sessionStorage.getItem('santuario_promos'); } catch { /* sin permiso para guardar */ }
+    const abre = () => { setI(0); setCopio(''); if (!caja.current.open) { caja.current.showModal(); caja.current.focus(); } }; window.addEventListener('sn-promos', abre); let visto = false; try { visto = !!sessionStorage.getItem('santuario_promos'); } catch { /* sin permiso para guardar */ }
     const t = (pide() || (!visto && !limpio())) && setTimeout(() => { if (!hay.current || document.querySelector('dialog[open]')) return; try { sessionStorage.setItem('santuario_promos', '1'); } catch { /* sale otra vez */ } abre(); }, pide() ? 300 : 3200);
     return () => { window.removeEventListener('sn-promos', abre); clearTimeout(t); };
   }, []);
@@ -25,7 +25,7 @@ export default function Promos({ en, alEntrar, alTienda }) {
   const copia = async () => { try { await navigator.clipboard.writeText(p.codigo); } catch { /* sin permiso: el código se lee en pantalla */ } setCopio(p.codigo); };
   const usa = () => { cierra(); const de = p.de === 'todas' ? en || 'elite' : p.de; const cupon = s.tienda.cupones.find((c) => c.id === p.codigo); if (p.boton === 'visita') pideVisita({ de, codigo: p.codigo, tipo: cupon?.solo || '', fija: p.de !== 'todas' }); else if (p.boton === 'inscripcion') pideInscripcion({ de, codigo: p.codigo, fija: p.de !== 'todas' }); else if (p.boton === 'tienda') alTienda(de); else alEntrar(de); };
   return (
-    <dialog ref={caja} className={`sx-promos ${p?.de || ''}`} aria-label="Promociones" onClick={(e) => e.target === caja.current && cierra()}>
+    <dialog ref={caja} tabIndex={-1} className={`sx-promos ${p?.de || ''}`} aria-label="Promociones" onClick={(e) => e.target === caja.current && cierra()}>
       {p ? <div>
         <button type="button" className="sx-x" aria-label="Cerrar" onClick={cierra}><X size={22} /></button>
         <div className="sx-foto" key={`f${p.id}`}><img src={p.foto} alt="" draggable="false" /></div>

@@ -8,14 +8,14 @@ import Icono from './Iconos';
 import { HORAS, ahorita, dice } from '../dia';
 
 // COMUNIDAD. Lo que se hace junto con los demás: el reto (Santuario), quién está ahorita, las fechas del gimnasio e invitar a alguien. En Santuario y en Cancún es una pestaña; en Elite se abre desde Hoy.
-const NIVEL = { tranquilo: 'Está tranquilo', normal: 'Hay gente, pero se entrena bien', lleno: 'Está lleno' };
+const NIVEL = { tranquilo: 'Poca gente', normal: 'Afluencia media', lleno: 'Mucha gente' };
 const horaCorta = (h) => hora(`${h}:00`, true);
 export function BarrasGente({ a }) { return <div className="sc-barras" role="img" aria-label="Personas por hora">{HORAS.map((h, k) => <i key={h} className={k === a.i ? 'ya' : ''} style={{ '--v': a.g[k] / a.max }}>{(h % 3 === 0) && <span>{horaCorta(h).replace('.m.', 'm')}</span>}</i>)}</div>; }
 export function Gente({ s, t, suc }) {
   const a = ahorita(suc, t); const n = adentro(s, suc); const antes = !a.abierto && a.i < 0 && a.calma !== null; const manana = antes ? a : ahorita(suc, { dia: (t.dia + 1) % 7, min: 0 });
   return (
     <section className="sc-tarjeta"><h2>Quién está entrenando</h2>
-      <p>{a.abierto ? <><b>{n === 0 ? 'Nadie en este momento' : n === 1 ? 'Una persona en este momento' : `${n} personas en este momento`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` ${antes ? 'Hoy' : 'Mañana'} lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
+      <p>{a.abierto ? <><b>{n === 0 ? 'Nadie en este momento' : n === 1 ? 'Una persona en este momento' : `${n} personas en este momento`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Está cerrado en este momento.</b>{manana.calma !== null && ` ${antes ? 'Hoy' : 'Mañana'} lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
   );
 }
 /** Lo que viene: a los eventos se les dice «Voy»; abajo, los días que cierra. */
@@ -35,5 +35,5 @@ export function LineaComunidad({ s, t, suc, fechas, alAbrir }) {
 }
 export default function Comunidad({ yo, s, t, fechas, alInvita }) {
   const reto = yo.suc === 'santuario';
-  return <><header className="sc-alto"><h1>Comunidad</h1><p>{reto ? 'Entrena con los demás, súmate al reto y trae a quien quieras.' : 'Ve quién está, súmate a lo que viene y trae a quien quieras.'}</p></header>{reto && <Reto yo={yo} />}<Fechas yo={yo} s={s} fechas={fechas} /><Gente s={s} t={t} suc={yo.suc} /><Invita alInvita={alInvita} /></>;
+  return <><header className="sc-alto"><h1>Comunidad</h1><p>{reto ? 'Entrena con los demás, súmate al reto y invita a quien quieras.' : 'Ve quién está, súmate a lo que viene y invita a quien quieras.'}</p></header>{reto && <Reto yo={yo} />}<Fechas yo={yo} s={s} fechas={fechas} /><Gente s={s} t={t} suc={yo.suc} /><Invita alInvita={alInvita} /></>;
 }
