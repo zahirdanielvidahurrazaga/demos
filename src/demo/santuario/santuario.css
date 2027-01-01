@@ -47,3 +47,5 @@ html.sn-quieto { overflow: hidden; } html.sn-quieto body { padding-right: var(--
 @media (max-width: 380px) { .sn .sn-cab .sn-cita { display: none; } }
 @media (max-width: 860px), (max-aspect-ratio: 9/10) { .snb-pie { display: grid; gap: 16px; padding: 40px var(--sn-pad) calc(20px + env(safe-area-inset-bottom, 0px)); } .snb-pie h1 { font-size: 23px; } .snb-pie p { display: none; } .snb-botones { display: grid; grid-template-columns: 1fr 1fr; } .snb-botones .st-boton { height: 50px; padding: 0 12px; font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .sn *, .sn *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* lo oculto se queda oculto aunque una regla de botones le ponga otra forma */
+.sn [hidden] { display: none !important; }
