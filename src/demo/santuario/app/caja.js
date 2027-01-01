@@ -1,11 +1,11 @@
 import { cambia, hora } from './almacen';
-import { hoyK, masDias } from './dia';
+import { habilHace, hoyK } from './dia';
 
 // LA CAJA DE CADA SUCURSAL, con el mismo recorrido que usamos en pilates: se abre contando el fondo, se cobra, se apuntan entradas y salidas de efectivo y se cierra contando otra vez. El corte compara lo contado con lo que debería haber.
 // CANTIDADES DE EJEMPLO. Sin caja abierta, Recepción no cobra.
 export const BILLETES = [1000, 500, 200, 100, 50, 20]; export const MONEDAS = [10, 5, 2, 1];
 export const cajaDeArranque = ({ min }) => {
-  const h = hoyK(); const abre = min >= 360 && min < 1290; const corte = (n, quien, fondo, e, t, tr, dif = 0) => ({ id: `k${n}${quien}`, k: masDias(h, -n), abre: '6:04 a.m.', cierra: '9:12 p.m.', quien, fondo, efectivo: e, tarjeta: t, transferencia: tr, entradas: 0, salidas: 0, esperado: fondo + e, contado: fondo + e + dif, diferencia: dif, nota: dif ? 'Faltó cambio de una venta de agua.' : '' });
+  const h = hoyK(); const abre = min >= 360 && min < 1290; const corte = (n, quien, fondo, e, t, tr, dif = 0) => ({ id: `k${n}${quien}`, k: habilHace(n), abre: '6:04 a.m.', cierra: '9:12 p.m.', quien, fondo, efectivo: e, tarjeta: t, transferencia: tr, entradas: 0, salidas: 0, esperado: fondo + e, contado: fondo + e + dif, diferencia: dif, nota: dif ? 'Faltó cambio de una venta de agua.' : '' });
   const de = (quien, fondo, cortes) => ({ abierta: abre ? { k: h, hora: '6:02 a.m.', quien, fondo, movs: [] } : null, cortes });
   return { elite: de('Julieta Mora', 1500, [corte(1, 'Julieta Mora', 1500, 4620, 17800, 3800), corte(2, 'Julieta Mora', 1500, 3980, 20400, 0), corte(3, 'Julieta Mora', 1500, 5210, 9200, 10000)]), santuario: de('Fernanda Rueda', 1000, [corte(1, 'Fernanda Rueda', 1000, 6350, 8250, 1450, -50), corte(2, 'Fernanda Rueda', 1000, 4700, 6600, 0), corte(3, 'Fernanda Rueda', 1000, 7100, 4950, 1650)]), cancun: de('Omar Tun', 800, [corte(1, 'Omar Tun', 800, 3300, 2900, 0), corte(2, 'Omar Tun', 800, 2150, 4350, 0)]) };
 };
