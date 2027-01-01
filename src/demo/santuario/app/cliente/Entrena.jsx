@@ -8,7 +8,7 @@ import { mueveDescanso, trasSerie, useDescanso } from './rutina';
 
 // EL MODO ENTRENAR. Un ejercicio a la vez, en grande, para leerlo desde el piso: la serie que sigue, el descanso con reloj y, al terminar, qué tan pesada estuvo la sesión (eso lo ve el coach).
 // La pantalla no se apaga mientras está abierto, si el teléfono lo permite.
-const reloj = (seg) => `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+const foto_ = (id) => (HAY.has(id) ? id : null); const reloj = (seg) => `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
 const NIVEL = ['Muy ligera', 'Ligera', 'Bien', 'Pesada', 'Al límite'];
 
 function useSegundos(corre) { const [t, setT] = useState(0); useEffect(() => { if (!corre) return undefined; const i = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(i); }, [corre]); return t; }
@@ -20,7 +20,7 @@ function Descanso({ seg, sigue, alAcabar }) {
   useDescanso((q) => { if (q === 'sigue') alAcabar(); else { fin.current += q * 1000; setTotal((x) => x + q); } });
   return (
     <div className="ce-descansa"><div className="ce-aro" role="timer"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="92" pathLength="1" style={{ strokeDashoffset: 1 - queda / total }} /></svg><span>Descansa</span><b>{reloj(queda)}</b></div>
-      <p>Sigue <b>{sigue}</b></p><div className="ce-dos"><button type="button" onClick={() => mueveDescanso(15)}>15 segundos más</button><button type="button" className="lleno" onClick={() => mueveDescanso('sigue')}>Ya, seguir</button></div></div>
+      <p>Sigue <b>{sigue}</b></p><div className="ce-dos"><button type="button" onClick={() => mueveDescanso(15)}>15 segundos más</button><button type="button" className="lleno" onClick={() => mueveDescanso('sigue')}>Continuar</button></div></div>
   );
 }
 
@@ -34,9 +34,9 @@ export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, 
     <section className="ce-entrena" role="dialog" aria-modal="true" aria-label="Entrenando">
       <header><button type="button" aria-label="Salir" onClick={alCerrar}><X size={24} /></button><div className="ce-tramos" aria-label={`${van} de ${total} series`}>{lista.map((q, k) => <i key={q.nombre + k} style={{ flexGrow: q.series }}><i style={{ transform: `scaleX(${Math.min(1, q.hechas / q.series)})` }} /></i>)}</div><button type="button" className="ce-tiempo" aria-label={quieto ? 'Seguir el reloj' : 'Detener el reloj'} onClick={() => setQuieto((q) => !q)}>{quieto ? <Pause size={15} fill="currentColor" /> : null}{reloj(t)}</button></header>
       {i < 0 ? (
-        <div className="ce-fin"><i className="ce-palomita"><Check size={46} strokeWidth={3} /></i><h2>Sesión completa</h2><dl><div><dt>Tiempo</dt><dd>{reloj(t)}</dd></div><div><dt>Series</dt><dd>{van}</dd></div><div><dt>Ejercicios</dt><dd>{lista.length}</dd></div></dl>
+        <div className="ce-fin"><i className="ce-palomita"><Check size={46} strokeWidth={3} /></i><h2>Sesión completa</h2><p>{titulo}</p><dl><div><dt>Tiempo</dt><dd>{reloj(t)}</dd></div><div><dt>Series</dt><dd>{van}</dd></div><div><dt>Ejercicios</dt><dd>{lista.length}</dd></div></dl>
           <fieldset><legend>¿Qué tan pesada estuvo?</legend><div>{NIVEL.map((n, k) => <button key={n} type="button" aria-pressed={nivel === k} aria-label={n} onClick={() => { toque(); setNivel(k); }}>{k + 1}</button>)}</div><p>{nivel === null ? `Con esto ${quien} ajusta tu siguiente sesión.` : NIVEL[nivel]}</p></fieldset>
-          <button type="button" className="ce-hecha" disabled={nivel === null} onClick={() => alGuardar({ min: Math.max(1, Math.round(t / 60)), nivel })}>Guardar</button></div>
+          <button type="button" className="ce-hecha" disabled={nivel === null} onClick={() => alGuardar({ min: Math.max(1, Math.round(t / 60)), seg: t, nivel, ejs: lista.map((q) => ({ id: foto_(q.id), nombre: q.nombre, series: q.series, meta: q.meta, peso: q.peso || '' })) })}>Guardar y ver mi historia</button></div>
       ) : pausa ? <Descanso key={van} seg={pausa.seg} sigue={pausa.sigue} alAcabar={() => setPausa(null)} /> : (
         <div className={`ce-ahora ${foto ? 'con-foto' : ''}`} key={foto ? i : `${i}${x.hechas}`}><p>{titulo}. Ejercicio {i + 1} de {lista.length}</p><h2>{x.nombre}</h2>{foto ? <div className="ce-pose cine"><Clip key={foto} id={foto} /></div> : <Aro series={x.series} hechas={x.hechas} />}<dl>{foto && <div><dt>Serie</dt><dd>{x.hechas + 1}<small> de {x.series}</small></dd></div>}<div className={!foto && !x.peso ? 'ancho meta' : ''}><dt>Meta</dt><dd>{x.meta.split(' ')[0]}<small> {x.meta.split(' ').slice(1).join(' ')}</small></dd></div>{x.peso && <div className={foto ? 'ancho' : 'peso'}><dt>{x.pesoDice || 'Peso'}</dt><dd>{x.peso}</dd></div>}</dl>
           {x.nota && <p className="ce-nota">{x.de && <b>{x.de}: </b>}{x.nota}</p>}<button type="button" className="ce-hecha" onClick={hecha}><Check size={26} strokeWidth={3} />Serie hecha</button></div>

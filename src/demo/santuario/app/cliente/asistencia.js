@@ -5,7 +5,7 @@ const ORDEN = [[0, 2, 4, 1, 3, 5], [0, 1, 3, 4, 2, 5], [1, 2, 4, 0, 3, 5]];
 /** Los días de esta semana en que ya vino, contando hoy si ya entrenó. En Elite salen de sus series marcadas. */
 export function estaSemana(yo, s, dia) {
   const h = hoyK(); const hizo = (s.esfuerzo[yo.id] || []).some((q) => q.k === h);
-  const l = yo.suc === 'elite' ? Object.entries(s.hechas[yo.id] || {}).filter(([, x]) => x?.some((f) => f?.n)).map(([k]) => Number(k)) : [0, 1, 2, 3, 4, 5].filter((d) => d < dia && (d + yo.racha) % 3 !== 2 && !diaCerrado(masDias(h, d - dia)));
+  const l = yo.nuevo && yo.suc !== 'elite' ? [] : yo.suc === 'elite' ? Object.entries(s.hechas[yo.id] || {}).filter(([, x]) => x?.some((f) => f?.n)).map(([k]) => Number(k)) : [0, 1, 2, 3, 4, 5].filter((d) => d < dia && (d + yo.racha) % 3 !== 2 && !diaCerrado(masDias(h, d - dia)));
   return hizo && !l.includes(dia) ? [...l, dia] : l;
 }
 /** Cinco semanas, un cuadro por día, y cuántos días suman las últimas cuatro y las cinco. */

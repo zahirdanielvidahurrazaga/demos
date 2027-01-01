@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { AnimatePresence, motion as M } from 'framer-motion';
-import { Check, Download, FileText, Plus, Receipt, Send, X } from 'lucide-react';
+import { Check, Download, FileText, Plus, Receipt, Send, Share2, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { DIAS, hora, pesos } from '../../sucursales';
 import { enMin } from '../../sitio/piezas';
-import { CLIENTES, PRECIO } from '../datos';
+import { PRECIO } from '../datos';
+import { clientesDe } from '../miApp';
 import { FORMAS_NOMINA, PERMISOS, PUESTOS, andaEn, cambiaEmpleado, checa, clasesQueDa, contactoDe, contrata, daDeBaja, horario, nomina, pagaNomina, permisosDe, ponPapel, ponPermiso, ponTurno, primero, queToca, quitaNomina } from '../equipo';
 import { completo, guardaPerfil, perfilDe } from '../perfiles';
 import { ESTADOS, guardaVacante, ponPostulacion, prendeVacante, quitaVacante } from '../vacantes';
@@ -12,6 +13,7 @@ import { mandaPapel } from '../enviados';
 import { deK, dice, hoyK } from '../dia';
 import { docNomina } from '../../papeles/docs';
 import { VerPapel } from '../../papeles/Papel';
+import { HistoriaHorario } from '../historia/Historia';
 import { TRES, bajaTabla, cuales, donde, nom } from './comun';
 import { De, Parte } from './piezas';
 import './equipo.css';
@@ -22,7 +24,7 @@ const siglas = (n) => n.split(' ').slice(0, 2).map((x) => x[0]).join(''); const 
 const dias = (l) => (l.length === 5 && l[4] === 4 ? 'Lunes a viernes' : l.length === 6 ? 'Lunes a sábado' : l.length === 4 && l[3] === 3 ? 'Lunes a jueves' : l.map((d) => DIAS[d].slice(0, 3)).join(', '));
 
 function Ficha({ s, e, t, alCerrar, alCoach }) {
-  const clases = clasesQueDa(s, e.id); const n = nomina(s, e, CLIENTES, PRECIO); const a = andaEn(s, e, t); const l = s.llegadas[e.id]; const [seguro, setSeguro] = useState(false); const suyos = CLIENTES.filter((c) => c.coach === e.id); const f = e.puesto === 'Coach' ? perfilDe(s, e.id) : null; const va = f && completo(f); const con = contactoDe(s, e);
+  const clases = clasesQueDa(s, e.id); const n = nomina(s, e, clientesDe(s), PRECIO); const a = andaEn(s, e, t); const l = s.llegadas[e.id]; const [seguro, setSeguro] = useState(false); const suyos = clientesDe(s).filter((c) => c.coach === e.id); const f = e.puesto === 'Coach' ? perfilDe(s, e.id) : null; const va = f && completo(f); const con = contactoDe(s, e);
   return (
     <M.aside className="sq-ficha" key={e.id} initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 50, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}>
       <button type="button" className="sq-x" aria-label="Cerrar" onClick={alCerrar}><X size={20} /></button>
@@ -59,9 +61,9 @@ function Personas({ s, t, de, alCoach }) {
   );
 }
 function Turnos({ s, t, de }) {
-  const [suc, setSuc] = useState(de === 'todas' ? 'santuario' : de); const [en, setEn] = useState(null); const coaches = s.equipo.filter((e) => e.puesto === 'Coach'); const horas = [...new Set([0, 1, 2, 3, 4, 5].flatMap((d) => horario(suc, d).map(([h]) => h)))].sort((a, b) => enMin(a) - enMin(b)); const sin = [0, 1, 2, 3, 4, 5].flatMap((d) => horario(suc, d).map(([h]) => coaches.find((c) => c.id === s.turnos[suc][d][h]))).filter((x) => !x).length; const cuenta = coaches.map((c) => ({ c, n: clasesQueDa(s, c.id).filter((q) => q.suc === suc).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+  const [suc, setSuc] = useState(de === 'todas' ? 'santuario' : de); const [en, setEn] = useState(null); const [publica, setPublica] = useState(false); const coaches = s.equipo.filter((e) => e.puesto === 'Coach'); const horas = [...new Set([0, 1, 2, 3, 4, 5].flatMap((d) => horario(suc, d).map(([h]) => h)))].sort((a, b) => enMin(a) - enMin(b)); const sin = [0, 1, 2, 3, 4, 5].flatMap((d) => horario(suc, d).map(([h]) => coaches.find((c) => c.id === s.turnos[suc][d][h]))).filter((x) => !x).length; const cuenta = coaches.map((c) => ({ c, n: clasesQueDa(s, c.id).filter((q) => q.suc === suc).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
   return (
-    <section className="sq-turnos"><header><div><h2>Quién imparte cada clase en {nom(suc)}</h2><p>{sin ? `${sin} ${sin === 1 ? 'clase no tiene' : 'clases no tienen'} coach.` : 'Todas las clases tienen coach.'} Toca una clase para cambiar a su coach; el cliente lo ve en su app.</p></div>{de === 'todas' && <div className="sd-ops">{TRES.map((k) => <button key={k} type="button" aria-pressed={suc === k} onClick={() => { setSuc(k); setEn(null); }}>{nom(k)}</button>)}</div>}</header>
+    <section className="sq-turnos">{publica && <HistoriaHorario empieza={suc} alCerrar={() => setPublica(false)} />}<header><div><h2>Quién imparte cada clase en {nom(suc)}</h2><p>{sin ? `${sin} ${sin === 1 ? 'clase no tiene' : 'clases no tienen'} coach.` : 'Todas las clases tienen coach.'} Toca una clase para cambiar a su coach; el cliente lo ve en su app.</p></div><div className="sq-junto">{de === 'todas' && <div className="sd-ops">{TRES.map((k) => <button key={k} type="button" aria-pressed={suc === k} onClick={() => { setSuc(k); setEn(null); }}>{nom(k)}</button>)}</div>}<button type="button" className="sd-boton" onClick={() => setPublica(true)}><Share2 size={18} />Publicar horario en Instagram</button></div></header>
       <div className="sq-tabla" role="table"><u />{DIAS.slice(0, 6).map((d, i) => <b key={d} className={i === t.dia ? 'hoy' : ''}>{d}</b>)}
         {horas.map((h) => [<time key={h}>{hora(h)}</time>, ...[0, 1, 2, 3, 4, 5].map((d) => { const c = horario(suc, d).find(([x]) => x === h); if (!c) return <span key={d + h} className="no" />; const q = coaches.find((x) => x.id === s.turnos[suc][d][h]); const k = `${d}|${h}`; return (
           <div key={k} className={`${q ? '' : 'sin'} ${en === k ? 'en' : ''}`}><button type="button" aria-expanded={en === k} onClick={() => setEn(en === k ? null : k)}><b>{q ? primero(q.nombre) : 'Sin coach'}</b><span>{queToca(suc, d, c)}</span></button>
@@ -71,7 +73,7 @@ function Turnos({ s, t, de }) {
   );
 }
 function Nomina({ s, de }) {
-  const [paga, setPaga] = useState(null); const [papel, setPapel] = useState(null); const ks = cuales(de); const l = s.equipo.filter((e) => ks.includes(e.de)).map((e) => ({ e, ...nomina(s, e, CLIENTES, PRECIO) })).sort((a, b) => ks.indexOf(a.e.de) - ks.indexOf(b.e.de)); const total = l.reduce((n, x) => n + x.total, 0); const pagado = l.filter((x) => s.nomina[x.e.id]).reduce((n, x) => n + x.total, 0); const m = deK(hoyK()); const q = `${m.getDate() <= 15 ? 'Primera' : 'Segunda'} quincena de ${new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(m)}`; const sin = l.filter((x) => s.nomina[x.e.id] && !s.enviados[`nomina-${x.e.id}`]);
+  const [paga, setPaga] = useState(null); const [papel, setPapel] = useState(null); const ks = cuales(de); const l = s.equipo.filter((e) => ks.includes(e.de)).map((e) => ({ e, ...nomina(s, e, clientesDe(s), PRECIO) })).sort((a, b) => ks.indexOf(a.e.de) - ks.indexOf(b.e.de)); const total = l.reduce((n, x) => n + x.total, 0); const pagado = l.filter((x) => s.nomina[x.e.id]).reduce((n, x) => n + x.total, 0); const m = deK(hoyK()); const q = `${m.getDate() <= 15 ? 'Primera' : 'Segunda'} quincena de ${new Intl.DateTimeFormat('es-MX', { month: 'long' }).format(m)}`; const sin = l.filter((x) => s.nomina[x.e.id] && !s.enviados[`nomina-${x.e.id}`]);
   const baja = () => bajaTabla(`nomina-${nom(de).toLowerCase()}`, [['Nombre', 'Puesto', 'Sucursal', 'Sueldo', 'Clases dadas', 'Por clases', 'Por clientes personales', 'Total', 'Pagado', 'Forma de pago', 'Fecha'], ...l.map((x) => { const p = s.nomina[x.e.id]; return [x.e.nombre, x.e.puesto, nom(x.e.de), x.fijo, x.clases, x.porClase, x.personal, x.total, p ? 'Sí' : 'No', p?.forma || '', p?.k || '']; })]);
   const recibo = (x) => { const c = contactoDe(s, x.e); setPapel({ id: `nomina-${x.e.id}`, ...c, doc: docNomina({ e: x.e, n: x, pago: s.nomina[x.e.id], quincena: q }) }); };
   return (

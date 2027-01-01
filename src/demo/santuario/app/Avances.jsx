@@ -26,6 +26,7 @@ export function Camino({ id, va }) {
 }
 export default function Avances({ c }) {
   const s = useSeguimiento(); const { sem, cuatro: dias } = asistencia({ ...c, suc: 'elite' }, s, (elReloj().getDay() + 6) % 7); const vino = sem.slice(1).map((l) => l.filter((x) => x.va).length); // la misma cuenta que ve el cliente en su app
+  if (c.nuevo) return <div className="sa-avances"><Evaluacion key={c.id} c={c} /><section className="sa-vino"><b>{dias ? `Vino ${dias} ${dias === 1 ? 'día' : 'días'} en cuatro semanas` : 'Todavía no ha venido a entrenar'}</b></section><Tiempos id={c.id} titulo="Tiempos desde su reloj" clase="sa-tiempos" /><FotosCoach c={c} /></div>;
   return (
     <div className="sa-avances">
       <Kilos sube={c.sube} cuenta={c.cuenta} />

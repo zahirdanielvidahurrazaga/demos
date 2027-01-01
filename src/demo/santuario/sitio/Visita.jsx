@@ -19,8 +19,8 @@ export const pideVisita = (detalle = {}) => window.dispatchEvent(new CustomEvent
 const FOTO = { santuario: '/santuario/secciones/fuerza.webp', elite: '/santuario/lugares/elite-v.webp', cancun: '/santuario/lugares/cancun-v.webp' };
 const NUEVO = { de: 'elite', tipo: '', plan: '', fija: false, dia: null, hora: '', codigo: '' };
 
-function Tramite({ arranca, alCerrar }) {
-  const s = useSeguimiento(); const t = useAhora(); const [v, setV] = useState(arranca); const [paso, setPaso] = useState(0); const [falta, setFalta] = useState(''); const [lista, setLista] = useState(null); const pon = (x) => { setV((q) => ({ ...q, ...x })); setFalta(''); };
+export function Tramite({ arranca, alCerrar }) {
+  const s = useSeguimiento(); const t = useAhora(); const [v, setV] = useState(() => { const de = arranca.de || 'elite'; const l = visitasDe(de); return { ...NUEVO, ...arranca, de, tipo: arranca.tipo || (l.length === 1 ? l[0].id : '') }; }); const [paso, setPaso] = useState(0); const [falta, setFalta] = useState(''); const [lista, setLista] = useState(null); const pon = (x) => { setV((q) => ({ ...q, ...x })); setFalta(''); };
   const suc = SUCURSALES[v.de]; const cerrado = useCierres(v.de); const tipos = visitasDe(v.de); const visita = tipos.find((x) => x.id === v.tipo); const sesion = cuentaDe(useSesion()); const yo = sesion?.rol === 'cliente' ? sesion : null;
   const cupon = v.codigo && revisaCodigo(s, v.codigo, { de: v.de, para: ['visita'], tipo: v.tipo }).c; const sub = visita?.precio || 0; const menos = cupon && sub ? (cupon.tipo === '%' ? Math.round((sub * cupon.valor) / 100) : Math.min(sub, cupon.valor)) : 0; const total = sub - menos;
   const dias = Array.from({ length: 9 }, (_, d) => { const k = (t.dia + d) % 7; const c = suc.clases ? clasesDe(suc, k).filter(([a]) => d > 0 || enMin(a) > t.min + 30) : k < 6 ? [['', '']] : []; return { d, k, c: visita?.abierto && suc.clases ? c.filter(([a]) => a) : c, nombre: d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : DIAS[k], fecha: Number(masDias(hoyK(), d).slice(8)) }; }).filter((x) => x.c.length && !cerrado(x.d)).slice(0, 7); const cual = dias.find((x) => x.d === v.dia);
@@ -62,7 +62,7 @@ function Tramite({ arranca, alCerrar }) {
 
 export default function Visita() {
   const caja = useRef(null); const [va, setVa] = useState(null);
-  useEffect(() => { const abre = (e) => { const x = e.detail || {}; const de = x.de || 'elite'; const l = visitasDe(de); setVa({ ...NUEVO, ...x, de, tipo: x.tipo || (l.length === 1 ? l[0].id : ''), n: Date.now() }); caja.current.showModal(); }; window.addEventListener('sn-visita', abre); return () => window.removeEventListener('sn-visita', abre); }, []);
+  useEffect(() => { const abre = (e) => { const x = e.detail || {}; setVa({ ...x, de: x.de || 'elite', n: Date.now() }); caja.current.showModal(); }; window.addEventListener('sn-visita', abre); return () => window.removeEventListener('sn-visita', abre); }, []);
   const cierra = () => caja.current.close();
   return <dialog ref={caja} className={`pa-ventana ${va?.de === 'elite' ? 'e' : va?.de === 'cancun' ? 'c' : 's'}`} aria-label="Agenda tu visita" onClose={() => setVa(null)} onClick={(e) => e.target === caja.current && cierra()}>{va && <Tramite key={va.n} arranca={va} alCerrar={cierra} />}</dialog>;
 }

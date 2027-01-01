@@ -71,3 +71,8 @@ export const pagaNomina = (id, monto, forma) => cambia((s) => { s.nomina[id] = {
 export const quitaNomina = (id) => cambia((s) => { delete s.nomina[id]; delete s.enviados[`nomina-${id}`]; });
 /** Su contacto, de ejemplo. */
 export const contactoDe = (s, e) => ({ correo: e.correo || `${e.nombre.split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}@ejemplo.mx`, cel: e.cel || `22200003${String(10 + Math.max(0, s.equipo.findIndex((x) => x.id === e.id)))}` });
+
+/** Quién dijo «Voy» a una clase, de los clientes de esa sucursal. */
+export const quienVa = (s, l, suc, k, h) => l.filter((q) => q.de === suc && (s.voy[q.id] || []).includes(`${k}|${h}`));
+/** Qué se entrena en una de las clases de `clasesQueDa`. */
+export const tocaEn = (x) => queToca(x.suc, x.dia, horario(x.suc, x.dia).find(([h]) => h === x.h));

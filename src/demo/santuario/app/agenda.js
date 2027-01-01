@@ -1,6 +1,8 @@
 import { SUCURSALES, hora } from '../sucursales';
 import { cambia, hora as ahoraEs } from './almacen';
-import { dice, hoyK, masDias } from './dia';
+import { SOCIOS } from './datos';
+import { deK, dice, hoyK, masDias } from './dia';
+import { horario } from './equipo';
 
 // LAS VISITAS. Se agendan en el sitio con una cuenta, traen su folio y su código QR, salen en Recepción para recibirlas y en Dirección hasta que la persona se inscribe.
 // PERSONAS DE EJEMPLO y sin cobro real: aquí no se manda ningún correo.
@@ -17,3 +19,10 @@ export const enDonde = (de) => (de === 'cancun' ? 'Santuario Cancún' : SUCURSAL
 export function agenda(x) { let c; cambia((s) => { const folio = Math.max(318, ...s.citas.map((q) => q.folio)) + 1; c = v(folio, { ...x, hizo: ahoraEs() }); s.citas.unshift(c); if (c.pago && c.monto) s.pagos[c.id] = { hora: ahoraEs(), k: hoyK(), monto: c.monto, forma: c.pago, de: 'el sitio', q: { nombre: `${c.nombre}, visita`, de: c.de } }; }); return c; }
 export const ponCita = (id, estado) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (c) c.estado = estado; });
 export const pagaCita = (id, forma) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (!c) return; c.pago = forma; s.pagos[c.id] = { hora: ahoraEs(), k: hoyK(), monto: c.monto, forma, de: 'recepción', q: { nombre: `${c.nombre}, visita`, de: c.de } }; });
+
+/** Quién ya avisó que va a clase en estos días. DE MUESTRA: a Daniel, a Camila y a Paola se les deja sin marcar, para que se pruebe en su app. */
+export function voyDeArranque() {
+  const v = {}; const h = hoyK(); const l = SOCIOS.filter((q) => !['daniel', 'camila', 'paola'].includes(q.id));
+  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 5 + d) % c.length][0]}`); }); }
+  return v;
+}

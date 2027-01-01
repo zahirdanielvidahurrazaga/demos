@@ -3,6 +3,7 @@ import { cambia, hora } from './almacen';
 import { CLIENTES, PRECIO, SOCIOS } from './datos';
 import { dice, hoyK } from './dia';
 import { masMes } from './membresia';
+import { abreSeguimiento } from './miApp';
 
 // LA INSCRIPCIÓN, igual desde el sitio, la app, Recepción o Dirección: plan, datos, carta responsiva firmada, coach, pago y un resumen para revisar todo antes de confirmar.
 // Al confirmar se crea el cliente, sale su correo de confirmación y la carta queda en revisión hasta que alguien del gimnasio la valida. Mientras, su pase no abre la entrada.
@@ -33,7 +34,8 @@ export function garabato(nombre) {
 }
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 /** Todo lo del alta de un cliente: desde cuándo está, qué día paga, sus datos, su inscripción, su anualidad y su carta. Lo de los clientes de muestra se calcula; lo de quien se inscribe en la demo viene de su solicitud. */
-export function fichaDe(s, q) {
+export function fichaDe(s, q) { const f = deFicha(s, q); const p = s.perfiles[q.id]; return p?.correo ? { ...f, correo: p.correo, cel: p.cel, nacimiento: p.nacimiento, emergencia: { ...f.emergencia, nombre: p.sos, cel: p.sosCel } } : f; }
+function deFicha(s, q) {
   const m = s.membresias[q.id]; const sol = s.solicitudes.find((x) => x.socio === q.id); const c = s.cobros[q.de]; const i = Math.max(0, SOCIOS.findIndex((x) => x.id === q.id)); const dia = Number(m.proximo.slice(8));
   if (sol) return { desde: sol.k, dia, correo: sol.correo, cel: sol.cel, nacimiento: sol.nacimiento, emergencia: sol.emergencia, salud: sol.salud, inscripcion: sol.pago.inscripcion ? { k: sol.k, monto: sol.pago.inscripcion } : null, anualidad: c.anualidad ? { k: masMes(sol.k, 12), monto: c.anualidad } : null, carta: { estado: sol.estado, firma: sol.firma, k: sol.k, valido: sol.valido, tutor: sol.tutor }, coach: sol.coach, sol };
   const cl = CLIENTES.find((x) => x.id === q.id); let n = 2 + ((i * 5) % 13); if (cl) { const va = MES.indexOf(cl.desde); const hoy = Number(hoyK().slice(5, 7)) - 1; n = (hoy - va + 12) % 12 || 12; }
@@ -63,7 +65,7 @@ export function confirma(v) {
   const id = `n${Date.now()}`; let folio;
   cambia((s) => {
     const q = desglose(s, v); const pagado = v.forma !== 'En recepción'; const h = hoyK(); folio = 2041 + s.solicitudes.length; const con = v.forma === 'Tarjeta' || v.forma === 'Apple Pay' ? 'Tarjeta' : v.forma;
-    s.nuevos = [...s.nuevos, { id, nombre: v.nombre, de: v.de, plan: v.plan, vence: 30, nuevo: true, coach: v.coach || undefined }]; s.responsivas[id] = false;
+    s.nuevos = [...s.nuevos, { id, nombre: v.nombre, de: v.de, plan: v.plan, vence: 30, nuevo: true, coach: v.coach || undefined }]; s.responsivas[id] = false; abreSeguimiento(s, { id, nombre: v.nombre, coach: s.equipo.find((e) => e.id === v.coach)?.nombre, cuando: `Hoy, ${hora()}` });
     s.membresias[id] = { plan: v.plan, estado: pagado ? 'activa' : 'porpagar', auto: con === 'Tarjeta', tarjeta: con === 'Tarjeta' ? { marca: 'Visa', fin: '4242', vence: '08/29' } : null, proximo: pagado ? masMes(h) : h, historial: pagado ? [{ id: `c${id}`, k: h, hora: hora(), monto: q.total, con: v.forma, estado: 'pagado', solo: false, que: q.inscripcion ? 'Inscripción y primer mes' : 'Primer mes' }] : [], debe: pagado ? 0 : q.total };
     if (pagado && q.total) s.pagos[id] = { hora: hora(), k: h, monto: q.total, forma: con, de: v.origen === 'recepcion' ? 'recepción' : v.origen === 'direccion' ? 'dirección' : v.origen === 'app' ? 'la app' : 'el sitio' };
     s.solicitudes.unshift({ id: `i${folio}`, folio, socio: id, k: h, hora: hora(), origen: v.origen, de: v.de, plan: v.plan, nombre: v.nombre, nacimiento: v.nacimiento, correo: v.correo, cel: v.cel, emergencia: v.emergencia, salud: v.salud, tutor: v.tutor, firma: v.firma, coach: v.coach, estado: v.firma ? 'revision' : 'falta', pago: { ...q, forma: v.forma, pagado, cupon: v.cupon || null } });
@@ -76,7 +78,7 @@ export const pideCorregir = (id, nota) => cambia((s) => { const x = s.solicitude
 export const firmaCarta = (id, firma) => cambia((s) => { const x = s.solicitudes.find((q) => q.id === id); x.firma = firma; x.estado = 'revision'; x.k2 = hoyK(); });
 /** Alguien de antes que firma apenas: se le abre su solicitud con la carta. */
 export const firmaSocio = (q, firma, quien) => cambia((s) => { const f = fichaDe(s, q); s.solicitudes.unshift({ id: `i${Date.now()}`, folio: 2041 + s.solicitudes.length, socio: q.id, k: f.desde, hora: hora(), origen: 'recepcion', de: q.de, plan: s.membresias[q.id].plan, nombre: q.nombre, nacimiento: f.nacimiento, correo: f.correo, cel: f.cel, emergencia: f.emergencia, salud: '', tutor: '', firma, coach: q.coach, estado: 'validada', valido: { k: hoyK(), hora: hora(), quien }, pago: { inscripcion: f.inscripcion?.monto || 0, pagado: true, forma: 'Tarjeta' } }); s.responsivas[q.id] = true; });
-export const ponCoachDe = (id, coach) => cambia((s) => { const n = s.nuevos.find((x) => x.id === id); if (n) n.coach = coach; const x = s.solicitudes.find((q) => q.socio === id); if (x) x.coach = coach; else s.coachDe = { ...s.coachDe, [id]: coach }; });
+export const ponCoachDe = (id, coach) => cambia((s) => { const n = s.nuevos.find((x) => x.id === id); if (n) { n.coach = coach; const c = s.equipo.find((e) => e.id === coach); if (c && !s.mensajes[id]?.length) s.mensajes[id] = [{ de: 'coach', texto: `Hola, ${n.nombre.split(' ')[0]}. Soy ${c.nombre}, tu coach. En tu primera sesión hacemos tu evaluación y con eso diseño tu programa.`, cuando: `Hoy, ${hora()}` }]; } const x = s.solicitudes.find((q) => q.socio === id); if (x) x.coach = coach; else s.coachDe = { ...s.coachDe, [id]: coach }; });
 export const porValidar = (s, ks) => s.solicitudes.filter((x) => x.estado === 'revision' && ks.includes(x.de));
 /** Por qué alguien no puede entrar todavía, o `null` si puede. Lo usan el lector de Recepción y la app. */
 export function pendiente(s, id) { const x = s.solicitudes.find((q) => q.socio === id); const m = s.membresias[id]; if (m?.estado === 'porpagar') return { que: 'pago', t: 'Falta su primer pago', monto: m.debe }; if (x && x.estado === 'falta') return { que: 'firma', t: 'Falta firmar su carta responsiva', sol: x }; if (x && x.estado === 'revision') return { que: 'revision', t: 'Su carta responsiva está en revisión', sol: x }; if (x && x.estado === 'corregir') return { que: 'corregir', t: 'Falta corregir su carta responsiva', sol: x }; return null; }

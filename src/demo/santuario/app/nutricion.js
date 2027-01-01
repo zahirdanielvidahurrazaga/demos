@@ -17,6 +17,8 @@ const COMIDAS = [
 ];
 export const METAS = { v: 5, p: 7, c: 5, g: 2, agua: 10 }; // el agua, en vasos de 250 ml
 const NOTA = { daniel: 'Día de jalón o pierna: agrega un puño de arroz en la comida.', emilio: 'Si viajas, lleva la colación contigo.', regina: 'Desayuna antes de entrenar.', tomas: 'Está preparando competencia: no se salta comidas.', valeria: 'Come despacio y sin pantalla.', bruno: 'Más verdura en la cena.' };
+/** El plan con el que empieza alguien nuevo. */
+export const planBase = () => ({ de: NUTRIOLOGA, nota: '', metas: { ...METAS }, comidas: COMIDAS.map((x) => ({ ...x, elige: 0 })) });
 export const planesDeArranque = () => Object.fromEntries(CLIENTES.map((c) => [c.id, { de: NUTRIOLOGA, nota: NOTA[c.id], metas: { ...METAS }, comidas: COMIDAS.map((x) => ({ ...x, elige: 0 })) }]));
 /** Lo que llevan registrado los últimos seis días y lo de hoy, según la hora. */
 export function comidaDeArranque() {
