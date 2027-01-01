@@ -92,7 +92,7 @@ export default function App({ suc = 'elite', yo = APP[suc], empieza = 'hoy', con
       <div className="sc-mundo">
         <header className="sc-cab"><Marca de={suc === 'elite' ? 'elite' : 'santuario'} /><b aria-hidden="true">{i > 0 && !cerrada && tabs[i][1]}</b><button type="button" aria-label={nuevos ? `Avisos, ${nuevos} nuevos` : 'Avisos'} onClick={() => { abre('avisos'); setTimeout(leiAvisos, 900); }}><Icono de="aviso" />{nuevos > 0 && <em />}</button><button type="button" className="yo" aria-label="Tu perfil" aria-current={!cerrada && tabs[i][0] === 'perfil'} onClick={() => { toque(); if (cerrada) setPant('datos'); else setI(i === tabs.length - 1 ? 0 : tabs.length - 1); }}><Foto yo={yo} chica /></button></header>
         {cerrada ? <div className="sc-hoja ca-hoja hola"><Restringida yo={yo} traba={traba} abre={setPant} alPagar={() => { setI(0); setPant(null); avisaApp('Pago recibido. Tu acceso ya está activo.'); }} /></div> : <Paginas i={i} alIr={setI} botones={barra} alPase={() => setPase(true)}>{tabs.map(([k]) => <div key={k} className={`sc-hoja ${k === 'coach' ? 'llena' : k === 'hoy' ? 'hoy' : ''}`}>{hojas[k]}</div>)}</Paginas>}
-        {pausa && !cerrada && <Descanso key={pausa} hasta={pausa} alAcabar={vuelve} />}
+        {pausa && !cerrada && !ent && !x?.acabo && <Descanso key={pausa} hasta={pausa} alAcabar={vuelve} />}
       </div>
       <PantallasPerfil yo={yo} cual={pant} planes={planes} abre={(k) => (k === 'planes' ? setPlanes(true) : setPant(k))} cierra={() => setPant(null)} cierraPlanes={() => setPlanes(false)} alHoja={abre} />
       <Hoja abierta={!!hoja} titulo={q ? q.nombre : HOJAS[ultima.que] || ''} alCerrar={cierra}>

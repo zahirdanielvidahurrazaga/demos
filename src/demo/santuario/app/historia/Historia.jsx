@@ -11,7 +11,7 @@ import './historia.css';
 // Nada se sube solo: en el celular se abre la hoja de compartir y la persona escoge Instagram; en la computadora se descarga.
 const LUGAR = { elite: '/santuario/lugares/elite-v.webp', santuario: '/santuario/lugares/santuario-v.webp', cancun: '/santuario/lugares/cancun-v.webp' };
 const DIJO = { compartida: 'Lista. Gracias por compartir.', descargada: 'La imagen se descargó. Ya puedes subirla a tu historia.' };
-const MODOS = [['ejercicio', 'Ejercicio'], ['lugar', 'Sucursal'], ['foto', 'Tu foto'], ['calca', 'Transparente']];
+const MODOS = [['ejercicio', 'Ejercicio'], ['lugar', 'Sucursal'], ['foto', 'Tu foto'], ['calca', 'Sin fondo']];
 
 function Boton({ lienzo, nombre, titulo }) {
   const [dijo, setDijo] = useState(null); const va = async () => { toque(); setDijo(await manda(lienzo.current, nombre, titulo)); };

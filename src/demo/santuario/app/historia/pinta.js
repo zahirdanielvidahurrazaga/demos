@@ -4,7 +4,7 @@ import { primero, daClase, horario, queToca } from '../equipo';
 import { deK, dice, diaCerrado, masDias } from '../dia';
 
 // LAS IMÁGENES PARA INSTAGRAM (1080 × 1920), dibujadas en un lienzo: lo que se ve es exactamente lo que se comparte. Dos hojas:
-//   pintaFicha    una sesión terminada o una clase a la que se invita: la persona en 3D haciendo ese ejercicio (o tu foto), los números y el logo de la sucursal. El texto va siempre abajo, nunca encima de la persona.
+//   pintaFicha    una sesión terminada o una clase a la que se invita: la persona en 3D haciendo ese ejercicio (o tu foto), los números y el logo de la sucursal. El texto y el logo van siempre abajo, nunca encima de la persona.
 //   pintaHorario  las clases de un día o de la semana, para que el gimnasio las publique (Dirección, en Equipo > Clases). Es la misma idea que en Studio Alma.
 // Arriba y abajo se deja libre lo que Instagram tapa con sus botones.
 export const AN = 1080; export const AL = 1920; const PAD = 84; const ABAJO = 1610;
@@ -35,6 +35,8 @@ export function logo(x, de, X, Y, alto, tinta) {
   const s = LOGOS.simbolo; const a = alto * 1.62; const e = a / s.h; const y = Y - (a - alto) / 2; trazos(x, [s.aguja], X, y, e, tinta); x.fillStyle = ROJO; x.beginPath(); x.arc(X + s.punto[0] * e, y + s.punto[1] * e, s.punto[2] * e, 0, 7); x.fill();
   const p = PALABRAS.santuario; const k = (alto * 0.94) / p.h; const X2 = X + s.w * e + alto * 0.42; trazos(x, p.letras, X2, Y + alto * 0.03, k, tinta); if (de === 'cancun') { letra(x, 'elite', alto * 0.8, { titulo: true }); x.fillStyle = tinta; x.fillText('Cancún', X2 + p.w * k + alto * 0.5, Y + alto * 0.86); }
 }
+/** Lo que mide de ancho ese logo, para arrimarlo a la derecha. */
+function anchoLogo(x, de, alto) { if (de === 'elite') { const p = PALABRAS.elite; return (68.8 * alto) / 53.1 + alto * 0.42 + (p.w * alto * 0.92) / p.h; } const s = LOGOS.simbolo; const p = PALABRAS.santuario; const w = (s.w * alto * 1.62) / s.h + alto * 0.42 + (p.w * alto * 0.94) / p.h; if (de !== 'cancun') return w; letra(x, 'elite', alto * 0.8, { titulo: true }); return w + alto * 0.5 + x.measureText('Cancún').width; }
 /** La huella de la sesión: una barra por serie, juntas por ejercicio. Es lo que en una carrera sería el recorrido. */
 function huella(x, ejs, X, Y, W, H, tinta) {
   const n = ejs.reduce((a, e) => a + e.series, 0); if (!n) return; const aire = 26; const g = 7; const w = (W - aire * (ejs.length - 1) - g * (n - ejs.length)) / n; let u = X;
@@ -47,11 +49,11 @@ export function pintaFicha(x, d, { modo, im }) {
   if (!calca) { x.fillStyle = fondo; x.fillRect(0, 0, AN, AL); }
   // de abajo hacia arriba se reserva el lugar del texto, para saber hasta dónde puede llegar la persona
   const conHuella = d.ejs?.length > 0; letra(x, de, 116, { titulo: true }); const renglones = parte(x, d.titulo, W).slice(0, 2); const altoT = de === 'santuario' ? 124 : 118; const techo = ABAJO - (conHuella ? 196 : 92) - 176 - (d.linea ? 62 : 0) - renglones.length * altoT - 58;
-  if (modo === 'foto' && im.foto) { cubre(x, im.foto, 0, 0, AN, AL); baja(x, 0, 520, 'rgba(0,0,0,.5)', 'rgba(0,0,0,0)'); baja(x, techo - 320, techo + 120, 'rgba(0,0,0,0)', 'rgba(0,0,0,.72)'); x.fillStyle = 'rgba(0,0,0,.72)'; x.fillRect(0, techo + 120, AN, AL); }
-  else if (modo === 'lugar' && im.lugar) { cubre(x, im.lugar, 0, 0, AN, techo + 260, 0.2); baja(x, 0, 480, 'rgba(0,0,0,.55)', 'rgba(0,0,0,0)'); baja(x, techo - 300, techo + 20, sin(fondo), fondo); x.fillStyle = fondo; x.fillRect(0, techo + 20, AN, AL); }
-  else if (!calca && im.clip) { const c = CUERPO[d.clip] || [0.2, 0.1, 0.8, 0.9]; const lado = im.clip.width; const e = Math.min(2.05, Math.max(AN / lado, 800 / ((c[3] - c[1]) * lado))); const t = lado * e; const X = Math.min(0, Math.max(AN - t, AN / 2 - ((c[0] + c[2]) / 2) * t)); const Y = techo - 46 - c[3] * t; x.drawImage(im.clip, X, Y, t, t); baja(x, Y - 2, Y + 170, fondo, sin(fondo)); baja(x, techo - 62, techo + 60, sin(fondo), fondo); x.fillStyle = fondo; x.fillRect(0, techo + 60, AN, AL); if (Y > 0) x.fillRect(0, 0, AN, Y); }
+  if (modo === 'foto' && im.foto) { cubre(x, im.foto, 0, 0, AN, AL); baja(x, techo - 320, techo + 120, 'rgba(0,0,0,0)', 'rgba(0,0,0,.72)'); x.fillStyle = 'rgba(0,0,0,.72)'; x.fillRect(0, techo + 120, AN, AL); }
+  else if (modo === 'lugar' && im.lugar) { cubre(x, im.lugar, 0, 0, AN, techo + 260, 0.2); baja(x, techo - 300, techo + 20, sin(fondo), fondo); x.fillStyle = fondo; x.fillRect(0, techo + 20, AN, AL); }
+  else if (!calca && im.clip) { const c = CUERPO[d.clip] || [0.2, 0.1, 0.8, 0.9]; const lado = im.clip.width; const e = Math.min(2.05, Math.max(AN / lado, Math.min(800, techo - 256) / ((c[3] - c[1]) * lado))); const t = lado * e; const X = Math.min(0, Math.max(AN - t, AN / 2 - ((c[0] + c[2]) / 2) * t)); const Y = techo - 46 - c[3] * t; x.drawImage(im.clip, X, Y, t, t); baja(x, Y - 2, Y + 170, fondo, sin(fondo)); baja(x, techo - 62, techo + 60, sin(fondo), fondo); x.fillStyle = fondo; x.fillRect(0, techo + 60, AN, AL); if (Y > 0) x.fillRect(0, 0, AN, Y); }
   if (calca) { x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 26; }
-  logo(x, de, PAD, 272, 52, tinta); let y = techo + 44;
+  const altoL = de === 'cancun' ? 40 : 48; logo(x, de, AN - PAD - anchoLogo(x, de, altoL), techo + 44 - altoL + 4, altoL, tinta); let y = techo + 44;
   x.fillStyle = tenue; letra(x, de, 37, { peso: 520 }); x.fillText(d.arriba, PAD, y); y += 12; x.fillStyle = tinta; renglones.forEach((t) => { y += altoT; cabe(x, de, t, PAD - 4, y, 116, W + 8, { titulo: true }); }); y += 14;
   if (d.linea) { y += 48; x.fillStyle = tenue; cabe(x, de, d.linea, PAD, y, 37, W, { peso: 480 }); }
   if (conHuella) { y += 40; huella(x, d.ejs, PAD, y, W, 92, tinta); y += 92 + 12; }
