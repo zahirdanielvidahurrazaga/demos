@@ -31,10 +31,10 @@ function Solicitud({ vac, alCerrar }) {
 export default function Trabaja({ en }) {
   const s = useSeguimiento(); const [ref, asoma] = useAsoma(); const caja = useRef(null); const [va, setVa] = useState(null); const l = s.vacantes.filter((v) => v.activa && (!en || v.de === en)); const abre = (v) => { setVa((x) => ({ v, n: (x?.n || 0) + 1 })); caja.current.showModal(); };
   return (
-    <section id="trabaja" ref={ref} className={`st-sec sx-trabaja ${asoma}`} aria-label="Trabaja con nosotros">
+    <><section id="trabaja" ref={ref} className={`st-sec sx-trabaja ${asoma}`} aria-label="Trabaja con nosotros">
       <Titulo texto="Buscamos personas que cuiden la técnica, el trato y el lugar. Revisa las vacantes abiertas o envíanos tu solicitud.">Trabaja con nosotros</Titulo>
       <ul>{l.map((v) => <li key={v.id}><button type="button" onClick={() => abre(v)}><b>{v.puesto}</b><span>{donde(v.de)}<br />{v.jornada}</span><em>Ver y postularme <ArrowRight size={18} /></em></button></li>)}<li className="otra"><button type="button" onClick={() => abre(null)}><b>{l.length ? 'Otra área' : 'Solicitud abierta'}</b><span>Cuéntanos qué sabes hacer. Te buscamos cuando se abra una vacante.</span><em>Enviar solicitud <ArrowRight size={18} /></em></button></li></ul>
-      <dialog ref={caja} className={`pa-ventana sx-postula ${en === 'elite' ? 'e' : en === 'cancun' ? 'c' : 's'}`} aria-label="Trabaja con nosotros" onClick={(e) => e.target === caja.current && caja.current.close()}>{va && <Solicitud key={va.n} vac={va.v} alCerrar={() => caja.current.close()} />}</dialog>
     </section>
+      <dialog ref={caja} className={`pa-ventana sx-postula ${en === 'elite' ? 'e' : en === 'cancun' ? 'c' : 's'}`} aria-label="Trabaja con nosotros" onClick={(e) => e.target === caja.current && caja.current.close()}>{va && <Solicitud key={va.n} vac={va.v} alCerrar={() => caja.current.close()} />}</dialog></>
   );
 }

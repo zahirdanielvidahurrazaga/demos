@@ -33,11 +33,11 @@ function Detalle({ s, p, alCerrar }) {
 export default function Planes({ s }) {
   const [ref, asoma] = useAsoma(); const caja = useRef(null); const [ve, setVe] = useState(null); const abre = (p) => { setVe(p); caja.current.showModal(); };
   return (
-    <section id="planes" ref={ref} className={`st-sec st-planes ${asoma}`} aria-label="Planes y precios">
+    <><section id="planes" ref={ref} className={`st-sec st-planes ${asoma}`} aria-label="Planes y precios">
       <Titulo texto={DICE[s.id]}>Planes y precios</Titulo>
       <ul className={`sp-placas n${s.planes.length}`}>{s.planes.map((p, i) => <li key={p.nombre} style={{ '--i': i }}><button type="button" className={p.fuerte ? 'fuerte' : ''} onPointerMove={inclina} onPointerLeave={endereza} onClick={() => abre(p)}><b>{p.nombre}</b><strong>{pesos(p.precio)}</strong><small>al mes</small><span>{p.dice}</span><em>Ver qué incluye <ArrowRight size={18} /></em></button></li>)}</ul>
       <div className="sp-otros"><div><h3>{s.id === 'elite' ? 'Visitas y otros servicios' : 'Inscripción y visitas'}</h3><p>Toca cualquiera para ver qué incluye y cómo se paga.</p></div><ul>{s.sueltos.map((p) => <li key={p.id}><button type="button" onClick={() => abre(p)}><b>{p.nombre}</b><span>{p.nota}</span><strong>{pesos(p.precio)}</strong><ArrowRight size={20} /></button></li>)}</ul></div>
-      <dialog ref={caja} className={`pa-ventana sp-ventana ${s.id === 'elite' ? 'e' : 's'}`} aria-label={ve?.nombre || 'Plan'} onClose={() => setVe(null)} onClick={(e) => e.target === caja.current && caja.current.close()}>{ve && <Detalle s={s} p={ve} alCerrar={() => caja.current.close()} />}</dialog>
     </section>
+      <dialog ref={caja} className={`pa-ventana sp-ventana ${s.id === 'elite' ? 'e' : 's'}`} aria-label={ve?.nombre || 'Plan'} onClose={() => setVe(null)} onClick={(e) => e.target === caja.current && caja.current.close()}>{ve && <Detalle s={s} p={ve} alCerrar={() => caja.current.close()} />}</dialog></>
   );
 }
