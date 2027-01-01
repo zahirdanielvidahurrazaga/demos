@@ -13,6 +13,8 @@ export const aK = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 export const masDias = (k, n) => { const d = deK(k); d.setDate(d.getDate() + n); return aK(d); };
 /** El día número `n` hacia atrás en que sí se abrió: brinca domingos y días de descanso. */
 export const habilHace = (n) => { let k = hoyK(); while (n > 0) { k = masDias(k, -1); if (deK(k).getDay() && !DESCANSOS.some(([x]) => x === k)) n -= 1; } return k; };
+/** Ese mismo día, o el anterior en que sí se abrió. */
+export const habil = (k) => { let d = k; while (!deK(d).getDay() || DESCANSOS.some(([x]) => x === d)) d = masDias(d, -1); return d; };
 const LETRAS = { largo: { weekday: 'long', day: 'numeric', month: 'long' }, corto: { day: 'numeric', month: 'short' }, mes: { month: 'long', year: 'numeric' } };
 export const dice = (k, como = 'largo') => { const t = new Intl.DateTimeFormat('es-MX', LETRAS[como]).format(deK(k)).replace(',', '').replace('.', ''); return t[0].toUpperCase() + t.slice(1); };
 
