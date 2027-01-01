@@ -82,7 +82,12 @@ function Rutina({ yo, x, dia, alEj, alPausa }) {
       </Renglon>); })}</section>
   );
 }
-export function HoyCoach({ yo, s, t, MI, aviso, alHistoria, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos, alComida, alSalud, alTienda, alComunidad, fechas }) {
+/** Quien se acaba de inscribir todavía no tiene programa, hábitos ni plan de comida: se le dice qué sigue, paso por paso. */
+function Primeros({ coach, carta }) {
+  const l = [['Inscripción y pago', 'Listo', true], ['Carta responsiva', carta ? (carta === 'revision' ? 'El gimnasio la está revisando y te avisa aquí' : 'Falta tu firma') : 'Validada. Tu pase ya abre la entrada', !carta], [`Evaluación con ${coach}`, 'Te escribe aquí mismo para acordar el día', false], ['Tu programa', 'Cada día ves aquí tu sesión, con video de cada ejercicio', false]]; const va = l.findIndex((x) => !x[2]);
+  return <section className="sc-tarjeta ch-pasos"><h2>Lo que sigue</h2><ol>{l.map(([t, d, ya], i) => <li key={t} className={ya ? 'ya' : i === va ? 'va' : ''}><i>{ya ? <Check size={15} strokeWidth={2.8} /> : i + 1}</i><div><b>{t}</b><span>{d}</span></div></li>)}</ol></section>;
+}
+export function HoyCoach({ carta, yo, s, t, MI, aviso, alHistoria, alSemana, alEj, alPausa, alEntrena, alContraste, alVideos, alComida, alSalud, alTienda, alComunidad, fechas }) {
   const { dia } = t; const x = sesion(s, yo.id, dia); const sem = s.semanas[yo.id] || {}; const hizo = s.esfuerzo[yo.id]?.find((q) => q.k === hoyK()); const vacia = !Object.keys(sem).length; const [visto, setVisto] = useState(s.cambio?.n || 0); const nuevo = s.cambio?.id === yo.id && s.cambio.n > visto ? s.cambio : null;
   const hechos = estaSemana(yo, s, dia); const tocan = Object.keys(sem).map(Number); const sig = [1, 2, 3, 4, 5, 6].map((d) => (dia + d) % 7).find((d) => sem[d]);
   return (
@@ -90,13 +95,13 @@ export function HoyCoach({ yo, s, t, MI, aviso, alHistoria, alSemana, alEj, alPa
       {x ? <Heroe foto="elite" linea={x.acabo ? 'Sesión completa' : x.van ? `Llevas ${x.van} de ${x.total} series` : 'Hoy te toca'} titulo={x.titulo} texto={x.acabo ? `${MI.nombre} ya la puede ver.` : `Con ${MI.nombre}, ${x.ejs.length} ejercicios`}>{x.van > 0 && <i className="sa-llena"><i style={{ transform: `scaleX(${x.van / x.total})` }} /></i>}{!x.acabo && <div className="ch-acciones"><button type="button" className="ch-voy" onClick={alEntrena}><Play size={16} fill="currentColor" />{x.van ? 'Seguir entrenando' : 'Empezar a entrenar'}</button></div>}{x.acabo && !hizo && <div className="ch-acciones"><button type="button" className="ch-voy" onClick={alEntrena}>Terminar y ver mi historia</button></div>}</Heroe>
         : <Heroe foto="descanso" linea="Hoy" titulo={vacia ? 'Tu programa está en preparación' : 'Día de descanso'} texto={vacia ? `${MI.nombre} lo diseña después de tu evaluación.` : sig === undefined ? 'Tu siguiente semana se está preparando.' : `Sigue ${sem[sig].titulo.toLowerCase()}, el ${DIAS[sig].toLowerCase()}`}><div className="ch-acciones"><button type="button" className="ch-voy" onClick={alContraste}>Sauna y agua fría</button><button type="button" className="ch-otras" onClick={alSemana}>Mi semana</button></div></Heroe>}
       {nuevo && <button type="button" className="sc-aviso" onClick={() => setVisto(nuevo.n)}><b>{MI.nombre} cambió tu sesión</b><span>{nuevo.todo ? 'Ajustó tu semana completa.' : nuevo.dia === dia && x?.ejs[nuevo.i] ? `${EJERCICIOS[x.ejs[nuevo.i].ej].nombre}: ${corto(x.ejs[nuevo.i])}` : `Revisa tu ${DIAS[nuevo.dia]?.toLowerCase() || 'semana'}.`}</span></button>}
-      {aviso}<Fecha /><Racha yo={yo} dia={dia} hechos={hechos} tocan={tocan} />
+      {vacia ? <>{carta && carta !== 'revision' && aviso}<Primeros coach={MI.nombre} carta={carta} /></> : aviso}<Fecha />{!vacia && <Racha yo={yo} dia={dia} hechos={hechos} tocan={tocan} />}
       {hizo && <section className="ch-sin"><p className="ch-hizo"><Check size={19} strokeWidth={2.4} />Hoy entrenaste {hizo.min} {hizo.min === 1 ? 'minuto' : 'minutos'}. {MI.nombre} ya lo puede ver.</p><button type="button" className="sc-boton claro" onClick={() => alHistoria(hizo)}><Share2 size={18} />Compartir en mi historia</button></section>}
       <LineaComunidad s={s} t={t} suc="elite" fechas={fechas} alAbrir={alComunidad} />
-      <div className="ch-par"><SaludHoy yo={yo} s={s} alAbrir={alSalud} /><ComidaHoy yo={yo} s={s} alAbrir={alComida} /></div>
+      <div className={`ch-par ${vacia ? 'una' : ''}`}><SaludHoy yo={yo} s={s} alAbrir={alSalud} />{!vacia && <ComidaHoy yo={yo} s={s} alAbrir={alComida} />}</div>
       {x && <Rutina yo={yo} x={x} dia={dia} alEj={alEj} alPausa={alPausa} />}
       <Cinta cosas={[['/santuario/lugares/sauna.webp', 'Sauna y agua fría', 'Tres vueltas, con reloj', alContraste], ['/santuario/ejercicios/frontAhora.webp', 'Videos de ejercicios', 'Cómo se hace cada uno', alVideos], ['/santuario/tienda/anillas.webp', 'Tienda', 'Equipo, ropa y programas', () => alTienda('lista')]]} />
-      <Habitos yo={yo} s={s} /><Checkin yo={yo} s={s} coach={MI.nombre} />
+      {!vacia && <><Habitos yo={yo} s={s} /><Checkin yo={yo} s={s} coach={MI.nombre} /></>}
     </>
   );
 }
