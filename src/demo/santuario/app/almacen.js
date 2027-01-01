@@ -56,6 +56,7 @@ const fila = (s, id, dia, i) => { const d = (s.hechas[id][dia] ??= []); return (
 export const marcaSerie = (id, dia, i, n) => cambia((s) => { const f = fila(s, id, dia, i); f.n = f.n === n ? n - 1 : n; if (f.n < n) f.sintio = ''; });
 export const diSintio = (id, dia, i, v) => cambia((s) => { fila(s, id, dia, i).sintio = v; });
 export const ponEj = (id, dia, i, campos) => cambia((s) => { Object.assign(s.semanas[id][dia].ejs[i], campos); s.cambio = { id, dia, i, n: (s.cambio?.n || 0) + 1 }; });
+export const vioCambio = () => cambia((s) => { if (s.cambio) s.cambio.visto = true; });
 export const quitaEj = (id, dia, i) => cambia((s) => { s.semanas[id][dia].ejs.splice(i, 1); s.hechas[id][dia]?.splice(i, 1); if (!s.semanas[id][dia].ejs.length) delete s.semanas[id][dia]; });
 export const mueveEj = (id, dia, i, a) => cambia((s) => { const l = s.semanas[id][dia].ejs; if (a < 0 || a >= l.length) return; l.splice(a, 0, ...l.splice(i, 1)); const h = s.hechas[id][dia]; if (h) { while (h.length < l.length) h.push({ n: 0, sintio: '' }); h.splice(a, 0, ...h.splice(i, 1)); } });
 export const agregaEj = (id, dia, ej, titulo) => cambia((s) => { const d = (s.semanas[id][dia] ??= { titulo, ejs: [] }); d.ejs.push(ej); });
