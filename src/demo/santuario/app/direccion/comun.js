@@ -12,7 +12,7 @@ export const serie = (l, c) => MESES.santuario[c].map((_, i) => l.reduce((n, k) 
 const mes = (n, como = 'long') => { const h = deK(hoyK()); return new Intl.DateTimeFormat('es-MX', { month: como }).format(new Date(h.getFullYear(), h.getMonth() - n, 1)).replace('.', ''); };
 export const esteMes = () => mes(0); export const mesPasado = () => mes(1); export const antepasado = () => mes(2);
 /** Los nombres de los últimos seis meses completos. */
-export const ultimos = () => [6, 5, 4, 3, 2, 1].map((n) => mes(n, 'short'));
+export const ultimos = (largo = 'short') => [6, 5, 4, 3, 2, 1].map((n) => mes(n, largo));
 /** Cómo va el mes en curso: lo que ha entrado, en cuánto cerraría a este ritmo y cuántos días le quedan. */
 export function vaElMes(ks) {
   const h = deK(hoyK()); const dias = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate(); const cerraria = ks.reduce((n, k) => n + NUMEROS[k].entra * Math.min(1.08, NUMEROS[k].entra / NUMEROS[k].entraAntes), 0);
