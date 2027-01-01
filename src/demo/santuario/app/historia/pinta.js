@@ -7,7 +7,7 @@ import { deK, dice, diaCerrado, masDias } from '../dia';
 //   pintaFicha    una sesión terminada o una clase a la que se invita: la persona en 3D haciendo ese ejercicio (o tu foto), los números y el logo de la sucursal. El texto y el logo van siempre abajo, nunca encima de la persona.
 //   pintaHorario  las clases de un día o de la semana, para que el gimnasio las publique (Dirección, en Equipo > Clases). Es la misma idea que en Studio Alma.
 // Arriba y abajo se deja libre lo que Instagram tapa con sus botones.
-export const AN = 1080; export const AL = 1920; const PAD = 84; const ABAJO = 1610;
+export const AN = 1080; export const AL = 1920; const PAD = 84; const ABAJO = 1640;
 const CARA = {
   elite: { oscuro: ['#060a0f', '#eef3f7', 'rgba(222,234,244,.68)', 'rgba(214,230,245,.2)'], claro: ['#e9eff4', '#0b1a27', 'rgba(11,26,39,.7)', 'rgba(11,26,39,.16)'] },
   santuario: { oscuro: ['#050505', '#f4f4f2', 'rgba(244,244,242,.68)', 'rgba(244,244,242,.2)'], claro: ['#edebe5', '#0d0d0e', 'rgba(13,13,14,.7)', 'rgba(13,13,14,.16)'] },

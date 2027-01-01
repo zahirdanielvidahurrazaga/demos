@@ -16,7 +16,8 @@ import Direccion from './app/Direccion';
 import Recepcion from './app/Recepcion';
 import PantallaCliente from './app/PantallaCliente';
 import PantallaReloj from './app/PantallaReloj';
-import { cuentaDe } from './app/sesion';
+import { reinicia } from './app/almacen';
+import { cuentaDe, sal } from './app/sesion';
 import { SUCURSALES } from './sucursales';
 import './santuario.css';
 import './app/app.css';
@@ -50,6 +51,11 @@ const GUIA = {
   reloj: ['Toca «Serie hecha» en el reloj: el teléfono avanza y empieza el descanso.', 'En «Cronómetro» mide un tiempo y guárdalo: queda en sus avances.', 'En Elite, responde a su coach desde el reloj. Luego abre Coach: ya lo recibió.', 'También se mueve como un reloj: con la rueda del mouse o con el dedo.'],
   coach: ['Mi día reúne a los clientes que necesitan atención, sus clases y su quincena.', 'En Mis clientes abre a Daniel y sube el peso de un ejercicio. En su teléfono aparece el aviso.', 'Usa una plantilla completa o copia la semana de otro cliente.', 'En Check-in revisa cómo durmió, sus hábitos y si pidió una consulta.', 'En Mensajes abre un video, dibuja encima y envíalo con tu comentario.', 'En Mi perfil cambia la foto y la presentación: así aparece en «Conoce a tus coaches».'],
 };
+/** La guía de arriba: qué probar en cada vista y, al pie, volver a los datos del principio (para enseñarla otra vez desde cero). */
+function Guia({ rol, alCerrar }) {
+  const [seguro, setSeguro] = useState(false); const limpia = () => { if (!seguro) { setSeguro(true); return; } reinicia(); sal(); try { sessionStorage.removeItem('santuario_promos'); } catch { /* sin permiso */ } window.location.reload(); };
+  return <div className="sn-guia"><b>Prueba esto</b><ol>{GUIA[rol].map((p) => <li key={p}>{p}</li>)}</ol>{seguro && <p>Se borra lo que hiciste en esta demo y vuelven los datos de ejemplo.</p>}<footer><button type="button" onClick={alCerrar}>Cerrar</button><button type="button" className="otra" onClick={limpia}>{seguro ? 'Sí, reiniciar' : 'Reiniciar la demo'}</button></footer></div>;
+}
 const enDe = () => { const e = new URLSearchParams(window.location.search).get('en'); return SUCURSALES[e] ? e : null; };
 const rolDe = () => { const r = new URLSearchParams(window.location.search).get('rol'); if (r === 'cliente' && new URLSearchParams(window.location.search).get('ve') === 'reloj' && window.innerWidth > 600) return 'reloj'; return ROLES.some((x) => x.id === r) ? r : 'sitio'; };
 
@@ -68,7 +74,7 @@ export default function SantuarioDemo() {
   return (
     <div className={`sn ${sola ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
       {!sola && <div ref={barra} className={`sn-kaizen ${rol} ${rol === 'cliente' || rol === 'reloj' ? suya : ''}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />
-        {guia && <div className="sn-guia"><b>Prueba esto</b><ol>{GUIA[rol].map((p) => <li key={p}>{p}</li>)}</ol><button type="button" onClick={() => setGuia(false)}>Cerrar</button></div>}</div>}
+        {guia && <Guia key={rol} rol={rol} alCerrar={() => setGuia(false)} />}</div>}
       <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><VentanaInscripcion alApp={(id, de) => pasa('puertas', () => { setSuya(de); ir('cliente'); }, true)} /><Promos en={en} alEntrar={abre} alTienda={(de) => pasa('puertas', () => { setSuya(de); ir('cliente', 'tienda'); }, true)} /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') { setCoach('andrea'); setQuien(null); } if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={`${coach}${quien}`} empieza={coach} quien={quien} /> : rol === 'direccion' ? <Direccion alCoach={(c, q = null) => { setCoach(c); setQuien(q); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : rol === 'reloj' ? <PantallaReloj suc={suya} alCara={setSuya} /> : <PantallaCliente suc={suya} alCara={setSuya} alReloj={() => ir('reloj')} />}</div>
       <Cortina />
       {!limpio() && <BotonCompleta completa={completa} alterna={alterna} enApp={rol === 'cliente' || rol === 'reloj'} />}
