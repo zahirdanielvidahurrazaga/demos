@@ -38,7 +38,7 @@ export function Acceso({ suc, alEntrar, alSuc }) {
   return (
     <div className="sc ca" data-suc={suc}><div className="sc-mundo"><div className="ca-logo"><LogoBarra de={suc} /></div><div className="ca-hoja"><Portada suc={suc} />
       <div className="ca-botones"><button type="button" className="sc-boton" onClick={() => { toque(); setVa('entra'); }}>Iniciar sesión</button><button type="button" className="sc-boton claro" onClick={() => { toque(); setVa('nueva'); }}>Crear una cuenta</button></div>
-      <aside className="cp-demo"><b>Para la demo</b><p>Entra con un toque como {ejemplo.nombre}, que ya es cliente de {SUCURSALES[suc].nombre}.</p><div><button type="button" onClick={() => { toque(); entraA(ejemplo.id); alEntrar({ id: ejemplo.id, de: suc }); }}>Entrar como {ejemplo.nombre.split(' ')[0]}</button>{alSuc && ORDEN.filter((k) => k !== suc).map((k) => <button key={k} type="button" onClick={() => alSuc(k)}>Ver la app de {SUCURSALES[k].nombre}</button>)}</div></aside></div></div>
+      <aside className="cp-demo"><b>Para la demo</b><div><button type="button" onClick={() => { toque(); entraA(ejemplo.id); alEntrar({ id: ejemplo.id, de: suc }); }}>Entrar como {ejemplo.nombre.split(' ')[0]}</button>{alSuc && ORDEN.filter((k) => k !== suc).map((k) => <button key={k} type="button" onClick={() => alSuc(k)}>Ver la app de {SUCURSALES[k].nombre}</button>)}</div></aside></div></div>
       <AnimatePresence>{va && <Formulario key={va} suc={suc} empieza={va} alListo={(c) => alEntrar(c)} alRegresar={() => setVa(null)} />}</AnimatePresence></div>
   );
 }

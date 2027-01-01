@@ -14,8 +14,8 @@ export function BarrasGente({ a }) { return <div className="sc-barras" role="img
 export function Gente({ s, t, suc }) {
   const a = ahorita(suc, t); const n = adentro(s, suc); const antes = !a.abierto && a.i < 0 && a.calma !== null; const manana = antes ? a : ahorita(suc, { dia: (t.dia + 1) % 7, min: 0 });
   return (
-    <section className="sc-tarjeta"><h2>Quién está ahorita</h2>
-      <p>{a.abierto ? <><b>{n === 0 ? 'Nadie ahorita' : n === 1 ? 'Una persona ahorita' : `${n} personas ahorita`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` ${antes ? 'Hoy' : 'Mañana'} lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
+    <section className="sc-tarjeta"><h2>Quién está entrenando</h2>
+      <p>{a.abierto ? <><b>{n === 0 ? 'Nadie en este momento' : n === 1 ? 'Una persona en este momento' : `${n} personas en este momento`}.</b> {NIVEL[a.nivel]}.{a.calma !== null && ` Lo que queda de hoy, lo más tranquilo es a las ${horaCorta(a.calma)}`}</> : <><b>Ahorita está cerrado.</b>{manana.calma !== null && ` ${antes ? 'Hoy' : 'Mañana'} lo más tranquilo es a las ${horaCorta(manana.calma)}`}</>}</p><BarrasGente a={a.abierto ? a : manana} /></section>
   );
 }
 /** Lo que viene: a los eventos se les dice «Voy»; abajo, los días que cierra. */
@@ -31,7 +31,7 @@ export function Invita({ alInvita }) { return <button type="button" className="c
 /** En Elite la comunidad no va en la barra: es esta línea de Hoy, con cuántos entrenan ahorita y lo que sigue. */
 export function LineaComunidad({ s, t, suc, fechas, alAbrir }) {
   const n = ahorita(suc, t).abierto ? adentro(s, suc) : 0; const f = fechas.find((x) => x.tipo === 'evento');
-  return <button type="button" className="cu-linea" onClick={() => { toque(); alAbrir(); }}><i className={n ? 'vivo' : ''}>{n || <Icono de="comunidad" t={24} />}</i><span><b>Comunidad</b>{n ? `${n === 1 ? 'Una persona entrena' : `${n} personas entrenan`} ahorita` : 'Quién está y lo que viene'}{f && <><br />{f.titulo}, {dice(f.k, 'corto')}</>}</span><ChevronRight size={18} strokeWidth={1.8} /></button>;
+  return <button type="button" className="cu-linea" onClick={() => { toque(); alAbrir(); }}><i className={n ? 'vivo' : ''}>{n || <Icono de="comunidad" t={24} />}</i><span><b>Comunidad</b>{n ? `${n === 1 ? 'Una persona entrena' : `${n} personas entrenan`} en este momento` : 'Quién está y lo que viene'}{f && <><br />{f.titulo}, {dice(f.k, 'corto')}</>}</span><ChevronRight size={18} strokeWidth={1.8} /></button>;
 }
 export default function Comunidad({ yo, s, t, fechas, alInvita }) {
   const reto = yo.suc === 'santuario';

@@ -9,5 +9,6 @@ const D = {
   aviso: <><path d="M6.2 9.7a5.8 5.8 0 0 1 11.6 0c0 5.2 2 6.3 2 7H4.2c0-.7 2-1.8 2-7Z" /><path d="M10 19.8a2.3 2.3 0 0 0 4 0" /></>,
 };
 D.clases = D.semana;
+D.bascula = <><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.4" /><path d="M7.4 10.6a4.9 4.9 0 0 1 9.2 0c.2.5-.2 1-.7 1H8.100c-.5 0-.9-.5-.7-1ZM12 11.600l1.500-2.500" /></>;
 D.comunidad = <><g className="lleno"><circle cx="12" cy="8.1" r="3.6" /><path d="M5.6 19.6c.4-3.7 3-5.9 6.4-5.9s6 2.2 6.4 5.9c0 .5-.3.8-.8.8H6.4c-.5 0-.8-.3-.8-.8Z" /></g><circle cx="12" cy="8.1" r="3.6" /><path d="M5.6 19.6c.4-3.7 3-5.9 6.4-5.9s6 2.2 6.4 5.9c0 .5-.3.8-.8.8H6.4c-.5 0-.8-.3-.8-.8ZM5.9 11.9a2.7 2.7 0 0 1-.6-5.2M18.1 11.9a2.7 2.7 0 0 0 .6-5.2M2.4 17.2c.1-1.6.7-2.7 1.8-3.4M21.6 17.2c-.1-1.6-.7-2.7-1.8-3.4" /></>;
 export default function Icono({ de, t = 25 }) { return <svg className="ic" width={t} height={t} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{D[de]}</svg>; }

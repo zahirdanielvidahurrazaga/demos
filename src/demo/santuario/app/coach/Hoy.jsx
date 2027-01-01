@@ -17,7 +17,7 @@ export const Cara = ({ n, f }) => <i className="co-cara" aria-hidden="true">{f ?
 /** El avance de su perfil, en un aro. */
 export const Aro = ({ v }) => <span className="co-aro" role="img" aria-label={`${v}% completo`}><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle cx="32" cy="32" r="28" pathLength="1" style={{ strokeDashoffset: 1 - v / 100 }} /></svg><b>{v}%</b></span>;
 /** Los que avisaron que van a una clase. */
-export function Van({ s, x, k }) { const l = quienVa(s, socios(s), x.suc, k, x.h); return <div className="co-van">{l.slice(0, 4).map((q) => <Cara key={q.id} n={q.nombre} />)}<span>{!l.length ? 'Nadie ha avisado todavía' : l.length === 1 ? `Viene ${primero(l[0].nombre)}` : `Vienen ${primero(l[0].nombre)} y ${l.length - 1} más`}</span></div>; }
+export function Van({ s, x, k, pasada }) { const l = quienVa(s, socios(s), x.suc, k, x.h); return <div className="co-van">{l.slice(0, 4).map((q) => <Cara key={q.id} n={q.nombre} />)}<span>{!l.length ? (pasada ? 'Nadie avisó' : 'Nadie ha avisado todavía') : l.length === 1 ? `${pasada ? 'Vino' : 'Viene'} ${primero(l[0].nombre)}` : `${pasada ? 'Vinieron' : 'Vienen'} ${primero(l[0].nombre)} y ${l.length - 1} más`}</span></div>; }
 
 const HACER = { mensajes: 'Responder', revision: 'Revisar', ficha: 'Ver', semana: 'Ver su sesión' };
 function Quincena({ s, e }) {
@@ -38,7 +38,7 @@ export default function Hoy({ s, t, e, lista, alCliente, alVer }) {
       <section className="co-caja co-clases"><header><div><h3>{hoy.length ? 'Tus clases de hoy' : 'Tu siguiente día de clases'}</h3><p>{hoy.length ? 'No llevan cupo. Aquí ves quién ya avisó que viene.' : sig ? dice(sig.k) : 'Todavía no tienes clases asignadas.'}</p></div>{da.length > 0 && <button type="button" onClick={() => alVer('clases')}>Ver la semana</button>}</header>
         <ul>{(hoy.length ? hoy : sig?.l || []).map((x) => <li key={`${x.suc}${x.h}`} className={hoy.length && enMin(x.h) + 90 < t.min ? 'paso' : ''}><time>{hora(x.h)}</time><div><b>{tocaEn(x)}</b><Van s={s} x={x} k={hoy.length ? k : sig.k} /></div></li>)}</ul></section>
       <Quincena s={s} e={e} />
-      <section className="co-caja co-mio"><header><div><h3>Tu perfil en el sitio</h3><p>{f.publicado ? 'Visible en «Conoce a tus coaches».' : 'Oculto. Publícalo para que te conozcan.'}</p></div><Aro v={c.va} /></header><p>{c.falta.length ? `Falta: ${c.falta.join(', ').toLowerCase()}.` : 'Está completo.'}</p><button type="button" className="co-boton" onClick={() => alVer('perfil')}>{c.falta.length ? 'Completar mi perfil' : 'Editar mi perfil'}</button></section></div>
+      <section className="co-caja co-mio"><header><div><h3>Tu perfil en el sitio</h3><p>{f.publicado ? 'Visible en «Conoce a tus coaches».' : 'Oculto. Publícalo para que te conozcan.'}</p></div><Aro v={c.va} /></header><p>{c.falta.length ? `Falta: ${c.falta.map((x) => (x === 'Instagram' ? x : x.toLowerCase())).join(', ')}.` : 'Está completo.'}</p><button type="button" className="co-boton" onClick={() => alVer('perfil')}>{c.falta.length ? 'Completar mi perfil' : 'Editar mi perfil'}</button></section></div>
   );
 }
 /** La semana de clases del coach, con quién viene a cada una. */

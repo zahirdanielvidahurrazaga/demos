@@ -23,6 +23,6 @@ export const pagaCita = (id, forma) => cambia((s) => { const c = s.citas.find((q
 /** Quién ya avisó que va a clase en estos días. DE MUESTRA: a Daniel, a Camila y a Paola se les deja sin marcar, para que se pruebe en su app. */
 export function voyDeArranque() {
   const v = {}; const h = hoyK(); const l = SOCIOS.filter((q) => !['daniel', 'camila', 'paola'].includes(q.id));
-  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 5 + d) % c.length][0]}`); }); }
+  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 7 + d * 3 + (i >> 1)) % c.length][0]}`); }); }
   return v;
 }
