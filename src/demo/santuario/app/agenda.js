@@ -20,9 +20,10 @@ export function agenda(x) { let c; cambia((s) => { const folio = Math.max(318, .
 export const ponCita = (id, estado) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (c) c.estado = estado; });
 export const pagaCita = (id, forma) => cambia((s) => { const c = s.citas.find((q) => q.id === id); if (!c) return; c.pago = forma; s.pagos[c.id] = { hora: ahoraEs(), k: hoyK(), monto: c.monto, forma, de: 'recepción', q: { nombre: `${c.nombre}, visita`, de: c.de } }; });
 
-/** Quién ya avisó que va a clase en estos días. DE MUESTRA: a Daniel, a Camila y a Paola se les deja sin marcar, para que se pruebe en su app; Regina es la que no ha venido esta semana. */
-export function voyDeArranque() {
+const aMin = (h) => { const [a, b] = `${h}`.split(':').map(Number); return a * 60 + (b || 0); };
+/** Quién ya avisó que va a clase en estos días. DE MUESTRA: a Daniel, a Camila y a Paola se les deja sin marcar, para que se pruebe en su app; Regina es la que no ha venido esta semana. Quien está adentro aparece en la clase de la hora a la que entró, y quien lleva días sin venir, en ninguna. */
+export function voyDeArranque(entradas = []) {
   const v = {}; const h = hoyK(); const l = SOCIOS.filter((q) => !['daniel', 'camila', 'paola'].includes(q.id));
-  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { if (!d && q.id === 'regina') return; const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 7 + d * 3 + (i >> 1)) % c.length][0]}`); }); }
+  for (let d = 0; d < 7; d += 1) { const k = masDias(h, d); const dia = (deK(k).getDay() + 6) % 7; l.forEach((q, i) => { if (q.falta >= 10 || (!d && q.id === 'regina')) return; const c = horario(q.de, dia).filter((x) => x[2] !== 'Kids'); const e = !d && entradas.find((x) => x.id === q.id); if (e) { const cerca = c.find((x) => Math.abs(aMin(x[0]) - e.min) <= 35); if (cerca) (v[q.id] ??= []).push(`${k}|${cerca[0]}`); return; } if (c.length && (i * 3 + d) % 4 !== 1) (v[q.id] ??= []).push(`${k}|${c[(i * 7 + d * 3 + (i >> 1)) % c.length][0]}`); }); }
   return v;
 }
