@@ -9,8 +9,8 @@ export const cajaDeArranque = ({ min }) => {
   const de = (quien, fondo, cortes) => ({ abierta: abre ? { k: h, hora: '6:02 a.m.', quien, fondo, movs: [] } : null, cortes });
   return { elite: de('Julieta Mora', 1500, [corte(1, 'Julieta Mora', 1500, 4620, 17800, 3800), corte(2, 'Julieta Mora', 1500, 3980, 20400, 0), corte(3, 'Julieta Mora', 1500, 5210, 9200, 10000)]), santuario: de('Fernanda Rueda', 1000, [corte(1, 'Fernanda Rueda', 1000, 6350, 8250, 1450, -50), corte(2, 'Fernanda Rueda', 1000, 4700, 6600, 0), corte(3, 'Fernanda Rueda', 1000, 7100, 4950, 1650)]), cancun: de('Omar Tun', 800, [corte(1, 'Omar Tun', 800, 3300, 2900, 0), corte(2, 'Omar Tun', 800, 2150, 4350, 0)]) };
 };
-/** Los pagos de hoy de una sucursal, con quién y por dónde entraron. `q` viene en los que no son de un cliente inscrito (visitas, tienda). */
-export const pagosDeHoy = (s, lista, ks) => Object.entries(s.pagos).map(([id, p]) => ({ id, ...p, q: p.q || lista.find((x) => x.id === id) })).filter((p) => p.q && (p.k || hoyK()) === hoyK() && ks.includes(p.q.de));
+/** Los pagos de hoy de una sucursal, con quién y por dónde entraron. Cuenta en la sucursal donde se cobró, aunque su plan sea de otra. `q` viene en los que no son de un cliente inscrito (visitas, tienda). */
+export const pagosDeHoy = (s, lista, ks) => Object.entries(s.pagos).map(([id, p]) => ({ id, ...p, q: p.q || lista.find((x) => x.id === id) })).filter((p) => p.q && (p.k || hoyK()) === hoyK() && ks.includes(p.en || p.q.de)).map((p) => ({ ...p, en: p.en || p.q.de }));
 /** Cómo va la caja: lo cobrado en el mostrador por forma de pago, las entradas y salidas, y cuánto efectivo debería haber. */
 export function arqueo(s, lista, suc) {
   const c = s.caja[suc].abierta; const aqui = pagosDeHoy(s, lista, [suc]).filter((p) => p.de === 'recepción'); const por = (f) => aqui.filter((p) => p.forma === f).reduce((n, p) => n + p.monto, 0); const mov = (t) => (c?.movs || []).filter((m) => m.tipo === t).reduce((n, m) => n + m.monto, 0);

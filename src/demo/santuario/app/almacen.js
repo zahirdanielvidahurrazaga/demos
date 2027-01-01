@@ -69,13 +69,14 @@ export const ponNota = (id, v) => cambia((s) => { s.notas[id] = v; });
 export const ponPrograma = (id, semana, fase) => cambia((s) => { s.semanas[id] = structuredClone(semana); if (fase) s.fases[id] = fase; const { dia } = ahora(); for (const k of Object.keys(s.hechas[id])) if (Number(k) >= dia) delete s.hechas[id][k]; s.cambio = { id, todo: true, n: (s.cambio?.n || 0) + 1 }; });
 export const ponFase = (id, f) => cambia((s) => { s.fases[id] = { ...s.fases[id], ...f }; });
 // Recepción: quién entró y a qué hora se fue. Volver a pasar el pase registra la salida.
-export const entra = (id, visita) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null, ...(visita && { visita }) }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
+/** `en` es la sucursal donde entró o donde pagó, que puede no ser la de su plan. */
+export const entra = (id, visita, en) => cambia((s) => { s.entradas = [{ id, min: ahora().min, sale: null, ...(visita && { visita }), ...(en && { en }) }, ...s.entradas.filter((x) => x.id !== id)].slice(0, 60); });
 /** Cuántos están adentro ahorita en una sucursal: el mismo número en Recepción, en Dirección y en la app. */
-export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (e.visita || socios(s).find((q) => q.id === e.id))?.de === suc).length;
+export const adentro = (s, suc) => s.entradas.filter((e) => e.sale === null && (e.en || (e.visita || socios(s).find((q) => q.id === e.id))?.de) === suc).length;
 export const saleDe = (id) => cambia((s) => { const e = s.entradas.find((x) => x.id === id && x.sale === null); if (e) e.sale = ahora().min; });
 /** Un pago: cuánto, cómo y a qué hora. Lo registra Recepción o Dirección, o lo hace el cliente en su app. */
-export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción', con = forma) => cambia((s) => {
-  s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de }; const m = s.membresias[id]; if (!m || monto < 1000) return; if (m.estado === 'porpagar') { m.estado = 'activa'; m.proximo = masMes(hoyK()); delete m.debe; m.historial.unshift({ id: `c${Date.now()}`, k: hoyK(), hora: hora(), monto, con, estado: 'pagado', solo: false, que: 'Inscripción y primer mes' }); return; }
+export const cobra = (id, monto, forma = 'Efectivo', de = 'recepción', con = forma, en) => cambia((s) => {
+  s.pagos[id] = { hora: hora(), k: hoyK(), monto, forma, de, ...(en && { en }) }; const m = s.membresias[id]; if (!m || monto < 1000) return; if (m.estado === 'porpagar') { m.estado = 'activa'; m.proximo = masMes(hoyK()); delete m.debe; m.historial.unshift({ id: `c${Date.now()}`, k: hoyK(), hora: hora(), monto, con, estado: 'pagado', solo: false, que: 'Inscripción y primer mes' }); return; }
   m.historial.unshift({ id: `c${Date.now()}`, k: hoyK(), hora: hora(), monto, con, estado: 'pagado', solo: false }); m.proximo = masMes(m.proximo < hoyK() ? hoyK() : m.proximo); m.estado = 'activa'; delete m.intento; delete m.otraVez;
 });
 export const quitaPago = (id) => cambia((s) => { delete s.pagos[id]; const m = s.membresias[id]; if (m?.historial[0]?.k === hoyK() && m.historial[0].estado === 'pagado') { m.historial.shift(); m.proximo = masMes(m.proximo, -1); } });
