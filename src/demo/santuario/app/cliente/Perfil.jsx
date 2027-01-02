@@ -95,7 +95,7 @@ export function PantallasPerfil({ yo, cual, planes, abre, cierra, cierraPlanes, 
   return (
     <>
       <Pantalla abierta={!!cual} titulo={TITULOS[ve]} alCerrar={cierra}>{ve === 'membresia' ? <Membresia yo={yo} abre={abre} alHoja={alHoja} /> : ve === 'datos' ? <Datos yo={yo} /> : ve === 'avisos' ? <Avisar yo={yo} /> : <Papeles yo={yo} />}</Pantalla>
-      <Pantalla encima abierta={planes} titulo="Cambiar de plan" alCerrar={cierraPlanes}><Planes yo={yo} /></Pantalla>
+      <Pantalla abierta={planes} titulo="Cambiar de plan" alCerrar={cierraPlanes}><Planes yo={yo} /></Pantalla>
     </>
   );
 }

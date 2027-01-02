@@ -55,5 +55,5 @@ export default function Nutricion({ yo, coach, alCerrar }) {
 /** El resumen que va en Hoy. */
 export function ComidaHoy({ yo, s, alAbrir }) {
   const plan = planDe(s, yo.id); const x = elDia(s, yo.id, hoyK()); const van = porciones(x); const sig = plan.comidas.find((c) => !x.hechas[c.id]); const n = Object.keys(x.hechas).length;
-  return <button type="button" className="ch-ficha np-hoy" onClick={() => { toque(); alAbrir(); }}><span>Comida</span><strong>{n}<small>de {plan.comidas.length}</small></strong><Plato van={van} metas={plan.metas} chico /><em>{sig ? `Sigue ${sig.nombre.toLowerCase()}` : 'Registraste todo tu día'}</em></button>;
+  return <button type="button" data-pieza className="ch-ficha np-hoy" onClick={() => { toque(); alAbrir(); }}><span>Comida</span><strong>{n}<small>de {plan.comidas.length}</small></strong><Plato van={van} metas={plan.metas} chico /><em>{sig ? `Sigue ${sig.nombre.toLowerCase()}` : 'Registraste todo tu día'}</em></button>;
 }

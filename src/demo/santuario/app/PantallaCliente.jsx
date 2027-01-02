@@ -34,7 +34,7 @@ export default function PantallaCliente({ suc, alCara, alReloj }) {
     <div className={`se ${suc}`}><i className="se-fondo" key={suc} aria-hidden="true" />
       <div><h1>La app del cliente</h1><p>Cada sucursal tiene la suya: cambia el diseño, las pestañas y lo que se mide.</p><div className="se-suc" role="group" aria-label="Sucursal">{ORDEN.map((k) => <button key={k} type="button" aria-pressed={suc === k} onClick={() => pon(k)}>{SUCURSALES[k].nombre}</button>)}</div></div>
       <div className="st-tel">{chico ? app : <Telefono>{app}</Telefono>}</div>
-      <ul>{[INICIO, ...DICE[suc]].map(([k, t, d]) => <li key={k}><button type="button" aria-current={ve.k === k} onClick={() => { if (k === 'reloj') alReloj(); else { if (k === 'inicio' && !inicio) sal(); setVe({ k, n: ve.n + 1, d: k === 'debe' ? moroso() : null }); } }}><b>{t}</b><span><u>{d}</u></span></button></li>)}</ul>
+      <ul>{[INICIO, ...DICE[suc]].map(([k, t, d]) => <li key={k}><button type="button" aria-current={ve.k === k} onClick={() => { if (k === 'reloj') alReloj(); else { if (k === 'inicio') sal(); setVe({ k, n: ve.n + 1, d: k === 'debe' ? moroso() : null }); } }}><b>{t}</b><span><u>{d}</u></span></button></li>)}</ul>
     </div>
   );
 }

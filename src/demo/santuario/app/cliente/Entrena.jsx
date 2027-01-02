@@ -11,7 +11,7 @@ import { mueveDescanso, trasSerie, useDescanso } from './rutina';
 const foto_ = (id) => (HAY.has(id) ? id : null); const reloj = (seg) => `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
 const NIVEL = ['Muy ligera', 'Ligera', 'Bien', 'Pesada', 'Al límite'];
 
-function useSegundos(corre) { const [t, setT] = useState(0); useEffect(() => { if (!corre) return undefined; const i = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(i); }, [corre]); return t; }
+function useSegundos(corre, lleva) { const [t, setT] = useState(lleva); useEffect(() => { if (!corre) return undefined; const i = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(i); }, [corre]); return t; }
 function useDespierta() { useEffect(() => { let c = null; let vivo = true; navigator.wakeLock?.request('screen').then((x) => { if (vivo) c = x; else x.release(); }).catch(() => {}); return () => { vivo = false; c?.release().catch(() => {}); }; }, []); }
 
 function Descanso({ seg, sigue, alAcabar }) {
@@ -25,8 +25,8 @@ function Descanso({ seg, sigue, alAcabar }) {
 }
 
 /** `lista`: [{ nombre, meta, peso, series, hechas, descanso }]. `alMarcar(i, n)` guarda la serie. */
-export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, quien }) {
-  const total = lista.reduce((n, x) => n + x.series, 0); const van = lista.reduce((n, x) => n + Math.min(x.hechas, x.series), 0); const i = lista.findIndex((x) => x.hechas < x.series); const x = lista[i]; const foto = HAY.has(x?.id) ? x.id : null; const [pausa, setPausa] = useState(null); const [quieto, setQuieto] = useState(false); const [nivel, setNivel] = useState(null); const t = useSegundos(!quieto && i >= 0); useDespierta();
+export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, quien, lleva = 0 }) {
+  const total = lista.reduce((n, x) => n + x.series, 0); const van = lista.reduce((n, x) => n + Math.min(x.hechas, x.series), 0); const i = lista.findIndex((x) => x.hechas < x.series); const x = lista[i]; const foto = HAY.has(x?.id) ? x.id : null; const [pausa, setPausa] = useState(null); const [quieto, setQuieto] = useState(false); const [nivel, setNivel] = useState(null); const t = useSegundos(!quieto && i >= 0, lleva); useDespierta();
   // En la demo nadie entrena de verdad: si todo se marcó de corrido, se usa lo que tomaría esa sesión (40 segundos por serie más su descanso).
   const tomaria = lista.reduce((n, q) => n + q.series * (40 + (q.descanso || 60)), 0); const dura = t < tomaria * 0.3 ? tomaria : t;
   const hecha = () => { toque(); alMarcar(i, x.hechas + 1); };
@@ -34,7 +34,7 @@ export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, 
   const [antes, setAntes] = useState(van); if (van !== antes) { setAntes(van); setPausa(van > antes ? trasSerie(lista) : null); }
   return (
     <section className="ce-entrena" role="dialog" aria-modal="true" aria-label="Entrenando">
-      <header><button type="button" aria-label="Salir" onClick={alCerrar}><X size={24} /></button><div className="ce-tramos" aria-label={`${van} de ${total} series`}>{lista.map((q, k) => <i key={q.nombre + k} style={{ flexGrow: q.series }}><i style={{ transform: `scaleX(${Math.min(1, q.hechas / q.series)})` }} /></i>)}</div>{x ? <button type="button" className="ce-tiempo" aria-label={quieto ? 'Seguir el reloj' : 'Detener el reloj'} onClick={() => setQuieto((q) => !q)}>{quieto ? <Pause size={15} fill="currentColor" /> : null}{reloj(t)}</button> : <i className="ce-tiempo" aria-hidden="true" />}</header>
+      <header><button type="button" aria-label="Salir" onClick={() => alCerrar(t)}><X size={24} /></button><div className="ce-tramos" aria-label={`${van} de ${total} series`}>{lista.map((q, k) => <i key={q.nombre + k} style={{ flexGrow: q.series }}><i style={{ transform: `scaleX(${Math.min(1, q.hechas / q.series)})` }} /></i>)}</div>{x ? <button type="button" className="ce-tiempo" aria-label={quieto ? 'Seguir el reloj' : 'Detener el reloj'} onClick={() => setQuieto((q) => !q)}>{quieto ? <Pause size={15} fill="currentColor" /> : null}{reloj(t)}</button> : <i className="ce-tiempo" aria-hidden="true" />}</header>
       {i < 0 ? (
         <div className="ce-fin"><i className="ce-palomita"><Check size={46} strokeWidth={3} /></i><h2>Sesión completa</h2><p>{titulo}</p><dl><div><dt>Tiempo</dt><dd>{reloj(dura)}</dd></div><div><dt>Series</dt><dd>{van}</dd></div><div><dt>Ejercicios</dt><dd>{lista.length}</dd></div></dl>
           <fieldset><legend>¿Qué tan pesada estuvo?</legend><div>{NIVEL.map((n, k) => <button key={n} type="button" aria-pressed={nivel === k} aria-label={n} onClick={() => { toque(); setNivel(k); }}>{k + 1}</button>)}</div><p>{nivel === null ? `Con esto ${quien} ajusta tu siguiente sesión.` : NIVEL[nivel]}</p></fieldset>

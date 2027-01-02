@@ -9,6 +9,7 @@ import { EN_CLASE, HABITOS, PREGUNTAS, VERSION } from '../cuentasApp';
 import { diSintio, mandaCheckin, marcaSerie, ponHabito, ponVersion, vioCambio, voyA } from '../almacen';
 import { corto, kgTxt, mideTxt, sesion } from '../cuentas';
 import { Foto } from '../Video';
+import { Tramos } from '../Nativo';
 import { ComidaHoy } from './Nutricion';
 import Heroe from './Heroe';
 import { Gente, LineaComunidad } from './Comunidad';
@@ -36,7 +37,7 @@ function Renglon({ id, nombre, meta, va, abre, ya, alVer, alAbrir, children }) {
   );
 }
 /** Lo demás de la app, en una fila que se desliza. El texto va abajo de cada foto. */
-function Cinta({ cosas }) { return <section className="ch-mas"><h2>Más en tu app</h2><div className="ch-cinta">{cosas.map(([f, t, d, fn]) => <button key={t} type="button" onClick={() => { toque(); fn(); }}><i><img src={f} alt="" loading="lazy" draggable="false" /></i><b>{t}</b><span>{d}</span></button>)}</div></section>; }
+function Cinta({ cosas }) { return <section className="ch-mas"><h2>Más en tu app</h2><div className="ch-cinta">{cosas.map(([f, t, d, fn]) => <button key={t} type="button" onClick={() => { toque(); fn(); }}><i data-pieza><img src={f} alt="" loading="lazy" draggable="false" /></i><b>{t}</b><span>{d}</span></button>)}</div></section>; }
 
 const seg = (min) => (min < 60 ? `${min} minutos` : `${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}`.trim());
 export function HoyClase({ yo, s, t, aviso, alHistoria, alEntrena, alClases, alEj, alVideos, alSalud, alTienda }) {
@@ -50,7 +51,7 @@ export function HoyClase({ yo, s, t, aviso, alHistoria, alEntrena, alClases, alE
       {aviso}<Fecha /><Racha yo={yo} dia={t.dia} hechos={hechos} tocan={[0, 1, 2, 3, 4]} />
       {hizo && <section className="ch-sin"><p className="ch-hizo"><Check size={19} strokeWidth={2.4} />Hoy entrenaste {hizo.min} {hizo.min === 1 ? 'minuto' : 'minutos'}. Quedó en tus avances.</p><button type="button" className="sc-boton claro" onClick={() => alHistoria(hizo)}><Share2 size={18} />Compartir en mi historia</button></section>}
       <section className="ch-rutina"><header><h2>Lo que se hace en la clase</h2><p>Elige tu versión de cada ejercicio. Tu coach también la ve.</p></header>
-        {lista.map((q, i) => { const v = mio.v[i] ?? 1; return <Renglon key={q.nombre} id={q.como} nombre={q.nombre} meta={`${q.series} × ${q.meta}`} abre={abre === i} alVer={() => alEj({ id: q.como, nombre: q.nombre, linea: `${q.series} series de ${q.meta}. Tu versión: ${q.versiones[v].toLowerCase()}.` })} alAbrir={() => setAbre(abre === i ? null : i)} va={<><span>{VERSION[v]}</span><ChevronDown size={17} strokeWidth={1.8} /></>}><p key={v}>{q.versiones[v]}</p><div className="sc-tramos" role="group" aria-label={`Versión de ${q.nombre}`}>{VERSION.map((n, j) => <button key={n} type="button" aria-pressed={v === j} onClick={() => { toque(); ponVersion(id, k, i, j); }}>{n}</button>)}</div></Renglon>; })}
+        {lista.map((q, i) => { const v = mio.v[i] ?? 1; return <Renglon key={q.nombre} id={q.como} nombre={q.nombre} meta={`${q.series} × ${q.meta}`} abre={abre === i} alVer={() => alEj({ id: q.como, nombre: q.nombre, linea: `${q.series} series de ${q.meta}. Tu versión: ${q.versiones[v].toLowerCase()}.` })} alAbrir={() => setAbre(abre === i ? null : i)} va={<><span>{VERSION[v]}</span><ChevronDown size={17} strokeWidth={1.8} /></>}><p key={v}>{q.versiones[v]}</p><Tramos nombre={`Versión de ${q.nombre}`} ops={VERSION.map((n, j) => [j, n])} va={v} alCambiar={(j) => ponVersion(id, k, i, j)} /></Renglon>; })}
         <button type="button" className="sc-boton claro" onClick={() => alEntrena({ k, toca, lista })}><Play size={16} fill="currentColor" />Empezar a entrenar</button></section>
       <div className="ch-par una"><SaludHoy yo={yo} s={s} alAbrir={alSalud} /></div>
       <Cinta cosas={[['/santuario/ejercicios/frontAhora.webp', 'Videos de ejercicios', 'Cómo se hace cada uno', alVideos], ['/santuario/tienda/anillas.webp', 'Tienda', 'Equipo, ropa y programas', () => alTienda('lista')]]} />
@@ -78,7 +79,7 @@ function Rutina({ yo, x, dia, alEj, alPausa }) {
       <Renglon key={`${q.ej}${i}`} id={q.ej} nombre={E.nombre} meta={`${mideTxt(q)}${E.peso ? `, ${kgTxt(q).toLowerCase()}` : ''}`} ya={ya} abre={abre === i || (ya && !sintio)} alAbrir={() => setMano(abre === i ? -1 : i)} va={ya ? <Check size={19} strokeWidth={2.2} /> : <span>{n}<small>/{q.series}</small></span>}
         alVer={() => alEj({ id: q.ej, nombre: E.nombre, linea: `${q.series} series de ${mideTxt(q)}${E.peso ? `, ${kgTxt(q).toLowerCase()}` : ''}. Descansa ${q.descanso >= 120 ? `${q.descanso / 60} minutos` : `${q.descanso} segundos`} entre series.`, nota: q.nota })}>
         <div className="ch-series">{Array.from({ length: q.series }, (_, k) => <button key={k} type="button" aria-pressed={k < n} aria-label={`${E.nombre}, serie ${k + 1}`} onClick={() => { toque(); marcaSerie(yo.id, dia, i, k + 1); setMano(null); alPausa(k + 1 > n && x.van + 1 < x.total ? Date.now() + q.descanso * 1000 : null); }}>{k < n ? <Check size={18} strokeWidth={2.4} /> : k + 1}</button>)}</div>
-        {ya && <><p>¿Cómo se sintió?</p><div className="sc-tramos" role="group" aria-label="Cómo se sintió">{SENTIR.map((v) => <button key={v} type="button" aria-pressed={sintio === v} onClick={() => { toque(); diSintio(yo.id, dia, i, v); }}>{v}</button>)}</div></>}
+        {ya && <><p>¿Cómo se sintió?</p><Tramos nombre="Cómo se sintió" ops={SENTIR.map((v) => [v, v])} va={sintio} alCambiar={(v) => diSintio(yo.id, dia, i, v)} /></>}
       </Renglon>); })}</section>
   );
 }
