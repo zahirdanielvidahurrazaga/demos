@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { Check, Minus, Plus } from 'lucide-react';
-import Telefono from '../../arda/app/Telefono';
+import Telefono from '../app/Telefono';
 import { Titulo, useAsoma } from './piezas';
 
 // ENTRENAMIENTO PERSONAL. A la izquierda el teléfono del cliente, a la derecha la pantalla del coach, y las dos son la misma sesión: lo que se marca en una sale en la otra.
@@ -23,7 +23,7 @@ export default function Seguimiento() {
   const pesa = (e) => (kg[e.id] ? `+${kg[e.id]} kg` : 'Sin peso');
   return (
     <section ref={ref} id="personal" className={`st-sigue ${asoma}`} aria-label="Entrenamiento personal">
-      <Titulo texto="Un coach revisa cómo estás, arma tu programa del mes y lo ajusta contigo. En la app ves qué te toca cada día y marcas tus series; tu coach las recibe al momento y puede subirte o bajarte el peso. Prueba a marcar una serie en el teléfono.">Entrenamiento personal</Titulo>
+      <Titulo texto="Un coach evalúa tu nivel, diseña tu programa mensual y lo ajusta según tus avances. En la app consultas tu rutina del día y registras cada serie; tu coach la recibe al momento y adapta la carga. Marca una serie en el teléfono para ver cómo funciona.">Entrenamiento <b className="st-roja">personal</b></Titulo>
       <div className="st-tel">
         <Telefono>
           <div className="st-app">
@@ -32,14 +32,14 @@ export default function Seguimiento() {
               <div key={e.id} className={`st-ej ${ya ? 'ya' : ''}`}>
                 <div><b>{e.nombre}</b><span>{e.meta} · <Motion.em key={cambio?.id === e.id ? cambio.n : 0} initial={cambio?.id === e.id ? { backgroundColor: '#d0141a', color: '#fff' } : false} animate={{ backgroundColor: 'rgba(208,20,26,0)', color: 'inherit' }} transition={{ duration: 1.6 }}>{pesa(e)}</Motion.em></span></div>
                 <div className="st-series">{Array.from({ length: e.series }, (_, i) => <button key={i} type="button" aria-pressed={i < n} aria-label={`${e.nombre}, serie ${i + 1}`} onClick={suyo(() => marca(e.id, i + 1))}>{i < n ? <Check size={20} strokeWidth={3} /> : i + 1}</button>)}</div>
-                <AnimatePresence initial={false}>{ya && <Motion.div className="st-sentir" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}><span>¿Cómo se sintió?</span>{SENTIR.map((x) => <button key={x} type="button" aria-pressed={sintio[e.id] === x} onClick={suyo(() => setSintio((s) => ({ ...s, [e.id]: x })))}>{x}</button>)}</Motion.div>}</AnimatePresence>
+                <AnimatePresence initial={false}>{ya && <Motion.div className="st-sentir" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}><span>¿Cómo la sentiste?</span>{SENTIR.map((x) => <button key={x} type="button" aria-pressed={sintio[e.id] === x} onClick={suyo(() => setSintio((s) => ({ ...s, [e.id]: x })))}>{x}</button>)}</Motion.div>}</AnimatePresence>
               </div>
             ); })}
           </div>
         </Telefono>
       </div>
       <div className="st-coach">
-        <div className="st-coach-alto"><span>Pantalla de tu coach</span><b>Daniel R.</b><p>{van === TODAS ? 'Terminó su sesión' : van ? 'Entrenando ahora' : 'Todavía no empieza'}</p><strong>{van}<small>/{TODAS} series</small></strong></div>
+        <div className="st-coach-alto"><span>Pantalla de tu coach</span><b>Daniel R.</b><p>{van === TODAS ? 'Sesión terminada' : van ? 'Entrenando ahora' : 'Sin iniciar'}</p><strong>{van}<small>/{TODAS} series</small></strong></div>
         {EJERCICIOS.map((e) => { const n = hechas[e.id] || 0; return (
           <div key={e.id} className="st-fila">
             <div><b>{e.nombre}</b><span>{n ? `${n} de ${e.series} series` : 'Pendiente'}{sintio[e.id] && n >= e.series ? `. Se sintió ${sintio[e.id].toLowerCase()}` : ''}</span></div>

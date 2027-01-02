@@ -3,7 +3,7 @@ import { Check, Minus, Plus, SendHorizontal } from 'lucide-react';
 import { useSeguimiento } from './almacen';
 import { dice, hoyK, masDias } from './dia';
 import { COACHES } from './datos';
-import { GRUPO, VASO, comenta, elDia, ponComida, ponMetaComida, ponNotaPlan, porciones, sigue } from './nutricion';
+import { GRUPO, VASO, comenta, elDia, ponComida, ponMetaComida, ponNotaPlan, porciones, sigue, planDe } from './nutricion';
 import FotoGuardada from './FotoGuardada';
 import Plato from './Plato';
 import './nutricion.css';
@@ -12,7 +12,7 @@ import './nutricion.css';
 const RAPIDO = ['Muy bien, sigue así.', 'Agrega más verdura.', 'Falta proteína.'];
 function Contesta({ alMandar }) { const [t, setT] = useState(''); const va = (x) => { if (x.trim()) alMandar(x.trim()); }; return <div className="nc-dice"><div>{RAPIDO.map((x) => <button key={x} type="button" onClick={() => va(x)}>{x}</button>)}</div><form onSubmit={(e) => { e.preventDefault(); va(t); }}><input value={t} onChange={(e) => setT(e.target.value)} placeholder="Escríbele sobre esta comida" aria-label="Comentario" /><button type="submit" aria-label="Mandar"><SendHorizontal size={18} /></button></form></div>; }
 export default function Nutricion({ c }) {
-  const s = useSeguimiento(); const plan = s.plan[c.id]; const hoy = hoyK(); const x = elDia(s, c.id, hoy); const van = porciones(x); const [abre, setAbre] = useState(null); const coach = COACHES.find((q) => q.id === c.coach).nombre; const uno = c.nombre.split(' ')[0];
+  const s = useSeguimiento(); const plan = planDe(s, c.id); const hoy = hoyK(); const x = elDia(s, c.id, hoy); const van = porciones(x); const [abre, setAbre] = useState(null); const coach = (COACHES.find((q) => q.id === c.coach)?.nombre || 'Su coach'); const uno = c.nombre.split(' ')[0];
   const semana = [6, 5, 4, 3, 2, 1, 0].map((n) => { const k = masDias(hoy, -n); return { k, n, v: sigue(elDia(s, c.id, k), plan.metas) }; }); const prom = Math.round(semana.slice(0, 6).reduce((a, q) => a + q.v, 0) / 6);
   const lista = [0, 1, 2].flatMap((n) => { const k = masDias(hoy, -n); const q = elDia(s, c.id, k); return plan.comidas.filter((m) => q.hechas[m.id]).reverse().map((m) => ({ k, n, m, h: q.hechas[m.id], dijo: q.dice?.[m.id] })); }).slice(0, 6);
   return (

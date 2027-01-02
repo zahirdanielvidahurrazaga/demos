@@ -1,6 +1,6 @@
 """Los cuadros de un ejercicio en un solo proceso. python graba.py <ejercicio> <lista a,b,c o todos> [--px --m]"""
 import sys,argparse,time,os,json
-ar=argparse.ArgumentParser(); ar.add_argument('k'); ar.add_argument('cua',nargs='?',default='todos'); ar.add_argument('--px',type=int,default=640); ar.add_argument('--m',type=int,default=24); ar.add_argument('--umbral',type=float,default=.03); ar.add_argument('--hilos',type=int,default=0); ar.add_argument('--sal',default=''); ar.add_argument('--ex',default='')
+ar=argparse.ArgumentParser(); ar.add_argument('k'); ar.add_argument('cua',nargs='?',default='todos'); ar.add_argument('--px',type=int,default=640); ar.add_argument('--m',type=int,default=24); ar.add_argument('--umbral',type=float,default=.03); ar.add_argument('--hilos',type=int,default=0); ar.add_argument('--sal',default=''); ar.add_argument('--ex',default=''); ar.add_argument('--car',default='f2')
 AR=ar.parse_args(); FO='/home/claude/persona/foto/'; VI='/home/claude/persona/videos/'; sys.path.insert(0,FO); sys.path.insert(0,VI); DC=VI+f'c/{AR.k}/'
 from poses import P as EJ; E=EJ[AR.k]; import glob,numpy as np
 CU=sorted(glob.glob(DC+'p*.npz')); NC=len(CU)
@@ -104,9 +104,20 @@ luz((0,-1.2,2.2),60,1.2,(.86,.92,1.),1.2,m_=(0,-2.6,-.2),quien=ce); luz((0,.6,2.
 r=s.render; r.engine='CYCLES'; r.resolution_x=r.resolution_y=AR.px; r.use_persistent_data=True; cy=s.cycles; cy.samples=AR.m; cy.use_adaptive_sampling=True; cy.adaptive_threshold=AR.umbral; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'; cy.denoising_input_passes='RGB_ALBEDO_NORMAL'; cy.max_bounces=5; cy.transparent_max_bounces=12
 if AR.hilos: r.threads_mode='FIXED'; r.threads=AR.hilos
 s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'; r.image_settings.file_format='PNG'
+# como en la portada: un halo atrás de él, el piso espejea y otra orilla de luz
+l_=bpy.data.lights.new('halo','POINT'); l_.energy=125*(lado/2.6)**2; l_.shadow_soft_size=.9; l_.color=(.86,.92,1.); o_=bpy.data.objects.new('halo',l_); o_.location=cen-atr*2.35+arr*lado*.10; s.collection.objects.link(o_); o_.light_linking.receiver_collection=ce; o_.visible_glossy=False; o_.visible_camera=False
+for o__ in list(s.objects):
+    if o__.type=='LIGHT' and o__.light_linking.receiver_collection==ce: o__.visible_glossy=False
+for n_ in pm.node_tree.nodes:
+    if n_.type=='MAP_RANGE': n_.inputs[3].default_value=.12; n_.inputs[4].default_value=.27
+b_.inputs['Specular IOR Level'].default_value=.9
+luz((2.2,-2.2,2.0),150,.35,(.86,.93,1.),2.6,quien=cp)
 exec(AR.ex)
-L=range(NC) if AR.cua=='todos' else [int(x) for x in AR.cua.split(',')]; os.makedirs(VI+f'f/{AR.k}',exist_ok=True)
+if AR.cua=='fondo':   # el estudio solo, sin él ni el aparato: con esto arma.py apaga las orillas del cuadro
+    for o in cp.objects: o.hide_render=True
+    os.makedirs(VI+f'{AR.car}/{AR.k}',exist_ok=True); r.filepath=VI+f'{AR.car}/{AR.k}/fondo.png'; bpy.ops.render.render(write_still=True); print('FONDO',AR.k,flush=True); sys.exit()
+L=range(NC) if AR.cua=='todos' else [int(x) for x in AR.cua.split(',')]; os.makedirs(VI+f'{AR.car}/{AR.k}',exist_ok=True)
 for n in L:
-    sal=AR.sal or VI+f'f/{AR.k}/{n:02d}.png'
+    sal=AR.sal or VI+f'{AR.car}/{AR.k}/{n:02d}.png'
     if not AR.sal and os.path.exists(sal): continue
     t0=time.time(); a=persona(n); [f(a) for f in MOV]; r.filepath=sal+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(r.filepath,sal); print('LISTO',AR.k,n,round(time.time()-t0,1),flush=True)

@@ -1,0 +1,4 @@
+.st-letrero { position: absolute; inset: 0; overflow: hidden; background: #08090b; } .st-letrero :is(img, picture) { position: absolute; inset: 0; width: 100%; height: 100%; } .st-letrero img { object-fit: cover; } .st-letrero .si { opacity: 0; } .st-letrero.prende .si { opacity: 1; animation: st-prende 1.5s linear backwards; }
+/* un neón de verdad: dos intentos, se queda temblando y agarra */
+@keyframes st-prende { 0%, 7% { opacity: 0; } 8%, 11% { opacity: .85; } 12%, 23% { opacity: .06; } 24%, 27% { opacity: 1; } 28%, 33% { opacity: .22; } 34%, 41% { opacity: .9; } 42%, 45% { opacity: .35; } 46%, 60% { opacity: .82; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .st-letrero.prende .si { animation: none; } }

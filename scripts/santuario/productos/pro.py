@@ -122,6 +122,37 @@ if A.k=='playera':
         cu0=P.mean(0); cuello_=cu0[2]>.25 and abs(cu0[0])<.05; k=bpy.data.curves.new('o','CURVE'); k.dimensions='3D'; k.twist_mode='Z_UP'; k.extrude=.0075 if cuello_ else 0; k.bevel_depth=.0024 if cuello_ else .0021; k.bevel_resolution=3; sp=k.splines.new('POLY'); sp.points.add(N-1); sp.points.foreach_set('co',np.c_[P+([0,0,.004] if cuello_ else [0,0,0]),np.ones(N)].ravel().astype('f4')); sp.use_cyclic_u=True; ob=bpy.data.objects.new('o',k); s.collection.objects.link(ob); k.materials.append(mat('punto',(.70,.68,.63),.9,bump=('trama',900,.5),pelusa=.35)); todo.append(ob); print('orilla',N,cu0.round(2),cuello_)
     for x in todo: x.rotation_euler=(0,0,.10)
     camara((.0,-2.45,.05),(0,0,-.006),92)
+if A.k=='agua':
+    vi=mat('pet',(.97,.985,1),.03); vi.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=1; vi.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.33; et=mat('etiqueta',(.78,.77,.74),.5,img=('simbolo-oscuro.png',0,.098,.046)); ta=mat('tapa',negro,.42); ro=mat('rojo',rojo,.5)
+    P=[(0,.004),(.018,.002),(.026,0),(.0305,.003),(.0322,.010),(.0322,.048),(.0316,.054),(.0316,.144),(.0322,.150),(.0320,.158),(.0295,.172),(.0235,.186),(.0160,.196),(.0128,.201),(.0126,.212),(0,.212)]; torno('b',P,vi,sub=2)
+    torno('e',[(.03245,.066),(.0327,.0664),(.0327,.1306),(.03245,.131)],et,sub=0); torno('r',[(.03285,.070),(.0330,.0703),(.0330,.0737),(.03285,.074)],ro,sub=0); torno('t',[(.0140,.204),(.0152,.2045),(.0154,.206),(.0154,.219),(.0146,.2212),(.006,.2218),(0,.2218)],ta); torno('a',[(.0165,.2005),(.0168,.2012),(.0168,.2028),(.0165,.2034),(.012,.2034)],ta,sub=0)
+    for k in range(26): a=rnd.uniform(-math.pi*.95,-.05); z=rnd.uniform(.012,.060) if k%2 else rnd.uniform(.136,.168); r=.0322 if z<.15 else .0300; bpy.ops.mesh.primitive_uv_sphere_add(radius=float(rnd.uniform(.0005,.0012)),segments=16,ring_count=10,location=(r*math.cos(a),r*math.sin(a),z)); bpy.context.object.data.materials.append(vi)
+    camara((.09,-.92,.20),(0,0,.108),100)
+if A.k=='electrolitos':
+    cu=mat('lata',(.030,.085,.125),.30,.72,bump=('ruido',1700,.06),img=('simbolo-claro.png',0,.082,.050)); ac=mat('acero',(.66,.67,.69),.20,1.); ro=mat('rojo',rojo,.34,.4)
+    torno('l',[(.0210,.0015),(.0225,.0),(.0240,.0012),(.0262,.0072),(.0276,.0125),(.0280,.018),(.0280,.140),(.0274,.1455),(.0246,.1520)],cu,sub=2); torno('f',[(.02815,.022),(.0283,.0223),(.0283,.0277),(.02815,.028)],ro,sub=0)
+    torno('a',[(.0246,.1520),(.0252,.1524),(.0256,.1535),(.0254,.1548),(.0246,.1552),(.0236,.1546),(.0230,.1520),(.0200,.1512),(0,.1512)],ac,sub=1); an=dona(.0062,.0013,ac,(0,.006,.1535),(0,0,0),64); an.scale=(1,1.35,.5); caja((0,-.006,.1532),(.011,.013,.0012),ac,(0,0,0),.0006)
+    camara((.10,-.78,.24),(0,0,.080),100)
+if A.k=='barra':
+    N,M_=150,46; L_,W_=.165,.050; V=[]; F=[]
+    for lado in(1,-1):
+        for i in range(N):
+            x=(i/(N-1)-.5)*L_; u=abs(x)/(L_/2); pu=max(0,1-max(0,(u-.72)/.20)**2) if u<.92 else 0; pu=max(0.,pu); riz=(.0009*math.sin(x*2*math.pi/.0021) if u>.925 else 0)
+            for j in range(M_):
+                y=(j/(M_-1)-.5)*W_*(1-.05*pu); v=abs(y)/(W_/2); h=.0125*pu**.55*max(0,1-v**3.4)**.5; ar=.0006*math.sin(x*190+y*120)*pu*(1 if .55<u<.92 else .18)+.0005*math.sin(y*420)*max(0,(u-.6))*2*pu; V.append((x,y*(1-.02*(1-pu)),lado*(h+(ar if h>.001 else 0))+riz+.0005*lado))
+    for c_ in(0,1):
+        o0=c_*N*M_
+        for i in range(N-1):
+            for j in range(M_-1): a=o0+i*M_+j; q=(a,a+M_,a+M_+1,a+1); F.append(q if c_ else q[::-1])
+    for i in range(N-1):
+        for j in(0,M_-1): a=i*M_+j; F.append((a,a+M_,a+M_+N*M_,a+N*M_))
+    for i in(0,N-1):
+        for j in range(M_-1): a=i*M_+j; F.append((a,a+1,a+1+N*M_,a+N*M_))
+    m=mat('envoltura',(.014,.015,.017),.30,.55,coat=.3); N2=m.node_tree.nodes; K=m.node_tree.links.new; b=N2['Principled BSDF']; tc=N2.new('ShaderNodeTexCoord'); sx=N2.new('ShaderNodeSeparateXYZ'); K(tc.outputs['Object'],sx.inputs[0]); im=bpy.data.images.load(D+'simbolo-claro.png'); cm=N2.new('ShaderNodeCombineXYZ'); al=.030; an=al*im.size[0]/im.size[1]
+    for eje,ce,t_ in(('X',-.022,an),('Y',0,al)): q=N2.new('ShaderNodeMapRange'); q.clamp=False; q.inputs['From Min'].default_value=ce-t_/2; q.inputs['From Max'].default_value=ce+t_/2; K(sx.outputs[eje],q.inputs['Value']); K(q.outputs[0],cm.inputs[eje])
+    ti=N2.new('ShaderNodeTexImage'); ti.image=im; ti.extension='CLIP'; K(cm.outputs[0],ti.inputs[0]); f1=N2.new('ShaderNodeMath'); f1.operation='COMPARE'; f1.inputs[1].default_value=.046; f1.inputs[2].default_value=.0055; K(sx.outputs['X'],f1.inputs[0]); m1=N2.new('ShaderNodeMix'); m1.data_type='RGBA'; K(f1.outputs[0],m1.inputs[0]); m1.inputs[6].default_value=(.014,.015,.017,1); m1.inputs[7].default_value=(*rojo,1); m2=N2.new('ShaderNodeMix'); m2.data_type='RGBA'; K(ti.outputs['Alpha'],m2.inputs[0]); K(m1.outputs[2],m2.inputs[6]); K(ti.outputs['Color'],m2.inputs[7]); K(m2.outputs[2],b.inputs['Base Color'])
+    for x,y,z,g,r in((-.012,.030,.0140,.34,0),(.016,-.030,.0140,.10,0)): o=malla('b',V,F,m); o.location=(x,y,z); o.rotation_euler=(r,0,g); q=o.modifiers.new('w','WELD'); q.merge_threshold=.0001
+    camara((.10,-.52,.44),(.004,-.002,.010),92)
 # estudio: fondo casi negro, una luz grande arriba a la izquierda, orilla a la derecha
 if suelo:
     b=mat('piso',(.010,.012,.015),.52); L=np.linspace(0,1,40); V=[]; F=[]

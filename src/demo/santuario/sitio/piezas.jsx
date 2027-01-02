@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from 'react';
+import { elReloj } from './fecha';
 import { LOGOS, PALABRAS, ROJO } from '../marcas';
 
 // Lo que comparten las secciones del sitio.
@@ -11,6 +12,8 @@ export function Marca({ de, className = '' }) {
 }
 /** La aguja del logo, sola. */
 export function Simbolo({ className = '' }) { const { w, h, aguja, punto: [x, y, r] } = LOGOS.simbolo; return <svg className={className} viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={aguja} fill="currentColor" /><circle cx={x} cy={y} r={r} fill={ROJO} /></svg>; }
+/** El rayo de su lema, solo. Es la seña de Elite: va en rojo en las portadas de sus historias. */
+export function Rayo({ className = '' }) { return <svg className={`st-rayo ${className}`} viewBox="376.9 346.4 68.8 53.1" aria-hidden="true"><path d={LOGOS.elite.rayo} fill={ROJO} /></svg>; }
 /** El logo completo, tal como lo usan. */
 export function Logo({ de = 'santuario', className = '' }) {
   const l = LOGOS[de]; const e = de === 'elite';
@@ -22,7 +25,7 @@ export function Logo({ de = 'santuario', className = '' }) {
   );
 }
 /** El logo de la barra de arriba: en una línea, para que se lea chico. */
-export function LogoBarra({ de }) { return <span className={`st-lb ${de}`}>{de === 'elite' ? <Marca de="elite" /> : <><Simbolo /><Marca de="santuario" />{de === 'cancun' && <b>Cancún</b>}</>}</span>; }
+export function LogoBarra({ de }) { return <span className={`st-lb ${de}`}>{de === 'elite' ? <><Rayo /><Marca de="elite" /></> : <><Simbolo /><Marca de="santuario" />{de === 'cancun' && <b>Cancún</b>}</>}</span>; }
 
 /** El encabezado de cada parte del sitio: de qué se trata y un párrafo que lo explica. Todas empiezan igual. */
 export function Titulo({ children, texto, nivel = 'h2' }) { const H = nivel; return <header className="st-tit"><H>{children}</H>{texto && <p>{texto}</p>}</header>; }
@@ -36,7 +39,7 @@ export function useAsoma(margen = '0px 0px -22% 0px') {
 
 // La hora de Puebla, no la del equipo de quien abre la página. Lunes = 0.
 export function ahora() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(elReloj()).map((x) => [x.type, x.value]));
   return { dia: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday), min: Number(p.hour) * 60 + Number(p.minute) };
 }
 export function useAhora() { const [v, setV] = useState(ahora); useEffect(() => { const i = setInterval(() => setV(ahora()), 20000); return () => clearInterval(i); }, []); return v; }

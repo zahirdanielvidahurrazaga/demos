@@ -11,7 +11,7 @@ export function Lista({ alVer, alAgregar, dia }) {
   return (
     <div className="bl"><div className="bl-filtra"><label><Search size={18} /><input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Busca por nombre, músculo o equipo" aria-label="Buscar ejercicio" /></label><div className="sa-grupos">{[['', 'Todos'], ...GRUPOS.map((g) => [g, g])].map(([k, t]) => <button key={t} type="button" aria-pressed={k === grupo} onClick={() => setGrupo(k)}>{t}</button>)}</div></div>
       <ul>{lista.map((k) => <li key={k}><button type="button" className="bl-ve" aria-label={`Ver ${EJERCICIOS[k].nombre}`} onClick={() => alVer(k)}><Foto id={k} />{s.propios[k] && <em>Tu video</em>}</button><div><b>{EJERCICIOS[k].nombre}</b><span>{TRABAJA[k].slice(0, 2).join(' y ').toLowerCase()}</span></div>{alAgregar && <button type="button" className="bl-pon" aria-label={`Agregar ${EJERCICIOS[k].nombre} al ${dia}`} onClick={() => { alAgregar(k); setPuesto(k); setTimeout(() => setPuesto((x) => (x === k ? null : x)), 1300); }}>{puesto === k ? 'Listo' : <Plus size={20} />}</button>}</li>)}</ul>
-      {!lista.length && <p>No hay ninguno así. Prueba con un músculo, como espalda o pecho.</p>}</div>
+      {!lista.length && <p>No encontramos ese ejercicio. Prueba con un músculo, como espalda o pecho.</p>}</div>
   );
 }
 
@@ -27,7 +27,7 @@ export function Uno({ id, coach, alCerrar, nota, alNota, cliente, children }) {
     <div ref={caja} className="bl-uno"><Video id={id} />
       <div><header><div><h3>{EJERCICIOS[id].nombre}</h3><p>{EJERCICIOS[id].grupo}. {OCUPA[id]}.</p></div>{alCerrar && <button type="button" aria-label="Cerrar" onClick={cierra}><X size={21} /></button>}</header>
         <ul className="bi-datos">{TRABAJA[id].map((t) => <li key={t}>{t}</li>)}</ul>
-        {alNota && <label>Nota para {cliente}<textarea rows={2} value={nota || ''} placeholder="Sale junto al video en su app" onChange={(e) => alNota(e.target.value)} /></label>}
+        {alNota && <label>Nota para {cliente}<textarea rows={2} value={nota || ''} placeholder="Aparece junto al video en su app" onChange={(e) => alNota(e.target.value)} /></label>}
         <ol>{TECNICA[id].map((t) => <li key={t}>{t}</li>)}</ol><p><b>Cuida esto.</b> {CUIDA[id]}</p>
         <footer>{children}<button type="button" onClick={() => archivo.current.click()}><Upload size={17} />{mio ? 'Subir otro' : 'Usar un video mío'}</button>{mio && <button type="button" onClick={() => { quitaVideo(id); setDice('Volvió el de la biblioteca.'); }}><RotateCcw size={16} />Quitar el mío</button>}<input ref={archivo} type="file" accept="video/*" hidden onChange={sube} /></footer>{dice && <p role="status" className="bl-dice">{dice}</p>}</div></div>
   );

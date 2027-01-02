@@ -37,12 +37,12 @@ export default function Mensajes({ c, s, soy, borrador = '' }) {
   return (
     <div className="sa-platica">
       <ol ref={fin}>
-        {!lista.length && <li className="nada">Todavía no se escriben.</li>}
+        {!lista.length && <li className="nada">Todavía no hay mensajes.</li>}
         {lista.map((m, i) => <li key={i} className={m.de === soy ? 'yo' : 'el'}>{m.video && <button type="button" className="sa-abre" disabled={soy !== 'coach'} onClick={() => setRevisa(true)}><Cuadro />{soy === 'coach' && <span><Pencil size={16} /> Revisar video</span>}</button>}{m.dibujo && <Cuadro dibujo={m.dibujo} />}{m.voz && <NotaVoz voz={m.voz} de={m.de} />}{m.texto && <p>{m.texto}</p>}<time>{m.cuando}</time></li>)}
       </ol>
       {soy === 'coach' && <div className="sa-listos">{LISTOS.map((t) => <button key={t} type="button" onClick={() => manda(t)}>{t}</button>)}</div>}
       {graba ? <Grabadora alCerrar={() => setGraba(false)} alMandar={(voz) => { escribe(c.id, soy, '', { voz }); setGraba(false); }} /> : <form onSubmit={(e) => { e.preventDefault(); manda(texto); }}>
-        {soy === 'cliente' && <button type="button" className="sa-graba" aria-label="Mandar video de tu serie" onClick={() => manda('Mi última serie.', { video: true })}><Video size={20} /></button>}
+        {soy === 'cliente' && <button type="button" className="sa-graba" aria-label="Enviar video de tu serie" onClick={() => manda('Mi última serie.', { video: true })}><Video size={20} /></button>}
         <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={`Escríbele a tu ${otro}`} aria-label={`Mensaje para tu ${otro}`} />{texto.trim() ? <button type="submit" aria-label="Mandar"><SendHorizontal size={19} /></button> : <button type="button" className="sa-mic" aria-label="Grabar una nota de voz" onClick={() => setGraba(true)}><Mic size={21} /></button>}
       </form>}
     </div>

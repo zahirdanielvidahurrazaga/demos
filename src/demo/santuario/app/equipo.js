@@ -6,7 +6,7 @@ import { hoyK } from './dia';
 // EL EQUIPO. Quién trabaja en cada sucursal, qué clases da, a qué hora llegó y cuánto se le paga. Nombres, sueldos y horarios INVENTADOS (el repo es público: aquí no va nadie real).
 // `pago`: quincena = sueldo fijo cada quincena; clase = lo que gana por cada clase que da; parte = porcentaje de sus clientes de entrenamiento personal.
 export const PUESTOS = ['Coach', 'Recepción', 'Administración', 'Limpieza'];
-export const PERMISOS = [['clientes', 'Ver clientes'], ['programas', 'Cambiar programas'], ['cobrar', 'Registrar pagos'], ['avisos', 'Mandar avisos'], ['numeros', 'Ver ingresos y sueldos']];
+export const PERMISOS = [['clientes', 'Ver clientes'], ['programas', 'Cambiar programas'], ['cobrar', 'Registrar pagos'], ['avisos', 'Enviar avisos'], ['numeros', 'Ver ingresos y sueldos']];
 const DE = { Coach: ['clientes', 'programas'], Recepción: ['clientes', 'cobrar'], Administración: ['clientes', 'programas', 'cobrar', 'avisos', 'numeros'], Limpieza: [] };
 export const permisosDe = (puesto) => DE[puesto] || [];
 const p = (id, nombre, puesto, de, desde, entra, sale, pago, mas = {}) => ({ id, nombre, puesto, de, desde, entra, sale, dias: [0, 1, 2, 3, 4], pago, permisos: DE[puesto], papeles: { contrato: true, identificacion: true, auxilios: puesto === 'Coach' }, ...mas });
@@ -19,11 +19,11 @@ export const EQUIPO = [
   p('andrea', 'Andrea Luna', 'Coach', 'elite', 'junio de 2024', '6:00', '13:00', { quincena: 5000, clase: 220, parte: 40 }, { nota: 'Entrenamiento personal y clases de la mañana.' }),
   p('iker', 'Iker Zamora', 'Coach', 'elite', 'septiembre de 2024', '14:00', '20:00', { quincena: 5000, clase: 220, parte: 40 }, { dias: [0, 1, 2, 3, 4, 5] }),
   p('bernardo', 'Bernardo Beltrán', 'Coach', 'elite', 'abril de 2025', '16:00', '20:00', { quincena: 3500, clase: 200, parte: 35 }, { dias: [0, 1, 2, 3], papeles: { contrato: false, identificacion: true, auxilios: true } }),
-  p('julieta', 'Julieta Mora', 'Recepción', 'elite', 'junio de 2024', '7:00', '15:00', { quincena: 5600 }),
+  p('julieta', 'Julieta Mora', 'Recepción', 'elite', 'junio de 2024', '6:00', '14:00', { quincena: 5600 }),
   p('rosa', 'Rosa Peña', 'Limpieza', 'elite', 'mayo de 2024', '10:00', '16:00', { quincena: 4200 }),
   p('renzo', 'Renzo Aguilar', 'Coach', 'cancun', 'marzo de 2026', '6:45', '20:30', { quincena: 5000, clase: 190 }, { nota: 'Hyrox y calistenia.' }),
   p('valentina', 'Valentina Cruz', 'Coach', 'cancun', 'mayo de 2026', '15:30', '20:30', { quincena: 3800, clase: 180 }, { nota: 'Kids y calistenia.' }),
-  p('omar', 'Omar Tun', 'Recepción', 'cancun', 'marzo de 2026', '7:00', '15:00', { quincena: 5000 }),
+  p('omar', 'Omar Tun', 'Recepción', 'cancun', 'marzo de 2026', '6:00', '14:00', { quincena: 5000 }),
 ];
 // El horario de Cancún se publica cada semana en su Instagram: este es DE MUESTRA y solo sale en la app y en Dirección, nunca en el sitio.
 const CANCUN = { clases: { semana: [['7:00', '8:00', 'Calistenia'], ['8:30', '9:30', 'Hyrox'], ['17:00', '18:00', 'Kids'], ['18:00', '19:00', 'Calistenia'], ['19:30', '20:30', 'Hyrox']], sabado: [['9:00', '10:30', 'Hyrox']], domingo: [] } };
@@ -34,7 +34,7 @@ export function turnosDeArranque() {
   return Object.fromEntries(Object.entries(quien).map(([suc, f]) => [suc, Object.fromEntries([0, 1, 2, 3, 4, 5].map((d) => [d, Object.fromEntries(horario(suc, d).map(([h]) => [h, f(h, d)]))]))]));
 }
 /** Los que ya llegaron hoy, según su horario y la hora que es. */
-export function llegadasDeArranque({ dia, min }) { return Object.fromEntries(EQUIPO.filter((e) => e.dias.includes(dia) && enMin(e.entra) <= min).map((e, i) => [e.id, { k: hoyK(), min: enMin(e.entra) + [-6, -3, 4, -8, 2, -1][i % 6], sale: enMin(e.sale) <= min ? enMin(e.sale) + (i % 5) : null }])); }
+export function llegadasDeArranque({ dia, min }) { return Object.fromEntries(EQUIPO.filter((e) => e.dias.includes(dia) && enMin(e.entra) <= min).map((e, i) => [e.id, { k: hoyK(), min: enMin(e.entra) - [6, 3, 9, 8, 5, 7][i % 6], sale: enMin(e.sale) <= min ? enMin(e.sale) + (i % 5) : null }])); }
 
 /** Lo que se entrena en una clase: el nombre propio de esa hora o lo que marca el programa de ese día. */
 export const queToca = (suc, dia, c) => c?.[2] || SUCURSALES[suc].programa?.[dia] || 'Calistenia';
@@ -66,4 +66,13 @@ export const ponPapel = (id, cual) => cambia((s) => { const e = s.equipo.find((x
 export const cambiaEmpleado = (id, campos) => cambia((s) => { Object.assign(s.equipo.find((x) => x.id === id), campos); });
 export const contrata = (v) => { const id = `e${Date.now()}`; cambia((s) => { s.equipo.push(p(id, v.nombre, v.puesto, v.de, 'hoy', '8:00', '14:00', { quincena: Number(v.quincena) || 0, ...(v.puesto === 'Coach' && { clase: 180 }) }, { papeles: { contrato: false, identificacion: false, auxilios: false }, nuevo: true })); }); return id; };
 export const daDeBaja = (id) => cambia((s) => { s.equipo = s.equipo.filter((x) => x.id !== id); });
-export const pagaNomina = (id, monto) => cambia((s) => { if (s.nomina[id]) delete s.nomina[id]; else s.nomina[id] = { k: hoyK(), hora: hora(), monto }; });
+export const FORMAS_NOMINA = ['Transferencia', 'Efectivo', 'Cheque'];
+export const pagaNomina = (id, monto, forma) => cambia((s) => { s.nomina[id] = { k: hoyK(), hora: hora(), monto, forma }; });
+export const quitaNomina = (id) => cambia((s) => { delete s.nomina[id]; delete s.enviados[`nomina-${id}`]; });
+/** Su contacto, de ejemplo. */
+export const contactoDe = (s, e) => ({ correo: e.correo || `${e.nombre.split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}@ejemplo.mx`, cel: e.cel || `22200003${String(10 + Math.max(0, s.equipo.findIndex((x) => x.id === e.id)))}` });
+
+/** Quién dijo «Voy» a una clase, de los clientes de esa sucursal. */
+export const quienVa = (s, l, suc, k, h) => l.filter((q) => q.de === suc && (s.voy[q.id] || []).includes(`${k}|${h}`));
+/** Qué se entrena en una de las clases de `clasesQueDa`. */
+export const tocaEn = (x) => queToca(x.suc, x.dia, horario(x.suc, x.dia).find(([h]) => h === x.h));

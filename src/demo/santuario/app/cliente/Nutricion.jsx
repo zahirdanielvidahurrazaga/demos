@@ -6,7 +6,7 @@ import { DIAS } from '../../sucursales';
 import { useSeguimiento } from '../almacen';
 import { guardaArchivo } from '../archivos';
 import { dice, hoyK, masDias } from '../dia';
-import { GRUPO, VASO, comio, elDia, eligeOpcion, porciones, quitaComida, sigue, super_, tacha, tomaAgua } from '../nutricion';
+import { GRUPO, VASO, comio, elDia, eligeOpcion, porciones, quitaComida, sigue, super_, tacha, tomaAgua, planDe } from '../nutricion';
 import FotoGuardada from '../FotoGuardada';
 import Plato from '../Plato';
 import '../nutricion.css';
@@ -29,7 +29,7 @@ function Registra({ comida, alGuardar, alCerrar }) {
 }
 
 export default function Nutricion({ yo, coach, alCerrar }) {
-  const s = useSeguimiento(); const [d, setD] = useState(0); const [otra, setOtra] = useState(null); const [cambia, setCambia] = useState(null); const [lista, setLista] = useState(false); const plan = s.plan[yo.id]; const hoy = hoyK(); const k = masDias(hoy, -d); const x = elDia(s, yo.id, k); const van = porciones(x); const metas = plan.metas; const es = d === 0; const nivel = Math.min(1, x.agua / metas.agua); const tachado = s.super[yo.id] || [];
+  const s = useSeguimiento(); const [d, setD] = useState(0); const [otra, setOtra] = useState(null); const [cambia, setCambia] = useState(null); const [lista, setLista] = useState(false); const plan = planDe(s, yo.id); const hoy = hoyK(); const k = masDias(hoy, -d); const x = elDia(s, yo.id, k); const van = porciones(x); const metas = plan.metas; const es = d === 0; const nivel = Math.min(1, x.agua / metas.agua); const tachado = s.super[yo.id] || [];
   return (
     <section className="np" role="dialog" aria-modal="true" aria-label="Nutrición"><header><button type="button" aria-label="Regresar" onClick={alCerrar}><ChevronLeft size={26} strokeWidth={2.2} /></button></header>
       <div data-rollo className="np-in"><h1>Tu comida</h1><p>Plan de {plan.de}, nutrióloga. Se mide con la mano, no se cuentan calorías.</p>
@@ -44,7 +44,7 @@ export default function Nutricion({ yo, coach, alCerrar }) {
             {es && (h ? <div><button type="button" onClick={() => { toque(); quitaComida(yo.id, c.id); }}>Deshacer</button></div> : <div><button type="button" className="lleno" onClick={() => { toque(); comio(yo.id, c.id, { t: op.t, p: op.p }); }}><Check size={18} strokeWidth={3} />Lo comí</button><button type="button" aria-expanded={cambia === c.id} onClick={() => setCambia(cambia === c.id ? null : c.id)}><RefreshCw size={16} />Cambiar</button><button type="button" onClick={() => setOtra(c)}><Camera size={17} />Otra cosa</button></div>)}
             {cambia === c.id && !h && <ul>{c.ops.map((q, n) => <li key={q.t}><button type="button" aria-pressed={n === c.elige} onClick={() => { toque(); eligeOpcion(yo.id, c.id, n); setCambia(null); }}>{q.t}</button></li>)}</ul>}</li>
         ); })}</ol>
-        <button type="button" className="np-super" aria-expanded={lista} onClick={() => setLista((v) => !v)}><ListChecks size={21} /><span><b>Lista del súper</b>Sale sola de lo que escogiste</span><Plus size={20} /></button>
+        <button type="button" className="np-super" aria-expanded={lista} onClick={() => setLista((v) => !v)}><ListChecks size={21} /><span><b>Lista del súper</b>Se hace sola con los platillos que elegiste</span><Plus size={20} /></button>
         {lista && <div className="np-lista">{super_(plan).map(([n, l]) => <fieldset key={n}><legend>{n}</legend>{l.map((q) => <button key={q} type="button" role="checkbox" aria-checked={tachado.includes(q)} onClick={() => { toque(); tacha(yo.id, q); }}><i><Check size={14} strokeWidth={3.4} /></i>{q}</button>)}</fieldset>)}</div>}
         <p className="np-pie">{coach} ve lo que registras y te contesta. Si tienes una condición médica, dile a {plan.de.split(' ')[0]} antes de seguir el plan.</p></div>
       <AnimatePresence>{otra && <Registra key="o" comida={otra.nombre} alCerrar={() => setOtra(null)} alGuardar={(h) => { comio(yo.id, otra.id, h); setOtra(null); }} />}</AnimatePresence>
@@ -54,6 +54,6 @@ export default function Nutricion({ yo, coach, alCerrar }) {
 
 /** El resumen que va en Hoy. */
 export function ComidaHoy({ yo, s, alAbrir }) {
-  const plan = s.plan[yo.id]; const x = elDia(s, yo.id, hoyK()); const van = porciones(x); const sig = plan.comidas.find((c) => !x.hechas[c.id]); const n = Object.keys(x.hechas).length;
-  return <button type="button" className="np-hoy" onClick={() => { toque(); alAbrir(); }}><Plato van={van} metas={plan.metas} chico /><span><b>Tu comida</b><em>{sig ? `Sigue ${sig.nombre.toLowerCase()}: ${sig.ops[sig.elige].t.toLowerCase()}` : 'Registraste todo tu día'}</em><small>{n} de {plan.comidas.length} comidas y {litros(x.agua)} litros de agua</small></span></button>;
+  const plan = planDe(s, yo.id); const x = elDia(s, yo.id, hoyK()); const van = porciones(x); const sig = plan.comidas.find((c) => !x.hechas[c.id]); const n = Object.keys(x.hechas).length;
+  return <button type="button" data-pieza className="ch-ficha np-hoy" onClick={() => { toque(); alAbrir(); }}><span>Comida</span><strong>{n}<small>de {plan.comidas.length}</small></strong><Plato van={van} metas={plan.metas} chico /><em>{sig ? `Sigue ${sig.nombre.toLowerCase()}` : 'Registraste todo tu día'}</em></button>;
 }

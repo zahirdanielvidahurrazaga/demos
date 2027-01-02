@@ -1,20 +1,27 @@
 import { SUCURSALES } from '../sucursales';
 import { clasesDe, enMin } from '../sitio/piezas';
+import { elReloj } from '../sitio/fecha';
 
 // EL CALENDARIO Y CUÁNTA GENTE HAY. Días en que se cierra (los descansos obligatorios de ley), eventos de la casa y personas adentro por hora. Lo de por hora es DE MUESTRA.
 const DESCANSOS = [['2026-12-25', 'Navidad'], ['2027-01-01', 'Año Nuevo'], ['2027-02-01', 'Día de la Constitución'], ['2027-03-15', 'Natalicio de Benito Juárez'], ['2027-05-01', 'Día del Trabajo'], ['2027-09-16', 'Día de la Independencia'], ['2027-11-15', 'Aniversario de la Revolución'], ['2027-12-25', 'Navidad']];
+/** Si ese día el gimnasio cierra por descanso obligatorio. */
+export const diaCerrado = (k) => DESCANSOS.some(([d]) => d === k);
 /** El día de hoy en Puebla, como «2026-12-30». */
-export const hoyK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
+export const hoyK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(elReloj());
 export const deK = (k) => new Date(`${k}T12:00:00`);
 export const aK = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const masDias = (k, n) => { const d = deK(k); d.setDate(d.getDate() + n); return aK(d); };
+/** El día número `n` hacia atrás en que sí se abrió: brinca domingos y días de descanso. */
+export const habilHace = (n) => { let k = hoyK(); while (n > 0) { k = masDias(k, -1); if (deK(k).getDay() && !DESCANSOS.some(([x]) => x === k)) n -= 1; } return k; };
+/** Ese mismo día, o el anterior en que sí se abrió. */
+export const habil = (k) => { let d = k; while (!deK(d).getDay() || DESCANSOS.some(([x]) => x === d)) d = masDias(d, -1); return d; };
 const LETRAS = { largo: { weekday: 'long', day: 'numeric', month: 'long' }, corto: { day: 'numeric', month: 'short' }, mes: { month: 'long', year: 'numeric' } };
 export const dice = (k, como = 'largo') => { const t = new Intl.DateTimeFormat('es-MX', LETRAS[como]).format(deK(k)).replace(',', '').replace('.', ''); return t[0].toUpperCase() + t.slice(1); };
 
-/** Fechas de arranque: los descansos que vienen y dos eventos de muestra, siempre por delante de hoy. */
+/** Fechas de arranque: los descansos que vienen y los eventos de muestra, siempre por delante de hoy. */
 export function fechasDeArranque() {
   const h = hoyK(); const sabado = (n) => { const d = deK(h); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7) + 7 * n); return aK(d); };
-  return [...DESCANSOS.filter(([k]) => k >= h).slice(0, 5).map(([k, t]) => ({ id: k, k, tipo: 'cerrado', titulo: t, para: 'todas' })), { id: 'reto', k: sabado(2), tipo: 'evento', titulo: 'Reto de dominadas', para: 'santuario' }, { id: 'taller', k: sabado(3), tipo: 'evento', titulo: 'Taller de parada de manos', para: 'elite' }].sort((a, b) => (a.k < b.k ? -1 : 1));
+  return [...DESCANSOS.filter(([k]) => k >= h).slice(0, 5).map(([k, t]) => ({ id: k, k, tipo: 'cerrado', titulo: t, para: 'todas' })), { id: 'reto', k: sabado(2), tipo: 'evento', titulo: 'Termina el reto de dominadas', para: 'santuario' }, { id: 'taller', k: sabado(3), tipo: 'evento', titulo: 'Taller de parada de manos', para: 'elite' }, { id: 'hyrox', k: sabado(3), tipo: 'evento', titulo: 'Simulacro de Hyrox', para: 'cancun' }, { id: 'muscle', k: sabado(4), tipo: 'evento', titulo: 'Taller de muscle up', para: 'santuario' }].sort((a, b) => (a.k < b.k ? -1 : 1));
 }
 
 // cuántos hay por hora entre semana, de 6 a 21 (16 horas). El sábado es más parejo y acaba al mediodía.

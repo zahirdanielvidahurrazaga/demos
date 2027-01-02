@@ -10,13 +10,13 @@ PUL_CUELGA=_enmano([(-.50,.55,.42),(-.42,.05,.90),(-.16,.62,.78)],39.)
 PUL_APOYA=_enmano([(-.72,-.20,-.10),(-.45,-.80,.10),(-.10,-.80,.55)],100.)
 PUL_PLANA=[(.42,.12,.90),(.62,.10,.72),(.80,.06,.55)]
 PUL_SUELTA=[(.62,.45,.60),(.75,.52,.35),(.80,.60,.15)]
-BASE=dict(G=0.,esp=0.,pecho=0.,cue=0.,hipL=0.,hipR=0.,abL=0.,abR=0.,roL=0.,roR=0.,rodL=0.,rodR=0.,tobL=0.,tobR=0.,punL=0.,punR=0.,
+BASE=dict(G=0.,esp=0.,pecho=0.,cue=0.,gira=0.,ladea=0.,hipL=0.,hipR=0.,abL=0.,abR=0.,roL=0.,roR=0.,rodL=0.,rodR=0.,tobL=0.,tobR=0.,punL=0.,punR=0.,
     dep=0.,ade=0.,modo='manos',agarre='cuelga',AG=.30,hs=(0,-1,0),codo=171.,al=39.,nud=.42,polo=(1.,-.1,.55),H=(.30,0,0),br=(0,-1,.1),fam=0.,ancla='foot',lugar=(0,0,0),RB=RAD,f=.7,palma=None,mun=0.)
 def coloca3(c,q):
     Q={**BASE,**q}; R={};P={};j=c.j; v3=lambda t,sg:np.array([sg*t[0],t[1],t[2]],float)
     G=rot(ex,Q['G']); R['root']=G
     for k,n in enumerate(('spine05','spine04','spine03','spine02','spine01')): R[n]=G@rot(ex,Q['esp']*(.18,.38,.58,.80,1.)[k]+Q['pecho']*(0,0,.2,.6,1.)[k])
-    for n,k in (('neck01',.25),('neck02',.5),('neck03',.75),('head',1.)): R[n]=R['spine01']@rot(ex,Q['cue']*k)
+    for n,k in (('neck01',.25),('neck02',.5),('neck03',.75),('head',1.)): R[n]=R['spine01']@rot(ey,Q['gira']*k)@rot(ez,Q['ladea']*k)@rot(ex,Q['cue']*k)
     for L,sg in (('L',1),('R',-1)):
         R['pelvis.'+L]=G; hp,ab,ro=Q['hip'+L],Q['ab'+L],Q['ro'+L]
         fl=lambda k: rot(ex,-hp*k)@rot(ez,-sg*(9.3-ab)*k)@rot(ey,sg*ro*k)
