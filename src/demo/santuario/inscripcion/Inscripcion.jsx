@@ -1,13 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from 'react';
-import { Check, FileText, Receipt, ShieldCheck } from 'lucide-react';
+import { Check, FileText, Receipt, ShieldCheck, Users } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ORDEN, SUCURSALES, pesos, planDe, planesDe } from '../sucursales';
 import { useSeguimiento } from '../app/almacen';
 import { FORMAS } from '../app/datos';
 import { dice, hoyK } from '../app/dia';
 import { masMes } from '../app/membresia';
-import { coachesDe, perfilDe } from '../app/perfiles';
+import { coachesDe, enFrase, perfilDe } from '../app/perfiles';
 import { PARENTESCOS, confirma, desglose, edad, lugarDe, revisaCodigo, valida } from '../app/registro';
 import { bienCorreo, cuentaDe, useSesion } from '../app/sesion';
 import { docCarta, docRecibo } from '../papeles/docs';
@@ -38,7 +38,7 @@ export default function Inscripcion({ arranca = {}, origen = 'sitio', alCerrar, 
   if (paso === 'plan') return (
     <Marco {...marco} titulo={personal ? 'Inscribir a un cliente' : 'Inscríbete'} sub={personal ? 'Elige la sucursal y el plan. El total se calcula solo.' : 'Elige tu plan. Al tocarlo ves todo lo que incluye y lo que no.'} seguir={{ t: 'Continuar', hacer: () => (plan ? sigue() : setFalta('Elige un plan para continuar.')) }}>
       {!fijo && <Ops titulo="Sucursal" l={ORDEN.filter((k) => personal || k !== 'cancun').map((k) => [k, SUCURSALES[k].nombre])} v={v.de} pon={(de) => pon({ de, plan: '', coach: null, codigo: '' })} />}
-      <ul className="pa-lista">{planesDe(v.de).map((p) => <li key={p.nombre} className={p.nombre === v.plan ? 'va' : ''}><button type="button" aria-pressed={p.nombre === v.plan} onClick={() => pon({ plan: p.nombre, coach: null })}><b>{p.nombre}</b><strong>{pesos(p.precio)}<small>al mes</small></strong><span>{p.dice}</span></button>{p.nombre === v.plan && <Incluye si={p.incluye} no={p.no} />}</li>)}</ul>
+      <ul className="pa-lista">{planesDe(v.de).map((p) => <li key={p.nombre} className={p.nombre === v.plan ? 'va' : ''}><button type="button" aria-pressed={p.nombre === v.plan} onClick={(e) => { const li = e.currentTarget.parentElement; pon({ plan: p.nombre, coach: null }); setTimeout(() => li.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 60); }}><b>{p.nombre}</b><strong>{pesos(p.precio)}<small>al mes</small></strong>{p.nombre !== v.plan && <span>{p.dice}</span>}</button>{p.nombre === v.plan && <Incluye si={p.incluye} no={p.no} />}</li>)}</ul>
       {cuenta$?.inscripcion > 0 && <p className="pa-nota">Al ingresar se paga una sola vez la inscripción de {pesos(s.cobros[v.de].inscripcion)}.</p>}
     </Marco>
   );
@@ -48,7 +48,7 @@ export default function Inscripcion({ arranca = {}, origen = 'sitio', alCerrar, 
     return (
       <Marco {...marco} titulo={personal ? 'Datos del cliente' : plan.kids ? 'Datos de tu hija o hijo' : 'Tus datos'} sub={`Los usamos para ${personal || plan.kids ? 'su' : 'tu'} carta responsiva y para saber a quién llamar en una emergencia.`} atras={regresa} seguir={{ t: vuelve ? 'Guardar' : 'Continuar', hacer: revisa }}>
         <div className="pa-campos"><Campo t="Nombre completo" value={v.nombre} onChange={escribe('nombre')} mal={mal.nombre} /><Campo t="Fecha de nacimiento" de="date" value={v.nacimiento} max={hoyK()} onChange={escribe('nacimiento')} mal={mal.nacimiento} />{menor && <div className="todo"><Campo t="Nombre de su mamá, papá o tutor" value={v.tutor} onChange={escribe('tutor')} mal={mal.tutor} ayuda="Es menor de edad: esta persona firma la carta responsiva." /></div>}<Campo t="Correo" de="email" inputMode="email" value={v.correo} onChange={escribe('correo')} mal={mal.correo} /><Campo t="WhatsApp" inputMode="tel" value={v.cel} onChange={escribe('cel')} mal={mal.cel} /></div>
-        <h3>En caso de emergencia, ¿a quién llamamos?</h3><div className="pa-campos"><Campo t="Nombre" value={v.eNombre} onChange={escribe('eNombre')} mal={mal.eNombre} /><Campo t="Teléfono" inputMode="tel" value={v.eCel} onChange={escribe('eCel')} mal={mal.eCel} /></div><Ops titulo="" l={PARENTESCOS.map((p) => [p, p])} v={v.eQue} pon={(eQue) => pon({ eQue })} />
+        <h3>En caso de emergencia, ¿a quién llamamos?</h3><div className="pa-campos"><Campo t="Nombre" value={v.eNombre} onChange={escribe('eNombre')} mal={mal.eNombre} /><Campo t="Teléfono" inputMode="tel" value={v.eCel} onChange={escribe('eCel')} mal={mal.eCel} /></div><Ops suelta titulo="" l={PARENTESCOS.map((p) => [p, p])} v={v.eQue} pon={(eQue) => pon({ eQue })} />
         <Ops titulo="¿Hay alguna lesión, padecimiento o indicación médica que el coach deba saber?" fila l={[[false, 'No, ninguna'], [true, 'Sí']]} v={v.lesion} pon={(lesion) => pon({ lesion })} />{v.lesion && <div className="pa-campos una"><Campo t="¿Cuál?" mal={mal.salud}><textarea value={v.salud} onChange={escribe('salud')} /></Campo></div>}
         <Ejemplo hacer={() => { setV({ ...v, nombre: v.nombre || (plan.kids ? 'Emma Ríos' : 'Mariana Ríos'), nacimiento: plan.kids ? `${Number(hoyK().slice(0, 4)) - 8}-03-14` : '1994-06-12', tutor: plan.kids ? 'Mariana Ríos' : '', correo: v.correo || 'mariana@ejemplo.mx', cel: v.cel || '2220000150', eNombre: 'Andrés Ríos', eCel: '2220000250', eQue: 'Hermana o hermano', lesion: false, salud: '' }); setMal({}); setFalta(''); }} />
       </Marco>
@@ -63,8 +63,8 @@ export default function Inscripcion({ arranca = {}, origen = 'sitio', alCerrar, 
   );
   if (paso === 'coach') return (
     <Marco {...marco} titulo={plan.personal ? (personal ? 'Asigna su coach' : 'Elige tu coach') : personal ? 'Su coach de referencia' : 'Tu coach de referencia'} sub={plan.personal ? (personal ? 'Es quien hace su evaluación, diseña su programa y lo entrena. Toca a cada coach para ver su perfil.' : 'Es quien hace tu evaluación, diseña tu programa y te entrena. Toca a cada coach para ver su perfil.') : personal ? 'Resuelve sus dudas y da seguimiento a sus avances. Puede entrar a clase con cualquier coach.' : 'Resuelve tus dudas y da seguimiento a tus avances. Puedes entrar a clase con cualquier coach.'} atras={regresa} seguir={{ t: vuelve ? 'Guardar' : 'Continuar', hacer: () => (v.coach === null ? setFalta('Elige un coach o deja que el gimnasio lo asigne.') : sigue()) }}>
-      <ul className="pa-lista coaches">{coaches.map((c) => { const f = perfilDe(s, c.id); return <li key={c.id} className={c.id === v.coach ? 'va' : ''}><button type="button" aria-pressed={c.id === v.coach} onClick={() => { pon({ coach: c.id }); setAbre(c.id); }}>{f.foto ? <img src={f.foto} alt="" /> : <i>{c.nombre[0]}</i>}<b>{c.nombre}</b><span>{f.especialidades.slice(0, 3).join(', ')}</span>{c.id === v.coach && <Check size={22} strokeWidth={3} />}</button>{abre === c.id && <div className="pa-coach"><p>{f.descripcion}</p><p>{f.anios} años de experiencia. {f.certificaciones.join(', ')}.</p></div>}</li>; })}
-        <li className={v.coach === '' ? 'va' : ''}><button type="button" aria-pressed={v.coach === ''} onClick={() => pon({ coach: '' })}><i>?</i><b>{personal ? 'Asignarlo después' : 'Que el gimnasio lo asigne'}</b><span>{personal ? 'Queda pendiente en Dirección' : 'Dirección elige según tu horario y tu objetivo'}</span>{v.coach === '' && <Check size={22} strokeWidth={3} />}</button></li></ul>
+      <ul className="pa-lista coaches">{coaches.map((c) => { const f = perfilDe(s, c.id); return <li key={c.id} className={c.id === v.coach ? 'va' : ''}><button type="button" aria-pressed={c.id === v.coach} onClick={() => { pon({ coach: c.id }); setAbre(c.id); }}>{f.foto ? <img src={f.foto} alt="" /> : <i>{c.nombre[0]}</i>}<b>{c.nombre}</b><span>{enFrase(f.especialidades.slice(0, 3))}</span>{c.id === v.coach && <Check size={22} strokeWidth={3} />}</button>{abre === c.id && <div className="pa-coach"><p>{f.descripcion}</p><p>{f.anios} años de experiencia. {f.certificaciones.join(', ')}.</p></div>}</li>; })}
+        <li className={v.coach === '' ? 'va' : ''}><button type="button" aria-pressed={v.coach === ''} onClick={() => pon({ coach: '' })}><i><Users size={22} /></i><b>{personal ? 'Asignarlo después' : 'Que el gimnasio lo asigne'}</b><span>{personal ? 'Queda pendiente en Dirección' : 'Dirección elige según tu horario y tu objetivo'}</span>{v.coach === '' && <Check size={22} strokeWidth={3} />}</button></li></ul>
     </Marco>
   );
   if (paso === 'pago') return (

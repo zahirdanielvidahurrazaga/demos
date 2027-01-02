@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { AtSign, Camera, Check, Minus, Plus, Trash2, X } from 'lucide-react';
 import { lugarDe } from '../registro';
 import { leeFoto } from '../direccion/foto';
-import { ATIENDE, ESPECIALIDADES, completo, guardaPerfil, perfilDe } from '../perfiles';
+import { ATIENDE, ESPECIALIDADES, completo, enFrase, guardaPerfil, perfilDe } from '../perfiles';
 import { Aro } from './Hoy';
 
 // EL PERFIL DEL COACH. Lo llena él: su foto, su presentación, lo que sabe y a quién atiende. A la derecha se ve tal como sale en «Conoce a tus coaches»; al guardar cambia también en el sitio y al escoger coach para inscribirse.
@@ -16,7 +16,7 @@ const Si = ({ si, t, d, cambia }) => <button type="button" role="switch" aria-ch
 function Previa({ f, e }) {
   return (
     <article className={`co-previa ${e.de}`}><div>{f.foto ? <img src={f.foto} alt={`Retrato de ${e.nombre}`} /> : <span><Camera size={30} strokeWidth={1.4} />Aquí va tu foto</span>}</div>
-      <section><h3>{e.nombre}</h3><p className="donde">Coach en {lugarDe(e.de)}</p>{f.frase && <blockquote>{f.frase}</blockquote>}<p>{f.descripcion || 'Aquí aparece tu presentación.'}</p><dl><div><dt>Experiencia</dt><dd>{f.anios} {f.anios === 1 ? 'año' : 'años'}</dd></div>{f.especialidades.length > 0 && <div><dt>Especialidades</dt><dd>{f.especialidades.join(', ')}</dd></div>}{f.certificaciones.length > 0 && <div><dt>Certificaciones</dt><dd>{f.certificaciones.join(', ')}</dd></div>}<div><dt>Atiende</dt><dd>{f.atiende.join(', ') || 'Por definir'}</dd></div>{f.idiomas.length > 1 && <div><dt>Idiomas</dt><dd>{f.idiomas.join(', ')}</dd></div>}</dl>{f.instagram && <p className="ig"><AtSign size={16} />{f.instagram.replace('@', '')}</p>}</section></article>
+      <section><h3>{e.nombre}</h3><p className="donde">Coach en {lugarDe(e.de)}</p>{f.frase && <blockquote>{f.frase}</blockquote>}<p>{f.descripcion || 'Aquí aparece tu presentación.'}</p><dl><div><dt>Experiencia</dt><dd>{f.anios} {f.anios === 1 ? 'año' : 'años'}</dd></div>{f.especialidades.length > 0 && <div><dt>Especialidades</dt><dd>{enFrase(f.especialidades)}</dd></div>}{f.certificaciones.length > 0 && <div><dt>Certificaciones</dt><dd>{f.certificaciones.join(', ')}</dd></div>}<div><dt>Atiende</dt><dd>{f.atiende.join(', ') || 'Por definir'}</dd></div>{f.idiomas.length > 1 && <div><dt>Idiomas</dt><dd>{f.idiomas.join(', ')}</dd></div>}</dl>{f.instagram && <p className="ig"><AtSign size={16} />{f.instagram.replace('@', '')}</p>}</section></article>
   );
 }
 export default function Perfil({ s, e, suyos }) {

@@ -3,6 +3,8 @@ import { cambia } from './almacen';
 // EL PERFIL DE CADA COACH: lo llena en su pantalla (app/coach/Perfil.jsx) y es lo que se ve en «Conoce a tus coaches» y al escoger coach para inscribirse.
 // PERSONAS INVENTADAS y retratos de ejemplo hechos en 3D (scripts/santuario/retratos): en el gimnasio real, cada coach sube su foto.
 export const ESPECIALIDADES = ['Fuerza', 'Dominadas', 'Front lever', 'Muscle up', 'Parada de manos', 'Planche', 'Movilidad', 'Hyrox', 'Kids', 'Principiantes', 'Competencia', 'Regreso tras una lesión'];
+/** «Fuerza, front lever y dominadas»: la lista como se escribe en una frase. */
+export const enFrase = (l) => l.map((x, i) => (i && x !== 'Hyrox' ? x[0].toLowerCase() + x.slice(1) : x)).join(', ').replace(/, ([^,]*)$/, ' y $1');
 export const ATIENDE = ['Clases en grupo', 'Entrenamiento personal', 'Programación en línea'];
 const p = (foto, frase, descripcion, especialidades, certificaciones, anios, atiende, mas = {}) => ({ foto: `/santuario/coaches/${foto}.webp`, frase, descripcion, especialidades, certificaciones, anios, atiende, idiomas: ['Español'], instagram: '', cupo: 8, recibe: true, publicado: true, ...mas });
 export const PERFILES = {
