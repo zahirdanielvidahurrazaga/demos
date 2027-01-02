@@ -1,2 +1,2 @@
 .sw-fijo { display: inline-flex; letter-spacing: 0; font-variant-numeric: normal; } .sw-fijo i { width: .6em; text-align: center; font-style: normal; } .sw-fijo i.p { width: .24em; }
-:is(.cw-abajo, .ce-aro) .sw-fijo i { width: .565em; } .sc[data-suc='santuario'] .ce-aro .sw-fijo i { width: .44em; } .sc[data-suc='santuario'] .ce-aro .sw-fijo i.p { width: .2em; }
+:is(.cw-abajo, .ce-aro) .sw-fijo i { width: .565em; } :is(.cw-abajo, .ce-aro) .sw-fijo i.p { width: .25em; } .sc[data-suc='santuario'] .ce-aro .sw-fijo i { width: .44em; } .sc[data-suc='santuario'] .ce-aro .sw-fijo i.p { width: .2em; }

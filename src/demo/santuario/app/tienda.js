@@ -18,7 +18,7 @@ export const PRODUCTOS = [
   { id: 'agua', tipo: 'rapido', nombre: 'Agua natural', precio: 20, dice: 'Botella de 600 ml.' },
   { id: 'electrolitos', tipo: 'rapido', nombre: 'Electrolitos', precio: 38, dice: 'Lata de 355 ml, sin azúcar.' },
   { id: 'barra', tipo: 'rapido', nombre: 'Barra de proteína', precio: 45, dice: 'De cacao, 60 gramos.' },
-  { id: 'p-dominada', tipo: 'programa', portada: 'dominada', nombre: 'Tu primera dominada', precio: 690, semanas: 8, dice: 'Tres días a la semana. Empieza desde cero y termina con la barbilla arriba de la barra.', dias: [['Jalón', ['escapular', 'dominadaLenta', 'remo']], ['Pierna', ['sentadilla', 'zancada', 'femoral']], ['Empuje', ['lagartija', 'fondoSolo', 'hollow']]] },
+  { id: 'p-dominada', tipo: 'programa', portada: 'dominadaLenta', nombre: 'Tu primera dominada', precio: 690, semanas: 8, dice: 'Tres días a la semana. Empieza desde cero y termina con la barbilla arriba de la barra.', dias: [['Jalón', ['escapular', 'dominadaLenta', 'remo']], ['Pierna', ['sentadilla', 'zancada', 'femoral']], ['Empuje', ['lagartija', 'fondoSolo', 'hollow']]] },
   { id: 'p-manos', tipo: 'programa', portada: 'manos', nombre: 'Parada de manos', precio: 590, semanas: 6, dice: 'Quince minutos al día. De la pared a sostenerte treinta segundos solo.', dias: [['Línea', ['hollow', 'pike', 'manos']], ['Fuerza', ['pike', 'lagartija', 'plancha']], ['Equilibrio', ['manos', 'hollow']]] },
   { id: 'p-muscle', tipo: 'programa', portada: 'muscle', nombre: 'Primer muscle up', precio: 790, semanas: 10, dice: 'Tres días a la semana. Requiere diez dominadas y diez fondos seguidos.', dias: [['Jalón explosivo', ['dominada', 'muscle', 'remo']], ['Empuje', ['fondo', 'fondoSolo', 'pike']], ['Centro', ['frontAhora', 'piernas', 'hollow']]] },
 ];

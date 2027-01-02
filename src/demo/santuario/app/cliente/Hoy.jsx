@@ -72,13 +72,15 @@ function Checkin({ yo, s, coach }) {
       {abre ? <>{PREGUNTAS.map(([k, q, ops]) => <fieldset key={k}><legend>{q}</legend><div>{ops.map((o, i) => <button key={o} type="button" aria-pressed={v[k] === i} onClick={() => { toque(); setV({ ...v, [k]: i }); }}>{o}</button>)}</div></fieldset>)}<textarea rows={2} value={v.nota} placeholder="¿Algo más que deba saber?" aria-label="Nota para tu coach" onChange={(e) => setV({ ...v, nota: e.target.value })} /><button type="button" className="sc-boton" disabled={!listo} onClick={() => { toque(); mandaCheckin(yo.id, v); }}>Mandar a {coach}</button></> : <button type="button" className="sc-boton claro" onClick={() => setAbre(true)}>Contestar</button>}</section>
   );
 }
+/** Lo que enseña la hoja de un ejercicio de la rutina: su video, cuánto y el descanso. */
+const deRutina = (q) => ({ id: q.ej, nombre: EJERCICIOS[q.ej].nombre, linea: `${q.series} series de ${mideTxt(q)}${EJERCICIOS[q.ej].peso ? `, ${kgTxt(q).toLowerCase()}` : ''}. Descansa ${q.descanso >= 120 ? `${q.descanso / 60} minutos` : `${q.descanso} segundos`} entre series.`, nota: q.nota });
 /** Los ejercicios que puso el coach. Se abre solo el que sigue; los demás, tocando a la derecha. */
 function Rutina({ yo, x, dia, alEj, alPausa }) {
   const [mano, setMano] = useState(null); const sigue = x.ejs.findIndex((q, i) => Math.min(x.h[i]?.n || 0, q.series) < q.series); const abre = mano ?? sigue;
   return (
     <section className="ch-rutina"><header><h2>Tu sesión</h2><em>{x.van} de {x.total} series</em></header>{x.ejs.map((q, i) => { const E = EJERCICIOS[q.ej]; const n = Math.min(x.h[i]?.n || 0, q.series); const ya = n >= q.series; const sintio = x.h[i]?.sintio; return (
       <Renglon key={`${q.ej}${i}`} id={q.ej} nombre={E.nombre} meta={`${mideTxt(q)}${E.peso ? `, ${kgTxt(q).toLowerCase()}` : ''}`} ya={ya} abre={abre === i || (ya && !sintio)} alAbrir={() => setMano(abre === i ? -1 : i)} va={ya ? <Check size={19} strokeWidth={2.2} /> : <span>{n}<small>/{q.series}</small></span>}
-        alVer={() => alEj({ id: q.ej, nombre: E.nombre, linea: `${q.series} series de ${mideTxt(q)}${E.peso ? `, ${kgTxt(q).toLowerCase()}` : ''}. Descansa ${q.descanso >= 120 ? `${q.descanso / 60} minutos` : `${q.descanso} segundos`} entre series.`, nota: q.nota })}>
+        alVer={() => alEj(deRutina(q))}>
         <div className="ch-series">{Array.from({ length: q.series }, (_, k) => <button key={k} type="button" aria-pressed={k < n} aria-label={`${E.nombre}, serie ${k + 1}`} onClick={() => { toque(); marcaSerie(yo.id, dia, i, k + 1); setMano(null); alPausa(k + 1 > n && x.van + 1 < x.total ? Date.now() + q.descanso * 1000 : null); }}>{k < n ? <Check size={18} strokeWidth={2.4} /> : k + 1}</button>)}</div>
         {ya && <><p>¿Cómo se sintió?</p><Tramos nombre="Cómo se sintió" ops={SENTIR.map((v) => [v, v])} va={sintio} alCambiar={(v) => diSintio(yo.id, dia, i, v)} /></>}
       </Renglon>); })}</section>
@@ -107,13 +109,17 @@ export function HoyCoach({ carta, yo, s, t, MI, aviso, alHistoria, alSemana, alE
     </>
   );
 }
-export function SemanaCoach({ yo, s, dia, MI }) {
-  const f = s.fases[yo.id];
+export function SemanaCoach({ yo, s, dia, MI, alEj }) {
+  const f = s.fases[yo.id]; const [abre, setAbre] = useState(() => (sesion(s, yo.id, dia) ? dia : [1, 2, 3, 4, 5, 6].map((n) => (dia + n) % 7).find((d) => sesion(s, yo.id, d)) ?? null)); // se abre el de hoy; si hoy descansa, el que sigue
   return (
     <>
       <header className="sc-alto"><h1>Tu semana</h1><p>{MI.nombre} la diseña y la ajusta según cómo te vas sintiendo.</p></header>
       {f && <section className="ch-fase"><p>Tu programa</p><h2>{f.nombre}</h2><ol>{Array.from({ length: f.de }, (_, i) => <li key={i} className={i + 1 < f.va ? 'ya' : i + 1 === f.va ? 'va' : ''} />)}</ol><span>Semana {f.va} de {f.de}</span></section>}
-      <section className="sc-sem">{DIAS.map((d, i) => { const x = sesion(s, yo.id, i); return <article key={d} className={`sc-dia ${i === dia ? 'hoy' : ''} ${x ? '' : 'nada'}`}><span>{i === dia ? 'Hoy' : d}</span><b>{x ? x.titulo : 'Descanso'}</b>{x && <p>{x.ejs.map((q) => EJERCICIOS[q.ej].nombre).join(', ')}</p>}{x && <em>{x.acabo ? 'Hecha' : x.van ? `${x.van} de ${x.total}` : `${x.total} series`}</em>}</article>; })}</section>
+      <section className="sc-sem">{DIAS.map((d, i) => { const x = sesion(s, yo.id, i); const va = x && abre === i; const cabeza = <><span>{i === dia ? 'Hoy' : d}</span><b>{x ? x.titulo : 'Descanso'}</b>{x && <em>{x.acabo ? <><Check size={16} strokeWidth={2.6} />Hecha</> : x.van ? `${x.van} de ${x.total}` : `${x.total} series`}</em>}</>; return (
+        <article key={d} className={`sc-dia ${i === dia ? 'hoy' : ''} ${x ? '' : 'nada'} ${va ? 'abre' : ''} ${x?.acabo ? 'ya' : ''}`}>
+          {x ? <button type="button" className="sd-ve" aria-expanded={va} onClick={() => { toque(); setAbre(va ? null : i); }}>{cabeza}<span className="sd-texto"><span>{x.ejs.map((q) => EJERCICIOS[q.ej].nombre).join(', ')}</span></span></button> : <div className="sd-ve">{cabeza}</div>}
+          {x && <div className="sd-in" inert={!va}><div><div className="sd-cinta" data-lado>{x.ejs.map((q, j) => <button key={`${q.ej}${j}`} type="button" aria-label={`${EJERCICIOS[q.ej].nombre}, ver el video`} onClick={() => { toque(); alEj(deRutina(q)); }}><i><Foto id={q.ej} /></i><b>{EJERCICIOS[q.ej].nombre}</b><small>{corto(q)}</small></button>)}</div></div></div>}
+        </article>); })}</section>
     </>
   );
 }
