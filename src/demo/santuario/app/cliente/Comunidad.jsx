@@ -35,5 +35,5 @@ export function LineaComunidad({ s, t, suc, fechas, alAbrir }) {
 }
 export default function Comunidad({ yo, s, t, fechas, alInvita }) {
   const reto = yo.suc === 'santuario';
-  return <><header className="sc-alto"><h1>Comunidad</h1><p>{reto ? 'Entrena con los demás, súmate al reto y invita a quien quieras.' : 'Ve quién está, súmate a lo que viene y invita a quien quieras.'}</p></header>{reto && <Reto yo={yo} />}<Fechas yo={yo} s={s} fechas={fechas} /><Gente s={s} t={t} suc={yo.suc} /><Invita alInvita={alInvita} /></>;
+  return <><header className="sc-alto"><h1>Comunidad</h1><p>{reto ? 'Entrena con los demás, súmate al reto e invita a quien quieras.' : 'Ve quién está, súmate a lo que viene e invita a quien quieras.'}</p></header>{reto && <Reto yo={yo} />}<Fechas yo={yo} s={s} fechas={fechas} /><Gente s={s} t={t} suc={yo.suc} /><Invita alInvita={alInvita} /></>;
 }

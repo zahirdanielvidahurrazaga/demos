@@ -8,6 +8,8 @@ import { APP } from '../cuentasApp';
 import { COACHES } from '../datos';
 import { hoyK } from '../dia';
 import { amanecio } from '../salud';
+import { Clip } from '../Video';
+import { HAY } from '../videos';
 import { conDecimas, mmss, mueveDescanso, trasSerie, useDescanso, useRutina } from '../cliente/rutina';
 import Marco, { Fijo, Hora, Marcas, Orilla } from './Marco';
 import { reloj12 } from './mano';
@@ -40,10 +42,11 @@ function Caratula({ suc, yo, rut, redondo, alSeries }) {
 }
 function Series({ rut, yo, redondo }) {
   const [libre, setLibre] = useState(0); const lista = rut?.lista || [{ nombre: 'Entreno libre', meta: 'A tu ritmo', series: 5, hechas: libre, descanso: 60 }]; const van = lista.reduce((n, x) => n + x.hechas, 0); const i = lista.findIndex((x) => x.hechas < x.series); const x = lista[i];
-  const [antes, setAntes] = useState(van); const [pausa, setPausa] = useState(null); if (van !== antes) { setAntes(van); setPausa(van > antes ? trasSerie(lista) : null); }
+  const [ve, setVe] = useState(false); const [antes, setAntes] = useState(van); const [pausa, setPausa] = useState(null); if (van !== antes) { setAntes(van); setPausa(van > antes ? trasSerie(lista) : null); }
   if (i < 0) return <div className="sw-paso" key="fin"><Cab>Listo</Cab><Aro n={1} van={1}><Check size={46} strokeWidth={2.6} className="sw-palomita" /></Aro><h3>Sesión completa</h3><p>{van} series. Ya está en tu app.</p>{!rut && <button type="button" className="lleno" onClick={() => setLibre(0)}>Otra vez</button>}</div>;
   if (pausa) return <Descanso key={van} {...pausa} base={amanecio(yo.id).hoy.pulso} redondo={redondo} alAcabar={() => setPausa(null)} />;
-  return <div className="sw-paso" key={`s${i}`}><Cab>{rut ? `${i + 1} de ${lista.length}` : 'Hoy descansas'}</Cab><h3>{x.nombre}</h3><Aro n={x.series} van={x.hechas}><b key={x.hechas}>{x.hechas + 1}</b><small>de {x.series}</small></Aro><p>{x.meta}{x.peso && <>, <b>{x.peso}</b></>}</p>
+  const clip = HAY.has(x.id); if (ve && clip) return <button type="button" className="sw-video" aria-label="Cerrar el video" onClick={() => { toque(); setVe(false); }}><Clip id={x.id} /><b>{x.nombre}</b></button>;
+  return <div className="sw-paso" key={`s${i}`}><Cab>{rut ? `${i + 1} de ${lista.length}` : 'Hoy descansas'}</Cab><h3>{clip ? <button type="button" className="sw-como" aria-label={`Ver cómo se hace ${x.nombre}`} onClick={() => { toque(); setVe(true); }}><Play size={11} fill="currentColor" strokeWidth={0} />{x.nombre}</button> : x.nombre}</h3><Aro n={x.series} van={x.hechas}><b key={x.hechas}>{x.hechas + 1}</b><small>de {x.series}</small></Aro><p>{x.meta}{x.peso && <>, <b>{x.peso}</b></>}</p>
     <button type="button" className="lleno" onClick={() => { toque(); if (rut) { rut.marca(i, x.hechas + 1); llegaDelReloj(`${x.nombre}, serie ${x.hechas + 1}`); } else setLibre((n) => n + 1); }}><Check size={18} strokeWidth={3} />Serie hecha</button></div>;
 }
 function Descanso({ seg, sigue, base, redondo, alAcabar }) {

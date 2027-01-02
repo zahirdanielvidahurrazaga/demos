@@ -5,7 +5,7 @@ D, S = sys.argv[1:3]; os.makedirs(S, exist_ok=True)
 for q in ('si', 'no'):
     for e in ('h', 'p'):
         if not os.path.exists(f'{D}/f-{q}-{e}.png'): print('falta', q, e); continue
-        im = Image.open(f'{D}/f-{q}-{e}.png').convert('RGB'); a = np.asarray(im).astype(np.float32) / 255
+        im = Image.open(f'{D}/f-{q}-{e}.png').convert('RGB'); im = im.resize((2400, 1350), Image.LANCZOS) if e == 'h' else im; a = np.asarray(im).astype(np.float32) / 255
         if q == 'si':
             w = max(im.size) * .8; fuerte = np.clip((a.max(2) - .66) / .34, 0, 1)[..., None] * a; f = Image.fromarray((fuerte * 255).astype(np.uint8)); suma = 0
             for r, k in ((.003, .16), (.012, .26), (.045, .34)): suma = suma + np.asarray(f.filter(ImageFilter.GaussianBlur(w * r))).astype(np.float32) / 255 * k * np.array([1.0, .70, .30])

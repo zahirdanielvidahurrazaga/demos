@@ -8,7 +8,7 @@ import './app.css';
 import './escenario.css';
 
 // EL RELOJ, como un perfil más de la demo: el reloj en grande y, junto, el teléfono de la misma persona. Lo que marcas en uno avanza en el otro y le llega a su coach. Es una vista de ejemplo: la app del reloj se hace aparte.
-const DICE = { cara: 'La hora, su pulso y lo que toca hoy. Un toque y empieza.', series: 'Marca la serie y empieza el descanso. El teléfono avanza solo.', tiempo: 'Mide tiempos y vueltas. Se guardan en sus avances.', coach: 'Lee a su coach y le contesta con un toque.', pase: 'Entra al gimnasio con su código, sin sacar el teléfono.' };
+const DICE = { cara: 'La hora, su pulso y lo que toca hoy. Un toque y empieza.', series: 'Marca la serie y empieza el descanso. Toca el nombre y ve cómo se hace.', tiempo: 'Mide tiempos y vueltas. Se guardan en sus avances.', coach: 'Lee a su coach y le contesta con un toque.', pase: 'Entra al gimnasio con su código, sin sacar el teléfono.' };
 export default function PantallaReloj({ suc, alCara }) {
   const [cara, setCara] = useState(0); const cerca = useInclina(); const [redondo, setRedondo] = useState(false); const chico = window.matchMedia('(max-width: 600px)').matches;
   return (
