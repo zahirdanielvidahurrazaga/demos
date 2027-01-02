@@ -8,8 +8,8 @@ export const BOTONES = [['visita', 'Agendar una visita'], ['inscripcion', 'Inscr
 export const promosDeArranque = () => {
   const h = hoyK(); const fin = masDias(h, 30);
   return [
-    { id: 'p1', de: 'elite', titulo: 'Visita con sauna y agua fría', texto: 'Entrena una clase y termina con sauna y tina de agua fría. Este mes, $600 en lugar de $800.', codigo: 'SAUNA200', foto: FOTOS[0][0], desde: h, hasta: fin, boton: 'visita', activa: true },
-    { id: 'p2', de: 'santuario', titulo: 'Inscripción sin costo', texto: 'Al inscribirte este mes solo pagas tu primer mes. Te ahorras $1,650.', codigo: 'SININSCRIPCION', foto: FOTOS[2][0], desde: h, hasta: fin, boton: 'inscripcion', activa: true },
+    { id: 'p1', de: 'elite', titulo: 'Visita con sauna y agua fría', texto: 'Entrena una clase y termina con sauna y tina de agua fría. Por tiempo limitado, $600 en lugar de $800.', codigo: 'SAUNA200', foto: FOTOS[0][0], desde: h, hasta: fin, boton: 'visita', activa: true },
+    { id: 'p2', de: 'santuario', titulo: 'Inscripción sin costo', texto: 'Inscríbete y solo pagas tu primer mes. Te ahorras $1,650.', codigo: 'SININSCRIPCION', foto: FOTOS[2][0], desde: h, hasta: fin, boton: 'inscripcion', activa: true },
     { id: 'p3', de: 'cancun', titulo: 'Tu primera clase es gratis', texto: 'Conoce Plaza Momoto y entrena una clase completa sin pagar. Solo elige el día.', codigo: '', foto: FOTOS[4][0], desde: h, hasta: fin, boton: 'visita', activa: true },
     { id: 'p4', de: 'todas', titulo: '15% en ropa de Santuario', texto: 'Playeras y toallas con el símbolo de Santuario. Compras en la app y recoges en tu sucursal.', codigo: 'ENERO15', foto: FOTOS[6][0], desde: h, hasta: fin, boton: 'tienda', activa: true },
   ];
