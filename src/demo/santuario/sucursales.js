@@ -4,7 +4,8 @@
 // que dijo Zahir. `visto` dice de cuándo es la publicación, porque varias son viejas: ANTES DE MANDARLE LA DEMO AL DUEÑO hay que confirmar
 // precios y horarios con él. También hay que confirmar lo de los perros (sábado y domingo) y la carta responsiva, que salieron de historias destacadas. Lo inventado va marcado con `ejemplo: true`. No poner aquí nombres ni fotos de socios (el repo es público).
 //
-// `incluye` de los planes personalizados menciona sauna y agua fría porque así va en la app de la demo: CONFIRMARLO con el dueño.
+// Sauna, tinas y regaderas: las historias de precios de Elite (guardadas el 25-abr-2026) dicen «acceso a todas las amenidades» en los cuatro planes, y las de visitas nombran las tres. Una publicación del 22-abr-2026
+// solo menciona los personalizados: CONFIRMARLO con el dueño.
 // Las clases son SIN CUPO, para quien llegue (Zahir, 28-dic), aunque la biografía de Elite diga «cupo».
 
 export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -64,11 +65,11 @@ export const SUCURSALES = {
       { nombre: 'Personalizado Elite', precio: 16000, nota: 'Con tu coach todo el mes', fuerte: true, dice: 'Entrenamiento con tu coach durante todo el mes.', para: 'Para quien quiere acompañamiento completo.', personal: true, incluye: ['Sesiones con tu coach durante todo el mes', 'Evaluación inicial y programa hecho para ti', 'Ajustes cada semana según tus avances', 'Mensajes y corrección en video en la app', 'Clases, gimnasio abierto, sauna y tina de agua fría'], no: [] },
     ],
     sueltos: [
-      { id: 'kids', nombre: 'Kids', precio: 2500, tipo: 'plan', kids: true, nota: 'Al mes, de 6 a 12 años', dice: 'Clases para niñas y niños, con un coach.', incluye: ['Clases en grupo para niñas y niños de 6 a 12 años', 'Fuerza, equilibrio y coordinación por medio del juego', 'La carta responsiva la firma su mamá, papá o tutor'] },
+      { id: 'kids', nombre: 'Kids', precio: 2500, tipo: 'plan', kids: true, nota: 'Al mes, de 6 a 12 años', dice: 'Clases para niñas y niños, con un coach.', incluye: ['Cuatro clases a la semana, de lunes a jueves de 5:00 a 6:00 p.m.', 'Fuerza, equilibrio y coordinación por medio del juego', 'La carta responsiva la firma su mamá, papá o tutor'] },
       { id: 'linea', nombre: 'Programación en línea', precio: 2000, tipo: 'plan', linea: true, nota: 'Al mes', dice: 'Tu programa en la app, sin asistir al gimnasio.', incluye: ['Programa mensual hecho por un coach', 'Videos de cada ejercicio', 'Mensajes y corrección en video en la app'] },
-      { id: 'semana', nombre: 'Semana de visitas', precio: 1500, tipo: 'visita', nota: 'Siete días', dice: 'Siete días para conocer Elite a fondo antes de inscribirte.', incluye: ['Clases en grupo durante siete días', 'Sauna y tina de agua fría', 'Recorrido y valoración con un coach'] },
-      { id: 'visita-spa', nombre: 'Visita con sauna y agua fría', precio: 800, tipo: 'visita', nota: 'Un día', dice: 'Una clase y, al terminar, sauna y tina de agua fría.', incluye: ['Una clase de hora y media con un coach', 'Sauna y tina de agua fría', 'Recorrido por las instalaciones'] },
-      { id: 'visita', nombre: 'Visita a una clase', precio: 400, tipo: 'visita', nota: 'Un día', dice: 'Una clase completa para conocer el lugar antes de inscribirte.', incluye: ['Una clase de hora y media con un coach', 'Recorrido por las instalaciones', 'Valoración de tu nivel'] },
+      { id: 'semana', nombre: 'Semana de visitas', precio: 1500, tipo: 'visita', nota: 'Cinco visitas', dice: 'Cinco visitas para conocer Elite a fondo antes de inscribirte.', incluye: ['Cinco visitas, a clase o a gimnasio abierto', 'Sauna, tinas de agua fría y regaderas', 'Recorrido y valoración con un coach'] },
+      { id: 'visita-spa', nombre: 'Visita con sauna y agua fría', precio: 800, tipo: 'visita', nota: 'Un día', dice: 'Una clase y, al terminar, sauna y tina de agua fría.', incluye: ['Una clase de hora y media con un coach', 'Gimnasio abierto ese mismo día', 'Sauna, tinas de agua fría y regaderas', 'Recorrido por las instalaciones'] },
+      { id: 'visita', nombre: 'Visita a una clase', precio: 400, tipo: 'visita', nota: 'Un día', dice: 'Una clase completa para conocer el lugar antes de inscribirte.', incluye: ['Una clase de hora y media con un coach', 'Gimnasio abierto ese mismo día', 'Recorrido por las instalaciones', 'Valoración de tu nivel'], no: ['Sauna y agua fría'] },
     ],
     abiertoDice: 'De lunes a viernes de 6:00 a.m. a 9:00 p.m. y sábado de 8:00 a.m. a 12:00 p.m. Viene incluido en el plan Full Access.',
     llegar: 'Estamos sobre la avenida Casiopea, en San Bernardino Tlaxcalancingo.',
