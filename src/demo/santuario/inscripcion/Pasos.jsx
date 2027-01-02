@@ -30,7 +30,8 @@ export function Marco({ de, foto, titulo, sub, paso, pasos, lado, children, falt
     </div></div>
   );
 }
-export function Campo({ t, ayuda, mal, de = 'text', children, ...x }) { const [ve, setVe] = useState(false); return <label className={`pa-campo ${mal ? 'mal' : ''}`}><span>{t}</span>{children || <input type={de === 'password' && ve ? 'text' : de} autoComplete="off" {...x} />}{de === 'password' && <button type="button" aria-label={ve ? 'Ocultar la contraseña' : 'Ver la contraseña'} onClick={() => setVe((v) => !v)}>{ve ? <EyeOff size={19} /> : <Eye size={19} />}</button>}{(mal || ayuda) && <small>{mal || ayuda}</small>}</label>; }
+const CAMPOS1 = /campos=1/.test(globalThis.location?.search || ''); // TEMPORAL: quitar antes de publicar
+export function Campo({ t, ayuda, mal, de = 'text', children, ...x }) { const [ve, setVe] = useState(false); return <label className={`pa-campo ${mal ? 'mal' : ''}`}><span>{t}</span>{children || <input type={de === 'password' && ve ? 'text' : de} autoComplete="off" {...x} {...(CAMPOS1 && x.value ? { value: '', placeholder: de === 'password' ? '••••••••••' : x.value } : null)} />}{de === 'password' && <button type="button" aria-label={ve ? 'Ocultar la contraseña' : 'Ver la contraseña'} onClick={() => setVe((v) => !v)}>{ve ? <EyeOff size={19} /> : <Eye size={19} />}</button>}{(mal || ayuda) && <small>{mal || ayuda}</small>}</label>; }
 /** Botones para escoger uno. `l` = [[valor, texto, nota]] */
 export const Ops = ({ l, v, pon, fila, titulo }) => <fieldset className="pa-ops"><legend>{titulo}</legend><div className={fila ? 'fila' : ''}>{l.map(([k, t, nota]) => <button key={String(k)} type="button" aria-pressed={v === k} onClick={() => pon(k)}><b>{t}</b>{nota && <small>{nota}</small>}</button>)}</div></fieldset>;
 /** Lo que incluye y lo que no, en palabras. */
