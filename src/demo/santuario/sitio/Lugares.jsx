@@ -9,7 +9,7 @@ import { Marca, Titulo, useAsoma } from './piezas';
 // LAS SUCURSALES EN EL INICIO. Cada una llena la pantalla con su propio lugar, una después de la otra: nombre, dónde está, qué se hace ahí y la entrada a su página.
 // Aquí no hay precios ni horarios y ninguna habla de las demás (Zahir, 29-dic: que no salgan comparadas).
 export const DICE = {
-  santuario: 'Clases de calistenia en grupo de lunes a sábado, desde las 6:00 a.m., y gimnasio abierto para alumnos avanzados.',
+  santuario: 'Clases de calistenia en grupo de lunes a sábado, desde las 6:00 a.m., y gimnasio abierto para alumnos avanzados.',
   elite: 'Entrenamiento personal con un programa diseñado para ti, clases en grupo, sauna y tina de agua fría.',
   cancun: 'Clases de calistenia, Hyrox y kids en Plaza Momoto. Tu primera clase es gratis.',
 };

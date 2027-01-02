@@ -77,21 +77,21 @@ export const CLIENTES = [
 
 export const MENSAJES = {
   daniel: [
-    { de: 'coach', texto: 'Hoy sube hasta pasar la barbilla y baja en tres segundos. Mándame video de la última serie.', cuando: 'Ayer, 6:10 p.m.' },
-    { de: 'cliente', texto: 'Va, aquí está.', video: true, cuando: 'Ayer, 7:22 p.m.' },
-    { de: 'coach', texto: 'Muy bien la altura. Aquí se te abren los codos: llévalos hacia las costillas.', dibujo: { seg: 0.8, lineas: [[[22, 86], [24, 93], [28, 100], [33.5, 106]], [[27.5, 106.5], [33.5, 106], [33, 100]], [[83, 83], [82, 91], [78.5, 99], [73, 105]], [[79, 106], [73, 105], [74, 99]]] }, cuando: 'Ayer, 8:05 p.m.' },
-    { de: 'coach', voz: { seg: 10, dice: 'Vas muy bien, Daniel. Hoy en los fondos baja hasta que el codo haga un ángulo recto. Si te molesta el hombro, quítale peso.' }, cuando: 'Hoy, 6:50 a.m.' },
+    { de: 'coach', texto: 'Hoy sube hasta pasar la barbilla y baja en tres segundos. Mándame video de la última serie.', cuando: 'Ayer, 6:10 p.m.' },
+    { de: 'cliente', texto: 'Va, aquí está.', video: true, cuando: 'Ayer, 7:22 p.m.' },
+    { de: 'coach', texto: 'Muy bien la altura. Aquí se te abren los codos: llévalos hacia las costillas.', dibujo: { seg: 0.8, lineas: [[[22, 86], [24, 93], [28, 100], [33.5, 106]], [[27.5, 106.5], [33.5, 106], [33, 100]], [[83, 83], [82, 91], [78.5, 99], [73, 105]], [[79, 106], [73, 105], [74, 99]]] }, cuando: 'Ayer, 8:05 p.m.' },
+    { de: 'coach', voz: { seg: 10, dice: 'Vas muy bien, Daniel. Hoy en los fondos baja hasta que el codo haga un ángulo recto. Si te molesta el hombro, quítale peso.' }, cuando: 'Hoy, 6:50 a.m.' },
   ],
-  emilio: [{ de: 'cliente', voz: { seg: 5, dice: 'Coach, el jueves no llego. ¿La paso al viernes?' }, cuando: 'Hoy, 7:05 a.m.' }],
-  regina: [{ de: 'coach', texto: '¿Todo bien? No te vi esta semana.', cuando: 'Ayer, 9:00 p.m.' }],
+  emilio: [{ de: 'cliente', voz: { seg: 5, dice: 'Coach, el jueves no llego. ¿La paso al viernes?' }, cuando: 'Hoy, 7:05 a.m.' }],
+  regina: [{ de: 'coach', texto: '¿Todo bien? No te vi esta semana.', cuando: 'Ayer, 9:00 p.m.' }],
   tomas: [], valeria: [], bruno: [],
 };
 export const LISTOS = ['Muy bien esa última serie.', 'Baja más lento, cuenta hasta tres.', 'Descansa dos minutos completos.', '¿Cómo amaneciste hoy?'];
 
 // Avisos de Dirección y mediciones de la báscula, DE MUESTRA. `para` = todas o una sucursal. `hace` = semanas.
 export const AVISOS = [
-  { id: 'sauna', para: 'elite', titulo: 'Mantenimiento del sauna', texto: 'El lunes por la mañana el sauna no se puede usar. Queda listo a las 2:00 p.m. La tina de agua fría sí está disponible.', cuando: 'Ayer, 6:15 p.m.' },
-  { id: 'horario', para: 'santuario', titulo: 'Cambia la clase del sábado', texto: 'Este sábado la clase de Habilidades empieza a las 8:30 a.m. y no a las 8:00.', cuando: 'Ayer, 5:40 p.m.' },
+  { id: 'sauna', para: 'elite', titulo: 'Mantenimiento del sauna', texto: 'El lunes por la mañana el sauna no se puede usar. Queda listo a las 2:00 p.m. La tina de agua fría sí está disponible.', cuando: 'Ayer, 6:15 p.m.' },
+  { id: 'horario', para: 'santuario', titulo: 'Cambia la clase del sábado', texto: 'Este sábado la clase de Habilidades empieza a las 8:30 a.m. y no a las 8:00.', cuando: 'Ayer, 5:40 p.m.' },
 ];
 export const MEDIDAS = [{ hace: 12, peso: 79.4, grasa: 18.9, musculo: 36.8 }, { hace: 8, peso: 78.6, grasa: 17.6, musculo: 37.2 }, { hace: 4, peso: 78.1, grasa: 16.4, musculo: 37.9 }];
 // Cómo se hace cada ejercicio, en tres puntos. Sale en la app al tocar su nombre.

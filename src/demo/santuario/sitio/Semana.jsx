@@ -37,7 +37,7 @@ export default function Semana({ s }) {
         {DIAS.map((d, i) => <button key={d} type="button" role="tab" aria-selected={i === dia} onClick={() => setDia(i)}>{i === dia && <Motion.i layoutId="sh-dia" className="sh-aqui" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}<b>{d}</b><span>{cierra((i - t.dia + 7) % 7) ? 'Cerrado' : i === t.dia ? 'Hoy' : i === (t.dia + 1) % 7 ? 'Mañana' : ''}</span></button>)}
       </div>
       <div className="sh-dia" key={`${s.id}${dia}`}>
-        <div className="sh-que"><h3>{cerrado ? 'Cerrado' : toca || (abierto ? 'Gimnasio abierto' : 'Cerrado')}</h3><p>{cerrado ? `Por ${cerrado.titulo}, el ${dice(cerrado.k).toLowerCase()} no hay clases ni gimnasio abierto.` : toca ? SE_HACE[toca] : abierto ? 'No hay clases. El gimnasio abierto está disponible para alumnos avanzados.' : 'Los domingos no hay clases. Abrimos el lunes a las 6:00 a.m.'}</p></div>
+        <div className="sh-que"><h3>{cerrado ? 'Cerrado' : toca || (abierto ? 'Gimnasio abierto' : 'Cerrado')}</h3><p>{cerrado ? `Por ${cerrado.titulo}, el ${dice(cerrado.k).toLowerCase()} no hay clases ni gimnasio abierto.` : toca ? SE_HACE[toca] : abierto ? 'No hay clases. El gimnasio abierto está disponible para alumnos avanzados.' : 'Los domingos no hay clases. Abrimos el lunes a las 6:00 a.m.'}</p></div>
         {!cerrado && toca && <Hace toca={toca} />}
         {(lista.length > 0 || abierto) && <Barra lista={lista} abierto={abierto} ahora={dia === t.dia ? t.min : null} sigue={sigue?.faltan === 0 && dia === t.dia ? sigue.clase[0] : null} />}
       </div>
