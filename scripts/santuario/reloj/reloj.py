@@ -128,7 +128,7 @@ if A.vista == 'tres' and A.que in ('cuadrado', 'redondo'):   # prendido, para la
         cu = bpy.data.curves.new('t', 'FONT'); cu.body = t; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = tam; cu.extrude = .0005
         if A.fuente: cu.font = bpy.data.fonts.load(A.fuente)
         o = bpy.data.objects.new('t', cu); o.location = (0, y, .2205); s.collection.objects.link(o); cu.materials.append(m)
-    letra('10:30', .03, .62, az); r0 = .86 if R else .80; n = 160; f = .72
+    letra('10:30', .0, .60, az); r0 = .86 if R else .80; n = 160; f = .72
     for a0, a1, m in ((0, f, co_), (f + .03, .97, luce('resto', (.25, .30, .36), .35))):
         v = []; c = []; q = 120
         for i in range(q + 1): t = math.pi / 2 - 2 * math.pi * (a0 + (a1 - a0) * i / q); v += [(r0 * math.cos(t), r0 * math.sin(t), .2205), ((r0 + .075) * math.cos(t), (r0 + .075) * math.sin(t), .2205)]
@@ -140,7 +140,7 @@ def luz(pos, a, f, tx, ty, color=(1, 1, 1)):
     d = bpy.data.lights.new('l', 'AREA'); d.shape = 'RECTANGLE'; d.size = tx; d.size_y = ty; d.energy = f; d.color = color; o = bpy.data.objects.new('l', d); o.location = pos; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(a) - Vector(pos)).to_track_quat('-Z', 'Y'); s.collection.objects.link(o); return o
 luz((-5.2, 1.2, 3.0), (0, 0, 0), 420, 1.5, 6.5, (.93, .96, 1)); luz((5.4, -.4, 2.4), (0, 0, 0), 250, .9, 6., (1, .97, .93)); luz((0, 6.2, 3.4), (0, .6, -.4), 340, 5., 1.5); luz((.6, -6., 2.2), (0, -.6, -.4), 130, 4., 1.); luz((-1.5, 2.5, 9), (0, 0, 0), 230, 3., 3.).visible_glossy = False
 C = ((0, 0, 17.2), (0, 0, 0)); cam = bpy.data.cameras.new('c'); cam.sensor_fit = 'HORIZONTAL'; ancho = 2.92 if not R else 3.14   # a la altura del vidrio, el cuadro mide 292 (o 314) puntos
-if A.vista == 'tres': C = ({'pulsera': (3.2, 3.0, 8.4), 'anillo': (3.4, 3.9, 7.6)}.get(A.que, (-4.6, 1.9, 8.4)), (0, 0, -.16)); ancho = {'pulsera': 3.1, 'anillo': 2.7}.get(A.que, 3.7)
+if A.vista == 'tres': C = ({'pulsera': (3.2, 3.0, 8.4), 'anillo': (3.4, 3.9, 7.6)}.get(A.que, (-4.6, 1.9, 8.4)), (0, 0, -.16)); ancho = {'pulsera': 3.1, 'anillo': 2.7}.get(A.que, 4.9)
 dist = (Vector(C[0]) - Vector(C[1])).length - (.13 if A.vista == 'frente' else 0); cam.sensor_width = 36; cam.lens = 36 * dist / ancho; cam.clip_end = 60
 co = bpy.data.objects.new('c', cam); s.collection.objects.link(co); co.location = C[0]; co.rotation_mode = 'QUATERNION'; co.rotation_quaternion = (Vector(C[1]) - Vector(C[0])).to_track_quat('-Z', 'Y'); s.camera = co
 if A.vista == 'tres' and A.que in ('cuadrado', 'redondo'):   # derecho: lo de arriba del reloj queda arriba
