@@ -1,3 +1,4 @@
+import './lento';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ClipboardList, Globe, LayoutDashboard, ScanLine, Smartphone, Watch } from 'lucide-react';
 import BarraDemo from '../kaizen/BarraDemo';
