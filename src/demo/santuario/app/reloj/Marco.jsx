@@ -19,7 +19,6 @@ function puntoEn({ w, h, r }, aire, t) {
 const MARCAS = Object.fromEntries(Object.entries(FORMA).map(([k, f]) => [k, Array.from({ length: 60 }, (_, i) => { const [x, y, nx, ny] = puntoEn(f, 7, i / 60); const l = i % 5 ? 5 : 9; return [x, y, x - nx * l, y - ny * l].map((v) => v.toFixed(2)); })]));
 const trazo = ({ w, h, r }, a) => { const R = Math.max(1, r - a); const [x0, y0, x1, y1] = [a, a, w - a, h - a]; return `M${w / 2} ${y0}H${x1 - R}A${R} ${R} 0 0 1 ${x1} ${y0 + R}V${y1 - R}A${R} ${R} 0 0 1 ${x1 - R} ${y1}H${x0 + R}A${R} ${R} 0 0 1 ${x0} ${y1 - R}V${y0 + R}A${R} ${R} 0 0 1 ${x0 + R} ${y0}Z`; };
 /** Un tiempo con cada número en su lugar, para que no brinque al correr. */
-export const Fijo = ({ t }) => <span className="sw-fijo">{[...t].map((c, i) => <i key={i} className={/\d/.test(c) ? '' : 'p'}>{c}</i>)}</span>;
 /** Sesenta marcas alrededor; `v` = cuántas van prendidas. */
 export function Marcas({ v, redondo }) { const f = redondo ? 'r' : 'c'; return <svg className="sw-marcas" viewBox={`0 0 ${FORMA[f].w} ${FORMA[f].h}`} aria-hidden="true">{MARCAS[f].map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className={i === v ? 'va' : i < v ? 'ya' : ''} />)}</svg>; }
 /** Una línea que le da la vuelta a la pantalla; `v` va de 0 a 1. */

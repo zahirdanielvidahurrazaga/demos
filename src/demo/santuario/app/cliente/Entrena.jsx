@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Check, Pause, X } from 'lucide-react';
 import { toque } from '../../../arda/app/nativo';
 import { Aro } from './Pose';
+import Fijo from '../Fijo';
 import { Clip } from '../Video';
 import Letrero from '../../sitio/Letrero';
 import { HAY } from '../videos';
@@ -20,7 +21,7 @@ function Descanso({ seg, sigue, alAcabar }) {
   useEffect(() => { fin.current = Date.now() + seg * 1000; const i = setInterval(() => { const q = Math.max(0, Math.ceil((fin.current - Date.now()) / 1000)); setQueda(q); if (!q) { clearInterval(i); toque(); acaba(); } }, 200); return () => clearInterval(i); }, [seg]);
   useDescanso((q) => { if (q === 'sigue') alAcabar(); else { fin.current += q * 1000; setTotal((x) => x + q); } });
   return (
-    <div className="ce-descansa"><div className="ce-aro" role="timer"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="92" pathLength="1" style={{ strokeDashoffset: 1 - queda / total }} /></svg><span>Descansa</span><b>{reloj(queda)}</b></div>
+    <div className="ce-descansa"><div className="ce-aro" role="timer"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="92" pathLength="1" style={{ strokeDashoffset: 1 - queda / total }} /></svg><span>Descansa</span><b><Fijo t={reloj(queda)} /></b></div>
       <p>Sigue <b>{sigue}</b></p><div className="ce-dos"><button type="button" onClick={() => mueveDescanso(15)}>15 segundos más</button><button type="button" className="lleno" onClick={() => mueveDescanso('sigue')}>Continuar</button></div></div>
   );
 }
@@ -35,7 +36,7 @@ export default function Entrena({ titulo, lista, alMarcar, alGuardar, alCerrar, 
   const [antes, setAntes] = useState(van); if (van !== antes) { setAntes(van); setPausa(van > antes ? trasSerie(lista) : null); }
   return (
     <section className="ce-entrena" role="dialog" aria-modal="true" aria-label="Entrenando">
-      <header><button type="button" aria-label="Salir" onClick={() => alCerrar(t)}><X size={24} /></button><div className="ce-tramos" aria-label={`${van} de ${total} series`}>{lista.map((q, k) => <i key={q.nombre + k} style={{ flexGrow: q.series }}><i style={{ transform: `scaleX(${Math.min(1, q.hechas / q.series)})` }} /></i>)}</div>{x ? <button type="button" className="ce-tiempo" aria-label={quieto ? 'Seguir el reloj' : 'Detener el reloj'} onClick={() => setQuieto((q) => !q)}>{quieto ? <Pause size={15} fill="currentColor" /> : null}{reloj(t)}</button> : <i className="ce-tiempo" aria-hidden="true" />}</header>
+      <header><button type="button" aria-label="Salir" onClick={() => alCerrar(t)}><X size={24} /></button><div className="ce-tramos" aria-label={`${van} de ${total} series`}>{lista.map((q, k) => <i key={q.nombre + k} style={{ flexGrow: q.series }}><i style={{ transform: `scaleX(${Math.min(1, q.hechas / q.series)})` }} /></i>)}</div>{x ? <button type="button" className="ce-tiempo" aria-label={quieto ? 'Seguir el reloj' : 'Detener el reloj'} onClick={() => setQuieto((q) => !q)}>{quieto ? <Pause size={15} fill="currentColor" /> : null}<Fijo t={reloj(t)} /></button> : <i className="ce-tiempo" aria-hidden="true" />}</header>
       {i < 0 ? (
         <div className="ce-fin"><div className="ce-letrero"><Letrero de="p" /></div><h2>Sesión completa</h2><p>{titulo}</p><dl><div><dt>Tiempo</dt><dd>{reloj(dura)}</dd></div><div><dt>Series</dt><dd>{van}</dd></div><div><dt>Ejercicios</dt><dd>{lista.length}</dd></div></dl>
           <fieldset><legend>¿Qué tan pesada estuvo?</legend><div>{NIVEL.map((n, k) => <button key={n} type="button" aria-pressed={nivel === k} aria-label={n} onClick={() => { toque(); setNivel(k); }}>{k + 1}</button>)}</div><p>{nivel === null ? `Con esto ${quien} ajusta tu siguiente sesión.` : NIVEL[nivel]}</p></fieldset>

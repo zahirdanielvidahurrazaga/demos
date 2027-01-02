@@ -1,3 +1,4 @@
+import Fijo from '../Fijo';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Check, ChevronLeft, Wallet, Watch } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -55,7 +56,7 @@ const HOJAS = { avisos: 'Avisos', tarjeta: 'Forma de pago', pausar: 'Pausar tu m
 function Descanso({ hasta, alAcabar, enIsla }) {
   const [t, setT] = useState(() => Math.max(0, Math.ceil((hasta - Date.now()) / 1000)));
   useEffect(() => { const i = setInterval(() => { const v = Math.max(0, Math.ceil((hasta - Date.now()) / 1000)); setT(v); if (!v) { toque(); alAcabar(); } }, 250); return () => clearInterval(i); }, [hasta, alAcabar]);
-  return enIsla ? null : <div className="sc-descanso" role="timer"><span>Descansa</span><b>{Math.floor(t / 60)}:{String(t % 60).padStart(2, '0')}</b><button type="button" onClick={alAcabar}>Terminar</button></div>;
+  return enIsla ? null : <div className="sc-descanso" role="timer"><span>Descansa</span><b><Fijo t={`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`} /></b><button type="button" onClick={alAcabar}>Terminar</button></div>;
 }
 function Consulta({ yo, coach, alListo }) {
   const s = useSeguimiento(); const mia = s.consultas.find((q) => q.id === yo.id); const dias = [1, 2, 3, 4, 5, 6].map((n) => masDias(hoyK(), n)).filter((k) => ![0, 6].includes(new Date(`${k}T12:00:00`).getDay())).slice(0, 3); const [k, setK] = useState(dias[0]); const [h, setH] = useState(null);

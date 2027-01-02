@@ -11,7 +11,8 @@ import { amanecio } from '../salud';
 import { Clip } from '../Video';
 import { HAY } from '../videos';
 import { conDecimas, mmss, mueveDescanso, trasSerie, useDescanso, useRutina } from '../cliente/rutina';
-import Marco, { Fijo, Hora, Marcas, Orilla } from './Marco';
+import Fijo from '../Fijo';
+import Marco, { Hora, Marcas, Orilla } from './Marco';
 import { reloj12 } from './mano';
 
 // LA APP PARA EL RELOJ, UNA VISTA DE EJEMPLO. No existe como app: se haría aparte (Apple Watch en Swift, Wear OS en Kotlin) y se conecta con la del teléfono. Aquí sí funciona contra los mismos datos: la serie que marcas y el tiempo que guardas le salen al cliente y a su coach.
