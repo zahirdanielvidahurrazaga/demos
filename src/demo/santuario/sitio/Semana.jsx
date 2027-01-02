@@ -21,7 +21,7 @@ function Barra({ lista, abierto, ahora, sigue }) {
   return (
     <div className="sh-barra" style={{ '--pisos': pisos.length }}>
       <ol className="sh-reloj" aria-hidden="true">{horas.map((h) => <li key={h} style={{ '--x': x(h * 60) }}>{hora(`${h}:00`, true)}</li>)}</ol><i className="sd-barra" />
-      <ol className="sh-clases">{lista.map(([a, b, que], i) => { const ya = ahora !== null && enMin(a) <= ahora; const es = sigue === a; return <li key={a} className={`${ya ? 'ya' : ''} ${es ? 'es' : ''}`} style={{ '--x': x(enMin(a)), '--w': `${(((enMin(b) - enMin(a)) / (fin - ini)) * 100).toFixed(3)}%`, '--piso': piso[i], '--i': i }}><div><strong>{hora(a)}</strong><span>{es ? `Empieza ${en(enMin(a) - ahora)}` : ya ? 'Ya empezó' : que || `Termina ${hora(b)}`}</span></div></li>; })}</ol>
+      <ol className="sh-clases">{lista.map(([a, b, que], i) => { const ya = ahora !== null && enMin(a) <= ahora; const es = sigue === a; return <li key={a} className={`${ya ? 'ya' : ''} ${es ? 'es' : ''}`} style={{ '--x': x(enMin(a)), '--w': `${(((enMin(b) - enMin(a)) / (fin - ini)) * 100).toFixed(3)}%`, '--piso': piso[i], '--i': i }}><div><strong>{hora(a)}</strong><span>{es ? `Empieza ${en(enMin(a) - ahora)}` : ya ? (enMin(b) <= ahora ? 'Terminó' : 'Ya empezó') : que || `Termina ${hora(b)}`}</span></div></li>; })}</ol>
       {abierto && <div className="sh-abierto" style={{ '--x': x(enMin(abierto[0])), '--w': `${(((enMin(abierto[1]) - enMin(abierto[0])) / (fin - ini)) * 100).toFixed(3)}%` }}><p><b>Gimnasio abierto</b> de {hora(abierto[0])} a {hora(abierto[1])}</p></div>}
       {ahora !== null && ahora > ini && ahora < fin && <i className="sh-ahora" style={{ '--x': x(ahora) }}><span>Ahora</span></i>}
     </div>
