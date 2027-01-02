@@ -3,6 +3,12 @@
 .sn { --sn-pad: clamp(18px, 3vw, 48px); --sn-sale: cubic-bezier(.16, 1, .3, 1); font-family: 'Mona Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .sn *, .sn *::before { box-sizing: border-box; }
 .sn button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+/* Safari trae su propia cara para botones, campos y listas: aquí se quita, y cada pantalla pone la suya */
+:where(.sn button) { margin: 0; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; } :where(.sn) { -webkit-text-size-adjust: 100%; }
+:where(.sn :is(input:not([type='range'], [type='checkbox'], [type='radio'], [type='file']), textarea, select)) { margin: 0; -webkit-appearance: none; appearance: none; border-radius: 0; } :where(.sn input)::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; } :where(.sn input)::-webkit-search-decoration, :where(.sn input)::-webkit-search-cancel-button { -webkit-appearance: none; }
+:where(.sn select) { padding-right: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808489' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+/* en Safari de antes de 2024 la barra de desplazar se esconde así: en el teléfono y en lo que se recorre de lado no se ve */
+@supports not (scrollbar-width: none) { .sn :is(.st-tel, .sc, .ca-tramite) ::-webkit-scrollbar, .sn :is(.sx-coaches > ul, .st-ops, .sh-dias, .sp-placas, .co-nav, .sq-ficha, .sr.rn > *, .sa-listos, .sa-semana, .sd > header > div, .sd > header nav, .sa-pest, .sc-sube-in, .sn-dentro, .hl-in, .np-in, .np-hoja, .bi nav, .bi-lista, .bi-uno > div, .hi-in, .hi-ejs, .ct-in, .ct-in > nav, .bs-in)::-webkit-scrollbar, .sn .sa.coach aside::-webkit-scrollbar { display: none; } }
 .sn button:focus-visible, .sn a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; } .sn .sn-menu:focus-visible { outline-offset: -5px; }
 :where(.sn) :is(h1, h2, h3, p) { margin: 0; color: inherit; }
 /* con una ventana abierta, la página de atrás no se mueve (sitio/candado.js) */

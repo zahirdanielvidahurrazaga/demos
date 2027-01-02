@@ -11,7 +11,7 @@ export function Foto({ id }) { return <img className="vj-foto" src={`${CLIP(id)}
 export function Clip({ id, corre = true, lento = false, refe }) {
   const mio = useRef(null); const v = refe || mio; const { propio } = useClip(id); const [ve, setVe] = useState(true);
   useEffect(() => { const o = new IntersectionObserver(([e]) => setVe(e.isIntersecting), { threshold: 0.2 }); o.observe(v.current); return () => o.disconnect(); }, [v]);
-  useEffect(() => { const x = v.current; if (!x) return; x.playbackRate = lento ? 0.4 : 1; if (corre && ve) x.play().catch(() => {}); else x.pause(); }, [v, corre, ve, lento, propio]);
+  useEffect(() => { const x = v.current; if (!x) return; x.defaultMuted = true; x.muted = true; x.playbackRate = lento ? 0.4 : 1; if (corre && ve) x.play().catch(() => {}); else x.pause(); }, [v, corre, ve, lento, propio]);
   return <video key={propio || id} ref={v} className={`vj-clip ${propio ? 'propio' : ''}`} poster={propio ? undefined : `${CLIP(id)}.webp`} src={propio || undefined} muted loop playsInline autoPlay preload="auto" aria-label={`Video de ${EJERCICIOS[id].nombre}`}>{!propio && <><source src={`${CLIP(id)}.mp4`} type="video/mp4" /><source src={`${CLIP(id)}.webm`} type="video/webm" /></>}</video>;
 }
 

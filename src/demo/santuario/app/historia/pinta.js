@@ -24,6 +24,13 @@ function letra(x, de, px, { titulo, peso = 480 } = {}) {
   const t = titulo && de === 'santuario'; x.font = t ? `800 ${Math.round(px * 1.16)}px Templo` : `${titulo ? 560 : peso} ${px}px 'Mona Sans', sans-serif`;
   try { x.fontStretch = titulo && !t ? 'semi-expanded' : 'normal'; x.letterSpacing = `${titulo ? (t ? 0 : -px * 0.045) : -px * 0.012}px`; } catch { /* navegador sin estas dos */ }
 }
+/** Safari todavía no junta las letras en un lienzo (letterSpacing): ahí se miden y se escriben una por una, para que la imagen salga igual que en los demás. */
+export function junta(x) {
+  if (!x || x.juntado || 'letterSpacing' in CanvasRenderingContext2D.prototype) return x; x.juntado = true; const mide = x.measureText.bind(x); const pinta = x.fillText.bind(x); const aire = () => parseFloat(x.letterSpacing) || 0;
+  x.measureText = (t) => { const s = String(t); return { width: mide(s).width + aire() * [...s].length }; };
+  x.fillText = (t, X, Y) => { const s = String(t); const a = aire(); if (!a) { pinta(s, X, Y); return; } const total = mide(s).width + a * [...s].length; const lado = x.textAlign; const u = X - (lado === 'center' ? total / 2 : lado === 'right' || lado === 'end' ? total : 0); x.textAlign = 'left'; let va = ''; for (const c of s) { pinta(c, u + mide(va + c).width - mide(c).width + a * [...va].length, Y); va += c; } x.textAlign = lado; };
+  return x;
+}
 /** Escribe en una línea; si no cabe, se achica hasta que quepa. */
 function cabe(x, de, t, X, Y, px, ancho, op) { let p = px; letra(x, de, p, op); while (x.measureText(t).width > ancho && p > 24) { p -= 2; letra(x, de, p, op); } x.fillText(t, X, Y); return p; }
 /** Parte en dos renglones lo que es muy largo para uno. */

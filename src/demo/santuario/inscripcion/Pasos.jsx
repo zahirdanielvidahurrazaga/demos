@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion as M } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, CreditCard, Eraser, Eye, EyeOff, Fingerprint, LockKeyhole, Mail, Smartphone, Store, X } from 'lucide-react';
 import { pesos } from '../sucursales';
@@ -12,16 +13,19 @@ import './pasos.css';
 // Regla de Zahir (1-ene): que cualquiera lo entienda a la primera. Una pregunta por pantalla, el botón de seguir siempre abajo y, si falta algo, se dice qué.
 const espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
+/** El pie del marco. El botón de pagar se pinta ahí, siempre abajo y nunca encima de las formas de pago. */
+const Pie = createContext(null);
 /** El marco: a la izquierda la foto con lo que se va eligiendo, a la derecha el paso. `seguir` = { t, hacer, no } */
 export function Marco({ de, foto, titulo, sub, paso, pasos, lado, children, falta, seguir, atras, alCerrar, nota }) {
-  const cuerpo = useRef(null); useEffect(() => { cuerpo.current?.scrollTo({ top: 0 }); }, [paso]);
+  const cuerpo = useRef(null); const [pie, setPie] = useState(null); const [viene, setViene] = useState({ paso, atras: false }); if (viene.paso !== paso) setViene({ paso, atras: paso < viene.paso });
+  useEffect(() => { if (cuerpo.current) cuerpo.current.scrollTop = 0; }, [paso]);
   return (
     <div className="pa-caja"><div className="pa">
       {lado && <aside className="pa-lado"><img src={foto} alt="" draggable="false" /><div className="pa-marca"><LogoBarra de={de} /></div><dl>{lado.filter((x) => x && x[1]).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></aside>}
       <section className="pa-va">
         <header><div className="pa-tubo" role="img" aria-label={`Paso ${paso + 1} de ${pasos.length}: ${pasos[paso]}`}>{pasos.map((p, i) => <i key={p} className={i < paso ? 'ya' : i === paso ? 'va' : ''}><b>{p}</b></i>)}</div>{alCerrar && <button type="button" className="pa-x" aria-label="Cerrar" onClick={alCerrar}><X size={22} /></button>}</header>
-        <div ref={cuerpo} className="pa-cuerpo"><div key={paso} className="pa-paso"><h2>{titulo}</h2>{sub && <p className="pa-sub">{sub}</p>}{children}</div></div>
-        {(seguir || atras) && <footer>{falta && <p role="alert">{falta}</p>}<div>{atras && <button type="button" className="pa-boton claro" aria-label="Regresar al paso anterior" onClick={atras}><ArrowLeft size={19} /><span>Regresar</span></button>}{seguir && <button type="button" className="pa-boton" disabled={seguir.no} onClick={seguir.hacer}>{seguir.t}{!seguir.sin && <ArrowRight size={19} />}</button>}</div>{nota && <small>{nota}</small>}</footer>}
+        <div ref={cuerpo} className="pa-cuerpo"><div key={paso} className={`pa-paso ${viene.atras ? 'atras' : ''}`}><h2>{titulo}</h2>{sub && <p className="pa-sub">{sub}</p>}<Pie.Provider value={pie}>{children}</Pie.Provider></div></div>
+        {(seguir || atras) && <footer>{falta && <p role="alert">{falta}</p>}<div>{atras && <button type="button" className="pa-boton claro" aria-label="Regresar al paso anterior" onClick={atras}><ArrowLeft size={19} /><span>Regresar</span></button>}{seguir && <button type="button" className="pa-boton" disabled={seguir.no} onClick={seguir.hacer}>{seguir.t}{!seguir.sin && <ArrowRight size={19} />}</button>}<span ref={setPie} className="pa-pie" /></div>{nota && <small>{nota}</small>}</footer>}
       </section>
     </div></div>
   );
@@ -71,7 +75,7 @@ export function Firma({ valor, alCambiar, nombre }) {
 /** EL PAGO. De prueba: el flujo es el de Stripe (tarjeta, Apple Pay o pagar en recepción) y no se cobra nada. */
 const FORMAS = { Tarjeta: [CreditCard, 'Tarjeta', 'Crédito o débito'], 'Apple Pay': [Smartphone, 'Apple Pay', 'Con tu iPhone o tu Mac'], 'En recepción': [Store, 'En recepción', 'Efectivo, tarjeta o transferencia'] };
 export function Pago({ total, de, formas = Object.keys(FORMAS), alPagar, boton = 'Pagar', despues, enRecepcion = 'Guardamos tu registro y pagas al llegar. Tu pase se activa en cuanto pagues.' }) {
-  const [f, setF] = useState(formas[0]); const [banco, setBanco] = useState(true); const [fase, setFase] = useState(''); const [hoja, setHoja] = useState(false);
+  const [f, setF] = useState(formas[0]); const [banco, setBanco] = useState(true); const [fase, setFase] = useState(''); const [hoja, setHoja] = useState(false); const pie = useContext(Pie);
   const cobra = async () => { if (fase) return; if (f === 'En recepción') { alPagar(f); return; } if (f === 'Apple Pay') { setHoja(true); return; } setFase('va'); await espera(1100); if (!banco) { setFase('no'); return; } setFase('si'); await espera(700); alPagar(f); };
   const cara = async () => { setFase('cara'); await espera(1000); setFase('si'); await espera(700); setHoja(false); alPagar(f); };
   return (
@@ -80,7 +84,7 @@ export function Pago({ total, de, formas = Object.keys(FORMAS), alPagar, boton =
       {f === 'Tarjeta' && <div className="pa-tarjeta"><div className="pa-campos"><Campo t="Número de tarjeta" inputMode="numeric" value={banco ? '4242 4242 4242 4242' : '4000 0000 0000 0002'} readOnly /><div className="junto"><Campo t="Vence" value="08 / 29" readOnly /><Campo t="CVC" value="123" readOnly /></div></div><div className="pa-prueba"><span>Tarjeta de prueba</span>{[[true, 'El banco la acepta'], [false, 'El banco la rechaza']].map(([k, t]) => <button key={t} type="button" aria-pressed={banco === k} onClick={() => { setBanco(k); setFase(''); }}>{t}</button>)}</div></div>}
       {f === 'Apple Pay' && <p className="pa-nota">Se abre la hoja de pago de tu teléfono y confirmas con tu cara o tu huella.</p>}{f === 'En recepción' && <p className="pa-nota">{enRecepcion}</p>}
       {fase === 'no' && <p className="pa-mal" role="alert">Tu banco no aceptó el pago. Prueba con otra tarjeta o paga en recepción. No se cobró nada.</p>}
-      <button type="button" className="pa-boton ancho" disabled={fase === 'va' || fase === 'si'} onClick={cobra}>{fase === 'va' ? <i className="pa-gira" role="status" aria-label="Procesando" /> : fase === 'si' ? <><Check size={20} strokeWidth={3} />Pago aprobado</> : f === 'En recepción' ? 'Pagar en recepción' : f === 'Apple Pay' ? `Apple Pay, ${pesos(total)}` : <><LockKeyhole size={17} />{boton} {pesos(total)}</>}</button>
+      {(pie ? (b) => createPortal(b, pie) : (b) => b)(<button type="button" className="pa-boton ancho" disabled={fase === 'va' || fase === 'si'} onClick={cobra}>{fase === 'va' ? <i className="pa-gira" role="status" aria-label="Procesando" /> : fase === 'si' ? <><Check size={20} strokeWidth={3} />Pago aprobado</> : f === 'En recepción' ? 'Pagar en recepción' : f === 'Apple Pay' ? `Apple Pay, ${pesos(total)}` : <><LockKeyhole size={17} />{boton} {pesos(total)}</>}</button>)}
       <small className="pa-stripe">{despues ? `${despues} ` : ''}Pago de prueba con el flujo de Stripe. No se cobra nada.</small>
       <AnimatePresence>{hoja && <M.div className="pa-sombra" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => !fase && setHoja(false)}><M.div className="pa-apple" role="dialog" aria-label="Apple Pay" onClick={(e) => e.stopPropagation()} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 360, damping: 36 }}>
         <header><b>Apple Pay</b><button type="button" aria-label="Cancelar" onClick={() => { setHoja(false); setFase(''); }}><X size={18} /></button></header><dl><div><dt>Tarjeta</dt><dd>Visa 4242</dd></div><div><dt>Pagar a</dt><dd>{lugarDe(de)}</dd></div><div className="t"><dt>Total</dt><dd>{pesos(total)}</dd></div></dl><button type="button" className={fase} onClick={cara}><i>{fase === 'si' ? <Check size={30} strokeWidth={3} /> : <Fingerprint size={30} />}</i>{fase === 'si' ? 'Listo' : fase === 'cara' ? 'Confirmando' : 'Confirmar pago'}</button></M.div></M.div>}</AnimatePresence>
