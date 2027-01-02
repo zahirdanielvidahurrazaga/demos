@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { EJERCICIOS } from './datos';
-import { CLIP, useClip } from './videos';
+import { CLIP, MARCO, useClip } from './videos';
 import './video.css';
 
 // EL VIDEO DE UN EJERCICIO. `Foto` es el cuadro quieto para las listas; `Clip`, el video que se repite solo; `Video`, el grande, que se detiene al tocarlo, se ve lento y se recorre con el dedo.
@@ -19,7 +19,7 @@ export function Video({ id, children }) {
   const v = useRef(null); const raya = useRef(null); const [corre, setCorre] = useState(true); const [lento, setLento] = useState(false);
   useEffect(() => { let r = 0; const pinta = () => { const x = v.current; if (x?.duration && raya.current && document.activeElement !== raya.current) raya.current.value = x.currentTime / x.duration; r = requestAnimationFrame(pinta); }; r = requestAnimationFrame(pinta); return () => cancelAnimationFrame(r); }, []);
   return (
-    <figure className="vj"><button type="button" data-llega className="vj-toca" aria-label={corre ? 'Detener el video' : 'Seguir el video'} onClick={() => setCorre((x) => !x)}><Clip id={id} corre={corre} lento={lento} refe={v} />{!corre && <i><Play size={30} fill="currentColor" /></i>}</button>{children}
+    <figure className="vj" data-marco={MARCO[id]}><button type="button" data-llega className="vj-toca" aria-label={corre ? 'Detener el video' : 'Seguir el video'} onClick={() => setCorre((x) => !x)}><Clip id={id} corre={corre} lento={lento} refe={v} />{!corre && <i><Play size={30} fill="currentColor" /></i>}</button>{children}
       <figcaption><button type="button" aria-label={corre ? 'Detener' : 'Seguir'} onClick={() => setCorre((x) => !x)}>{corre ? <Pause size={17} fill="currentColor" strokeWidth={0} /> : <Play size={17} fill="currentColor" strokeWidth={0} />}</button><input ref={raya} type="range" aria-label="Recorrer el video" min={0} max={1} step={0.001} defaultValue={0} onPointerDown={() => setCorre(false)} onChange={(e) => { const x = v.current; if (x.duration) x.currentTime = Number(e.target.value) * x.duration; }} onPointerUp={(e) => e.currentTarget.blur()} /><button type="button" className="vj-lento" aria-pressed={lento} onClick={() => { setLento((x) => !x); setCorre(true); }}>Lento</button></figcaption>
     </figure>
   );

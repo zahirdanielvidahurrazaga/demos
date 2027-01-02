@@ -10,6 +10,8 @@ export { HAY };
 // LA BIBLIOTECA DE VIDEOS. Un clip por ejercicio, con el mismo atleta hecho en 3D de la portada (scripts/santuario/videos): aquí no sale nadie real.
 // El coach puede cambiar cualquiera por uno suyo: en la demo se queda en este navegador (IndexedDB); en un gimnasio real se sube a la nube y le llega a sus clientes.
 export const CLIP = (id) => `/santuario/ejercicios/${id}`;
+/** Dónde pasa el movimiento en los que no ocupan todo el cuadro. */
+export const MARCO = { femoral: 'piso', hollow: 'piso', lagartija: 'piso', plancha: 'piso', pike: 'piso', remo: 'piso', frontAhora: 'alto' };
 export const TRABAJA = {
   dominada: ['Espalda', 'Bíceps'], dominadaSola: ['Espalda', 'Bíceps'], dominadaLenta: ['Espalda', 'Bíceps', 'Antebrazo'], remo: ['Espalda media', 'Bíceps'], escapular: ['Hombros', 'Espalda'],
   fondo: ['Pecho', 'Tríceps'], fondoSolo: ['Pecho', 'Tríceps'], pike: ['Hombros', 'Tríceps'], lagartija: ['Pecho', 'Tríceps', 'Abdomen'],
