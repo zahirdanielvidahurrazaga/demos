@@ -26,7 +26,7 @@ export function crearCapa(el, { modo, origen, debajo, fija, alCerrar, alFin }) {
   const radio = (x) => parseFloat(getComputedStyle(x).borderRadius) || 0;
   const rollo = () => el.querySelector('[data-rollo]');
   const pon = (n) => {
-    v = n; el.style.transform = `translate3d(${n.x}px, ${n.y}px, 0) scale(${n.s})`; const corta = n.t > 0.5 || n.r > 0.5 || n.b > 0.5 || n.l > 0.5 || n.q > 0.5;
+    if (modo === 'sube' && n.y > 0.5) n.q = Math.max(n.q, Math.min(38, n.y * 0.8)); v = n; el.style.transform = `translate3d(${n.x}px, ${n.y}px, 0) scale(${n.s})`; const corta = n.t > 0.5 || n.r > 0.5 || n.b > 0.5 || n.l > 0.5 || n.q > 0.5;
     el.style.clipPath = corta ? `inset(${Math.max(0, n.t)}px ${Math.max(0, n.r)}px ${Math.max(0, n.b)}px ${Math.max(0, n.l)}px round ${Math.max(0, n.q)}px)` : '';
     if (modo === 'zoom') el.style.setProperty('--dentro', tope01(1.15 - n.c * 1.7).toFixed(3));
     if (copia && meta) { // la foto viaja hasta el lugar que ocupa adentro: es la misma, nunca se ven dos
