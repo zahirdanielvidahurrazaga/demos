@@ -16,6 +16,7 @@ function Sesion({ q }) { const ya = useYa(1000); return <button type="button" cl
 /** La isla del teléfono de muestra. Crece con lo que pasa en la app y se toca para volver ahí. */
 export default function Isla() {
   const q = useIsla(); const tipo = q?.tipo || ''; const [abre, setAbre] = useState(false); if (abre && tipo !== 'descanso') setAbre(false);
+  useEffect(() => { if (!abre) return undefined; const i = setTimeout(() => setAbre(false), 5200); return () => clearTimeout(i); }, [abre, q]); // se cierra sola si no la tocan
   return (
     <div className={`tn-isla ${tipo} ${abre ? 'abre' : ''}`} role={q ? 'status' : undefined} aria-hidden={!q}>
       {tipo === 'descanso' ? <Descanso q={q} abre={abre} alAbrir={() => setAbre(true)} /> : tipo === 'sesion' ? <Sesion q={q} /> : q && <span key={q.n} className="tn-dentro"><i>{tipo === 'reloj' ? <Watch size={17} /> : <Check size={17} strokeWidth={3.4} />}</i><b>{q.t}</b></span>}</div>

@@ -22,24 +22,30 @@ export function rodillo(el, { puede, inicia, mueve, suelta }) {
 }
 
 export function crearCapa(el, { modo, origen, debajo, fija, alCerrar, alFin }) {
-  const W = el.offsetWidth; const H = el.offsetHeight; const marco = debajo?.querySelector(':scope > .sc-capa') || debajo; let v = { ...LLENA }; let parar = null; let sale = false; let ini = null; let empuje = 0; let copia = null; let pieza = null;
+  const W = el.offsetWidth; const H = el.offsetHeight; const marco = debajo?.querySelector(':scope > .sc-capa') || debajo; let v = { ...LLENA }; let parar = null; let sale = false; let ini = null; let empuje = 0; let copia = null; let pieza = null; let meta = null;
+  const radio = (x) => parseFloat(getComputedStyle(x).borderRadius) || 0;
   const rollo = () => el.querySelector('[data-rollo]');
   const pon = (n) => {
     v = n; el.style.transform = `translate3d(${n.x}px, ${n.y}px, 0) scale(${n.s})`; const corta = n.t > 0.5 || n.r > 0.5 || n.b > 0.5 || n.l > 0.5 || n.q > 0.5;
     el.style.clipPath = corta ? `inset(${Math.max(0, n.t)}px ${Math.max(0, n.r)}px ${Math.max(0, n.b)}px ${Math.max(0, n.l)}px round ${Math.max(0, n.q)}px)` : '';
-    if (copia) { copia.style.transform = `translate3d(${n.l}px, 0, 0) scale(${(W - n.l - n.r) / pieza.w})`; copia.style.opacity = tope01(n.c * 2.1 - 0.9); copia.style.display = n.c < 0.42 ? 'none' : ''; }
+    if (modo === 'zoom') el.style.setProperty('--dentro', tope01(1.15 - n.c * 1.7).toFixed(3));
+    if (copia && meta) { // la foto viaja hasta el lugar que ocupa adentro: es la misma, nunca se ven dos
+      const u = 1 - n.c; const listo = n.c < 0.012; copia.style.transform = `translate3d(${mezcla(pieza.x, meta.x, u)}px, ${mezcla(pieza.y, meta.y, u) - n.y}px, 0)`; copia.style.width = `${mezcla(pieza.w, meta.w, u)}px`; copia.style.height = `${mezcla(pieza.h, meta.h, u)}px`; copia.style.borderRadius = `${Math.max(0, mezcla(pieza.q, meta.q, u))}px`; copia.style.display = listo ? 'none' : ''; meta.el.style.visibility = listo ? '' : 'hidden';
+    } else if (copia) { const w = W - n.l - n.r; if (pieza.sola) { copia.style.transform = `translate3d(${n.l}px, 0, 0)`; copia.style.width = `${w}px`; copia.style.height = `${H - n.b}px`; } else copia.style.transform = `translate3d(${n.l}px, 0, 0) scale(${w / pieza.w})`; copia.style.opacity = tope01(n.c * 2.1 - 0.9); copia.style.display = n.c < 0.42 ? 'none' : ''; }
     debajo?.style.setProperty('--tras', tope01(n.p).toFixed(4));
   };
   const lugar = () => { const o = origen?.isConnected ? lugarDe(origen, marco) : null; return o && o.w > 20 && o.x > -20 && o.x + o.w < W + 20 && o.y < H - 40 && o.y + o.h > 70 ? o : null; };
-  const cerrada = () => { if (modo === 'lado') return { ...LLENA, x: W, p: 0 }; const o = modo === 'zoom' && lugar(); return o ? { ...LLENA, y: o.y, l: o.x, r: W - o.x - o.w, b: H - o.h, q: Math.max(18, Math.min(44, parseFloat(getComputedStyle(origen).borderRadius) || 0)), p: 0, c: 1 } : { ...LLENA, y: H, q: 38, p: 0 }; };
+  const cerrada = () => { if (modo === 'lado') return { ...LLENA, x: W, p: 0 }; const o = modo === 'zoom' && lugar(); return o ? { ...LLENA, y: o.y, l: o.x, r: W - o.x - o.w, b: H - o.h, q: Math.min(44, radio(origen)), p: 0, c: 1 } : { ...LLENA, y: H, q: 38, p: 0 }; };
   const ir = (meta, { vel = 0, respuesta = 0.44, amort = 1, basta, fin } = {}) => { parar?.(); const de = { ...v }; parar = resorte({ de: 0, a: 1, v: vel, respuesta, amort, mueve: (u) => { const n = {}; for (const c of CAMPOS) n[c] = mezcla(de[c], meta[c], u); pon(n); }, basta, fin }); };
+  // a dónde llega la foto: lo que adentro va marcado con `data-llega`
+  const llegada = () => { const x = el.querySelector('[data-llega]'); const p = x && lugarDe(x, el); return p && p.w > 20 && p.y < H - 80 && p.y + p.h > 90 ? { ...p, el: x, q: radio(x) } : null; };
   // lo que se tocó, calcado: si es una foto va la foto sola; si no, la tarjeta completa. Al cerrar se vuelve a calcar, por si ya cambió.
   const calca = (o) => {
     const im = origen.matches('img') ? origen : origen.querySelector('img'); const sola = im && !origen.textContent.trim(); let c;
     if (sola) { c = new Image(); c.src = im.currentSrc || im.src; c.alt = ''; c.style.cssText = `object-fit:cover;object-position:${getComputedStyle(im).objectPosition};`; } else { c = origen.cloneNode(true); c.inert = true; c.removeAttribute('id'); }
-    c.classList.add('sn-copia'); c.style.width = `${o.w}px`; c.style.height = `${o.h}px`; pieza = o; return c;
+    c.classList.add('sn-copia'); c.style.width = `${o.w}px`; c.style.height = `${o.h}px`; pieza = { ...o, sola, q: radio(im && sola ? im : origen) || radio(origen) }; if (meta) meta.el.style.visibility = ''; meta = sola ? llegada() : null; return c;
   };
-  const suelto = () => { if (origen) origen.style.visibility = ''; };
+  const suelto = () => { if (origen) origen.style.visibility = ''; if (meta) meta.el.style.visibility = ''; };
   const salir = () => {
     if (sale) return; sale = true; el.inert = true; const o = modo === 'zoom' && lugar(); if (o) { const c = calca(o); c.style.display = 'none'; copia?.remove(); el.append(c); copia = c; origen.style.visibility = 'hidden'; } else { copia?.remove(); copia = null; suelto(); }
     ir(cerrada(), { vel: empuje, respuesta: modo === 'lado' ? 0.36 : 0.4, amort: modo === 'lado' || !o ? 1 : 0.9, basta: (u) => u > 0.996, fin: () => { suelto(); alFin(); } });
