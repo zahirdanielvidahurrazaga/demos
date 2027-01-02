@@ -19,6 +19,8 @@ export const METAS = { v: 5, p: 7, c: 5, g: 2, agua: 10 }; // el agua, en vasos 
 const NOTA = { daniel: 'Día de jalón o pierna: agrega un puño de arroz en la comida.', emilio: 'Si viajas, lleva la colación contigo.', regina: 'Desayuna antes de entrenar.', tomas: 'Está preparando competencia: no se salta comidas.', valeria: 'Come despacio y sin pantalla.', bruno: 'Más verdura en la cena.' };
 /** El plan con el que empieza alguien nuevo. */
 export const planBase = () => ({ de: NUTRIOLOGA, nota: '', metas: { ...METAS }, comidas: COMIDAS.map((x) => ({ ...x, elige: 0 })) });
+/** El plan de alguien. Quien solo lleva clases no tiene uno guardado: ve el base, y se le guarda en cuanto cambia algo. */
+const BASE = planBase(); export const planDe = (s, id) => s.plan[id] || BASE; const suyo = (s, id) => (s.plan[id] ??= planBase());
 export const planesDeArranque = () => Object.fromEntries(CLIENTES.map((c) => [c.id, { de: NUTRIOLOGA, nota: NOTA[c.id], metas: { ...METAS }, comidas: COMIDAS.map((x) => ({ ...x, elige: 0 })) }]));
 /** Lo que llevan registrado los últimos seis días y lo de hoy, según la hora. */
 export function comidaDeArranque() {
@@ -34,11 +36,11 @@ export const porciones = (x) => Object.values(x.hechas).reduce((t, h) => { for (
 export const sigue = (x, metas) => { const p = porciones(x); const l = GRUPO.map(([k]) => Math.min(1, metas[k] ? p[k] / metas[k] : 1)); return Math.round((l.reduce((a, b) => a + b, 0) / l.length) * 100); };
 export const comio = (id, m, h) => cambia((s) => { dia(s, id, hoyK()).hechas[m] = { ...h, hora: hora() }; });
 export const quitaComida = (id, m) => cambia((s) => { delete dia(s, id, hoyK()).hechas[m]; });
-export const tomaAgua = (id, n) => cambia((s) => { const d = dia(s, id, hoyK()); const meta = s.plan[id].metas.agua; d.agua = Math.max(0, Math.min(20, d.agua + n)); ((s.habitos[id] ??= {})[hoyK()] ??= {}).agua = d.agua >= meta; });
-export const eligeOpcion = (id, m, n) => cambia((s) => { s.plan[id].comidas.find((x) => x.id === m).elige = n; });
-export const ponMetaComida = (id, k, n) => cambia((s) => { s.plan[id].metas[k] = n; });
-export const ponComida = (id, m, t) => cambia((s) => { const c = s.plan[id].comidas.find((x) => x.id === m); c.ops[c.elige].t = t; });
-export const ponNotaPlan = (id, t) => cambia((s) => { s.plan[id].nota = t; });
+export const tomaAgua = (id, n) => cambia((s) => { const d = dia(s, id, hoyK()); const meta = planDe(s, id).metas.agua; d.agua = Math.max(0, Math.min(20, d.agua + n)); ((s.habitos[id] ??= {})[hoyK()] ??= {}).agua = d.agua >= meta; });
+export const eligeOpcion = (id, m, n) => cambia((s) => { suyo(s, id).comidas.find((x) => x.id === m).elige = n; });
+export const ponMetaComida = (id, k, n) => cambia((s) => { suyo(s, id).metas[k] = n; });
+export const ponComida = (id, m, t) => cambia((s) => { const c = suyo(s, id).comidas.find((x) => x.id === m); c.ops[c.elige].t = t; });
+export const ponNotaPlan = (id, t) => cambia((s) => { suyo(s, id).nota = t; });
 export const comenta = (id, k, m, de, t) => cambia((s) => { (dia(s, id, k).dice ??= {})[m] = { de, t }; });
 /** La lista del súper de la semana, por pasillo, según lo que escogió. */
 const PASILLO = [['Frutas y verduras', [['nopales', 'Nopales'], ['aguacate', 'Aguacate'], ['ensalada', 'Lechuga y jitomate'], ['verduras', 'Calabaza y zanahoria'], ['espinaca', 'Espinaca'], ['plátano', 'Plátano'], ['fruta', 'Fruta de temporada'], ['jícama', 'Jícama y limón'], ['papa', 'Papa'], ['salsa', 'Tomate y chile para salsa']]], ['Carnes, huevo y lácteos', [['huevos', 'Huevo'], ['omelette', 'Huevo'], ['pechuga', 'Pechuga de pollo'], ['pollo', 'Pollo'], ['pescado', 'Pescado blanco'], ['bistec', 'Bistec'], ['yogur', 'Yogur griego sin azúcar'], ['panela', 'Queso panela'], ['atún', 'Atún en agua']]], ['Despensa', [['tortillas', 'Tortilla de maíz'], ['tacos', 'Tortilla de maíz'], ['arroz', 'Arroz'], ['frijoles', 'Frijoles'], ['avena', 'Avena'], ['nuez', 'Nuez'], ['almendras', 'Almendras'], ['pan', 'Pan integral'], ['tostadas', 'Tostadas horneadas'], ['proteína', 'Proteína en polvo']]]];

@@ -6,7 +6,7 @@ import { DIAS } from '../../sucursales';
 import { useSeguimiento } from '../almacen';
 import { guardaArchivo } from '../archivos';
 import { dice, hoyK, masDias } from '../dia';
-import { GRUPO, VASO, comio, elDia, eligeOpcion, porciones, quitaComida, sigue, super_, tacha, tomaAgua } from '../nutricion';
+import { GRUPO, VASO, comio, elDia, eligeOpcion, porciones, quitaComida, sigue, super_, tacha, tomaAgua, planDe } from '../nutricion';
 import FotoGuardada from '../FotoGuardada';
 import Plato from '../Plato';
 import '../nutricion.css';
@@ -29,7 +29,7 @@ function Registra({ comida, alGuardar, alCerrar }) {
 }
 
 export default function Nutricion({ yo, coach, alCerrar }) {
-  const s = useSeguimiento(); const [d, setD] = useState(0); const [otra, setOtra] = useState(null); const [cambia, setCambia] = useState(null); const [lista, setLista] = useState(false); const plan = s.plan[yo.id]; const hoy = hoyK(); const k = masDias(hoy, -d); const x = elDia(s, yo.id, k); const van = porciones(x); const metas = plan.metas; const es = d === 0; const nivel = Math.min(1, x.agua / metas.agua); const tachado = s.super[yo.id] || [];
+  const s = useSeguimiento(); const [d, setD] = useState(0); const [otra, setOtra] = useState(null); const [cambia, setCambia] = useState(null); const [lista, setLista] = useState(false); const plan = planDe(s, yo.id); const hoy = hoyK(); const k = masDias(hoy, -d); const x = elDia(s, yo.id, k); const van = porciones(x); const metas = plan.metas; const es = d === 0; const nivel = Math.min(1, x.agua / metas.agua); const tachado = s.super[yo.id] || [];
   return (
     <section className="np" role="dialog" aria-modal="true" aria-label="Nutrición"><header><button type="button" aria-label="Regresar" onClick={alCerrar}><ChevronLeft size={26} strokeWidth={2.2} /></button></header>
       <div data-rollo className="np-in"><h1>Tu comida</h1><p>Plan de {plan.de}, nutrióloga. Se mide con la mano, no se cuentan calorías.</p>
@@ -54,6 +54,6 @@ export default function Nutricion({ yo, coach, alCerrar }) {
 
 /** El resumen que va en Hoy. */
 export function ComidaHoy({ yo, s, alAbrir }) {
-  const plan = s.plan[yo.id]; const x = elDia(s, yo.id, hoyK()); const van = porciones(x); const sig = plan.comidas.find((c) => !x.hechas[c.id]); const n = Object.keys(x.hechas).length;
+  const plan = planDe(s, yo.id); const x = elDia(s, yo.id, hoyK()); const van = porciones(x); const sig = plan.comidas.find((c) => !x.hechas[c.id]); const n = Object.keys(x.hechas).length;
   return <button type="button" className="ch-ficha np-hoy" onClick={() => { toque(); alAbrir(); }}><span>Comida</span><strong>{n}<small>de {plan.comidas.length}</small></strong><Plato van={van} metas={plan.metas} chico /><em>{sig ? `Sigue ${sig.nombre.toLowerCase()}` : 'Registraste todo tu día'}</em></button>;
 }
