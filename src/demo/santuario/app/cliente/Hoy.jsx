@@ -10,6 +10,7 @@ import { diSintio, mandaCheckin, marcaSerie, ponHabito, ponVersion, vioCambio, v
 import { corto, kgTxt, mideTxt, sesion } from '../cuentas';
 import { Foto } from '../Video';
 import { Tramos } from '../Nativo';
+import Cuenta from '../Cuenta';
 import { ComidaHoy } from './Nutricion';
 import Heroe from './Heroe';
 import { Gente, LineaComunidad } from './Comunidad';
@@ -25,7 +26,7 @@ const SENTIR = ['Ligero', 'Bien', 'Pesado'];
 
 /** Los siete días en una línea: los que ya vino, los que le tocan y el de hoy. */
 function Racha({ yo, hechos, tocan, dia }) {
-  return <section className="ch-racha"><ol>{DIAS.map((d, i) => <li key={d} aria-label={`${d}${hechos.includes(i) ? ', entrenaste' : tocan.includes(i) ? ', te toca' : ', descanso'}`} className={`${hechos.includes(i) ? 'ya' : tocan.includes(i) ? 'toca' : ''} ${i === dia ? 'hoy' : ''}`}><span>{d[0]}</span><i>{hechos.includes(i) ? <Check size={15} strokeWidth={2.4} /> : Number(masDias(hoyK(), i - dia).slice(8))}</i></li>)}</ol>{yo.racha > 0 && <p><b>{yo.racha}</b> semanas seguidas</p>}</section>;
+  return <section className="ch-racha"><ol>{DIAS.map((d, i) => <li key={d} aria-label={`${d}${hechos.includes(i) ? ', entrenaste' : tocan.includes(i) ? ', te toca' : ', descanso'}`} className={`${hechos.includes(i) ? 'ya' : tocan.includes(i) ? 'toca' : ''} ${i === dia ? 'hoy' : ''}`}><span>{d[0]}</span><i>{hechos.includes(i) ? <Check size={15} strokeWidth={2.4} /> : Number(masDias(hoyK(), i - dia).slice(8))}</i></li>)}</ol>{yo.racha > 0 && <p><b><Cuenta v={yo.racha} /></b> semanas seguidas</p>}</section>;
 }
 /** Qué día es, en grande. */
 const Fecha = () => { const [d, ...r] = dice(hoyK()).split(' '); return <header className="ch-dia"><span>{d}</span><h2>{r.join(' ')}</h2></header>; };

@@ -4,6 +4,8 @@ import { hoyK } from './dia';
 // LO QUE LLEGA DEL RELOJ. En producción no se conecta marca por marca: la app lee Apple Health en iPhone y Health Connect en Android, y ahí escriben Apple Watch, Garmin, WHOOP, Oura, Fitbit, Polar y Samsung.
 // Por ese camino llegan sueño, pulso en reposo, variabilidad, pasos y entrenamientos. Las calificaciones propias de cada marca (la recuperación de WHOOP, el Body Battery de Garmin) NO llegan: aquí no se prometen. DATOS DE EJEMPLO.
 export const RELOJES = ['Apple Watch', 'Garmin', 'WHOOP', 'Oura', 'Fitbit', 'Samsung', 'Polar'];
+/** Cómo es cada uno, para enseñar su dibujo: genérico, sin la forma ni el logo de la marca. */
+export const FORMA = { 'Apple Watch': 'cuadrado', Garmin: 'redondo', WHOOP: 'pulsera', Oura: 'anillo', Fitbit: 'cuadrado', Samsung: 'redondo', Polar: 'redondo' };
 export const viaDe = (r) => (r === 'Samsung' || r === 'Fitbit' ? 'Health Connect' : 'Apple Health');
 export const COMPARTE = [['sueno', 'Sueño', 'Cuánto y cómo dormiste'], ['pulso', 'Pulso en reposo', 'Qué tan descansado está tu cuerpo'], ['hrv', 'Variabilidad del pulso', 'Cómo te recuperas entre sesiones'], ['pasos', 'Pasos', 'Cuánto te mueves en el día'], ['entrenos', 'Entrenamientos', 'Lo que haces fuera del gimnasio']];
 // siete noches, de la más vieja a la de hoy

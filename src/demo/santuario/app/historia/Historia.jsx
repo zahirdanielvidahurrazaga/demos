@@ -11,7 +11,7 @@ import './historia.css';
 // Nada se sube solo: en el celular se abre la hoja de compartir y la persona escoge Instagram; en la computadora se descarga.
 const LUGAR = { elite: '/santuario/lugares/elite-v.webp', santuario: '/santuario/lugares/santuario-v.webp', cancun: '/santuario/lugares/cancun-v.webp' };
 const DIJO = { compartida: 'Lista. Gracias por compartir.', descargada: 'La imagen se descargó. Ya puedes subirla a tu historia.' };
-const MODOS = [['ejercicio', 'Ejercicio'], ['lugar', 'Sucursal'], ['foto', 'Tu foto'], ['calca', 'Sin fondo']];
+const MODOS = [['ejercicio', 'Ejercicio'], ['lugar', 'Sucursal'], ['letrero', 'Letrero'], ['foto', 'Tu foto'], ['calca', 'Sin fondo']];
 
 function Boton({ lienzo, nombre, titulo }) {
   const [dijo, setDijo] = useState(null); const va = async () => { toque(); setDijo(await manda(lienzo.current, nombre, titulo)); };
@@ -20,7 +20,7 @@ function Boton({ lienzo, nombre, titulo }) {
 /** `d` viene de `deSesion` o `deClase` (fichas.js). */
 export default function Historia({ d, encabezado, texto, alCerrar, cerrar = 'Ahora no' }) {
   const lienzo = useRef(null); const pide = useRef(null); const clips = (d.ejs || []).filter((e) => e.id); const [modo, setModo] = useState('ejercicio'); const [cual, setCual] = useState(clips[0]?.id || d.clip); const [foto, setFoto] = useState(null); const e = clips.find((q) => q.id === cual); const linea = e ? e.linea : d.linea; const { de } = d;
-  useEffect(() => { let vivo = true; const pinta = async () => { const im = { clip: modo === 'ejercicio' ? await trae(`/santuario/ejercicios/${cual}.webp`) : null, lugar: modo === 'lugar' ? await trae(LUGAR[de]) : null, foto: modo === 'foto' ? await trae(foto) : null }; await letras(); const x = vivo && junta(lienzo.current?.getContext('2d')); if (x) pintaFicha(x, { ...d, clip: cual, linea, ejs: e ? [e, ...d.ejs.filter((q) => q !== e)] : d.ejs }, { modo, im }); }; pinta(); return () => { vivo = false; }; }, [d, de, modo, cual, foto, linea, e]);
+  useEffect(() => { let vivo = true; const pinta = async () => { const im = { clip: modo === 'ejercicio' ? await trae(`/santuario/ejercicios/${cual}.webp`) : null, lugar: modo === 'lugar' ? await trae(LUGAR[de]) : modo === 'letrero' ? await trae('/santuario/letrero/si-p.webp') : null, foto: modo === 'foto' ? await trae(foto) : null }; await letras(); const x = vivo && junta(lienzo.current?.getContext('2d')); if (x) pintaFicha(x, { ...d, clip: cual, linea, ejs: e ? [e, ...d.ejs.filter((q) => q !== e)] : d.ejs }, { modo, im }); }; pinta(); return () => { vivo = false; }; }, [d, de, modo, cual, foto, linea, e]);
   const toma = (ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f?.type.startsWith('image/')) { setFoto(URL.createObjectURL(f)); setModo('foto'); } };
   return (
     <section className={`hi ${de}`} role="dialog" aria-modal="true" aria-label="Historia para Instagram"><header><div><h1>{encabezado}</h1>{texto && <p>{texto}</p>}</div><button type="button" aria-label="Cerrar" onClick={alCerrar}><X size={23} /></button></header>

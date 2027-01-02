@@ -35,7 +35,7 @@ export function crearCapa(el, { modo, origen, debajo, fija, alCerrar, alFin }) {
     debajo?.style.setProperty('--tras', tope01(n.p).toFixed(4));
   };
   const lugar = () => { const o = origen?.isConnected ? lugarDe(origen, marco) : null; return o && o.w > 20 && o.x > -20 && o.x + o.w < W + 20 && o.y < H - 40 && o.y + o.h > 70 ? o : null; };
-  const cerrada = () => { if (modo === 'lado') return { ...LLENA, x: W, p: 0 }; const o = modo === 'zoom' && lugar(); return o ? { ...LLENA, y: o.y, l: o.x, r: W - o.x - o.w, b: H - o.h, q: Math.min(44, radio(origen)), p: 0, c: 1 } : { ...LLENA, y: H, q: 38, p: 0 }; };
+  const cerrada = () => { if (modo === 'lado') return { ...LLENA, x: W, p: 0 }; const o = modo === 'zoom' && lugar(); return o ? { ...LLENA, y: o.y, l: o.x, r: W - o.x - o.w, b: H - o.h, q: Math.min(44, radio(origen) || radio(origen.querySelector('img') || origen)), p: 0, c: 1 } : { ...LLENA, y: H, q: 38, p: 0 }; };
   const ir = (meta, { vel = 0, respuesta = 0.44, amort = 1, basta, fin } = {}) => { parar?.(); const de = { ...v }; parar = resorte({ de: 0, a: 1, v: vel, respuesta, amort, mueve: (u) => { const n = {}; for (const c of CAMPOS) n[c] = mezcla(de[c], meta[c], u); pon(n); }, basta, fin }); };
   // a dónde llega la foto: lo que adentro va marcado con `data-llega`
   const llegada = () => { const x = el.querySelector('[data-llega]'); const p = x && lugarDe(x, el); return p && p.w > 20 && p.y < H - 80 && p.y + p.h > 90 ? { ...p, el: x, q: radio(x) } : null; };

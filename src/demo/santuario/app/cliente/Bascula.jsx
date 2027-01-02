@@ -6,6 +6,7 @@ import { cambia, mide, useSeguimiento } from '../almacen';
 import { deK, dice } from '../dia';
 import { METRICAS, altoDe, completa, diaDe, loQueMarca, rango } from '../medidas';
 import { Tramos } from '../Nativo';
+import Cuenta from '../Cuenta';
 import './bascula.css';
 
 // LA BÁSCULA, igual que en Be Fit: te subes, la app la encuentra, pesa, analiza y sale todo. Aquí se simula la báscula; en el gimnasio se conecta por Bluetooth con la que está junto a recepción.
@@ -43,7 +44,7 @@ export function Medidas({ yo, s, alPesar }) {
   const q = l.slice(-6); const vs = q.map((m) => m[que]); const lo = Math.min(...vs); const hi = Math.max(...vs); const X = (i) => 18 + (i * 304) / Math.max(1, q.length - 1); const Y = (v) => 78 - ((v - lo) / (hi - lo || 1)) * 52; const en = punto === null || punto >= q.length ? q.length - 1 : punto;
   return (
     <section className="sc-tarjeta bs-medidas"><h2>Tu peso y composición</h2><Tramos nombre="Qué ver" ops={LINEAS} va={que} alCambiar={setQue} />
-      <div className="bs-linea"><p><strong>{q[en][que]}<small>{u === '%' ? '%' : ` ${u}`}</small></strong><span>{dice(diaDe(q[en]))}{en > 0 && <><br />{contra(q[en][que], q[en - 1][que], u)}</>}</span></p>
+      <div className="bs-linea"><p><strong><Cuenta v={q[en][que]} /><small>{u === '%' ? '%' : ` ${u}`}</small></strong><span>{dice(diaDe(q[en]))}{en > 0 && <><br />{contra(q[en][que], q[en - 1][que], u)}</>}</span></p>
         <svg viewBox="0 0 340 96" role="img" aria-label={`${nombre}: ${q.map((m) => `${m[que]} ${u}`).join(', ')}`}><polyline points={q.map((m, i) => `${X(i)},${Y(m[que])}`).join(' ')} />{q.map((m, i) => <circle key={i} cx={X(i)} cy={Y(m[que])} r={i === en ? 7 : 4.5} className={i === en ? 'va' : ''} />)}</svg><div>{q.map((m, i) => <button key={i} type="button" aria-label={`${dice(diaDe(m))}: ${m[que]} ${u}`} aria-pressed={i === en} style={{ left: `${(X(i) / 340) * 100}%` }} onClick={() => { toque(); setPunto(i); }}>{deK(diaDe(m)).getDate()} {dice(diaDe(m), 'corto').split(' ')[1]}</button>)}</div></div>
       <button type="button" className="sc-boton" onClick={alPesar}><Icono de="bascula" t={20} />Pesarme ahora</button>
       <ul className="bs-lista">{[...l].reverse().map((m, i, r) => { const k = diaDe(m); return <li key={`${k}${i}`} className={ve === i ? 'abre' : ''}><button type="button" aria-expanded={ve === i} onClick={() => { toque(); setVe(ve === i ? null : i); }}><b>{dice(k).replace(/^\S+ /, '')}</b><span>{m.peso} kg, {m.grasa}% de grasa, {m.musculo} kg de músculo</span><ChevronDown size={18} /></button>{ve === i && <Resultado id={yo.id} m={m} antes={r[i + 1]} alto={alto} />}</li>; })}</ul></section>

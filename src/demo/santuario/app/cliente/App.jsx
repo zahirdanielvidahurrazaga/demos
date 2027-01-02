@@ -34,6 +34,7 @@ import Salud from './Salud';
 import Tienda from './Tienda';
 import Icono from './Iconos';
 import Contraste from './Contraste';
+import Arranque from './Arranque';
 import Billetera from './Billetera';
 import { useRutina } from './rutina';
 import { RelojDemo } from '../reloj/AppReloj';
@@ -123,7 +124,7 @@ export default function App({ suc = 'elite', yo = APP[suc], empieza = 'hoy', con
       <Encima abierta={bill} modo="sube" alCerrar={() => setBill(false)}><Billetera yo={yo} alCerrar={() => setBill(false)} /></Encima>
       <Encima abierta={rel} alCerrar={() => setRel(false)}><PantallaReloj suc={suc} alCerrar={() => setRel(false)} /></Encima>
       </ConCapas>
-      <Llego />
+      <Llego />{!conReloj && <Arranque />}
     </div>
   );
 }

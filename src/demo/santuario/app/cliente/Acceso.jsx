@@ -13,6 +13,7 @@ import { APP } from '../cuentasApp';
 import { hoyK } from '../dia';
 import { entraA } from '../sesion';
 import { ConCapas, Encima } from '../Encima';
+import Arranque from './Arranque';
 import Heroe from './Heroe';
 import './acceso.css';
 
@@ -39,7 +40,7 @@ export function Acceso({ suc, alEntrar, alSuc }) {
     <div className="sc ca" data-suc={suc}><ConCapas><div className="sc-mundo"><div className="ca-logo"><LogoBarra de={suc} /></div><div className="ca-hoja"><Portada suc={suc} />
       <div className="ca-botones"><button type="button" className="sc-boton" onClick={() => { toque(); setVa('entra'); }}>Iniciar sesión</button><button type="button" className="sc-boton claro" onClick={() => { toque(); setVa('nueva'); }}>Crear una cuenta</button></div>
       <aside className="cp-demo"><b>Para la demo</b><div><button type="button" onClick={() => { toque(); entraA(ejemplo.id); alEntrar({ id: ejemplo.id, de: suc }); }}>Entrar como {ejemplo.nombre.split(' ')[0]}</button>{alSuc && ORDEN.filter((k) => k !== suc).map((k) => <button key={k} type="button" onClick={() => alSuc(k)}>Ver la app de {SUCURSALES[k].nombre}</button>)}</div></aside></div></div>
-      <Encima abierta={!!va} alCerrar={() => setVa(null)}>{va && <Formulario key={va} suc={suc} empieza={va} alListo={(c) => alEntrar(c)} alRegresar={() => setVa(null)} />}</Encima></ConCapas></div>
+      <Encima abierta={!!va} alCerrar={() => setVa(null)}>{va && <Formulario key={va} suc={suc} empieza={va} alListo={(c) => alEntrar(c)} alRegresar={() => setVa(null)} />}</Encima></ConCapas><Arranque /></div>
   );
 }
 const Opcion = (p) => { const { I, t, d, hacer, lleno, href } = p; const C = href ? 'a' : 'button'; return <C {...(href ? { href, target: '_blank', rel: 'noreferrer' } : { type: 'button', onClick: () => { toque(); hacer(); } })} className={`ca-opcion ${lleno ? 'lleno' : ''}`}><I size={24} strokeWidth={1.7} /><span><b>{t}</b>{d}</span>{href ? <ArrowRight size={19} /> : <ChevronRight size={19} />}</C>; };

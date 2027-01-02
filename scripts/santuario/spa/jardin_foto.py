@@ -12,6 +12,13 @@ luz((-3.0,-6.5,5.2),(0,1.2,.5),330,4.5,(.50,.66,1.)).visible_glossy=False
 luz((3.6,-4.2,3.8),(1.6,.2,.5),90,1.8,(.66,.79,1.)).visible_glossy=False
 C={'jardin':((.62,-5.0,1.32),(.34,1.2,1.06),26),'alto':((-.30,-5.4,1.35),(-.28,1.2,.98),27),'sauna':((.25,-2.05,1.36),(-.86,1.6,1.24),27),'agua':((.20,-2.05,1.66),(1.74,.45,.66),32),'agua-alto':((.72,-2.4,1.75),(1.70,.5,.62),28),'dentro':((BX+.10,BY+.02,ZC+.10),(BX-.06,BY+LARGO,ZC-.20),17)}[Q]
 if Q=='dentro':
-    for o in [o for o in s.objects if o.data and getattr(o.data,'materials',None) and o.data.materials and o.data.materials[0] and o.data.materials[0].name=='vidrio']: o.hide_render=True
+    for o in list(s.objects):
+        m=o.data.materials[0].name if o.data and getattr(o.data,'materials',None) and o.data.materials and o.data.materials[0] else ''
+        if m in ('vidrio','filo','ele','tallo','chica','pasto'): o.hide_render=True
+    for o in s.objects:
+        if o.type=='LIGHT' and o.data.energy==105: o.data.energy=26
+    for q in bpy.data.materials['led'].node_tree.nodes:
+        if 'Emission Strength' in q.inputs: q.inputs['Emission Strength'].default_value=13
+        elif q.type=='EMISSION': q.inputs['Strength'].default_value=13
 if A.camara: C=eval(A.camara)
 i=src.index("cam=bpy.data.cameras.new"); fin=src[i:].replace('c.max_bounces=8','c.max_bounces=10; c.transmission_bounces=10'); exec(compile(fin,'fin','exec'))
