@@ -3,7 +3,7 @@ import { hoyK, masDias } from './dia';
 
 // LAS PROMOCIONES que salen al abrir el sitio. Se prenden, se programan y se escriben en Dirección, en Promociones. DE EJEMPLO: ninguna es una oferta real del gimnasio.
 // `boton` = a dónde lleva: agendar una visita, inscribirse o la tienda de la app. `codigo` es un cupón de app/tienda.js.
-export const FOTOS = [['/santuario/lugares/barril.webp', 'Sauna'], ['/santuario/lugares/agua.webp', 'Agua fría'], ['/santuario/secciones/abierto.webp', 'Santuario'], ['/santuario/secciones/fuerza.webp', 'Dominada'], ['/santuario/secciones/cancun-0.webp', 'Cancún'], ['/santuario/secciones/cancun-2.webp', 'Kids'], ['/santuario/tienda/playera.webp', 'Playera'], ['/santuario/tienda/termo.webp', 'Termo']];
+export const FOTOS = [['/santuario/lugares/barril.webp', 'Sauna'], ['/santuario/lugares/agua.webp', 'Agua fría'], ['/santuario/secciones/abierto.webp', 'Santuario'], ['/santuario/secciones/fuerza.webp', 'Dominada'], ['/santuario/secciones/cancun-0.webp', 'Cancún'], ['/santuario/secciones/cancun-2.webp', 'Kids'], ['/santuario/tienda/playera.webp', 'Playera'], ['/santuario/tienda/termo.webp', 'Termo'], ['/santuario/letrero/si-v.webp', 'Letrero'], ['/santuario/ejercicios/frontAhora.webp', 'Front lever'], ['/santuario/ejercicios/manos.webp', 'Parada de manos']];
 export const BOTONES = [['visita', 'Agendar una visita'], ['inscripcion', 'Inscribirme'], ['tienda', 'Ver la tienda'], ['pagina', 'Ver la sucursal']];
 export const promosDeArranque = () => {
   const h = hoyK(); const fin = masDias(h, 30);

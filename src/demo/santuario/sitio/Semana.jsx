@@ -3,6 +3,7 @@ import { motion as Motion } from 'framer-motion';
 import { DIAS, hora } from '../sucursales';
 import { dice } from '../app/dia';
 import { useCierres } from './cierres';
+import Hace from './Hace';
 import { Titulo, clasesDe, enMin, proxima, useAhora, useAsoma } from './piezas';
 
 // EL HORARIO. Se escoge el día y sale qué se trabaja y a qué horas hay clase. No hay cupo ni se aparta: se llega y se entrena.
@@ -37,6 +38,7 @@ export default function Semana({ s }) {
       </div>
       <div className="sh-dia" key={`${s.id}${dia}`}>
         <div className="sh-que"><h3>{cerrado ? 'Cerrado' : toca || (abierto ? 'Gimnasio abierto' : 'Cerrado')}</h3><p>{cerrado ? `Por ${cerrado.titulo}, el ${dice(cerrado.k).toLowerCase()} no hay clases ni gimnasio abierto.` : toca ? SE_HACE[toca] : abierto ? 'No hay clases. El gimnasio abierto está disponible para alumnos avanzados.' : 'Los domingos no hay clases. Abrimos el lunes a las 6:00 a.m.'}</p></div>
+        {!cerrado && toca && <Hace toca={toca} />}
         {(lista.length > 0 || abierto) && <Barra lista={lista} abierto={abierto} ahora={dia === t.dia ? t.min : null} sigue={sigue?.faltan === 0 && dia === t.dia ? sigue.clase[0] : null} />}
       </div>
       {(s.abierto.semana || s.abierto.domingo) && <div className="st-abierto"><h3>Gimnasio abierto</h3><p>{s.abiertoDice}</p></div>}
