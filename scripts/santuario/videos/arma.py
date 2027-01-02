@@ -7,7 +7,7 @@ PORT=dict(lagartija=.55,pistol=.8,sentadilla=.8,zancada=.8,fondo=.75,fondoSolo=.
 def flujo(a,b): d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); return d.calc(cv2.cvtColor(a,6),cv2.cvtColor(b,6),None)
 def orillas(k,I):
     # el halo de atrás se apaga antes de llegar al borde: así el video se pone sobre lo negro en cualquier forma, parada o acostada, sin que se vea el cuadro
-    b=cv2.imread(V+f'f2/{k}/fondo.png').astype('f4'); h,w=b.shape[:2]; b=cv2.GaussianBlur(b,(0,0),w*.004); y,x=np.mgrid[0:h,0:w].astype('f4'); x/=w; y/=h; su=lambda t: np.clip(t,0,1)**2*(3-2*np.clip(t,0,1)); m=su(np.minimum(x,1-x)/.20)*su(y/.20)*su((1-y)/.10); q=b*(1-m[...,None])
+    b=cv2.imread(V+f'f2/{k}/fondo.png').astype('f4'); h,w=b.shape[:2]; b=cv2.GaussianBlur(b,(0,0),w*.004); y,x=np.mgrid[0:h,0:w].astype('f4'); x/=w; y/=h; su=lambda t: np.clip(t,0,1)**2*(3-2*np.clip(t,0,1)); m=su((1-np.hypot((x-.5)/.5,(y-.48)/.52))/.62); q=b-cv2.GaussianBlur(b,(0,0),w*.055)*m[...,None]   # y la raya donde el piso toca la pared se vuelve un degradado
     return [np.clip(i.astype('f4')-q,0,255).astype('u1') for i in I]
 def clip(k):
     f=sorted(x for x in glob.glob(V+f'f2/{k}/[0-9]*.png') if '.tmp' not in x); I=orillas(k,[cv2.imread(x) for x in f]); N_=np.array([int(os.path.basename(x)[:2]) for x in f],float); n=int(N_[-1])+1; h,w=I[0].shape[:2]; gy,gx=np.mgrid[0:h,0:w].astype('f4')

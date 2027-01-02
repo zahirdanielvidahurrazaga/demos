@@ -6,13 +6,14 @@ import Coaches from './Coaches';
 import { DICE, Donde, Lugar, Nombre } from './Lugares';
 import Planes from './Planes';
 import Seguimiento from './Seguimiento';
+import Neon from './Neon';
 import Recuperacion from './Recuperacion';
 import Semana from './Semana';
 import Trabaja from './Trabaja';
 import { pidePromos } from './Promos';
 import { pideVisita } from './Visita';
 import { useCierres } from './cierres';
-import { Logo, Titulo, clasesDe, enMin, proxima, useAhora, useAsoma } from './piezas';
+import { Titulo, clasesDe, enMin, proxima, useAhora, useAsoma } from './piezas';
 import './sitio.css';
 import './diseno.css';
 
@@ -64,7 +65,7 @@ export default function Sucursal({ id, alInicio }) {
       {s.clases && <><Semana s={s} /><Planes s={s} /></>}
       {id === 'cancun' && <Clases visita={visita} />}
       <Coaches en={id} /><Llegar s={s} /><Trabaja en={id} />
-      <footer className="st-pie">{id !== 'cancun' && <Logo de={id} />}<Titulo nivel="h2" texto="Elige el día y la hora. Un coach te recibe, valora tu nivel y te muestra las instalaciones.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button></footer>
+      <footer className={`st-pie ${id === 'cancun' ? '' : 'con'}`}><Titulo nivel="h2" texto="Elige el día y la hora. Un coach te recibe, valora tu nivel y te muestra las instalaciones.">Agenda tu visita</Titulo><button type="button" className="st-boton" onClick={visita}>Agenda tu visita</button>{id !== 'cancun' && <Neon />}</footer>
     </main>
   );
 }
