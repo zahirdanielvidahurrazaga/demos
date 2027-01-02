@@ -30,7 +30,7 @@ function Entrada({ id, alEntrar }) {
 // Lo que hay en Elite, con su foto. Cada una abre su página justo en esa parte.
 const EN_ELITE = [
   ['personal', 'Entrenamiento personal', 'Un coach evalúa tu nivel, diseña tu programa y te acompaña en cada sesión.', '/santuario/secciones/personal.webp'],
-  ['recuperacion', 'Sauna y agua fría', 'Recuperación por contraste de temperatura, el mismo día que entrenas.', '/santuario/lugares/agua.webp'],
+  ['recuperacion', 'Sauna y agua fría', 'Recuperación por contraste de temperatura, el mismo día que entrenas.', '/santuario/lugares/barril.webp'],
   ['personal', 'Tu programa en la app', 'Consulta tu rutina, registra tus series y recibe correcciones en video.', null],
 ];
 function EnElite({ alEntrar }) {

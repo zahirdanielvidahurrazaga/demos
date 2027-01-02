@@ -18,7 +18,7 @@ import Codigo from './Codigo';
 // INSCRIBIRSE, el mismo camino desde el sitio, la app, Recepción y Dirección: plan, cuenta (solo si se inscribe la persona misma), datos, carta responsiva con firma, coach, pago y un resumen para revisar todo antes de confirmar.
 // `origen` = sitio | app | recepcion | direccion. Todo es de prueba: no se cobra ni se manda nada. Los datos se quedan en este navegador.
 export const pideInscripcion = (detalle = {}) => window.dispatchEvent(new CustomEvent('sn-inscribe', { detail: detalle }));
-const FOTO = { santuario: '/santuario/secciones/fuerza.webp', elite: '/santuario/lugares/sauna.webp', cancun: '/santuario/lugares/cancun-v.webp' };
+const FOTO = { santuario: '/santuario/secciones/fuerza.webp', elite: '/santuario/lugares/barril.webp', cancun: '/santuario/lugares/cancun-v.webp' };
 const VACIO = { de: 'elite', plan: '', coach: null, codigo: '', nombre: '', correo: '', cel: '', nacimiento: '', eNombre: '', eCel: '', eQue: '', lesion: null, salud: '', tutor: '', firma: null, lei: false, despues: false };
 const numero = (x) => x.replace(/\D/g, '').slice(0, 10);
 

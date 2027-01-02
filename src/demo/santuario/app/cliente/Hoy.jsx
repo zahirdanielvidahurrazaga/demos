@@ -102,7 +102,7 @@ export function HoyCoach({ carta, yo, s, t, MI, aviso, alHistoria, alSemana, alE
       <LineaComunidad s={s} t={t} suc="elite" fechas={fechas} alAbrir={alComunidad} />
       <div className={`ch-par ${vacia ? 'una' : ''}`}><SaludHoy yo={yo} s={s} alAbrir={alSalud} />{!vacia && <ComidaHoy yo={yo} s={s} alAbrir={alComida} />}</div>
       {x && <Rutina yo={yo} x={x} dia={dia} alEj={alEj} alPausa={alPausa} />}
-      <Cinta cosas={[['/santuario/lugares/sauna.webp', 'Sauna y agua fría', 'Tres vueltas, con reloj', alContraste], ['/santuario/ejercicios/frontAhora.webp', 'Videos de ejercicios', 'Cómo se hace cada uno', alVideos], ['/santuario/tienda/anillas.webp', 'Tienda', 'Equipo, ropa y programas', () => alTienda('lista')]]} />
+      <Cinta cosas={[['/santuario/lugares/barril.webp', 'Sauna y agua fría', 'Tres vueltas, con reloj', alContraste], ['/santuario/ejercicios/frontAhora.webp', 'Videos de ejercicios', 'Cómo se hace cada uno', alVideos], ['/santuario/tienda/anillas.webp', 'Tienda', 'Equipo, ropa y programas', () => alTienda('lista')]]} />
       {!vacia && <><Habitos yo={yo} s={s} /><Checkin yo={yo} s={s} coach={MI.nombre} /></>}
     </>
   );
