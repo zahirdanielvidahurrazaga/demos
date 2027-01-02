@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Resguardo from './Resguardo';
 import Telefono from './Telefono';
 import { ORDEN, SUCURSALES } from '../sucursales';
 import { useSeguimiento } from './almacen';
@@ -27,7 +28,8 @@ export default function PantallaCliente({ suc, alCara, alReloj }) {
   const cuenta = cuentaDe(id); const mia = cuenta?.rol === 'cliente' ? cuenta : null; const suyo = mia && yoDe(s, mia); const aqui = suyo?.suc === suc ? suyo : null; const inicio = ve.k === 'inicio'; const quien = ve.k === 'debe' ? yoSocio(s, ve.d) : inicio || (aqui && Object.keys(s.semanas[aqui.id] || {}).length) ? aqui : null; const pon = (k) => { alCara(k); setVe({ k: inicio || ve.k === 'billetera' ? ve.k : 'hoy', n: ve.n + 1 }); }; const entro = (c) => { if (c.rol && c.rol !== 'cliente') return; const q = yoDe(s, c); if (c.de && c.de !== suc) alCara(c.de); setVe({ k: 'inicio', n: ve.n + 1, q: !!q }); }; const salir = () => { sal(); setVe({ k: 'inicio', n: ve.n + 1 }); };
   const moroso = () => { const d = quienDebe(s, suc); if (d) return d; simulaRechazo(LE_FALLA[suc]); return LE_FALLA[suc]; };
   const [tramite, setTramite] = useState(false); // mientras ve su confirmación, todavía no entra a la app
-  const app = inicio && !mia ? <Acceso key={`a${suc}`} suc={suc} alSuc={chico ? pon : undefined} alEntrar={entro} /> : inicio && (!suyo || tramite) ? <Bienvenida key={mia.id} cuenta={mia} suc={suc} alTramite={setTramite} alSalir={salir} alInscrito={(x, de) => { if (de !== suc) alCara(de); }} /> : inicio && !aqui ? <Otra key="o" suc={suc} suyo={suyo} alIr={() => alCara(suyo.suc)} alSalir={salir} /> : <App key={`${suc}${ve.k}${ve.n}${quien?.id || ''}`} suc={suc} yo={quien || undefined} empieza={inicio || ve.k === 'debe' ? 'hoy' : ve.k} alSuc={chico ? pon : undefined} alSalir={salir} />;
+  const dentro = inicio && !mia ? <Acceso key={`a${suc}`} suc={suc} alSuc={chico ? pon : undefined} alEntrar={entro} /> : inicio && (!suyo || tramite) ? <Bienvenida key={mia.id} cuenta={mia} suc={suc} alTramite={setTramite} alSalir={salir} alInscrito={(x, de) => { if (de !== suc) alCara(de); }} /> : inicio && !aqui ? <Otra key="o" suc={suc} suyo={suyo} alIr={() => alCara(suyo.suc)} alSalir={salir} /> : <App key={`${suc}${ve.k}${ve.n}${quien?.id || ''}`} suc={suc} yo={quien || undefined} empieza={inicio || ve.k === 'debe' ? 'hoy' : ve.k} alSuc={chico ? pon : undefined} alSalir={salir} />;
+  const app = <Resguardo key={`r${suc}${ve.k}${ve.n}`} telefono alVolver={() => setVe({ k: inicio ? 'inicio' : 'hoy', n: ve.n + 1 })}>{dentro}</Resguardo>; // lo que falle dentro del teléfono se queda en el teléfono
   return (
     <div className={`se ${suc}`}><i className="se-fondo" key={suc} aria-hidden="true" />
       <div><h1>La app del cliente</h1><p>Cada sucursal tiene la suya: cambia el diseño, las pestañas y lo que se mide.</p><div className="se-suc" role="group" aria-label="Sucursal">{ORDEN.map((k) => <button key={k} type="button" aria-pressed={suc === k} onClick={() => pon(k)}>{SUCURSALES[k].nombre}</button>)}</div></div>

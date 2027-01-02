@@ -16,6 +16,7 @@ import Direccion from './app/Direccion';
 import Recepcion from './app/Recepcion';
 import PantallaCliente from './app/PantallaCliente';
 import PantallaReloj from './app/PantallaReloj';
+import Resguardo from './app/Resguardo';
 import { reinicia } from './app/almacen';
 import { cuentaDe, sal } from './app/sesion';
 import { SUCURSALES } from './sucursales';
@@ -75,7 +76,7 @@ export default function SantuarioDemo() {
     <div className={`sn ${sola ? 'limpio' : ''}`} style={{ '--barra': `${alto}px` }}>
       {!sola && <div ref={barra} className={`sn-kaizen ${rol} ${rol === 'cliente' || rol === 'reloj' ? suya : ''}`}><BarraDemo roles={ROLES} rol={rol} alCambiar={ir} guiaAbierta={guia} alGuia={() => setGuia((v) => !v)} aviso="Demo · personas de ejemplo" />
         {guia && <Guia key={rol} rol={rol} alCerrar={() => setGuia(false)} />}</div>}
-      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><VentanaInscripcion alApp={(id, de) => pasa('puertas', () => { setSuya(de); ir('cliente'); }, true)} /><Promos en={en} alEntrar={abre} alTienda={(de) => pasa('puertas', () => { setSuya(de); ir('cliente', 'tienda'); }, true)} /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') { setCoach('andrea'); setQuien(null); } if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={`${coach}${quien}`} empieza={coach} quien={quien} /> : rol === 'direccion' ? <Direccion alCoach={(c, q = null) => { setCoach(c); setQuien(q); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : rol === 'reloj' ? <PantallaReloj suc={suya} alCara={setSuya} /> : <PantallaCliente suc={suya} alCara={setSuya} alReloj={() => ir('reloj')} />}</div>
+      <div className="sn-rol" style={rol === 'sitio' ? undefined : { paddingTop: alto }}><Resguardo key={`${rol}${en || ''}`} alVolver={() => ir(rol)}>{rol === 'sitio' ? <>{en ? <Sucursal key={en} id={en} alInicio={() => abre(null)} /> : <Sitio alEntrar={abre} />}<Visita /><VentanaInscripcion alApp={(id, de) => pasa('puertas', () => { setSuya(de); ir('cliente'); }, true)} /><Promos en={en} alEntrar={abre} alTienda={(de) => pasa('puertas', () => { setSuya(de); ir('cliente', 'tienda'); }, true)} /><Entrar alAbrir={(r, de) => pasa('puertas', () => { if (r === 'coach') { setCoach('andrea'); setQuien(null); } if (r === 'cliente') setSuya(de); ir(r); }, true)} /></> : rol === 'coach' ? <Coach key={`${coach}${quien}`} empieza={coach} quien={quien} /> : rol === 'direccion' ? <Direccion alCoach={(c, q = null) => { setCoach(c); setQuien(q); ir('coach'); }} /> : rol === 'recepcion' ? <Recepcion /> : rol === 'reloj' ? <PantallaReloj suc={suya} alCara={setSuya} /> : <PantallaCliente suc={suya} alCara={setSuya} alReloj={() => ir('reloj')} />}</Resguardo></div>
       <Cortina />
       {!limpio() && <BotonCompleta completa={completa} alterna={alterna} enApp={rol === 'cliente' || rol === 'reloj'} />}
     </div>

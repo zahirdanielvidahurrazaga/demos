@@ -49,3 +49,6 @@ html.sn-quieto { overflow: hidden; } html.sn-quieto body { padding-right: var(--
 @media (prefers-reduced-motion: reduce) { .sn *, .sn *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 /* lo oculto se queda oculto aunque una regla de botones le ponga otra forma */
 .sn [hidden] { display: none !important; }
+/* Si una pantalla falla (app/Resguardo.jsx): una hoja con salida, nunca en blanco. */
+.sn-falla { box-sizing: border-box; min-height: 70vh; display: grid; align-content: center; justify-items: start; gap: 12px; max-width: 560px; margin: 0 auto; padding: 32px; color: inherit; font: 450 16.5px/1.45 'Mona Sans', sans-serif; } .sn-falla h2 { margin: 0; font-size: 30px; font-weight: 520; letter-spacing: -.03em; line-height: 1.08; } .sn-falla p { margin: 0; opacity: .76; } .sn-falla > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .sn .sn-falla button { min-height: 48px; padding: 0 22px; border-radius: 99px; background: #eef2f5; color: #0b0f13; font-size: 16px; font-weight: 560; } .sn .sn-falla button.otra { background: rgba(140, 150, 160, .24); color: inherit; }
+.sn-falla.tel { min-height: 0; height: 100%; background: #0b1015; color: #eef2f5; padding: 84px 24px 40px; } .sn-falla.tel > div { width: 100%; } .sn .sn-falla.tel button { width: 100%; }
