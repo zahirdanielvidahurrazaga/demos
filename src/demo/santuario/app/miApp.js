@@ -13,7 +13,7 @@ const deNuevo = (s, n) => ({ ...CERO, id: n.id, nombre: n.nombre, suc: n.de, de:
 export function yoDe(s, cuenta) { const id = cuenta?.cliente; if (!id) return null; const n = s.nuevos.find((x) => x.id === id); return Object.values(APP).find((x) => x.id === id) || (n ? deNuevo(s, n) : null); }
 /** Un cliente de ejemplo con el cobro rechazado, para enseñar la app cuando alguien no paga. `null` si en esa sucursal ya nadie debe. */
 export const quienDebe = (s, suc) => SOCIOS.find((q) => q.de === suc && !q.caja && debe(s, q.id))?.id || null;
-export const yoSocio = (s, id) => { const q = SOCIOS.find((x) => x.id === id); return q ? { ...CERO, nuevo: false, id, nombre: q.nombre, suc: q.de, de: q.de, plan: s.membresias[id]?.plan || q.plan, coach: null, desde: 'agosto de 2026', meta: 'Mantener la constancia', vino: [3, 2, 3, 2], racha: 4, habil: { front: [0, 4], muscle: [0, 1], manos: [0, 20] } } : null; };
+export const yoSocio = (s, id) => { const q = SOCIOS.find((x) => x.id === id); return q ? { ...CERO, nuevo: false, id, nombre: q.nombre, suc: q.de, de: q.de, plan: s.membresias[id]?.plan || q.plan, coach: null, desde: 'agosto de 2026', meta: 'Mantener la constancia', vino: [3, 2, 3, 2], racha: 4, habil: { front: [0, 4], muscle: [0, 1], manos: [0, 20] } } : yoDe(s, { cliente: id }); };
 /** Los clientes de entrenamiento personal, con los nuevos al final. */
 export const clientesDe = (s) => { const l = s.nuevos.filter((n) => n.de === 'elite' && esPersonal(s.membresias[n.id]?.plan || n.plan)); return l.length ? [...CLIENTES, ...l.map((n) => ({ ...deNuevo(s, n), meta: 'Por definir en su evaluación' }))] : CLIENTES; };
 /** Al inscribirse se le abre su lugar en el seguimiento: programa vacío, plan de comida base y el saludo de su coach. */

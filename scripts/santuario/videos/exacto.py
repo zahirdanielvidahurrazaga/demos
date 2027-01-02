@@ -1,6 +1,6 @@
 """Cuadros intermedios sin manchas: en vez de adivinar el movimiento con las imágenes, lo toma del cuerpo mismo.
 Para cada instante arma la pose, ve qué punto de la piel cae en cada pixel y trae su color de las dos imágenes grabadas más cercanas."""
-import numpy as np,cv2,glob
+import numpy as np,cv2,glob,os
 V='/home/claude/persona/videos/'; SS=2
 def mov(a): return np.stack([-a[...,0],a[...,2],a[...,1]],-1)
 class Exacto:
@@ -11,7 +11,7 @@ class Exacto:
         for x in sorted(glob.glob(V+f'c/{k}/p*.npz')):
             q=np.load(x); v=q['V']; r=q['ropa']; a,b,d=(r[RF[:,i]] for i in range(3)); e=[a*(1-u-w)+b*u+d*w for u,w in g]
             s.P.append(s.pro(mov(np.concatenate([v[c['usC']],v[F].mean(1),r[c['usR']],*e,p0@q['Rcab'].T.astype('f4')+q['Pcab'].astype('f4')]).astype('f4'))))
-        s.N=[int(n) for n in N_]; s.I=[i.astype('f4') for i in I]; s.Z=[s.ve(s.P[n]) for n in s.N]
+        s.A=np.load(V+f'cam/{k}-a.npz')['D'] if os.path.exists(V+f'cam/{k}-a.npz') else None; s.N=[int(n) for n in N_]; s.I=[i.astype('f4') for i in I]; s.Z=[s.ve(s.P[n]) for n in s.N]
         bor=[cv2.dilate(m.astype('u1'),np.ones((17,17))) for _,_,m in s.Z]; pe=np.stack([1.-b for b in bor]).astype('f4'); al=pe.sum(0); med=(np.stack(s.I)*pe[...,None]).sum(0)/np.maximum(al,1)[...,None]
         hay=(al>0).astype('f4')   # donde él nunca se quita (las manos en la barra) se queda la imagen tal cual
         s.B=[]
@@ -32,6 +32,10 @@ class Exacto:
         id_,ok,m,ce=(a[y0:y1,x0:x1] for a in(id_,ok,m,ce)); _,la=cv2.distanceTransformWithLabels((~ok).astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); ta=np.zeros(la.max()+1,'i4'); ta[la[ok]]=id_[ok]; id_=ta[la]
         gy,gx=np.mgrid[y0:y1,x0:x1].astype('f4'); gx=(gx+.5)/SS-.5; gy=(gy+.5)/SS-.5; C=[]; W=[]
         for jj,pe in((j,1-t),(j+1,t)):
-            P=s.P[s.N[jj]]; d=(P[:,:2]-q[:,:2])[id_]; d=cv2.GaussianBlur(d,(0,0),.9); mx,my=gx+d[...,0],gy+d[...,1]; C.append(cv2.remap(s.I[jj],mx,my,1,borderMode=1)); z=cv2.remap(s.Z[jj][0],mx,my,0,borderMode=1); W.append(pe*cv2.GaussianBlur((P[id_,2]<z+.05).astype('f4'),(0,0),1.2)+1e-3)
+            P=s.P[s.N[jj]]; d=(P[:,:2]-q[:,:2])[id_]; d=cv2.GaussianBlur(d,(0,0),.9); mx,my=gx+d[...,0],gy+d[...,1]; C.append(cv2.remap(s.I[jj],mx,my,1,borderMode=1)); z=cv2.remap(s.Z[jj][0],mx,my,0,borderMode=1); vi=P[id_,2]<z+.05
+            if s.A is not None: vi&=cv2.remap(cv2.erode(s.A,np.ones((5,5))),mx,my,0,borderMode=1)>P[id_,2]-.01   # ahí lo tapaba la barra
+            W.append(pe*cv2.GaussianBlur(vi.astype('f4'),(0,0),1.2)+1e-3)
         W_=W[0]+W[1]; cu=(C[0]*W[0][...,None]+C[1]*W[1][...,None])/W_[...,None]; a=cv2.GaussianBlur(cv2.dilate(m.astype('u1'),np.ones((13,13))).astype('f4'),(0,0),2.5)[...,None]
+        if s.A is not None:   # lo que no se mueve y pasa por delante de él
+            de=(cv2.resize(s.A,(w,h),interpolation=0)[y0:y1,x0:x1]<q[id_,2]-.01).astype('u1'); de=cv2.GaussianBlur(cv2.dilate(de,np.ones((3,3))).astype('f4'),(0,0),.8)[...,None]; qu=cv2.resize(s.I[j]*(1-t)+s.I[j+1]*t,(w,h),interpolation=1)[y0:y1,x0:x1]; cu=cu*(1-de)+qu*de
         fo=s.B[j]*(1-t)+s.B[j+1]*t; G=cv2.resize(fo,(w,h),interpolation=1); G[y0:y1,x0:x1]=G[y0:y1,x0:x1]*(1-a)+cu*a; return np.clip(cv2.resize(G,(s.w,s.h),interpolation=3),0,255).astype('u1')

@@ -9,4 +9,4 @@ El mismo atleta 3D de la portada (`../persona`) haciendo los 19 ejercicios de la
 5. `graba.py <ejercicio> fondo`: el estudio solo; con eso `arma.py` apaga las orillas del cuadro.
 6. `arma.py <ejercicio>`: cuadros intermedios, ritmo, mp4, webm y portada en `public/santuario/ejercicios`, y la lista `clips.js`.
 
-Los cuadros intermedios los hace `exacto.py`: arma la postura de ese instante, ve qué punto de la piel cae en cada pixel y trae su color de las dos fotos más cercanas. Necesita la cámara del ejercicio en `cam/<ejercicio>.npz`. Los cuatro que cargan algo o se cuelgan de anillas (`CARGA` en `arma.py`) siguen con flujo óptico.
+Los cuadros intermedios los hace `exacto.py`: arma la postura de ese instante, ve qué punto de la piel cae en cada pixel y trae su color de las dos fotos más cercanas. La cámara de cada ejercicio la guarda `camara.py`. Los cuatro que cargan algo o se cuelgan de anillas (`CARGA` en `arma.py`) siguen con flujo óptico.
